@@ -347,6 +347,8 @@
   cursor: pointer;
   backdrop-filter: blur(8px);
 }
+/* The arrow is drawn larger than the label; the button keeps its 44px size. */
+.site-back-to-top > span:first-child { font-size: 22px; line-height: 1; }
 .site-back-to-top[hidden] { display: none; }
 .site-back-to-top:hover { border-color: var(--site-accent); color: var(--site-accent); }
 .site-back-to-top:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }

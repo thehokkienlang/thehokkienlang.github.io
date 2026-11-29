@@ -169,23 +169,55 @@
     preceding = typeof known === "string" ? known : sent;
   }
 
-  function sync() {
+  // A typed tone is kept out of the buffer's text: the IME holds it beside its syllable, where
+  // it picks the candidates. The app only receives text, so wherever a toned syllable reaches
+  // the app as Hangul, its mark is written after it (랑ˊ). A syllable replaced by Hanri drops
+  // its mark with it. Returns buffer offset → tone digit, the mark going after that character.
+  function typedTones() {
     const text = buffer.value;
-    document.body.classList.toggle("composing", Boolean(text));
+    const tones = new Map();
+    if (!text) return tones;
+    controller.syncRememberedReadings(text);
+    for (const span of controller.rememberedHangulReadings) {
+      if (!span.explicit || text.slice(span.start, span.end) !== span.hangul) continue;
+      const { tones: byBase } = core.tonesByBasePosition(span.reading);
+      for (const [position, digit] of byBase) {
+        if (UPPER_TONES[digit] && span.start + position < span.end) tones.set(span.start + position, digit);
+      }
+    }
+    return tones;
+  }
+
+  // The buffer as the app should see it: tone marks added, and rare Hanri swapped for Hangul.
+  function written(text, tones, replacement = null) {
+    let output = "";
+    for (let index = 0; index < text.length;) {
+      if (replacement && index === replacement.start && text.startsWith(replacement.hanri, index)) {
+        output += replacement.written;
+        index += replacement.hanri.length;
+        continue;
+      }
+      output += text[index];
+      if (tones.has(index)) output += UPPER_TONES[tones.get(index)];
+      index += 1;
+    }
+    return output;
+  }
+
+  function sync() {
+    const text = written(buffer.value, typedTones());
+    document.body.classList.toggle("composing", Boolean(buffer.value));
     if (text === lastSent) return;
     lastSent = text;
     host.setComposing(text);
   }
 
   // Hand the buffer to the app as finished text, followed by `suffix` in the same commit.
-  function commitBuffer(replacement = null, suffix = "") {
-    let text = buffer.value;
+  // `tones` are the typed tones to write, by offset in the buffer as it is now.
+  function commitBuffer(replacement = null, suffix = "", tones = typedTones()) {
+    const text = buffer.value;
     if (!text) return false;
-    if (replacement && text.startsWith(replacement.hanri, replacement.start)) {
-      text = text.slice(0, replacement.start) + replacement.written +
-        text.slice(replacement.start + replacement.hanri.length);
-    }
-    send(text + suffix);
+    send(written(text, tones, replacement) + suffix);
     lastSent = "";
     controller.clear();
     return true;
@@ -193,9 +225,43 @@
 
   // Space and Enter first convert to the strip's first candidate, as if it had been taken
   // without choosing it, so nothing is learned. To keep Hangul, tap the Hangul candidate.
+  // A typed tone asks for the syllable as written, so with one in the buffer they keep the
+  // text as typed, tone marks included; a tap on a candidate still converts it.
   function convertFirst() {
+    if (typedTones().size) return;
     const [first] = controller.activeCandidates;
     if (first) controller.applyCandidate(first, false);
+  }
+
+  // Where each typed tone lands once `candidate` replaces part of the buffer. A tone stays on a
+  // syllable that remains as typed Hangul; a syllable turned into Hanri loses it. Offsets after
+  // the candidate move with the change in length.
+  function tonesAfterPick(candidate, tones) {
+    const pieces = candidate.entry.kind === "phrase"
+      ? candidate.segments.map(({ start, end, output, hangul }) => ({ start, end, output, hangul }))
+      : [{
+        start: candidate.start,
+        end: candidate.end,
+        hangul: ["hangul_override", "hangul_plain"].includes(candidate.entry.kind),
+        output: null,
+      }];
+    const moved = new Map();
+    for (const [offset, digit] of tones) {
+      let shift = 0;
+      let kept = true;
+      for (const piece of pieces) {
+        const length = piece.output === null
+          ? piece.end - piece.start // a single Hangul candidate rewrites its syllables in place
+          : piece.output.length;
+        if (offset >= piece.end) { shift += length - (piece.end - piece.start); continue; }
+        if (offset >= piece.start) {
+          kept = piece.hangul && length === piece.end - piece.start;
+        }
+        break;
+      }
+      if (kept) moved.set(offset + shift, digit);
+    }
+    return moved;
   }
 
   // The app moved on (new field, cursor moved away): drop the buffer without touching its text.
@@ -500,13 +566,32 @@
   document.addEventListener("contextmenu", event => event.preventDefault());
 
   // The IME applies the tapped candidate to the buffer first; then the buffer is finished.
+  // The typed tones are read before the IME rewrites the buffer (this listener captures), since
+  // the rewrite no longer marks them as typed.
+  let tonesBeforePick = null;
+  candidates.addEventListener("click", event => {
+    const button = event.target.closest(".ime-candidate");
+    tonesBeforePick = null;
+    if (!button) return;
+    // A "written in Hangul" copy sits right after the candidate it copies, so it shares its index.
+    let index = -1;
+    for (const child of candidates.children) {
+      if (!child.classList?.contains("ime-candidate")) continue;
+      if (!child.classList.contains("candidate-written")) index += 1;
+      if (child === button) break;
+    }
+    const candidate = controller.activeCandidates[index];
+    tonesBeforePick = candidate ? tonesAfterPick(candidate, typedTones()) : null;
+  }, true);
   candidates.addEventListener("click", event => {
     const button = event.target.closest(".ime-candidate");
     if (!button) return;
     const replacement = button.dataset.written
       ? { start: Number(button.dataset.start), hanri: button.dataset.hanri, written: button.dataset.written }
       : null;
-    queueMicrotask(() => commitBuffer(replacement));
+    const tones = tonesBeforePick;
+    tonesBeforePick = null;
+    queueMicrotask(() => commitBuffer(replacement, "", tones || new Map()));
   });
 
   render();

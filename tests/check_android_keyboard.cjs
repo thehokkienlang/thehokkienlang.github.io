@@ -1,5 +1,6 @@
 // The Android keyboard page, run headless: Space and Enter convert to the first candidate
-// (docs/ime-phrase-conversion-plan.md, 5.3). Keys are pressed as pointer events, and a stand-in
+// (docs/ime-phrase-conversion-plan.md, 5.3), except that a typed tone keeps the text as typed,
+// with the tone written as a mark. Keys are pressed as pointer events, and a stand-in
 // for the Android host records what reaches the focused app.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,12 +13,22 @@ const { loadDictionaryData } = require('../tools/dictionary_data.cjs');
 const data = loadDictionaryData(path.join(root, 'public/data/hokkien-hanri-dict.json'));
 const fixture = JSON.parse(read('tests/fixtures/phrase-conversion-cases.json'));
 
+// A tap on a strip button, in the browser's order: the strip's capturing listeners, the
+// button's own, then the strip's bubbling ones.
+async function tapCandidate(strip, button) {
+  const event = { target: { closest: () => button } };
+  for (const listener of strip.captures.click || []) listener(event);
+  for (const listener of button.listeners.click || []) listener(event);
+  for (const listener of strip.listeners.click || []) listener(event);
+  await new Promise(resolve => setImmediate(resolve));
+}
+
 // Enough of an element for the keyboard page and the IME's candidate strip.
 function element() {
   const classes = new Set();
   const node = {
     value: '', textContent: '', selectionStart: 0, selectionEnd: 0, children: [], dataset: {},
-    listeners: {}, parent: null,
+    listeners: {}, captures: {}, parent: null,
     set className(value) { classes.clear(); for (const name of String(value).split(' ')) if (name) classes.add(name); },
     get className() { return [...classes].join(' '); },
     classList: {
@@ -27,7 +38,10 @@ function element() {
       toggle(name, on = !classes.has(name)) { if (on) classes.add(name); else classes.delete(name); },
     },
     setAttribute() {}, focus() {}, setPointerCapture() {}, contains: () => false,
-    addEventListener(name, listener) { (node.listeners[name] ||= []).push(listener); },
+    addEventListener(name, listener, options) {
+      const capture = options === true || Boolean(options?.capture);
+      ((capture ? node.captures : node.listeners)[name] ||= []).push(listener);
+    },
     setSelectionRange(start, end) { node.selectionStart = start; node.selectionEnd = end; },
     replaceChildren(...items) { node.children = []; node.append(...items); },
     append(...items) {
@@ -101,11 +115,7 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   const keys = text => { for (const key of text) tap(key); };
   const hanri = () => controller.activeCandidates.filter(c => !c.entry.kind.startsWith('hangul_'));
   const choose = async () => {
-    const button = strip.children[0];
-    const event = { target: { closest: () => button } };
-    for (const listener of button.listeners.click) listener(event);
-    for (const listener of strip.listeners.click) listener(event);
-    await new Promise(resolve => setImmediate(resolve));
+    await tapCandidate(strip, strip.children[0]);
   };
   const KHI = 'zml';
   keys('’dp'); // ’ then 에
@@ -153,8 +163,13 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   assert.equal(buffer.value, '', 'The strip is empty after Space');
 
   // The desktop Pad's Space is held to the same list in tests/test_phrase_conversion.py.
+  // A typed tone keeps the text as typed, its mark written after the syllable (see below); the
+  // Pad has its own tone output and keeps the fixture's conversions.
+  const MARKS = { 1: 'ˆ', 2: 'ˋ', 4: 'ˊ', 5: 'ˉ' };
+  const marked = typed => typed.replace(/[1245]/g, digit => MARKS[digit]);
   for (const [typed, written] of [...fixture.space, ...fixture.afterApostrophe]) {
-    assert.deepEqual(sentAfter(() => { typeText(typed); tap('Space'); }), [`${written} `], `Space: ${typed}`);
+    const expected = /[1245]/.test(typed) ? marked(typed) : written;
+    assert.deepEqual(sentAfter(() => { typeText(typed); tap('Space'); }), [`${expected} `], `Space: ${typed}`);
   }
   assert.equal(learned(), '{}', 'Space teaches nothing');
 
@@ -183,12 +198,30 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   sent.length = 0;
   typeText('쟣븡');
   const hangulButton = strip.children[controller.activeCandidates.findIndex(c => c.entry.kind === 'hangul_plain')];
-  const tapped = { target: { closest: () => hangulButton } };
-  for (const listener of hangulButton.listeners.click) listener(tapped);
-  for (const listener of strip.listeners.click) listener(tapped);
-  await new Promise(resolve => setImmediate(resolve));
+  await tapCandidate(strip, hangulButton);
   tap('Space');
   assert.deepEqual(sent, ['쟣븡', ' ']);
+
+  // A typed tone always reaches the app: Space and Enter keep the syllable as typed with its mark,
+  // while the strip still offers Hanri, and a tapped Hanri replaces the syllable and its tone.
+  assert.deepEqual(sentAfter(() => { typeText('랑4'); tap('Space'); }), ['랑ˊ ']);
+  assert.deepEqual(sentAfter(() => { typeText('랑4'); tap('Enter'); }), ['랑ˊ']);
+  assert.equal(learned(), '{}', 'Space and Enter on typed tones teach nothing');
+  const tapAfterTyping = async (typed, pick) => {
+    sent.length = 0;
+    typeText(typed);
+    assert.ok(controller.activeCandidates.length, `strip for ${typed}`);
+    const index = controller.activeCandidates.findIndex(pick);
+    assert.ok(index >= 0, `candidate for ${typed}`);
+    const button = strip.children.filter(child => !child.classList.contains('candidate-written'))[index];
+    await tapCandidate(strip, button);
+    return [...sent];
+  };
+  assert.deepEqual(await tapAfterTyping('랑4', c => c.entry.hanri === '人'), ['人']);
+  assert.deepEqual(await tapAfterTyping('랑4', c => c.entry.kind.startsWith('hangul_')), ['랑ˊ']);
+  // In a phrase, the toned syllable keeps its mark only while it stays Hangul.
+  assert.deepEqual(await tapAfterTyping('과2랑', c => c.entry.kind === 'phrase'), ['掛人']);
+  assert.deepEqual(await tapAfterTyping('과2랑', c => c.entry.hanri === '人'), ['과ˋ人']);
 
   // A phrase with a Hanri the phone may not draw also offers that word in Hangul.
   sent.length = 0;
@@ -201,10 +234,7 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   assert.equal(written, strip.children[1], 'The Hangul alternative follows the phrase');
   assert.ok(written.dataset.written.startsWith('去'));
   assert.ok(![...written.dataset.written].some(c => c.codePointAt(0) > 0xFFFF));
-  const option = { target: { closest: () => written } };
-  for (const listener of written.listeners.click) listener(option);
-  for (const listener of strip.listeners.click) listener(option);
-  await new Promise(resolve => setImmediate(resolve));
+  await tapCandidate(strip, written);
   assert.deepEqual(sent, [written.dataset.written]);
 
   // The setup screen's reset request clears what the keyboard has learned.
@@ -213,5 +243,5 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   assert.equal(context.TliKeyboard.resetLearned(), true);
   assert.equal(learned(), '{}');
 
-  console.log(`OK: Android keyboard; Space and Enter convert, ${fixture.space.length} shared Space cases.`);
+  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, ${fixture.space.length} shared Space cases.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
