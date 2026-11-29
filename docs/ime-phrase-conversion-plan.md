@@ -410,6 +410,24 @@ did before; a second Enter sends it. The strip keeps a long phrase on one line
 and scrolls. A phrase containing a rare Hanri gets the same Hangul alternative
 as a single word.
 
+**Typed tones (Haru, 2026-11-29, Android 0.63).** A typed tone always reaches
+the app:
+
+- **Space or Enter:** if the strip holds a typed tone, they convert nothing.
+  They send the text as typed, with each tone written as its upper mark after
+  the syllable: 랑 + tone 4 sends `랑ˊ`.
+- **The strip:** still offers Hanri. Tapping a Hanri replaces the syllable and
+  its tone together (`人`).
+- **Tapping the Hangul:** sends `랑ˊ`.
+- **Phrases:** a syllable left as Hangul keeps its mark. With 과 + tone 2 then
+  랑, tapping 人 sends `과ˋ人`.
+- **While composing:** the app shows the marks.
+
+The marks are added in `keyboard.js` only, when text goes to the app; the IME
+still holds typed tones beside their syllables. The desktop Pad has its own
+tone output setting and is unchanged. `tests/check_android_keyboard.cjs` covers
+these cases, and checks the shared Space fixture with the typed tones kept.
+
 ### 5.4 Desktop Pad (D3)
 
 - Add `segment_reading_run(units, lookup)` to `desktop/tangliengim_engine.py`.
