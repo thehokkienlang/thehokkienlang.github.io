@@ -35,7 +35,7 @@ public class TliKeyboardService extends InputMethodService {
     // A local-only origin: every request is answered from the APK's assets, never the network.
     private static final String HOST = "appassets.androidplatform.net";
     private static final String PAGE = "https://" + HOST + "/keyboard/index.html";
-    private static final int HEIGHT_PORTRAIT_DP = 272;
+    private static final int HEIGHT_PORTRAIT_DP = 294;
     private static final int HEIGHT_LANDSCAPE_DP = 190;
     // The setup screen cannot reach the keyboard page, so it leaves a request here.
     private static final String SETTINGS = "tli-keyboard";
