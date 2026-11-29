@@ -1,7 +1,18 @@
 # Plan: phrase conversion in the IME, and apostrophe forms in menus
 
 Drafted 2026-11-28 against commit `50cb543` (main). All decisions answered by Haru
-on 2026-11-28 (section 9). **Not executed.**
+on 2026-11-28 (section 9).
+
+**Status (2026-11-28):** executed, and 0.6 is released. Haru approved the release of Android 0.6 and
+the push to `main`. Notes headed "executing" or "executed" record what differs
+from the draft, and section 2.3 is the rule for typed apostrophes added after
+review. The [sample report](ime-phrase-conversion-review.md) stays as the record
+of default choices to revisit. The Windows app rebuild (section 8, step 5) is
+**not done**: the repository has no build script for it.
+
+**Changed after the 0.51 test build.** Hangul on a menu's choice line is set a
+little larger, so it no longer looks smaller than the Hanri. The Android setup
+screen shows the installed version.
 
 Two changes, released together:
 
@@ -76,7 +87,56 @@ first and the Hanri after it. For 킈 it shows `킈, 去`.
 
 An apostrophe form (a headword starting with ’) is never the first candidate in
 a fresh menu. It takes the second slot, directly after the first plain choice.
-See section 3.
+See section 3. This is about text typed **without** an apostrophe.
+
+### 2.3 After a typed apostrophe: Hangul only
+
+**Added after review.** The draft did not cover text typed after ’, and would
+have turned 꽈’에 into 꽈’會 and ’킈 into ’去. Both stay pure Hangul. This
+replaces the draft wherever they differ.
+
+- **Every character after a typed apostrophe, up to the next space, stays pure
+  Hangul.** A line break counts as a space. Punctuation and Hanri do not end the
+  rule: in 꽈’에,킈 the 킈 stays Hangul.
+- There every menu offers **Hangul only**: no Hanri and no phrase. This applies
+  to the web IME, the translator, the Android keyboard and the Pad, by Enter, a
+  tap or Space.
+- Directly after ’, the apostrophe form comes first, in place of the plain
+  Hangul word spelled alike, so ’이 keeps its own reading and not 이5.
+- A choice made there is learned apart from the same syllables typed without ’,
+  so picking ’에 never moves it above 會 for a bare 에.
+- After a space, conversion works as usual: 꽈’에 킈쟣븡 offers 去食飯.
+- A whole dictionary word typed without ’ is unaffected, as are Pad choices that
+  keep everything after ’ in Hangul (食飽’ᄅᆤ).
+- **Android** hands text to the app when a candidate is tapped or punctuation is
+  typed. As each word is started, the keyboard therefore reads up to 200
+  characters before the cursor (`textBeforeCursor` in `TliKeyboardService`), so
+  the rule still holds. If an app cannot say, the keyboard uses what it sent
+  itself.
+
+The content agrees. Of 1,511 stretches from an apostrophe to the next space,
+1,510 are all Hangul. The exception is 淡薄 in The Egg, which could now be
+typed in Hanri only after a space.
+
+### 2.4 Tones in a phrase's reading
+
+**Added after the 0.6 release.** A phrase's menu showed each word's dictionary
+reading, so 歌去食飯 read 과1킈쟣븡5. It now shows the tones as they will be read,
+by the spacing rule the Lomari and audio already follow: **과5킈2쟣븡5**.
+
+- When more text follows with no space, a Hanri word's last syllable shows its
+  Taipei sandhi tone. A word keeps its citation tone at the end of the text,
+  before a space or punctuation, and beside an apostrophe.
+- No space appears that the user did not type.
+- A word written in Hangul keeps its listed tone (꽈2), because that is how an
+  accepted Hangul word is read today. The songs mostly write a sandhi tone on a
+  joined Hangul word, such as 꽈 or 릐, so this is open for Haru to decide.
+- The same rule applies to input. A tone typed on the last syllable of a joined
+  word is a sandhi tone, so words that have it there come first: 시4쟣븡 now gives
+  死食飯 (死 시2 reads 시1), not 施食飯. This changes section 4.2.
+- Menus always show Taipei tones, as before.
+- Stored and remembered readings are unchanged. Only the menu shows joined
+  tones, and what is read after accepting follows the text's spacing.
 
 ## 3. Apostrophe forms: push down, do not remove
 
@@ -166,6 +226,14 @@ Expected menus after the change:
 This also fixes phrase conversion. The phrase lattice takes each span's first
 entry, so without these pins 킈쟣븡 would give **’킈食飯**.
 
+**Found while executing: pins also reach Hangul default readings.** The web
+engine picks one Hangul-only entry per apostrophe-free key to give written
+Hangul its tones, Lomari and audio, and that choice read the same pins. 이 (이5)
+and ’이 share a key, so the 이 pin alone would have made written ’이 read as
+이5. `defaultHangulOverride()` in `shared/web-ime-core.js` now keeps the
+dictionary's canonical order for such a pair, so pins order menus only. All
+default lookups match the build without the pins. No other pin was affected.
+
 ### 3.4 Learned preferences
 
 A pin changes the static order only. A device that has learned ’꽈 keeps
@@ -185,7 +253,8 @@ The plan includes option 1, as a small separate commit.
 Add a release check: in every fresh web menu, no candidate whose headword
 starts with ’ is first, unless a priority row puts it there deliberately. Add it
 to `tools/check_adaptive_ranking.cjs`, which already builds every fresh menu. A
-new ’ entry added later then fails the gate until it gets a pin.
+new ’ entry added later then fails the gate until it gets a pin. Menus for text
+typed after ’ are exempt (2.3): there the apostrophe form is meant to be first.
 
 ## 4. The phrase algorithm
 
@@ -251,6 +320,18 @@ Offer the phrase candidate only when **all** of these hold:
   This avoids offering 킈食飯 twice, once as a phrase and once as today's
   suffix candidate.
 
+**Added while executing: stored spellings with other tones.** "No direct
+dictionary match" means that the dictionary does not store the run's spelling at
+all, not only that no entry passes the typed tones. The two differ only for
+correction aliases: 능잡3 (stored as 능잡1*, 二十) had no tone-compatible entry,
+so 兩十 was offered above 二十. The static desktop snapshot caught this.
+
+**After a typed apostrophe, up to the next space** (2.3), no phrase is offered, and the other
+candidates are limited to Hangul (`followsApostrophe`,
+`hangulEntriesAfterApostrophe`). This changes the static menus typed with ’: 24
+on the web and 2 on the Pad, each reviewed and now offering Hangul only. No menu
+typed without an apostrophe changed.
+
 ### 4.5 One definition for both engines
 
 The algorithm runs in JavaScript (web, Android) and Python (desktop). To keep
@@ -285,7 +366,7 @@ Export it and add it to the engine's return list. It is browser-free, so
     {
       entry: {
         hanri: "去食飯",          // segment outputs joined
-        reading: "킈 쟣븡5",      // segment readings, space-separated, for the menu's reading line
+        reading: "킈쟣븡5",       // segment readings joined, for the menu's reading line
         kind: "phrase",
         generatedCandidate: true,
       },
@@ -304,7 +385,9 @@ Export it and add it to the engine's return list. It is browser-free, so
     the same arguments as the single-word branches;
   - do **not** call `preferences.record` for the phrase or its words (D4).
 - In `renderCandidates()` (around line 2529), show the phrase's Hanri on the
-  main line and the space-separated reading on the reading line.
+  main line and the joined reading on the reading line. (Changed after review: the
+  draft separated the words with spaces. A menu now shows no space the user did
+  not type.)
 
 ### 5.3 Android keyboard (D5)
 
@@ -320,6 +403,12 @@ Export it and add it to the engine's return list. It is browser-free, so
   dictionary writes in Hangul (꽈, 릐, 이 after section 3) are Hangul in the
   top candidate already.
 - Check the strip width for long phrases in `android/keyboard/keyboard.css`.
+
+**As executed.** Space and Enter apply the strip's first candidate, which after
+a typed apostrophe is always Hangul (2.3). With text in the strip, Enter finishes the composition without sending a line break, as it
+did before; a second Enter sends it. The strip keeps a long phrase on one line
+and scrolls. A phrase containing a rare Hanri gets the same Hangul alternative
+as a single word.
 
 ### 5.4 Desktop Pad (D3)
 
@@ -355,6 +444,23 @@ Export it and add it to the engine's return list. It is browser-free, so
   single words, Space takes the first **non-Hangul** choice instead. Decide
   which while implementing, and record the result here.
 - A PyInstaller build must still bundle `tangliengim_engine.py` (`AGENTS.md`).
+
+**Decided while executing.** The typed Hangul stays first in the Pad's menu, so
+its menus for single words are unchanged. Space does not take "the first
+non-Hangul choice", which would turn 꽈 into 外 and break D5 and D8. It works
+out the **web's first candidate** (`first_conversion()`): the phrase, otherwise
+the word the web menu would put first, learned choices included. That is Hangul
+only where the dictionary writes Hangul. On 7,710 of 7,716 single-word
+spellings it writes what the web writes. The other six use the vowel ힻ
+(U+D7BB, 短): the web's candidate range does not include that character, an
+older gap.
+
+The Pad also remembers words chosen in Hangul, so a later phrase or Space does
+not split them again, as on the web. The on-screen keyboard guide's Space
+converts like the physical key.
+
+After a typed apostrophe the Pad drops every choice that would write Hanri
+after it (2.3), so its Space needs no rule of its own there.
 
 ## 6. Tests
 
@@ -418,6 +524,9 @@ Each step is a separate commit, so it can be reviewed and reverted on its own.
    readings and compares the phrase with the original. This also measures how
    often phrase conversion picks the right Hanri.
 
+   **As executed:** `tools/sample_phrase_conversion.py` wrote
+   [ime-phrase-conversion-review.md](ime-phrase-conversion-review.md).
+
 ## 8. Checks and release
 
 1. After each step, run `python -X utf8 tools/check_release.py --changed --quiet`.
@@ -427,8 +536,8 @@ Each step is a separate commit, so it can be reviewed and reverted on its own.
    to completion, then `git diff --check`.
 3. Push to `main` and check the Pages run once.
 4. **Android 0.6.** In the same push or the next one:
-   - set `versionName` to `"0.6"` and `versionCode` to `24` in
-     `android/app/build.gradle`;
+   - set `versionName` to `"0.6"` and `versionCode` to `25` in
+     `android/app/build.gradle` (the 0.51 test build used 24);
    - set `android/published-version.txt` to `0.6`;
    - check the "Build Android Keyboard" run, the `android-v0.6` release and the
      version on `/ime/`.
@@ -518,6 +627,9 @@ On the Windows Pad today, Space after 킈쟣븡 types a space and keeps
 `킈쟣븡` in Hangul. After the change, it types `去食飯 `, as on Android. To keep
 the Hangul, press Escape or → before the space. All three IMEs then behave the
 same way on Space (section 5.4).
+
+**Android 0.61** (`versionCode` 26) fixes the 0.6 phrase readings. Haru made a
+one-off exception to the version rule, which gives public releases steps of 0.1.
 
 ## 10. Later phases
 

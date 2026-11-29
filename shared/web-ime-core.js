@@ -753,6 +753,150 @@ const TangliengimEngine = (() => {
     );
   }
 
+  // Phrase conversion (docs/ime-phrase-conversion-plan.md, section 4): a typed run that is not
+  // itself a dictionary reading is split into dictionary words. desktop/tangliengim_engine.py
+  // mirrors these rules; tests/fixtures/phrase-conversion-cases.json keeps the two in step.
+  const PHRASE_SYLLABLE_LIMIT = 16;
+
+  // The spacing rule, as the Lomari and audio apply it (shared/web-phonetic-output.js): when more
+  // text follows with no space, a Hanri word's last syllable takes its Taipei sandhi tone. A word
+  // written in Hangul keeps its listed tone, as an accepted one does there.
+  function joinedWordReading(entry) {
+    const reading = entry.reading || entry.readingBase || "";
+    return entry.autoSandhi || entry.kind === "hangul_override" || normalizeApostrophes(reading).includes("’")
+      ? reading
+      : citationReadingToTaipeiSandhi(reading);
+  }
+
+  // The reading a phrase will have once written, which its menu shows. Words keep their citation
+  // tone at the end of the text and beside an apostrophe. textAfter is what follows the phrase.
+  function phraseSurfaceReading(segments, textAfter = "") {
+    return segments.map((segment, index) => {
+      const next = segments[index + 1];
+      const joined = next
+        ? !next.output.startsWith("’")
+        : /^[-0-9A-Za-z\u1100-\u11FF\uAC00-\uD7A3\p{Script=Han}]/u.test(textAfter);
+      return joined && segment.entry && !segment.output.includes("’")
+        ? joinedWordReading(segment.entry)
+        : segment.reading;
+    }).join("");
+  }
+
+  // lookup(i, j) for the syllables typedUnits[i..j): the entries a menu would offer for that span
+  // typed alone, in static order. The run is read as a whole, so a typed open 4 on a syllable
+  // joined to the next one reads as Taipei's 1 even where a word ends there. A tone typed on the
+  // last syllable of such a joined span is a sandhi tone, so words that have it there come first.
+  function phraseSpanLookup(candidatesByReading, typedUnits) {
+    const typed = typedSandhiToTaipei(typedUnits.join(""));
+    let offset = 0;
+    const forms = typedUnits.map(unit => typed.slice(offset, offset += unit.length));
+    const formOf = (startUnit, endUnit) => forms.slice(startUnit, endUnit).join("");
+    const entriesFor = form =>
+      candidatesByReading.get(normalizeText(TangliengimHangulIme.normalizeReadingBase(form)));
+    const lookup = (startUnit, endUnit) => {
+      const form = formOf(startUnit, endUnit);
+      const entries = entriesFor(form);
+      if (!entries?.length) return [];
+      const typedTones = tonesByBasePosition(form);
+      if (endUnit < typedUnits.length && typedTones.tones.has(typedTones.base.length - 1)) {
+        const joined = entries.filter(entry => typedTonesAreCompatibleWithEntry(form, joinedWordReading(entry)));
+        if (joined.length) return joined;
+      }
+      return filterCandidateEntries(form, entries);
+    };
+    // Whether the dictionary stores this spelling at all, whatever tones were typed.
+    lookup.isReading = (startUnit, endUnit) => Boolean(entriesFor(formOf(startUnit, endUnit))?.length);
+    return lookup;
+  }
+
+  // Every character after a typed apostrophe, up to the next space or line break, stays in
+  // Hangul (꽈’에, ’킈, 飲’롷킈). Punctuation and Hanri do not end it. True when the text before
+  // end is in such a stretch.
+  function followsApostrophe(text, end = text.length) {
+    return /’\S*$/u.test(normalizeApostrophes(text.slice(0, end)));
+  }
+
+  // The words a menu may offer there: Hangul ones only. An apostrophe form such as ’에 belongs
+  // directly after the typed ’, where it comes in place of the plain Hangul word spelled alike.
+  function hangulEntriesAfterApostrophe(entries, directly) {
+    const words = entries.filter(entry => entry.kind === "hangul_override");
+    const marked = words.filter(entry => normalizeApostrophes(entry.hanri).startsWith("’"));
+    if (directly && marked.length) return marked;
+    return words.filter(entry => !marked.includes(entry));
+  }
+
+  // Fewer unconverted syllables, then fewer words, then lower static slots; ties then compare
+  // the words from left to right.
+  function comparePhrasePaths(left, right) {
+    for (let i = 0; i < left.cost.length; i += 1) {
+      if (left.cost[i] !== right.cost[i]) return left.cost[i] - right.cost[i];
+    }
+    for (let i = 0; i < left.words.length; i += 1) {
+      const a = left.words[i];
+      const b = right.words[i];
+      const difference = compareCanonicalEntries(a.entry, b.entry) ||
+        (b.endUnit - b.startUnit) - (a.endUnit - a.startUnit) || a.startUnit - b.startUnit;
+      if (difference) return difference;
+    }
+    return 0;
+  }
+
+  // The best split of units into words. Each word is the first entry of lookup(i, j); a syllable
+  // no word covers stays as typed (entry null).
+  function segmentReadingRun(units, lookup) {
+    const count = units.length;
+    // best[i] holds, for each length of a path's last word, the best path over the first i
+    // syllables. The final tie-break prefers the longest last word.
+    const best = Array.from({ length: count + 1 }, () => new Map());
+    best[0].set(0, { cost: [0, 0, 0], words: [], segments: [], lastLength: 0 });
+    const keep = (end, path) => {
+      const held = best[end].get(path.lastLength);
+      if (!held || comparePhrasePaths(path, held) < 0) best[end].set(path.lastLength, path);
+    };
+    for (let end = 1; end <= count; end += 1) {
+      for (let start = 0; start < end; start += 1) {
+        const entry = lookup(start, end)?.[0];
+        for (const path of best[start].values()) {
+          if (entry) {
+            const word = { startUnit: start, endUnit: end, entry };
+            // The word is the span's first entry, so its static slot is 0.
+            keep(end, {
+              cost: [path.cost[0], path.cost[1] + 1, path.cost[2]],
+              words: [...path.words, word],
+              segments: [...path.segments, word],
+              lastLength: end - start,
+            });
+          }
+          if (start === end - 1) {
+            keep(end, {
+              cost: [path.cost[0] + 1, path.cost[1], path.cost[2]],
+              words: path.words,
+              segments: [...path.segments, { startUnit: start, endUnit: end, entry: null }],
+              lastLength: path.lastLength,
+            });
+          }
+        }
+      }
+    }
+    const [winner] = [...best[count].values()].sort((a, b) =>
+      a.cost[0] - b.cost[0] || a.cost[1] - b.cost[1] || a.cost[2] - b.cost[2] ||
+      b.lastLength - a.lastLength || comparePhrasePaths(a, b));
+    return { cost: winner.cost, segments: winner.segments };
+  }
+
+  // The split to offer as a phrase, or null (section 4.4). suffixSyllables is how many syllables
+  // the menu's top word at the end of the run already converts.
+  function phraseForRun(units, lookup, suffixSyllables = 0) {
+    if (units.length < 2 || units.length > PHRASE_SYLLABLE_LIMIT) return null;
+    // A whole run the dictionary stores is already a word (D1), even when no typed tone fits it,
+    // as with a mistyped spelling kept as a correction alias.
+    if (lookup.isReading(0, units.length)) return null;
+    const result = segmentReadingRun(units, lookup);
+    const converted = result.segments.reduce(
+      (total, segment) => total + (segment.entry ? segment.endUnit - segment.startUnit : 0), 0);
+    return result.segments.length >= 2 && converted > 0 && converted > suffixSyllables ? result : null;
+  }
+
   function createSimplifiedNormalizationIndex(entries) {
     const forms = new Map();
     const canonicalForms = new Set();
@@ -906,6 +1050,15 @@ const TangliengimEngine = (() => {
       exactReadingEntries.get(normalized).push(entry);
     }
 
+    // This default supplies the tones, Lomari and audio of written Hangul. 이 and ’이 share one
+    // slot, because the lookup key drops the apostrophe. A priority pin that moves a ’ form down
+    // orders the candidate menus only, so such a pair keeps the dictionary's canonical order.
+    function defaultHangulOverride(previous, entry, key) {
+      const apostrophe = item => normalizeApostrophes(item.hanri).startsWith("’");
+      if (apostrophe(previous) === apostrophe(entry)) return rankEntries([previous, entry], key)[0];
+      return compareCanonicalEntries(entry, previous) < 0 ? entry : previous;
+    }
+
     for (const entry of activeEntries) {
       addExactReading(entry.reading, entry);
       addExactReading(entry.raw?.reading, entry);
@@ -914,7 +1067,7 @@ const TangliengimEngine = (() => {
       const key = normalizeText(visibleKey);
       if (key) {
         const previous = hangulOverrides.get(key);
-        hangulOverrides.set(key, previous ? rankEntries([previous, entry], visibleKey)[0] : entry);
+        hangulOverrides.set(key, previous ? defaultHangulOverride(previous, entry, visibleKey) : entry);
         if (!previous) hangulOverrideKeys.push(visibleKey);
       }
     }
@@ -1062,7 +1215,8 @@ const TangliengimEngine = (() => {
     createCandidatePreferences, buildReadingCandidateMap, tonesByBasePosition,
     typedTonesAreCompatibleWithEntry, filterCandidateEntries, createSimplifiedNormalizationIndex,
     createSimplifiedNormalizationSession, createDictionaryIndex, isImeCandidateChar,
-    candidateReplacementStart,
+    candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup, segmentReadingRun,
+    phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe, phraseSurfaceReading,
   };
 })();
 // END TLI ENGINE (browser-free)
@@ -1081,7 +1235,9 @@ const TangliengimImeCore = (() => {
     adaptiveLookupKey, adaptiveScore, sanitizeCandidatePreferences, createCandidatePreferences,
     buildReadingCandidateMap, tonesByBasePosition, typedTonesAreCompatibleWithEntry, filterCandidateEntries,
     createSimplifiedNormalizationIndex, createSimplifiedNormalizationSession, createDictionaryIndex,
-    isImeCandidateChar, candidateReplacementStart,
+    isImeCandidateChar, candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup,
+    segmentReadingRun, phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe,
+    phraseSurfaceReading,
   } = TangliengimEngine;
 
   function displayTextNode(text) {
@@ -1471,6 +1627,32 @@ const TangliengimImeCore = (() => {
     return { position, schedule };
   }
 
+  // A choice's text with its Hangul runs marked, so that they take the Hangul font at a size
+  // that matches the Hanri beside them.
+  function choiceTextParts(text) {
+    return String(text).split(/([\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7FF]+)/u)
+      .map((part, index) => ({ part, hangul: index % 2 === 1 }))
+      .filter(({ part }) => part)
+      .map(({ part, hangul }) => {
+        const span = document.createElement("span");
+        if (hangul) span.className = "candidate-hangul";
+        span.textContent = part;
+        return span;
+      });
+  }
+
+  // Syllables in a stretch of text: each Hangul syllable or Hanri, not its tone mark.
+  function syllableCount(text) {
+    let count = 0;
+    for (let index = 0; index < text.length;) {
+      const unit = readingUnitAt(text, index);
+      if (!unit) break;
+      if (unit.canCarryTone || isHanriChar(unit.text)) count += 1;
+      index = unit.end;
+    }
+    return count;
+  }
+
   class TextImeController {
     constructor({
       control,
@@ -1486,6 +1668,9 @@ const TangliengimImeCore = (() => {
       preferences = null,
       normalizationContainer = null,
       toneInputStyle = "hidden",
+      // Text that sits before the control's own, where the control holds only the part still
+      // being typed (the Android keyboard).
+      precedingText = () => "",
     }) {
       this.control = control;
       this.candidateContainer = candidateContainer;
@@ -1494,6 +1679,7 @@ const TangliengimImeCore = (() => {
       this.onCandidatesChanged = onCandidatesChanged;
       this.enterBehavior = enterBehavior;
       this.toneInputStyle = toneInputStyle;
+      this.precedingText = precedingText;
       this.candidateLimit = candidateLimit;
       this.recomposeNativeKoreanInput = Boolean(recomposeNativeKoreanInput);
       this.dictionaryIndex = dictionaryIndex;
@@ -2377,6 +2563,73 @@ const TangliengimImeCore = (() => {
       return output;
     }
 
+    // The syllables at the end of the range that no word has been chosen for yet. Hanri and
+    // chosen Hangul words end the stretch; hidden typed tones do not.
+    phraseStretch(range) {
+      const { text } = range;
+      this.syncRememberedReadings(text);
+      const chosen = [
+        ...this.rememberedHanriReadings,
+        ...this.rememberedHangulReadings.filter((span) => !span.explicit),
+      ];
+      let units = [];
+      for (let index = range.start; index < range.end;) {
+        const word = chosen.find((span) => span.start <= index && index < span.end);
+        const unit = word ? null : readingUnitAt(text, index);
+        if (!unit?.canCarryTone || unit.end > range.end) {
+          units = [];
+          index = word?.end ?? unit?.end ?? index + 1;
+          continue;
+        }
+        const end = unit.end < range.end && isToneMark(text[unit.end]) ? unit.end + 1 : unit.end;
+        units.push({ start: index, end });
+        index = end;
+      }
+      return units;
+    }
+
+    // One candidate that converts the whole stretch into words, or null. topSuffix is the first
+    // of the ordinary candidates, which convert only the end of the range.
+    findPhraseCandidate(range, topSuffix) {
+      const units = this.phraseStretch(range);
+      if (units.length < 2 || units.length > PHRASE_SYLLABLE_LIMIT) return null;
+      const typedUnits = units.map(({ start, end }) =>
+        TangliengimHangulIme.normalizeNativeCandidateInput(this.typedCandidateForm(start, end)));
+      const lookup = phraseSpanLookup(this.candidatesByReading, typedUnits);
+      const result = phraseForRun(typedUnits, lookup, topSuffix?.convertedSyllables || 0);
+      if (!result) return null;
+
+      const segments = result.segments.map(({ startUnit, endUnit, entry }) => {
+        let { start } = units[startUnit];
+        const { end } = units[endUnit - 1];
+        const hangul = !entry || ["hangul_override", "hangul_plain"].includes(entry.kind);
+        let output = range.text.slice(start, end);
+        if (entry) {
+          output = hangul
+            ? TangliengimHangulIme.normalizeReadingBase(entry.reading || entry.hanri)
+            : entry.hanri;
+          start = candidateReplacementStart(range.text, start, output);
+        }
+        // An unconverted syllable reads as typed, not as lookup normalised it.
+        const reading = entry ? entry.reading : this.typedCandidateForm(start, end);
+        return { start, end, entry, hangul, output, reading };
+      });
+      return {
+        entry: {
+          hanri: segments.map((segment) => segment.output).join(""),
+          // The tones as they will be read, joined as typed: a menu never shows a space the
+          // user did not enter.
+          reading: phraseSurfaceReading(segments, range.text.slice(range.end)),
+          kind: "phrase",
+          generatedCandidate: true,
+        },
+        segments,
+        start: segments[0].start,
+        end: range.end,
+        length: range.end - segments[0].start,
+      };
+    }
+
     findCandidates() {
       const range = this.activeCandidateRange();
       if (!range) return [];
@@ -2389,6 +2642,7 @@ const TangliengimImeCore = (() => {
         offset += char.length;
       }
 
+      const afterApostrophe = followsApostrophe(this.precedingText() + range.text.slice(0, range.end));
       const found = [];
       for (let index = 0; index < chars.length; index += 1) {
         const suffix = chars.slice(index).join("");
@@ -2402,7 +2656,13 @@ const TangliengimImeCore = (() => {
         const typedForm = typedSandhiToTaipei(TangliengimHangulIme.normalizeNativeCandidateInput(
           this.typedCandidateForm(start, range.end)
         ));
-        const filteredEntries = filterCandidateEntries(typedForm, entries);
+        const typedEntries = filterCandidateEntries(typedForm, entries);
+        // Only an apostrophe in this text can be taken over by an apostrophe form, so one the
+        // app already holds never gets a second ’ written after it.
+        const directly = normalizeApostrophes(range.text.slice(0, start)).endsWith("’");
+        const filteredEntries = afterApostrophe
+          ? hangulEntriesAfterApostrophe(typedEntries, directly)
+          : typedEntries;
         const exactHangulOverride = filteredEntries.some(
           (entry) => entry.kind === "hangul_override" &&
             TangliengimHangulIme.normalizeReadingToneKey(entry.reading) ===
@@ -2414,10 +2674,13 @@ const TangliengimImeCore = (() => {
             : entry.hanri;
           found.push({
             entry,
-            lookupKey: adaptiveLookupKey(typedSandhiToTaipei(this.typedCandidateForm(start, range.end))),
+            // A choice made after ’ is learned apart from the same syllables typed without it.
+            lookupKey: adaptiveLookupKey((directly ? "’" : "") +
+              typedSandhiToTaipei(this.typedCandidateForm(start, range.end))),
             start: candidateReplacementStart(range.text, start, replacement),
             end: range.end,
             length: suffix.length,
+            convertedSyllables: syllableCount(suffix),
           });
         }
         if (!exactHangulOverride && ![...suffix].some(isHanriChar)) {
@@ -2448,8 +2711,10 @@ const TangliengimImeCore = (() => {
       const staticCandidates = uniqueCandidates.sort((left, right) =>
           Number(Boolean(left.entry.generatedCandidate)) - Number(Boolean(right.entry.generatedCandidate))
         );
-      return this.preferences.rank(staticCandidates, staticCandidates[0]?.lookupKey || "")
-        .slice(0, this.candidateLimit);
+      const ranked = this.preferences.rank(staticCandidates, staticCandidates[0]?.lookupKey || "");
+      // The phrase goes above the ordinary candidates, which learning orders as before.
+      const phrase = afterApostrophe ? null : this.findPhraseCandidate(range, staticCandidates[0]);
+      return (phrase ? [phrase, ...ranked] : ranked).slice(0, this.candidateLimit);
     }
 
     renderCandidates() {
@@ -2513,7 +2778,9 @@ const TangliengimImeCore = (() => {
         const button = document.createElement("button");
         button.type = "button";
         button.tabIndex = -1;
-        button.className = "ime-candidate";
+        button.className = candidate.entry.kind === "phrase"
+          ? "ime-candidate ime-candidate-phrase"
+          : "ime-candidate";
         button.setAttribute("role", "option");
         button.setAttribute("aria-selected", String(index === this.activeCandidateIndex));
         button.classList.toggle("selected", index === this.activeCandidateIndex);
@@ -2528,7 +2795,7 @@ const TangliengimImeCore = (() => {
           hanri.classList.add("candidate-hangul");
           hanri.append(renderToneMarkedReading(candidate.entry.reading));
         } else {
-          hanri.textContent = candidate.entry.hanri;
+          hanri.append(...choiceTextParts(candidate.entry.hanri));
         }
 
         const reading = document.createElement("span");
@@ -2594,6 +2861,11 @@ const TangliengimImeCore = (() => {
       if (explicit && !candidate.entry.generatedCandidate) {
         this.preferences.record(candidate.lookupKey, sourceEntryId(candidate.entry));
       }
+      if (candidate.entry.kind === "phrase") {
+        // Not recorded above: a phrase teaches nothing about its words (decision D4).
+        this.commitPhrase(candidate);
+        return;
+      }
       const text = this.control.value;
       const isHangul = ["hangul_override", "hangul_plain"].includes(candidate.entry.kind);
       const replacement = isHangul
@@ -2617,6 +2889,48 @@ const TangliengimImeCore = (() => {
       this.updateControlFromComposer({ allowCandidateMenu: false });
       this.dismissCandidates();
     }
+
+    // Write every word of a phrase at once, remembering each word's reading as if it had been
+    // chosen alone.
+    commitPhrase(candidate) {
+      this.syncRememberedReadings(this.control.value);
+      // Typed tones on syllables that stay as typed must survive the rewrite around them.
+      const typedTones = candidate.segments.filter((segment) => !segment.entry).flatMap((segment) =>
+        this.rememberedHangulReadings
+          .filter((span) => span.explicit && span.start >= segment.start && span.end <= segment.end)
+          .map((span) => ({ ...span, segment, offset: span.start - segment.start })));
+      let next = this.control.value;
+      // Right to left, so the earlier offsets stay valid.
+      for (const segment of [...candidate.segments].reverse()) {
+        next = `${next.slice(0, segment.start)}${segment.output}${next.slice(segment.end)}`;
+      }
+      const placed = new Map();
+      let shift = 0;
+      for (const segment of candidate.segments) {
+        placed.set(segment, segment.start + shift);
+        shift += segment.output.length - (segment.end - segment.start);
+      }
+      this.syncRememberedReadings(next);
+      this.composer.setText(next, candidate.end + shift);
+      for (const segment of candidate.segments) {
+        if (!segment.entry) continue;
+        const start = placed.get(segment);
+        if (segment.hangul) {
+          this.rememberHangulReading(
+            start, start + segment.output.length, segment.entry.reading || segment.output,
+            segment.entry, next, false
+          );
+        } else {
+          this.rememberHanriReading(start, segment.entry, next);
+        }
+      }
+      for (const tone of typedTones) {
+        const start = placed.get(tone.segment) + tone.offset;
+        this.rememberHangulReading(start, start + tone.hangul.length, tone.reading, tone.entry, next, true);
+      }
+      this.updateControlFromComposer({ allowCandidateMenu: false });
+      this.dismissCandidates();
+    }
   }
 
   function createTextImeController(options) {
@@ -2624,6 +2938,12 @@ const TangliengimImeCore = (() => {
   }
 
   return {
+    PHRASE_SYLLABLE_LIMIT,
+    followsApostrophe,
+    phraseForRun,
+    phraseSpanLookup,
+    phraseSurfaceReading,
+    segmentReadingRun,
     TAIPEI_SANDHI: Object.freeze({
       open: OPEN_TAIPEI_SANDHI,
       checked: CHECKED_TAIPEI_SANDHI,
