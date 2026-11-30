@@ -1,5 +1,5 @@
 {
-  "about": "Shared by tests/check_phrase_conversion.cjs (web, Android) and tests/test_phrase_conversion.py (desktop). 'typed' is the run as typed, with tone digits. 'phrase' is null when no phrase is offered, otherwise one [first syllable, end syllable, entry ID or null] per segment; null leaves the syllable as typed. 'text' is what accepting the phrase writes, and 'reading' what its menu shows: the tones as they will be read, so a joined word shows its sandhi tone. 'space' lists what Space leaves before its space on Android and the desktop Pad, with tone digits dropped: the first candidate. 'afterApostrophe' lists typed runs where no web menu choice writes Hanri, with what the first choice writes. See docs/ime-phrase-conversion-plan.md, sections 4 and 5.",
+  "about": "Shared by tests/check_phrase_conversion.cjs (web, Android) and tests/test_phrase_conversion.py (desktop). 'typed' is the run as typed, with tone digits. 'phrase' is null when no phrase is offered, otherwise one [first syllable, end syllable, entry ID or null] per segment; null leaves the syllable as typed. 'text' is what accepting the phrase writes, and 'reading' what its menu shows: the tones as they will be read, so a joined word shows its sandhi tone. 'space' lists what Space leaves before its space on Android and the desktop Pad, with tone digits dropped: the first candidate. 'afterApostrophe' lists typed runs where no web menu choice writes Hanri, with what the first choice writes. See docs/ime-phrase-conversion-plan.md, sections 4 and 5. 'twins' lists, for a typed run, the text its twin-vowel words replace (ㅚ/ㅞ and ㅣ/ㅢ swapped) and their entry IDs in menu order, all after the words spelled as typed; null and [] when there are none (section 11).",
   "afterApostrophe": [
     ["’킈", "’킈"],
     ["꽈’에", "꽈’에"],
@@ -33,7 +33,28 @@
     ["꽈’에", "꽈’에"],
     ["림1’롷킈", "림’롷킈"],
     ["쟣바’ᄅᆤ", "쟣바’ᄅᆤ"],
-    ["감샤’킈쟣븡", "감샤’킈쟣븡"]
+    ["감샤’킈쟣븡", "감샤’킈쟣븡"],
+    ["외", "矮"],
+    ["의", "이"],
+    ["가긔", "家己"],
+    ["또듸", "또豬"]
+  ],
+  "twins": [
+    ["외", "외", ["U+8A71_00"]],
+    ["웨", "웨", ["U+77EE_00", "U+978B_00"]],
+    ["의", "의", ["U+C774_00", "U+2019_U+C774_00", "U+8863_00", "U+91AB_00", "U+5DF2_00", "U+610F_00", "U+59E8_00"]],
+    ["괴", "괴", ["U+7CBF_00", "U+904E_01"]],
+    ["궤", "궤", ["U+8857_00", "U+96DE_00"]],
+    ["리", "리", ["U+B990_00", "U+2019_U+B990_00"]],
+    ["릐", "릐", ["U+674E_00", "U+7406_00", "U+96E2_00"]],
+    ["킈", "킈", ["U+8D77_00", "U+6C23_01"]],
+    ["외4", null, []],
+    ["가긔", "가긔", ["U+5BB6_U+5DF1_00"]],
+    ["거의", "거의", ["U+6545_U+610F_00"]],
+    ["또듸", "또듸", ["U+B610_U+B514_00"]],
+    ["걈히", "걈히", ["U+8B19_U+865B_00"]],
+    ["사리", "리", ["U+B990_00", "U+2019_U+B990_00"]],
+    ["킈웨", "웨", ["U+77EE_00", "U+978B_00"]]
   ],
   "cases": [
     {
@@ -158,6 +179,20 @@
       ],
       "text": "去食飯去食飯去食飯去食飯去食飯去",
       "reading": "킈2쟣븡킈2쟣븡킈2쟣븡킈2쟣븡킈2쟣븡킈"
+    },
+    {
+      "name": "a twin vowel finds a word when nothing is spelled as typed",
+      "typed": "의쟣븡",
+      "phrase": [[0, 1, "U+C774_00"], [1, 3, "U+98DF_U+98EF_00"]],
+      "text": "이食飯",
+      "reading": "이5쟣븡5"
+    },
+    {
+      "name": "a longer word through a twin vowel",
+      "typed": "킈가긔",
+      "phrase": [[0, 1, "U+53BB_00"], [1, 3, "U+5BB6_U+5DF1_00"]],
+      "text": "去家己",
+      "reading": "킈2가5기5"
     },
     {
       "name": "seventeen syllables get no phrase",

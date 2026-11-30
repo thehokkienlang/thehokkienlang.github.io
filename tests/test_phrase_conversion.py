@@ -57,8 +57,10 @@ class EngineCases(unittest.TestCase):
                 # and offers no phrase for text a typed apostrophe attaches.
                 typed = units(case['typed'].split('’')[-1])
                 lookup = PAD.phrase_span_lookup(INDEX, typed)
+                # The menu's top word spelled as typed; a twin-vowel word does not count.
                 suffix = next((length for length in range(len(typed), 0, -1)
-                               if lookup(len(typed) - length, len(typed))), 0)
+                               if (words := lookup(len(typed) - length, len(typed)))
+                               and not getattr(words, 'twins', 0)), 0)
                 result = None
                 if not PAD.follows_apostrophe(case['typed']):
                     result = PAD.phrase_for_run(typed, lookup, suffix)
@@ -73,7 +75,10 @@ class EngineCases(unittest.TestCase):
                     'raw': {'reading': chr(0xAC00 + order), 'hanri': name, 'entry_type': 'lexical', 'entry_id': name}}
 
         def split(count, words):
-            lookup = lambda start, end: [words[start, end]] if (start, end) in words else []
+            def lookup(start, end):
+                found = words.get((start, end))
+                # A list stands as given (a twin word carries its swaps); a word becomes a list.
+                return found if isinstance(found, list) else [found] if found else []
             return [(part['start_unit'], part['end_unit'], part['entry'] and part['entry']['id'])
                     for part in PAD.segment_reading_run(['x'] * count, lookup)['segments']]
 
@@ -86,6 +91,21 @@ class EngineCases(unittest.TestCase):
         self.assertEqual(split(4, {(0, 1): entry('p', 5), (1, 3): entry('q', 6), (0, 2): entry('r', 1),
                                    (2, 3): entry('s', 9), (3, 4): entry('end', 1)}),
                          [(0, 2, 'r'), (2, 3, 's'), (3, 4, 'end')], 'canonical order from the left')
+        twin_word = PAD.TwinWords([entry('twin', 0)], 1)
+        self.assertEqual(split(2, {(0, 2): twin_word, (0, 1): entry('a', 1), (1, 2): entry('b', 2)}),
+                         [(0, 1, 'a'), (1, 2, 'b')], 'the spelling as typed before a twin')
+        self.assertEqual(split(2, {(0, 2): twin_word, (0, 1): entry('a', 1)}),
+                         [(0, 2, 'twin')], 'a twin word before a syllable left over')
+
+    def test_shared_twins(self):
+        """ㅚ/ㅞ and ㅣ/ㅢ find each other's words as the web menu does (section 11)."""
+        for typed, covers, ids in FIXTURE['twins']:
+            with self.subTest(typed):
+                match = PAD.menu_twin_match(INDEX, typed)
+                self.assertEqual([entry['entry_id'] for entry in match['words']] if match else [], ids)
+                self.assertEqual(toneless(typed[match['start']:]) if match else None, covers)
+        self.assertEqual(PAD.twin_forms('외리'), [('웨리', 1), ('외릐', 1), ('웨릐', 2)])
+        self.assertEqual(PAD.twin_forms('가'), [])
 
 
 class PadMenu(unittest.TestCase):
@@ -139,6 +159,24 @@ class PadMenu(unittest.TestCase):
         else:
             self.pad.composer.insert_literal(' ')
         return self.pad.composer.text()
+
+    def test_twin_words_follow_the_menu_and_learn_nothing(self):
+        menu = self.open_menu('외')
+        labels = [label.split('  ', 1)[-1] for label in menu['labels']]
+        self.assertTrue(labels[-1].startswith('話'), labels)
+        self.assertLess(max(labels.index(label) for label in labels if label.startswith(('矮', '鞋'))),
+                        labels.index(labels[-1]), 'spelled as typed first')
+        for _round in range(4):
+            menu = self.open_menu('외')
+            self.pad.commit_candidate(len(menu['choices']) - 1, explicit=True)
+            self.assertEqual(self.pad.composer.text(), '話')
+        self.assertFalse(self.preferences.exists(), 'a twin word teaches nothing')
+        # A word spanning more than the menu's own: 또듸 offers 또디 after 豬 and 佇 for 듸.
+        menu = self.open_menu('또듸')
+        self.pad.commit_candidate(len(menu['choices']) - 1, explicit=True)
+        self.assertEqual(self.pad.composer.text(), '또디')
+        # The Pad's own menus offer an apostrophe form only after a typed apostrophe.
+        self.assertFalse(any('’' in label for label in self.open_menu('의')['labels']))
 
     def test_shared_cases_in_the_menu(self):
         for case in FIXTURE['cases']:

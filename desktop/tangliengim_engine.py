@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+import itertools
 import json
 import os
 import re
@@ -1838,6 +1839,65 @@ def filter_phrase_entries(typed_form: str, entries: list[dict]) -> list[dict]:
             and phrase_lookup_key(phrase_entry_reading(entry)) == typed_key]
 
 
+# Twin vowels (Haru, 2026-11-30): ㅚ and ㅞ, and ㅣ and ㅢ, each also find the other's words,
+# in any syllable, with any initial and final, and in longer words. What was typed always
+# comes first; a twin match follows. Mirrors twinForms() in shared/web-ime-core.js.
+TWIN_JAMO = {'\u116c': '\u1170', '\u1170': '\u116c', '\u1175': '\u1174', '\u1174': '\u1175'}
+# The same vowels as indexes into a precomposed syllable's vowel (ㅚ 11, ㅞ 15, ㅢ 19, ㅣ 20).
+TWIN_SYLLABLE_VOWELS = {11: 15, 15: 11, 20: 19, 19: 20}
+# At most this many syllables of a span are swapped at once.
+TWIN_SWAP_LIMIT = 2
+
+
+def twin_character(ch: str) -> str | None:
+    code = ord(ch)
+    if 0xAC00 <= code <= 0xD7A3:
+        vowel = (code - 0xAC00) % 588 // 28
+        twin = TWIN_SYLLABLE_VOWELS.get(vowel)
+        return None if twin is None else chr(code + (twin - vowel) * 28)
+    return TWIN_JAMO.get(ch)
+
+
+def twin_forms(form: str, limit: int = TWIN_SWAP_LIMIT) -> list[tuple[str, int]]:
+    """The spellings of form with one or more twin vowels swapped, with their swap counts.
+
+    Fewer swaps first, then the leftmost swaps first. form itself is not among them.
+    """
+    chars = list(form)
+    positions = [index for index, ch in enumerate(chars) if twin_character(ch)]
+    forms = []
+    for size in range(1, min(limit, len(positions)) + 1):
+        for chosen in itertools.combinations(positions, size):
+            swapped = list(chars)
+            for index in chosen:
+                swapped[index] = twin_character(swapped[index])
+            forms.append((''.join(swapped), size))
+    return forms
+
+
+def twin_words_fit_tones(form: str, words: list[dict]) -> list[dict]:
+    """A typed tone must fit a twin word: the toneless fallback is only for a spelling as typed."""
+    typed_base, typed_tones = _phrase_tones_by_position(form)
+    if not typed_tones:
+        return words
+    typed_key = phrase_lookup_key(typed_base)
+
+    def fits(reading: str) -> bool:
+        return _phrase_tones_fit(typed_tones, typed_key, reading)
+
+    return [entry for entry in words
+            if fits(phrase_entry_reading(entry))
+            or (entry.get('corrected') and fits(entry.get('citation_reading') or entry.get('reading', '')))]
+
+
+class TwinWords(list):
+    """Words found only through twin vowels, with how many were swapped."""
+
+    def __init__(self, words: list[dict], twins: int):
+        super().__init__(words)
+        self.twins = twins
+
+
 def joined_word_reading(entry: dict) -> str:
     """A word's reading when more text follows it with no space.
 
@@ -1886,8 +1946,7 @@ def phrase_span_lookup(index: dict, typed_units: list[str]):
         forms.append(typed[offset:offset + len(unit)])
         offset += len(unit)
 
-    def lookup(start: int, end: int) -> list[dict]:
-        form = ''.join(forms[start:end])
+    def words_for(form: str, end: int) -> list[dict]:
         entries = index.get(phrase_lookup_key(form))
         if not entries:
             return []
@@ -1900,13 +1959,25 @@ def phrase_span_lookup(index: dict, typed_units: list[str]):
                 return joined
         return filter_phrase_entries(form, entries)
 
+    def lookup(start: int, end: int) -> list[dict]:
+        """The words as typed; failing those, the words of the nearest twin spelling."""
+        form = ''.join(forms[start:end])
+        exact = words_for(form, end)
+        if exact:
+            return exact
+        for twin, swaps in twin_forms(form):
+            words = twin_words_fit_tones(twin, words_for(twin, end))
+            if words:
+                return TwinWords(words, swaps)
+        return []
+
     # Whether the dictionary stores this spelling at all, whatever tones were typed.
     lookup.is_reading = lambda start, end: phrase_lookup_key(''.join(forms[start:end])) in index
     return lookup
 
 
 def segment_reading_run(units: list, lookup) -> dict:
-    """Split units into words: fewest syllables left over, then fewest words.
+    """Split units into words: fewest syllables left over, twin vowels, then fewest words.
 
     lookup(i, j) gives the ranked words for units[i:j]; a word is the first of them.
     Ties prefer the longest last word, then canonical order from the left.
@@ -1924,7 +1995,7 @@ def segment_reading_run(units: list, lookup) -> dict:
     count = len(units)
     # best[i] holds, for each length of a path's last word, the best path over i units.
     best: list[dict[int, tuple]] = [{} for _ in range(count + 1)]
-    best[0][0] = ((0, 0, 0), (), ())
+    best[0][0] = ((0, 0, 0, 0), (), ())
 
     def keep(end: int, last_length: int, path: tuple) -> None:
         held = best[end].get(last_length)
@@ -1934,15 +2005,17 @@ def segment_reading_run(units: list, lookup) -> dict:
     for end in range(1, count + 1):
         for start in range(end):
             entries = lookup(start, end)
-            for last_length, ((left, words_used, slots), words, segments) in list(best[start].items()):
+            # A word found only through twin vowels counts them, so a spelling as typed wins.
+            twins = getattr(entries, 'twins', 0)
+            for last_length, ((left, swapped, words_used, slots), words, segments) in list(best[start].items()):
                 if entries:
                     word = (start, end, entries[0])
                     # The word is the span's first entry, so its static slot is 0.
                     keep(end, end - start,
-                         ((left, words_used + 1, slots), words + (word,), segments + (word,)))
+                         ((left, swapped + twins, words_used + 1, slots), words + (word,), segments + (word,)))
                 if start == end - 1:
                     keep(end, last_length,
-                         ((left + 1, words_used, slots), words, segments + ((start, end, None),)))
+                         ((left + 1, swapped, words_used, slots), words, segments + ((start, end, None),)))
 
     _length, winner = min(best[count].items(),
                           key=lambda item: (item[1][0], -item[0], path_key(item[1])))
@@ -2017,6 +2090,40 @@ def menu_suffix_match(index: dict, text: str, before: str = '') -> dict | None:
         plain = not exact_override and not field_has_hanri(suffix)
         if words or plain:
             return {'start': start, 'typed': typed_form, 'words': words, 'plain': plain}
+    return None
+
+
+def menu_twin_match(index: dict, text: str, before: str = '') -> dict | None:
+    """The twin-vowel words a web menu adds after the words spelled as typed.
+
+    The longest ending of text that is a word once ㅚ/ㅞ or ㅣ/ㅢ are swapped: where it starts,
+    the typed form, and its words, fewest swaps first. As with words spelled as typed, the menu
+    holds the longest match, so it starts no later than menu_suffix_match(). None when no such
+    ending has twin words. Mirrors findTwinCandidates() in shared/web-ime-core.js.
+    """
+    typed_match = menu_suffix_match(index, text, before)
+    last_start = typed_match['start'] if typed_match else len(text) - 1
+    after_apostrophe = follows_apostrophe(before + text)
+    before = _phrase_apostrophes(before)
+    for start in range(min(last_start, len(text) - 1) + 1):
+        if text[start] in TONE_DIGITS or text[start] in TONE_SYMBOLS:
+            continue
+        suffix = text[start:]
+        if field_has_hanri(suffix):
+            continue
+        typed_form = phrase_typed_form(suffix)
+        directly = (before + _phrase_apostrophes(text[:start])).endswith('’')
+        words: list[dict] = []
+        for twin, _swaps in twin_forms(typed_form):
+            entries = index.get(phrase_lookup_key(twin))
+            if not entries:
+                continue
+            found = twin_words_fit_tones(twin, filter_phrase_entries(twin, entries))
+            if after_apostrophe:
+                found = hangul_entries_after_apostrophe(found, directly)
+            words.extend(entry for entry in found if entry not in words)
+        if words:
+            return {'start': start, 'typed': typed_form, 'words': words}
     return None
 
 
@@ -4349,9 +4456,11 @@ ENGINE_NAMES = (
     'TONE_SANDHI_MAP',
     'TONE_SYMBOLS',
     'TONE_SYMBOL_TO_DIGIT',
+    'TWIN_SWAP_LIMIT',
     'T_INDEX',
     'T_TABLE',
     'T_TO_COMPAT',
+    'TwinWords',
     'V_COMBINE',
     'V_INDEX',
     'V_TABLE',
@@ -4455,6 +4564,7 @@ ENGINE_NAMES = (
     'mark_untoned_audio_units',
     'medial_typing_components',
     'menu_suffix_match',
+    'menu_twin_match',
     'mixed_audio_hanri_match',
     'normalize_keyboard_char',
     'normalize_tone_symbols_to_digits',
@@ -4495,6 +4605,9 @@ ENGINE_NAMES = (
     'static_audio_hanri_match',
     'strip_nonstandard_reading_mark',
     'strip_reading_tones',
+    'twin_character',
+    'twin_forms',
+    'twin_words_fit_tones',
     'typed_sandhi_to_taipei',
     'visible_text_to_audio_segments',
 )

@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const { loadDictionaryData } = require('../tools/dictionary_data.cjs');
 const data = loadDictionaryData(path.join(root, 'public/data/hokkien-hanri-dict.json'));
-const { cases, afterApostrophe } = JSON.parse(read('tests/fixtures/phrase-conversion-cases.json'));
+const { cases, afterApostrophe, twins } = JSON.parse(read('tests/fixtures/phrase-conversion-cases.json'));
 
 function element() {
   const listeners = {};
@@ -65,8 +65,10 @@ for (const testCase of cases) {
   const typedUnits = units(testCase.typed.split('’').at(-1));
   const lookup = core.phraseSpanLookup(index.candidatesByReading, typedUnits);
   let suffix = 0;
+  // The menu's top word spelled as typed; a twin-vowel word does not count.
   for (let length = typedUnits.length; length > 0 && !suffix; length -= 1) {
-    if (lookup(typedUnits.length - length, typedUnits.length).length) suffix = length;
+    const words = lookup(typedUnits.length - length, typedUnits.length);
+    if (words.length && !words.twins) suffix = length;
   }
   const result = core.followsApostrophe(testCase.typed, testCase.typed.length)
     ? null : core.phraseForRun(typedUnits, lookup, suffix);
@@ -152,7 +154,11 @@ for (const text of ['꽈’에 킈쟣븡', '꽈’에\n킈쟣븡', '꽈’에　
 // 3. segmentReadingRun on its own: the tie-breaks of section 4.3.
 {
   const entry = (name, order) => ({ id: name, canonicalKey: [order] });
-  const table = words => (i, j) => (words[`${i}-${j}`] ? [words[`${i}-${j}`]] : []);
+  // A list stands as given (a twin word carries its swaps); a single word becomes a list.
+  const table = words => (i, j) => {
+    const found = words[`${i}-${j}`];
+    return Array.isArray(found) ? found : found ? [found] : [];
+  };
   const split = (count, words) => Array.from(core.segmentReadingRun(Array(count).fill('x'), table(words)).segments,
     s => `${s.startUnit}-${s.endUnit}${s.entry ? `:${s.entry.id}` : ''}`);
   assert.deepEqual(split(3, { '0-1': entry('a', 1), '1-3': entry('bc', 2), '1-2': entry('b', 3), '2-3': entry('c', 4) }),
@@ -166,7 +172,15 @@ for (const text of ['꽈’에 킈쟣븡', '꽈’에\n킈쟣븡', '꽈’에　
     '0-1': entry('p', 5), '1-3': entry('q', 6), '0-2': entry('r', 1), '2-3': entry('s', 9), '3-4': entry('end', 1),
   };
   assert.deepEqual(split(4, tie), ['0-2:r', '2-3:s', '3-4:end'], 'Then canonical order from the left');
-  assert.deepEqual(Array.from(core.segmentReadingRun(['x', 'x'], () => []).cost), [2, 0, 0]);
+  // Cost: syllables left over, twin vowels swapped, words, static slots.
+  assert.deepEqual(Array.from(core.segmentReadingRun(['x', 'x'], () => []).cost), [2, 0, 0, 0]);
+  // A word found only through a twin vowel loses to the spelling as typed, even when it would
+  // make fewer words.
+  const twinWord = Object.assign([entry('twin', 0)], { twins: 1 });
+  assert.deepEqual(split(2, { '0-2': twinWord, '0-1': entry('a', 1), '1-2': entry('b', 2) }),
+    ['0-1:a', '1-2:b'], 'Typed spelling before a twin');
+  assert.deepEqual(split(2, { '0-2': twinWord, '0-1': entry('a', 1) }),
+    ['0-2:twin'], 'A twin word before a syllable left over');
 }
 
 // 4. Committing writes every word and remembers each reading, as single choices would.
@@ -265,4 +279,37 @@ for (const [after, reading] of [
   assert.equal(type(ime, '킈감샤')[0].entry.reading, reading, `before ${JSON.stringify(after)}`);
 }
 
-console.log(`OK: phrase conversion; ${cases.length} shared cases, tie-breaks and controller commits.`);
+// Twin vowels (section 11): ㅚ/ㅞ and ㅣ/ㅢ also find each other's words, after every word spelled
+// as typed, and learning never lifts a twin word above them.
+{
+  for (const [typed, covers, ids] of twins) {
+    const ime = controller();
+    const list = type(ime, typed);
+    const found = list.filter(c => c.twin);
+    assert.deepEqual(plain(found.map(c => c.entry.id)), ids, `twin words: ${typed}`);
+    if (covers) assert.equal(ime.control.value.slice(found[0].start, found[0].end), covers, `twin span: ${typed}`);
+    const typedWords = list.map((c, at) => (!c.twin && !c.entry.generatedCandidate ? at : -1)).filter(at => at >= 0);
+    const firstTwin = list.findIndex(c => c.twin);
+    assert.ok(firstTwin < 0 || typedWords.every(at => at < firstTwin), `spelled as typed first: ${typed}`);
+  }
+  assert.deepEqual(plain(core.twinForms('외리')), [
+    { form: '웨리', swaps: 1 }, { form: '외릐', swaps: 1 }, { form: '웨릐', swaps: 2 },
+  ].map(plain), 'Twin spellings, fewest swaps first');
+  assert.deepEqual(plain(core.twinForms('가')), [], 'No twin vowel, no twin spelling');
+
+  // Picking 話 under 외 again and again never puts it above 矮 and 鞋.
+  const ime = controller();
+  for (let round = 0; round < 6; round += 1) {
+    const list = type(ime, '외');
+    ime.applyCandidate(list.find(c => c.entry.hanri === '話'), true);
+    ime.control.value = '';
+    ime.control.setSelectionRange(0, 0);
+    ime.syncComposerFromControl();
+  }
+  assert.notDeepEqual(plain(ime.preferences.snapshot().selections), {}, 'The twin pick was learned');
+  const learned = type(ime, '외').map(c => c.entry.hanri);
+  assert.ok(learned.indexOf('話') > learned.indexOf('矮') && learned.indexOf('話') > learned.indexOf('鞋'),
+    `a learned twin stays below: ${learned.join(' ')}`);
+}
+
+console.log(`OK: phrase conversion; ${cases.length} shared cases, ${twins.length} twin cases, tie-breaks and controller commits.`);

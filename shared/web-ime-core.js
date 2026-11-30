@@ -593,7 +593,10 @@ const TangliengimEngine = (() => {
       const classify = candidate => {
         const entry = candidate.entry;
         if (entry.generatedCandidate || !active.has(sourceEntryId(entry))) return null;
-        return entry.autoSandhi || entry.auto_sandhi ? "generated" : "source";
+        // A twin-vowel match is learned only among twins, so it never climbs above a word
+        // spelled as typed.
+        const twin = candidate.twin ? "twin " : "";
+        return twin + (entry.autoSandhi || entry.auto_sandhi ? "generated" : "source");
       };
       // Immutable choices and class transitions are barriers. Generated variants
       // cannot cross their source, and legacy fallback slots stay exactly intact.
@@ -758,6 +761,54 @@ const TangliengimEngine = (() => {
   // mirrors these rules; tests/fixtures/phrase-conversion-cases.json keeps the two in step.
   const PHRASE_SYLLABLE_LIMIT = 16;
 
+  // Twin vowels (Haru, 2026-11-30): ㅚ and ㅞ, and ㅣ and ㅢ, each also find the other's words,
+  // in any syllable, with any initial and final, and in longer words. What was typed always
+  // comes first; a twin match follows. desktop/tangliengim_engine.py mirrors this.
+  const TWIN_JAMO = new Map([[0x116C, 0x1170], [0x1170, 0x116C], [0x1175, 0x1174], [0x1174, 0x1175]]);
+  // The same vowels as indexes into a precomposed syllable's vowel (ㅚ 11, ㅞ 15, ㅢ 19, ㅣ 20).
+  const TWIN_SYLLABLE_VOWELS = new Map([[11, 15], [15, 11], [20, 19], [19, 20]]);
+  // At most this many syllables of a span are swapped at once.
+  const TWIN_SWAP_LIMIT = 2;
+
+  function twinCharacter(char) {
+    const code = char.codePointAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) {
+      const vowel = Math.floor(((code - 0xAC00) % 588) / 28);
+      const twin = TWIN_SYLLABLE_VOWELS.get(vowel);
+      return twin === undefined ? null : String.fromCodePoint(code + (twin - vowel) * 28);
+    }
+    const twin = TWIN_JAMO.get(code);
+    return twin === undefined ? null : String.fromCodePoint(twin);
+  }
+
+  // The spellings of form with one or more twin vowels swapped, each with its number of swaps:
+  // fewer swaps first, then the leftmost swaps first. form itself is not among them.
+  function twinForms(form, limit = TWIN_SWAP_LIMIT) {
+    const chars = [...form];
+    const positions = chars.flatMap((char, index) => (twinCharacter(char) ? [index] : []));
+    const forms = [];
+    const choose = (from, chosen, size) => {
+      if (chosen.length === size) {
+        const swapped = [...chars];
+        for (const index of chosen) swapped[index] = twinCharacter(swapped[index]);
+        forms.push({ form: swapped.join(""), swaps: size });
+        return;
+      }
+      for (let next = from; next < positions.length; next += 1) choose(next + 1, [...chosen, positions[next]], size);
+    };
+    for (let size = 1; size <= Math.min(limit, positions.length); size += 1) choose(0, [], size);
+    return forms;
+  }
+
+  // A typed tone must fit a twin word: the toneless fallback of filterCandidateEntries is only
+  // for a spelling as typed.
+  function twinWordsFitTones(form, words) {
+    if (!tonesByBasePosition(form).tones.size) return words;
+    return words.filter(entry =>
+      typedTonesAreCompatibleWithEntry(form, entry.reading || entry.readingBase) ||
+      (entry.correctedFrom && typedTonesAreCompatibleWithEntry(form, entry.correctedFrom)));
+  }
+
   // The spacing rule, as the Lomari and audio apply it (shared/web-phonetic-output.js): when more
   // text follows with no space, a Hanri word's last syllable takes its Taipei sandhi tone. A word
   // written in Hangul keeps its listed tone, as an accepted one does there.
@@ -793,8 +844,7 @@ const TangliengimEngine = (() => {
     const formOf = (startUnit, endUnit) => forms.slice(startUnit, endUnit).join("");
     const entriesFor = form =>
       candidatesByReading.get(normalizeText(TangliengimHangulIme.normalizeReadingBase(form)));
-    const lookup = (startUnit, endUnit) => {
-      const form = formOf(startUnit, endUnit);
+    const wordsFor = (form, endUnit) => {
       const entries = entriesFor(form);
       if (!entries?.length) return [];
       const typedTones = tonesByBasePosition(form);
@@ -803,6 +853,18 @@ const TangliengimEngine = (() => {
         if (joined.length) return joined;
       }
       return filterCandidateEntries(form, entries);
+    };
+    // The words as typed; failing those, the words of the nearest twin spelling, which carry
+    // their number of swapped vowels as `twins`.
+    const lookup = (startUnit, endUnit) => {
+      const form = formOf(startUnit, endUnit);
+      const exact = wordsFor(form, endUnit);
+      if (exact.length) return exact;
+      for (const twin of twinForms(form)) {
+        const words = twinWordsFitTones(twin.form, wordsFor(twin.form, endUnit));
+        if (words.length) return Object.assign([...words], { twins: twin.swaps });
+      }
+      return [];
     };
     // Whether the dictionary stores this spelling at all, whatever tones were typed.
     lookup.isReading = (startUnit, endUnit) => Boolean(entriesFor(formOf(startUnit, endUnit))?.length);
@@ -825,8 +887,8 @@ const TangliengimEngine = (() => {
     return words.filter(entry => !marked.includes(entry));
   }
 
-  // Fewer unconverted syllables, then fewer words, then lower static slots; ties then compare
-  // the words from left to right.
+  // Fewer unconverted syllables, then fewer twin vowels, then fewer words, then lower static
+  // slots; ties then compare the words from left to right.
   function comparePhrasePaths(left, right) {
     for (let i = 0; i < left.cost.length; i += 1) {
       if (left.cost[i] !== right.cost[i]) return left.cost[i] - right.cost[i];
@@ -848,20 +910,23 @@ const TangliengimEngine = (() => {
     // best[i] holds, for each length of a path's last word, the best path over the first i
     // syllables. The final tie-break prefers the longest last word.
     const best = Array.from({ length: count + 1 }, () => new Map());
-    best[0].set(0, { cost: [0, 0, 0], words: [], segments: [], lastLength: 0 });
+    best[0].set(0, { cost: [0, 0, 0, 0], words: [], segments: [], lastLength: 0 });
     const keep = (end, path) => {
       const held = best[end].get(path.lastLength);
       if (!held || comparePhrasePaths(path, held) < 0) best[end].set(path.lastLength, path);
     };
     for (let end = 1; end <= count; end += 1) {
       for (let start = 0; start < end; start += 1) {
-        const entry = lookup(start, end)?.[0];
+        const words = lookup(start, end);
+        const entry = words?.[0];
+        // A word found only through twin vowels counts them, so a spelling as typed wins.
+        const twins = words?.twins || 0;
         for (const path of best[start].values()) {
           if (entry) {
             const word = { startUnit: start, endUnit: end, entry };
             // The word is the span's first entry, so its static slot is 0.
             keep(end, {
-              cost: [path.cost[0], path.cost[1] + 1, path.cost[2]],
+              cost: [path.cost[0], path.cost[1] + twins, path.cost[2] + 1, path.cost[3]],
               words: [...path.words, word],
               segments: [...path.segments, word],
               lastLength: end - start,
@@ -869,7 +934,7 @@ const TangliengimEngine = (() => {
           }
           if (start === end - 1) {
             keep(end, {
-              cost: [path.cost[0] + 1, path.cost[1], path.cost[2]],
+              cost: [path.cost[0] + 1, path.cost[1], path.cost[2], path.cost[3]],
               words: path.words,
               segments: [...path.segments, { startUnit: start, endUnit: end, entry: null }],
               lastLength: path.lastLength,
@@ -878,9 +943,9 @@ const TangliengimEngine = (() => {
         }
       }
     }
+    const compareCost = (a, b) => a.cost.reduce((found, value, i) => found || value - b.cost[i], 0);
     const [winner] = [...best[count].values()].sort((a, b) =>
-      a.cost[0] - b.cost[0] || a.cost[1] - b.cost[1] || a.cost[2] - b.cost[2] ||
-      b.lastLength - a.lastLength || comparePhrasePaths(a, b));
+      compareCost(a, b) || b.lastLength - a.lastLength || comparePhrasePaths(a, b));
     return { cost: winner.cost, segments: winner.segments };
   }
 
@@ -1217,6 +1282,7 @@ const TangliengimEngine = (() => {
     createSimplifiedNormalizationSession, createDictionaryIndex, isImeCandidateChar,
     candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup, segmentReadingRun,
     phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe, phraseSurfaceReading,
+    TWIN_SWAP_LIMIT, twinCharacter, twinForms, twinWordsFitTones,
   };
 })();
 // END TLI ENGINE (browser-free)
@@ -1237,7 +1303,7 @@ const TangliengimImeCore = (() => {
     createSimplifiedNormalizationIndex, createSimplifiedNormalizationSession, createDictionaryIndex,
     isImeCandidateChar, candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup,
     segmentReadingRun, phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe,
-    phraseSurfaceReading,
+    phraseSurfaceReading, twinForms, twinWordsFitTones,
   } = TangliengimEngine;
 
   function displayTextNode(text) {
@@ -2630,6 +2696,59 @@ const TangliengimImeCore = (() => {
       };
     }
 
+    // Twin vowels (Haru, 2026-11-30): the longest ending that is a word once ㅚ/ㅞ or ㅣ/ㅢ are
+    // swapped adds its words after every word spelled as typed, even when it is longer. As with
+    // words spelled as typed, the menu holds the longest match, so a twin word is never shorter
+    // than the typed one (lastStart). They are marked `twin`, which keeps learning from lifting
+    // them above the typed spelling. With no word spelled as typed, the typed Hangul follows them.
+    findTwinCandidates(range, chars, starts, afterApostrophe, typedMatched, lastStart = chars.length - 1) {
+      for (let index = 0; index <= Math.min(lastStart, chars.length - 1); index += 1) {
+        const suffix = chars.slice(index).join("");
+        if ([...suffix].some(isHanriChar)) continue;
+        const start = starts[index];
+        const typedForm = typedSandhiToTaipei(TangliengimHangulIme.normalizeNativeCandidateInput(
+          this.typedCandidateForm(start, range.end)
+        ));
+        const directly = normalizeApostrophes(range.text.slice(0, start)).endsWith("’");
+        const lookupKey = adaptiveLookupKey((directly ? "’" : "") +
+          typedSandhiToTaipei(this.typedCandidateForm(start, range.end)));
+        const twins = [];
+        for (const twin of twinForms(typedForm)) {
+          const key = normalizeText(TangliengimHangulIme.normalizeReadingBase(twin.form));
+          const entries = this.candidatesByReading.get(key);
+          if (!entries?.length) continue;
+          const words = twinWordsFitTones(twin.form, filterCandidateEntries(twin.form, entries));
+          for (const entry of afterApostrophe ? hangulEntriesAfterApostrophe(words, directly) : words) {
+            const replacement = ["hangul_override", "hangul_plain"].includes(entry.kind)
+              ? TangliengimHangulIme.normalizeReadingBase(entry.reading || entry.hanri)
+              : entry.hanri;
+            twins.push({
+              entry,
+              twin: true,
+              lookupKey,
+              start: candidateReplacementStart(range.text, start, replacement),
+              end: range.end,
+              length: suffix.length,
+              convertedSyllables: syllableCount(suffix),
+            });
+          }
+        }
+        if (!twins.length) continue;
+        if (!typedMatched) {
+          const readingBase = TangliengimHangulIme.normalizeReadingBase(
+            TangliengimHangulIme.normalizeNativeCandidateInput(suffix));
+          twins.push({
+            entry: { hanri: readingBase || suffix, reading: typedForm, readingBase, kind: "hangul_plain", generatedCandidate: true },
+            start,
+            end: range.end,
+            length: suffix.length,
+          });
+        }
+        return twins;
+      }
+      return [];
+    }
+
     findCandidates() {
       const range = this.activeCandidateRange();
       if (!range) return [];
@@ -2644,6 +2763,8 @@ const TangliengimImeCore = (() => {
 
       const afterApostrophe = followsApostrophe(this.precedingText() + range.text.slice(0, range.end));
       const found = [];
+      // Where the longest ending spelled as typed starts; twin words start there or earlier.
+      let typedStart = chars.length;
       for (let index = 0; index < chars.length; index += 1) {
         const suffix = chars.slice(index).join("");
         const normalizedSuffix = TangliengimHangulIme.normalizeNativeCandidateInput(suffix);
@@ -2697,8 +2818,12 @@ const TangliengimImeCore = (() => {
             length: suffix.length,
           });
         }
-        if (found.length) break;
+        if (found.length) {
+          typedStart = index;
+          break;
+        }
       }
+      found.push(...this.findTwinCandidates(range, chars, starts, afterApostrophe, found.length > 0, typedStart));
 
       const seen = new Set();
       const uniqueCandidates = found
@@ -2713,7 +2838,10 @@ const TangliengimImeCore = (() => {
         );
       const ranked = this.preferences.rank(staticCandidates, staticCandidates[0]?.lookupKey || "");
       // The phrase goes above the ordinary candidates, which learning orders as before.
-      const phrase = afterApostrophe ? null : this.findPhraseCandidate(range, staticCandidates[0]);
+      // A phrase must convert more than the menu's top word spelled as typed; a twin-vowel
+      // word does not count here.
+      const phrase = afterApostrophe ? null
+        : this.findPhraseCandidate(range, staticCandidates.find(candidate => !candidate.twin));
       return (phrase ? [phrase, ...ranked] : ranked).slice(0, this.candidateLimit);
     }
 
@@ -2939,6 +3067,7 @@ const TangliengimImeCore = (() => {
 
   return {
     PHRASE_SYLLABLE_LIMIT,
+    twinForms,
     followsApostrophe,
     phraseForRun,
     phraseSpanLookup,
