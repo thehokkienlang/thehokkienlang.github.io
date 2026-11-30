@@ -686,3 +686,55 @@ one-off exception to the version rule, which gives public releases steps of 0.1.
 - **Phase 4, next-word prediction.** After a commit, suggest likely next words
   from the word-pair counts. This is a separate feature with its own menu
   state.
+
+## 11. Twin vowels (Haru, 2026-11-30)
+
+ㅚ and ㅞ, and ㅣ and ㅢ, also find each other's words. Typing 외 also offers 話
+(웨), and typing 이 also offers 의 words. Whatever was typed always comes
+first.
+
+Haru's decisions:
+
+| Question | Answer |
+|---|---|
+| Direction | Both ways: 외 ↔ 웨, 이 ↔ 의. |
+| Which syllables | Every ㅚ ㅞ ㅣ ㅢ syllable, with any initial and final (괴 ↔ 궤, 리 ↔ 릐, 킈 ↔ 키). |
+| Longer words | Yes, and phrase conversion: 가긔 finds 家己, 의쟣븡 gives 이食飯. |
+| Which IMEs | All three: web, Android and the desktop Pad. |
+| A longer twin word vs a shorter word as typed | The word as typed first, always. At 또듸, 豬 and 佇 (듸) come before 또디. |
+| Learning | A twin word never climbs above a word spelled as typed. |
+
+Rules, the same in `shared/web-ime-core.js` and `desktop/tangliengim_engine.py`:
+
+- **Twin spellings** (`twinForms`, `twin_forms`). Each ㅚ, ㅞ, ㅣ or ㅢ in the
+  typed span may be swapped, up to two syllables at once. Spellings with fewer
+  swaps come first, then the leftmost swaps.
+- **Where twins go in the menu** (`findTwinCandidates`, `menu_twin_match`). The
+  longest ending that is a word once swapped adds its words after every word
+  spelled as typed. It may be longer than the typed match, but never shorter:
+  as with typed words, the menu holds the longest match. At 겅리, 公里 is not
+  followed by 릐. With no word spelled as typed, the twin words come first and
+  the typed Hangul follows them.
+- **Tones.** A typed tone must fit a twin word. Typing 외 with tone 4 gives
+  鞋, not 話 (웨5). The toneless fallback applies only to a spelling as typed.
+- **Phrases.** A span with no word spelled as typed may use its twin spelling.
+  The phrase cost counts swapped vowels after leftover syllables and before the
+  number of words, so a split spelled as typed wins. A phrase must convert more
+  than the menu's top word spelled as typed; twin words don't count here.
+- **Learning.** On the web, twin candidates form their own learning class, so
+  they reorder only among themselves. On the desktop Pad, a twin choice is a
+  conversion, like the phrase, and teaches nothing.
+- **The desktop Pad.** Twin choices follow the Pad's own choices. Each is a
+  conversion of its own span, so a longer twin word can sit in a menu built
+  for a shorter one. Like the Pad's own menus, it offers a leading-apostrophe
+  form (’릐) only after a typed apostrophe.
+- **Space** (Android and the Pad) takes the first candidate as before: a word
+  spelled as typed if there is one, otherwise the first twin word. 의 gives 이,
+  외 gives 矮.
+
+`tests/fixtures/phrase-conversion-cases.json` holds the shared `twins`, `space`
+and phrase cases for both engines. All three menu snapshots were recaptured
+after review. With twins switched off, both engines reproduce their old
+snapshots exactly. With twins on, every changed menu is the old menu with twin
+words added after the typed ones: 80 of 8,050 web menus, and 20 changed keys in
+the dictionary baseline.

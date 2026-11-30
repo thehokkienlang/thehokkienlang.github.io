@@ -6707,16 +6707,17 @@ class HokkienIMEPad:
             stretch = re.split(r'\s', text)[-1]
             return [ch for ch in stretch.partition('’')[2] if is_hanri_char(ch)]
 
-        def stays_hangul(choice: str) -> bool:
-            written = candidate['prefix'] + choice
+        def stays_hangul(position: int) -> bool:
+            written = self.choice_written(candidate, position)
             return (written.count('’') >= before.count('’')
                     and hanri_after_apostrophe(written) == hanri_after_apostrophe(before))
 
-        keep = [position for position, choice in enumerate(candidate['choices']) if stays_hangul(choice)]
+        keep = [position for position in range(len(candidate['choices'])) if stays_hangul(position)]
         if not keep:
             return None
         result = dict(candidate)
-        for field in ('choices', 'labels', 'choice_readings', 'choice_auto_sandhi', 'choice_entries'):
+        for field in ('choices', 'labels', 'choice_readings', 'choice_auto_sandhi', 'choice_entries',
+                      'choice_conversions'):
             if candidate.get(field):
                 result[field] = [candidate[field][position] for position in keep]
         result['labels'] = [f'{number}  {label.split("  ", 1)[-1]}'
@@ -6789,15 +6790,76 @@ class HokkienIMEPad:
                 'choice_auto_sandhi': [False], 'choice_entries': [None],
             }
         written = current[:phrase['start']] + text
-        keep = [position for position, choice in enumerate(candidate['choices'])
-                if candidate['prefix'] + choice != written]
+        keep = [position for position in range(len(candidate['choices']))
+                if self.choice_written(candidate, position) != written]
         result = dict(candidate, phrase=phrase)
-        empty = {'choice_readings': None, 'choice_auto_sandhi': False, 'choice_entries': None}
+        empty = {'choice_readings': None, 'choice_auto_sandhi': False, 'choice_entries': None,
+                 'choice_conversions': None}
         for field, first in {'choices': text, **empty}.items():
             values = candidate.get(field) or [empty.get(field)] * len(candidate['choices'])
             result[field] = [first, *(values[position] for position in keep)]
         labels = [f'{text}  {is_fully_toned_reading(readings)}',
                   *(candidate['labels'][position].split('  ', 1)[-1] for position in keep)]
+        result['labels'] = [f'{number}  {label}' for number, label in enumerate(labels, 1)]
+        return result
+
+    def choice_written(self, candidate: dict, position: int) -> str:
+        """The text before the cursor once the menu's choice at position is taken."""
+        conversions = candidate.get('choice_conversions') or []
+        conversion = conversions[position] if position < len(conversions) else None
+        if conversion:
+            return (self.composer.text()[:conversion['start']]
+                    + ''.join(segment['output'] for segment in conversion['segments']))
+        return candidate['prefix'] + candidate['choices'][position]
+
+    def with_twin_choices(self, candidate: dict | None) -> dict | None:
+        """Add the twin-vowel words after the menu's own choices (Haru, 2026-11-30).
+
+        ㅚ and ㅞ, and ㅣ and ㅢ, also find each other's words; what was typed always comes
+        first. A twin word may span more of the text than the menu's own words, so each is
+        a conversion of its own, as the phrase is. They are fixed in place: learning never
+        lifts one above a word spelled as typed.
+        """
+        current = self.composer.text()
+        cursor_pos = self.composer.display_cursor_pos()
+        before = current[:cursor_pos]
+        run_start = self.menu_run_start(before)
+        twin = menu_twin_match(self.phrase_index(), before[run_start:], before[:run_start])
+        if not twin:
+            return candidate
+        start = run_start + twin['start']
+        if candidate is None:
+            typed = before[start:]
+            candidate = {
+                'prefix': current[:start], 'suffix': current[cursor_pos:],
+                'matched_text': normalize_tone_symbols_to_digits(typed),
+                'reading': strip_reading_tones(normalize_tone_symbols_to_digits(typed)),
+                'choices': [typed], 'labels': [f'1  {typed}'], 'choice_readings': [None],
+                'choice_auto_sandhi': [False], 'choice_entries': [None],
+            }
+        count = len(candidate['choices'])
+        defaults = {'choice_readings': None, 'choice_auto_sandhi': False, 'choice_entries': None,
+                    'choice_conversions': None}
+        result = dict(candidate)
+        for field, default in defaults.items():
+            result[field] = list(candidate.get(field) or [default] * count)
+        result['choices'] = list(candidate['choices'])
+        labels = [label.split('  ', 1)[-1] for label in candidate['labels']]
+        written = {self.choice_written(candidate, position) for position in range(count)}
+        for entry in twin['words']:
+            segment = self.conversion_segment(before, start, cursor_pos, entry)
+            text = before[:segment['start']] + segment['output']
+            # As in the Pad's own menus, a word spelled with a leading apostrophe needs the
+            # apostrophe typed before it.
+            if text in written or (segment['output'].startswith('\u2019') and segment['start'] == start):
+                continue
+            written.add(text)
+            result['choices'].append(segment['output'])
+            labels.append(f"{segment['output']}  {is_fully_toned_reading(segment['reading'])}")
+            for field, default in defaults.items():
+                result[field].append(default)
+            result['choice_conversions'][-1] = {
+                'start': segment['start'], 'end': cursor_pos, 'segments': [segment]}
         result['labels'] = [f'{number}  {label}' for number, label in enumerate(labels, 1)]
         return result
 
@@ -6852,7 +6914,12 @@ class HokkienIMEPad:
         run_start = self.menu_run_start(before)
         match = menu_suffix_match(self.phrase_index(), before[run_start:], before[:run_start])
         if not match or not match['words']:
-            return None
+            # With no word spelled as typed, the first twin-vowel word comes first.
+            twin = menu_twin_match(self.phrase_index(), before[run_start:], before[:run_start])
+            if not twin:
+                return None
+            segment = self.conversion_segment(before, run_start + twin['start'], cursor_pos, twin['words'][0])
+            return {'start': segment['start'], 'end': cursor_pos, 'segments': [segment]}
         start = run_start + match['start']
         raw = before[start:]
         if self.input_mode.get() == 'lomari' and self.lomari_raw:
@@ -6902,7 +6969,8 @@ class HokkienIMEPad:
             return None
         if self.current_hanri_candidate_is_suppressed():
             return None
-        return self.keep_hangul_after_apostrophe(self.with_phrase_candidate(self.find_word_candidate()))
+        return self.keep_hangul_after_apostrophe(
+            self.with_phrase_candidate(self.with_twin_choices(self.find_word_candidate())))
 
     def find_word_candidate(self) -> dict | None:
         """Return an exact or predictive Hanri candidate record.
@@ -7310,7 +7378,8 @@ class HokkienIMEPad:
                  for index, source in enumerate(sources)]
         ordered = self.candidate_preference_store().rank(items, key)
         result = dict(candidate, lookup_key=key)
-        for field in ('choices', 'labels', 'choice_readings', 'choice_auto_sandhi', 'choice_entries'):
+        for field in ('choices', 'labels', 'choice_readings', 'choice_auto_sandhi', 'choice_entries',
+                      'choice_conversions'):
             if field in candidate:
                 result[field] = [candidate[field][item['index']] for item in ordered]
         result['labels'] = [f'{index + 1}  {label.split("  ", 1)[-1]}' for index, label in enumerate(result['labels'])]
@@ -7456,10 +7525,14 @@ class HokkienIMEPad:
             return
         if index is None:
             index = self.candidate_index
-        if index == 0 and self.candidate.get('phrase'):
-            # A phrase teaches nothing about its words (decision D4).
+        conversions = self.candidate.get('choice_conversions') or []
+        conversion = (self.candidate['phrase'] if index == 0 and self.candidate.get('phrase')
+                      else conversions[index] if index < len(conversions) else None)
+        if conversion:
+            # A phrase teaches nothing about its words (decision D4), nor does a twin-vowel
+            # word, which learning never lifts above the spelling as typed.
             self.push_undo_state()
-            self.apply_conversion(self.candidate['phrase'])
+            self.apply_conversion(conversion)
             self.key_history = []
             self.reset_lomari_buffer()
             self.suppress_current_hanri_candidate_once()
