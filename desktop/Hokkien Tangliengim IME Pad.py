@@ -5035,6 +5035,7 @@ class HokkienIMEPad:
     def press_keyboard_guide_sequence(self, sequence: str) -> None:
         if not sequence:
             return
+        self.autocorrection = None  # an on-screen key is a next key too
         was_shifted = self.keyboard_help_shifted
         was_ctrled = self.keyboard_help_ctrled
         replacing_selection = self.selected_offsets() is not None
@@ -5082,6 +5083,12 @@ class HokkienIMEPad:
         self.text.focus_set()
 
     def press_keyboard_guide_backspace(self) -> None:
+        if (self.selected_offsets() is None
+                and self.undo_autocorrection(getattr(self, 'autocorrection', None))):
+            self.keyboard_help_shifted = False
+            self.keyboard_help_ctrled = False
+            self.text.focus_set()
+            return
         self.close_candidate_popup()
         was_shifted = self.keyboard_help_shifted
         was_ctrled = self.keyboard_help_ctrled
@@ -6708,6 +6715,12 @@ class HokkienIMEPad:
             return [ch for ch in stretch.partition('’')[2] if is_hanri_char(ch)]
 
         def stays_hangul(position: int) -> bool:
+            conversions = candidate.get('choice_conversions') or []
+            conversion = conversions[position] if position < len(conversions) else None
+            if conversion and self.is_autocorrection(conversion):
+                # Already filtered by the text before it. Its span may hold the ’ that was
+                # the slip, which it then removes.
+                return True
             written = self.choice_written(candidate, position)
             return (written.count('’') >= before.count('’')
                     and hanri_after_apostrophe(written) == hanri_after_apostrophe(before))
@@ -6738,7 +6751,8 @@ class HokkienIMEPad:
         suffix = menu_suffix_match(index, before[run_start:])
         converted = (phrase_syllable_count(before[run_start + suffix['start']:])
                      if suffix and suffix['words'] else 0)
-        result = phrase_for_run(typed_units, phrase_span_lookup(index, typed_units), converted)
+        lookup = phrase_span_lookup(index, typed_units, self.typo_layout())
+        result = phrase_for_run(typed_units, lookup, converted)
         if not result:
             return None
 
@@ -6747,7 +6761,10 @@ class HokkienIMEPad:
             first, last = segment['start_unit'], segment['end_unit']
             start, end, entry = spans[first][0], spans[last - 1][1], segment['entry']
             if entry:
-                segments.append(self.conversion_segment(before, start, end, entry))
+                word = self.conversion_segment(before, start, end, entry)
+                if segment.get('correction'):
+                    word['correction'] = True
+                segments.append(word)
             else:
                 segments.append({'start': start, 'end': end, 'output': before[start:end], 'entry': None,
                                  'reading': ''.join(typed_units[first:last])})
@@ -6871,6 +6888,161 @@ class HokkienIMEPad:
         result['labels'] = [f'{number}  {label}' for number, label in enumerate(labels, 1)]
         return result
 
+    # Autocorrect (docs/ime-autocorrect-plan.md). The rules live in the engine and match the
+    # website's, for the physical keyboard.
+    def typo_layout(self) -> dict | None:
+        """The keyboard a phrase or Space may assume, or None where nothing is corrected:
+        outside Hangul typing, whose keys are not 2-set Hangul, and in text a Backspace
+        restored."""
+        if self.input_mode.get() != 'hangul' or self.autocorrect_is_spared():
+            return None
+        return TYPO_LAYOUT_PHYSICAL
+
+    def correction_match(self, before: str) -> dict | None:
+        """The corrections for the typed run before the cursor, with positions in before."""
+        if self.input_mode.get() != 'hangul':
+            return None
+        # As menu_run_start(), but back past a typed ’, which may itself be the slip.
+        start = len(before)
+        while start and (before[start - 1] in TONE_DIGITS or before[start - 1] in TONE_SYMBOLS
+                         or before[start - 1] in "'’" or is_hangul_or_hanri_char(before[start - 1])):
+            start -= 1
+        # A word already chosen in Hangul is left alone.
+        start = max([start, *(len(prefix) for prefix in getattr(self, 'chosen_hangul_prefixes', [])
+                              if before.startswith(prefix))])
+        match = menu_correction_match(self.phrase_index(), before[start:], before[:start])
+        if not match:
+            return None
+        return dict(match, start=start + match['start'],
+                    certain=match['certain'] and not self.autocorrect_is_spared())
+
+    def with_correction_choices(self, candidate: dict | None) -> dict | None:
+        """Add the words one typing slip from the typed text.
+
+        A certain correction is placed by length, as on the website, and when that puts it
+        first the typed Hangul comes second. Uncertain ones follow every other choice. Each
+        is a conversion of its own, so choosing it teaches nothing.
+        """
+        current = self.composer.text()
+        cursor_pos = self.composer.display_cursor_pos()
+        before = current[:cursor_pos]
+        match = self.correction_match(before)
+        if not match:
+            return candidate
+        start = match['start']
+        typed = before[start:]
+        menu = candidate or {
+            'prefix': current[:start], 'suffix': current[cursor_pos:],
+            'matched_text': normalize_tone_symbols_to_digits(typed),
+            'reading': strip_reading_tones(normalize_tone_symbols_to_digits(typed)),
+            'choices': [typed], 'labels': [f'1  {typed}'], 'choice_readings': [None],
+            'choice_auto_sandhi': [False], 'choice_entries': [None],
+        }
+        count = len(menu['choices'])
+        defaults = {'choice_readings': None, 'choice_auto_sandhi': False, 'choice_entries': None,
+                    'choice_conversions': None}
+        columns = {field: menu.get(field) or [default] * count for field, default in defaults.items()}
+        rows = [dict({field: values[position] for field, values in columns.items()},
+                     choices=menu['choices'][position],
+                     label=menu['labels'][position].split('  ', 1)[-1])
+                for position in range(count)]
+        written = {self.choice_written(menu, position) for position in range(count)}
+
+        def conversion_row(segment: dict, label: str) -> dict:
+            return dict(defaults, choices=segment['output'], label=label,
+                        choice_conversions={'start': segment['start'], 'end': cursor_pos,
+                                            'segments': [segment]})
+
+        added = []
+        for entry in match['words']:
+            segment = dict(self.conversion_segment(before, start, cursor_pos, entry), correction=True)
+            text = before[:segment['start']] + segment['output']
+            # As with twin words, a leading apostrophe has to have been typed.
+            if (text == before or text in written
+                    or (segment['output'].startswith('’') and segment['start'] == start)):
+                continue
+            written.add(text)
+            added.append(conversion_row(
+                segment, f"{segment['output']}  {is_fully_toned_reading(segment['reading'])}"))
+        if not added:
+            return candidate
+
+        run_start = self.menu_run_start(before)
+        spelled = menu_suffix_match(self.phrase_index(), before[run_start:], before[:run_start])
+        # A word spelled as typed that covers as much of the text, which this menu may show as
+        # a plain Hangul row, keeps its place: the menu's rows of that length stay first.
+        typed_word_as_long = bool(spelled and spelled['words'] and run_start + spelled['start'] <= start)
+
+        def stays_ahead(row: dict) -> bool:
+            conversion = row['choice_conversions']
+            if conversion:
+                return conversion['start'] <= start and any(part['entry'] for part in conversion['segments'])
+            return len(menu['prefix']) <= start and (typed_word_as_long or row['choice_entries'] is not None)
+
+        position = None
+        if not match['certain']:
+            rows.extend(added)
+        else:
+            position = max((index + 1 for index, row in enumerate(rows) if stays_ahead(row)), default=0)
+            rows[position:position] = added
+
+        # What was typed stays a choice: the menu's own row for the whole of it, or a new one.
+        # A row for a shorter ending would show only that ending.
+        def typed_row() -> dict:
+            return conversion_row(
+                {'start': start, 'end': cursor_pos, 'output': typed, 'entry': None,
+                 'reading': normalize_tone_symbols_to_digits(typed), 'chosen': True}, typed)
+
+        kept = next((index for index, row in enumerate(rows)
+                     if not row['choice_conversions'] and len(menu['prefix']) == start
+                     and menu['prefix'] + row['choices'] == before), None)
+        if position == 0:
+            # One tap away, second after the certain correction.
+            rows.insert(1, rows.pop(kept) if kept is not None else typed_row())
+        elif kept is None and start < (run_start + spelled['start'] if spelled else len(before)):
+            rows.append(typed_row())
+
+        result = dict(menu, choices=[row['choices'] for row in rows],
+                      labels=[f"{number}  {row['label']}" for number, row in enumerate(rows, 1)])
+        result.update({field: [row[field] for row in rows] for field in defaults})
+        return result
+
+    @staticmethod
+    def is_autocorrection(conversion: dict) -> bool:
+        return any(segment.get('correction') for segment in conversion['segments'])
+
+    def autocorrect_is_spared(self) -> bool:
+        """True while the text is as a Backspace restored it, which is not corrected again."""
+        spared = getattr(self, 'autocorrect_spared', None)
+        if spared is not None and spared != (self.composer.text(), self.composer.display_cursor_pos()):
+            self.autocorrect_spared = spared = None
+        return spared is not None
+
+    def autocorrect_checkpoint(self) -> tuple:
+        """What an autocorrection about to be written can be taken back to."""
+        return self.composer_state_snapshot(), list(getattr(self, 'chosen_hangul_prefixes', []))
+
+    def remember_autocorrection(self, checkpoint: tuple) -> None:
+        self.autocorrection = (*checkpoint, (self.composer.text(), self.composer.display_cursor_pos()))
+
+    def undo_autocorrection(self, pending: tuple | None) -> bool:
+        """Backspace straight after an autocorrecting Space or Enter restores what was typed.
+
+        False if there is no autocorrection to take back, or the text or cursor has changed.
+        """
+        self.autocorrection = None
+        if not pending or pending[2] != (self.composer.text(), self.composer.display_cursor_pos()):
+            return False
+        snapshot, chosen, _after = pending
+        if self.undo_stack and self.undo_stack[-1] == snapshot:
+            self.undo_stack.pop()
+        self.restore_undo_state(snapshot)
+        self.chosen_hangul_prefixes = chosen
+        self.autocorrect_spared = (self.composer.text(), self.composer.display_cursor_pos())
+        self.render()
+        self.maybe_show_hanri_candidates()
+        return True
+
     def apply_conversion(self, conversion: dict) -> None:
         """Write each word of a conversion and remember its reading, as single choices do."""
         current = self.composer.text()
@@ -6889,9 +7061,11 @@ class HokkienIMEPad:
         self.sync_hanri_instance_readings()
         for start, segment in placed:
             entry = segment['entry']
-            if not entry:
-                continue
             output = segment['output']
+            if not entry:
+                if segment.get('chosen'):
+                    self.mark_chosen_hangul(self.composer.output[:start + len(output)])
+                continue
             if phrase_entry_is_hangul(entry):
                 self.mark_chosen_hangul(self.composer.output[:start + len(output)])
                 continue
@@ -6922,6 +7096,16 @@ class HokkienIMEPad:
         run_start = self.menu_run_start(before)
         match = menu_suffix_match(self.phrase_index(), before[run_start:], before[:run_start])
         twin = menu_twin_match(self.phrase_index(), before[run_start:], before[:run_start])
+        correction = self.correction_match(before)
+        if correction and correction['certain']:
+            # A certain correction is applied when it covers more than any word spelled as
+            # typed or through a twin vowel.
+            others = [match['start'] if match and match['words'] else None,
+                      twin['start'] if twin else None]
+            if all(other is None or correction['start'] < run_start + other for other in others):
+                segment = dict(self.conversion_segment(
+                    before, correction['start'], cursor_pos, correction['words'][0]), correction=True)
+                return {'start': segment['start'], 'end': cursor_pos, 'segments': [segment]}
         if twin and (not match or not match['words'] or twin['start'] < match['start']):
             # A twin-vowel word comes first when it covers more than the words spelled as
             # typed, or when there are none.
@@ -6978,8 +7162,8 @@ class HokkienIMEPad:
             return None
         if self.current_hanri_candidate_is_suppressed():
             return None
-        return self.keep_hangul_after_apostrophe(
-            self.with_phrase_candidate(self.with_twin_choices(self.find_word_candidate())))
+        return self.keep_hangul_after_apostrophe(self.with_phrase_candidate(
+            self.with_correction_choices(self.with_twin_choices(self.find_word_candidate()))))
 
     def find_word_candidate(self) -> dict | None:
         """Return an exact or predictive Hanri candidate record.
@@ -7537,11 +7721,18 @@ class HokkienIMEPad:
         conversions = self.candidate.get('choice_conversions') or []
         conversion = (self.candidate['phrase'] if index == 0 and self.candidate.get('phrase')
                       else conversions[index] if index < len(conversions) else None)
+        self.autocorrection = None
         if conversion:
             # A phrase teaches nothing about its words (decision D4), nor does a twin-vowel
-            # word, which learning never lifts above the spelling as typed.
+            # word or a correction, which learning never lifts above the spelling as typed.
             self.push_undo_state()
+            # Enter on the menu's own first choice autocorrects; a picked row is a choice.
+            checkpoint = (self.autocorrect_checkpoint() if self.is_autocorrection(conversion)
+                          and not (explicit or getattr(self, 'candidate_selection_explicit', False))
+                          else None)
             self.apply_conversion(conversion)
+            if checkpoint:
+                self.remember_autocorrection(checkpoint)
             self.key_history = []
             self.reset_lomari_buffer()
             self.suppress_current_hanri_candidate_once()
@@ -7645,11 +7836,15 @@ class HokkienIMEPad:
             self.push_undo_state()
             pronoun = self.maybe_commit_lomari_pronoun_li_before_delimiter(char)
             conversion = self.space_conversion()
+            checkpoint = (self.autocorrect_checkpoint()
+                          if conversion and self.is_autocorrection(conversion) else None)
             if conversion:
                 self.apply_conversion(conversion)
             if not pronoun:
                 self.reset_lomari_buffer()
             self.composer.insert_literal(' ')
+            if checkpoint:
+                self.remember_autocorrection(checkpoint)
             self.render()
             return 'break'
 
@@ -8407,6 +8602,10 @@ class HokkienIMEPad:
         if key in {'Shift_L', 'Shift_R', 'Control_L', 'Control_R', 'Alt_L'}:
             return None
 
+        # Only the next key can take an autocorrection back.
+        autocorrection = getattr(self, 'autocorrection', None)
+        self.autocorrection = None
+
         # Keyboard shortcuts must work even when the candidate popup is open.
         if (event.state & 0x4) and key.lower() == 'z':
             return self.undo_last_action()
@@ -8468,6 +8667,8 @@ class HokkienIMEPad:
             self.toggle_hanri()
             return 'break'
         if key == 'BackSpace':
+            if self.selected_offsets() is None and self.undo_autocorrection(autocorrection):
+                return 'break'
             if self.delete_selection_if_any():
                 self.reset_lomari_buffer()
                 self.render()

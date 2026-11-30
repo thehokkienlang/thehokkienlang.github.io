@@ -593,10 +593,10 @@ const TangliengimEngine = (() => {
       const classify = candidate => {
         const entry = candidate.entry;
         if (entry.generatedCandidate || !active.has(sourceEntryId(entry))) return null;
-        // A twin-vowel match is learned only among twins, so it never climbs above a word
-        // spelled as typed.
-        const twin = candidate.twin ? "twin " : "";
-        return twin + (entry.autoSandhi || entry.auto_sandhi ? "generated" : "source");
+        // A twin-vowel match is learned only among twins, and a correction among corrections,
+        // so neither climbs above a word spelled as typed.
+        const group = candidate.twin ? "twin " : candidate.correction ? "correction " : "";
+        return group + (entry.autoSandhi || entry.auto_sandhi ? "generated" : "source");
       };
       // Immutable choices and class transitions are barriers. Generated variants
       // cannot cross their source, and legacy fallback slots stay exactly intact.
@@ -809,6 +809,168 @@ const TangliengimEngine = (() => {
       (entry.correctedFrom && typedTonesAreCompatibleWithEntry(form, entry.correctedFrom)));
   }
 
+  // Autocorrect for typing slips (docs/ime-autocorrect-plan.md): a word whose keystrokes differ
+  // from the typed ones by one slip is offered too: a neighbouring key, a missed Shift, or two
+  // keystrokes swapped. desktop/tangliengim_engine.py mirrors these rules;
+  // tests/fixtures/phrase-conversion-cases.json keeps the two in step.
+  const CORRECTION_MIN_SYLLABLES = 2;
+
+  // The keys a key touches: those beside it in its row, and those in the rows above and below
+  // whose span overlaps its own. stagger is each row's offset in key widths. Only keys that
+  // type Hangul or ’ take part; every letter types Hangul. These tables are built as this file
+  // loads, which pages may do without web-hangul-ime.js, so they take nothing from it. The
+  // order (row by row, left to right) is shared with Python.
+  function neighbourTable(rows, stagger) {
+    const keys = rows.flatMap((row, level) => [...row].map((key, at) => ({ key, level, left: stagger[level] + at })));
+    const typing = keys.filter(({ key }) => /^[a-z’]$/.test(key));
+    return Object.freeze(Object.fromEntries(typing.map(one => [one.key, Object.freeze(typing
+      .filter(other => {
+        const apart = Math.abs(other.left - one.left);
+        const rowsApart = Math.abs(other.level - one.level);
+        return rowsApart === 0 ? apart === 1 : rowsApart === 1 && apart < 1;
+      })
+      .map(other => other.key))])));
+  }
+
+  const TYPO_LAYOUTS = Object.freeze({
+    // The TLI Android keyboard (android/keyboard/keyboard.js). With ’ its home row has ten
+    // keys, so it sits directly under the top row, with no offset.
+    touch: neighbourTable(["qwertyuiop", "asdfghjkl’", "zxcvbnm"], [0, 0, 1.5]),
+    // A physical QWERTY keyboard, whose ' key types ’.
+    physical: neighbourTable(["qwertyuiop", "asdfghjkl;’", "zxcvbnm,./"], [0, 0.25, 0.75]),
+  });
+
+  function typoNeighbours(layout) {
+    return Object.prototype.hasOwnProperty.call(TYPO_LAYOUTS, layout) ? TYPO_LAYOUTS[layout] : null;
+  }
+
+  // Every key string one slip from keys, each once: neighbouring keys, then missed Shifts, then
+  // swaps, each from left to right. With Shift held, a neighbour gives its own Shift form.
+  function slipVariants(keys, layout) {
+    const neighbours = typoNeighbours(layout);
+    if (!neighbours) return [];
+    const shiftKeys = TangliengimHangulIme.SHIFT_PRESERVED_KEYS;
+    const chars = [...keys];
+    const found = new Set();
+    const replace = (at, key) => found.add(`${keys.slice(0, at)}${key}${keys.slice(at + 1)}`);
+    chars.forEach((key, at) => {
+      const shifted = shiftKeys.has(key);
+      for (const next of neighbours[shifted ? key.toLowerCase() : key] || []) {
+        replace(at, shifted && shiftKeys.has(next.toUpperCase()) ? next.toUpperCase() : next);
+      }
+    });
+    chars.forEach((key, at) => {
+      if (shiftKeys.has(key)) replace(at, key.toLowerCase());
+      else if (shiftKeys.has(key.toUpperCase())) replace(at, key.toUpperCase());
+    });
+    for (let at = 0; at + 1 < chars.length; at += 1) {
+      if (chars[at] !== chars[at + 1]) {
+        found.add(`${keys.slice(0, at)}${chars[at + 1]}${chars[at]}${keys.slice(at + 2)}`);
+      }
+    }
+    found.delete(keys);
+    return [...found];
+  }
+
+  function entryReadings(entry) {
+    return [
+      entry.readingBase,
+      entry.reading,
+      entry.raw?.reading,
+      ...(!entry.autoSandhi ? entry.headwordAliases || [] : []),
+    ];
+  }
+
+  // Key string → the entries typed with those keys, from the readings candidatesByReading uses
+  // and in its static order. Unlike that map's lookup keys, a key string keeps its ’.
+  function createTypoIndex(candidatesByReading) {
+    const byKeys = new Map();
+    let maxLength = 0;
+    for (const [lookupKey, entries] of candidatesByReading) {
+      for (const entry of entries) {
+        for (const value of entryReadings(entry)) {
+          if (normalizeText(TangliengimHangulIme.normalizeReadingBase(value)) !== lookupKey) continue;
+          const keys = TangliengimHangulIme.readingKeys(
+            TangliengimHangulIme.normalizeReadingBase(normalizeApostrophes(value)).replaceAll("*", ""));
+          if (!keys) continue;
+          if (!byKeys.has(keys)) byKeys.set(keys, new Set());
+          byKeys.get(keys).add(entry);
+          maxLength = Math.max(maxLength, keys.length);
+        }
+      }
+    }
+    return {
+      get: keys => byKeys.get(keys),
+      // Whether a word is spelled as this typed form, whatever its tones.
+      has: form => byKeys.has(TangliengimHangulIme.readingKeys(tonesByBasePosition(form).base)),
+      maxLength,
+    };
+  }
+
+  // Built once for each dictionary, when first needed.
+  const typoIndexes = new WeakMap();
+
+  function typoIndexFor(candidatesByReading) {
+    if (!typoIndexes.has(candidatesByReading)) {
+      typoIndexes.set(candidatesByReading, createTypoIndex(candidatesByReading));
+    }
+    return typoIndexes.get(candidatesByReading);
+  }
+
+  // A reading's tones by the number of keystrokes up to the end of the toned syllable. A slip
+  // keeps the number of keys, so this lines a typed tone up with the corrected word's syllable
+  // even where the slip changed how the keys group into syllables.
+  function tonesByKeyPosition(reading) {
+    const { base, tones } = tonesByBasePosition(reading);
+    return new Map([...tones].map(([position, tone]) =>
+      [(TangliengimHangulIme.readingKeys(base.slice(0, position + 1)) || "").length, tone]));
+  }
+
+  // Strict: every typed tone must be in the corrected word, on a syllable ending at the same key.
+  function slipTonesFit(typedTones, reading) {
+    const tones = tonesByKeyPosition(reading);
+    return [...typedTones].every(([position, tone]) => tones.get(position) === tone);
+  }
+
+  // What choosing an entry writes; entries that write the same text are one word.
+  function writtenWord(entry) {
+    return ["hangul_override", "hangul_plain"].includes(entry.kind)
+      ? TangliengimHangulIme.normalizeReadingBase(entry.reading || entry.hanri)
+      : entry.hanri;
+  }
+
+  // A correction is certain when exactly one word is one slip away.
+  function isOneWord(words) {
+    return new Set(words.map(writtenWord)).size === 1;
+  }
+
+  // The words one slip from a typed form that its typed tones allow, with `certain` set when
+  // they are one word. joined: more text follows with no space, so a tone typed on the last
+  // syllable may be a sandhi tone, and words that have it there come first.
+  function typoWordsFor(form, layout, index, joined = false) {
+    const none = () => Object.assign([], { certain: false });
+    const keys = TangliengimHangulIme.readingKeys(tonesByBasePosition(form).base);
+    if (!keys || keys.length > index.maxLength) return none();
+    const found = new Set();
+    for (const variant of slipVariants(keys, layout)) {
+      for (const entry of index.get(variant) || []) found.add(entry);
+    }
+    if (!found.size) return none();
+    const tones = tonesByKeyPosition(form);
+    let words = [...found];
+    if (!tones.size) {
+      words = words.filter(entry => !entry.autoSandhi);
+    } else {
+      const asJoined = joined && tones.has(keys.length)
+        ? words.filter(entry => slipTonesFit(tones, joinedWordReading(entry)))
+        : [];
+      words = asJoined.length ? asJoined : words.filter(entry =>
+        slipTonesFit(tones, entry.reading || entry.readingBase) ||
+        (entry.correctedFrom && slipTonesFit(tones, entry.correctedFrom)));
+    }
+    return Object.assign(words, { certain: isOneWord(words) });
+  }
+
   // The spacing rule, as the Lomari and audio apply it (shared/web-phonetic-output.js): when more
   // text follows with no space, a Hanri word's last syllable takes its Taipei sandhi tone. A word
   // written in Hangul keeps its listed tone, as an accepted one does there.
@@ -837,7 +999,7 @@ const TangliengimEngine = (() => {
   // typed alone, in static order. The run is read as a whole, so a typed open 4 on a syllable
   // joined to the next one reads as Taipei's 1 even where a word ends there. A tone typed on the
   // last syllable of such a joined span is a sandhi tone, so words that have it there come first.
-  function phraseSpanLookup(candidatesByReading, typedUnits) {
+  function phraseSpanLookup(candidatesByReading, typedUnits, typoLayout = "physical") {
     const typed = typedSandhiToTaipei(typedUnits.join(""));
     let offset = 0;
     const forms = typedUnits.map(unit => typed.slice(offset, offset += unit.length));
@@ -855,7 +1017,8 @@ const TangliengimEngine = (() => {
       return filterCandidateEntries(form, entries);
     };
     // The words as typed; failing those, the words of the nearest twin spelling, which carry
-    // their number of swapped vowels as `twins`.
+    // their number of swapped vowels as `twins`; failing those, over two or more syllables, a
+    // certain correction, which carries `corrections`.
     const lookup = (startUnit, endUnit) => {
       const form = formOf(startUnit, endUnit);
       const exact = wordsFor(form, endUnit);
@@ -863,6 +1026,11 @@ const TangliengimEngine = (() => {
       for (const twin of twinForms(form)) {
         const words = twinWordsFitTones(twin.form, wordsFor(twin.form, endUnit));
         if (words.length) return Object.assign([...words], { twins: twin.swaps });
+      }
+      if (typoLayout && endUnit - startUnit >= CORRECTION_MIN_SYLLABLES) {
+        const words = typoWordsFor(form, typoLayout, typoIndexFor(candidatesByReading),
+          endUnit < typedUnits.length);
+        if (words.certain) return Object.assign([...words], { corrections: 1 });
       }
       return [];
     };
@@ -887,8 +1055,9 @@ const TangliengimEngine = (() => {
     return words.filter(entry => !marked.includes(entry));
   }
 
-  // Fewer unconverted syllables, then fewer twin vowels, then fewer words, then lower static
-  // slots; ties then compare the words from left to right.
+  // A path's cost, compared in order: unconverted syllables, twin vowels, words plus
+  // corrections (so a correction costs as much as one extra word), corrections, words, static
+  // slots. Ties then compare the words from left to right.
   function comparePhrasePaths(left, right) {
     for (let i = 0; i < left.cost.length; i += 1) {
       if (left.cost[i] !== right.cost[i]) return left.cost[i] - right.cost[i];
@@ -910,7 +1079,7 @@ const TangliengimEngine = (() => {
     // best[i] holds, for each length of a path's last word, the best path over the first i
     // syllables. The final tie-break prefers the longest last word.
     const best = Array.from({ length: count + 1 }, () => new Map());
-    best[0].set(0, { cost: [0, 0, 0, 0], words: [], segments: [], lastLength: 0 });
+    best[0].set(0, { cost: [0, 0, 0, 0, 0, 0], words: [], segments: [], lastLength: 0 });
     const keep = (end, path) => {
       const held = best[end].get(path.lastLength);
       if (!held || comparePhrasePaths(path, held) < 0) best[end].set(path.lastLength, path);
@@ -921,12 +1090,14 @@ const TangliengimEngine = (() => {
         const entry = words?.[0];
         // A word found only through twin vowels counts them, so a spelling as typed wins.
         const twins = words?.twins || 0;
+        const corrections = words?.corrections || 0;
         for (const path of best[start].values()) {
           if (entry) {
-            const word = { startUnit: start, endUnit: end, entry };
+            const word = { startUnit: start, endUnit: end, entry, ...(corrections ? { correction: true } : {}) };
+            const [left, swapped, weighted, corrected, used, slots] = path.cost;
             // The word is the span's first entry, so its static slot is 0.
             keep(end, {
-              cost: [path.cost[0], path.cost[1] + twins, path.cost[2] + 1, path.cost[3]],
+              cost: [left, swapped + twins, weighted + 1 + corrections, corrected + corrections, used + 1, slots],
               words: [...path.words, word],
               segments: [...path.segments, word],
               lastLength: end - start,
@@ -934,7 +1105,7 @@ const TangliengimEngine = (() => {
           }
           if (start === end - 1) {
             keep(end, {
-              cost: [path.cost[0] + 1, path.cost[1], path.cost[2], path.cost[3]],
+              cost: [path.cost[0] + 1, ...path.cost.slice(1)],
               words: path.words,
               segments: [...path.segments, { startUnit: start, endUnit: end, entry: null }],
               lastLength: path.lastLength,
@@ -1282,7 +1453,8 @@ const TangliengimEngine = (() => {
     createSimplifiedNormalizationSession, createDictionaryIndex, isImeCandidateChar,
     candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup, segmentReadingRun,
     phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe, phraseSurfaceReading,
-    TWIN_SWAP_LIMIT, twinCharacter, twinForms, twinWordsFitTones,
+    TWIN_SWAP_LIMIT, twinCharacter, twinForms, twinWordsFitTones, CORRECTION_MIN_SYLLABLES,
+    TYPO_LAYOUTS, typoNeighbours, slipVariants, createTypoIndex, typoIndexFor, typoWordsFor, isOneWord,
   };
 })();
 // END TLI ENGINE (browser-free)
@@ -1303,7 +1475,8 @@ const TangliengimImeCore = (() => {
     createSimplifiedNormalizationIndex, createSimplifiedNormalizationSession, createDictionaryIndex,
     isImeCandidateChar, candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup,
     segmentReadingRun, phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe,
-    phraseSurfaceReading, twinForms, twinWordsFitTones,
+    phraseSurfaceReading, twinForms, twinWordsFitTones, CORRECTION_MIN_SYLLABLES, TYPO_LAYOUTS,
+    typoNeighbours, slipVariants, createTypoIndex, typoIndexFor, typoWordsFor, isOneWord,
   } = TangliengimEngine;
 
   function displayTextNode(text) {
@@ -1719,6 +1892,11 @@ const TangliengimImeCore = (() => {
     return count;
   }
 
+  // A correction, or a phrase with a corrected word in it.
+  function isAutocorrection(candidate) {
+    return Boolean(candidate.correction || candidate.segments?.some(segment => segment.correction));
+  }
+
   class TextImeController {
     constructor({
       control,
@@ -1737,6 +1915,9 @@ const TangliengimImeCore = (() => {
       // Text that sits before the control's own, where the control holds only the part still
       // being typed (the Android keyboard).
       precedingText = () => "",
+      // The keyboard whose neighbouring keys autocorrect assumes: "physical" or "touch"
+      // (TYPO_LAYOUTS). Null turns corrections off.
+      typoLayout = "physical",
     }) {
       this.control = control;
       this.candidateContainer = candidateContainer;
@@ -1746,6 +1927,11 @@ const TangliengimImeCore = (() => {
       this.enterBehavior = enterBehavior;
       this.toneInputStyle = toneInputStyle;
       this.precedingText = precedingText;
+      this.typoLayout = typoLayout;
+      // The autocorrection Backspace can still take back, and the text one was taken back to,
+      // which is not autocorrected again until it changes.
+      this.autocorrection = null;
+      this.sparedText = null;
       this.candidateLimit = candidateLimit;
       this.recomposeNativeKoreanInput = Boolean(recomposeNativeKoreanInput);
       this.dictionaryIndex = dictionaryIndex;
@@ -2078,6 +2264,7 @@ const TangliengimImeCore = (() => {
     }
 
     insertText(text) {
+      this.autocorrection = null;
       this.syncComposerFromControl();
       this.replaceSelectionBeforeImeKey();
       for (const char of [...normalizeApostrophes(text)]) {
@@ -2088,6 +2275,7 @@ const TangliengimImeCore = (() => {
     }
 
     backspace() {
+      if (this.undoAutocorrection()) return;
       this.syncComposerFromControl();
       this.replaceSelectionBeforeImeKey();
       if (!this.removePreviousHiddenTone()) this.composer.backspace();
@@ -2150,6 +2338,7 @@ const TangliengimImeCore = (() => {
       const cursor = this.composer.displayCursorPos();
       this.control.setSelectionRange(cursor, cursor);
       this.internalUpdate = false;
+      this.forgetSparedText();
       this.unresolvedCandidateContext = allowCandidateMenu ? this.candidateContextKey() : null;
       this.renderNormalizationSuggestions();
       this.onUpdate();
@@ -2165,8 +2354,60 @@ const TangliengimImeCore = (() => {
       return ["Backspace", "ArrowLeft", "ArrowRight", "Home", "End", "Enter"].includes(event.key);
     }
 
+    // What the control holds, so that an autocorrection can be taken back to it.
+    typingState() {
+      this.syncRememberedReadings(this.control.value);
+      const cursor = this.control.selectionStart ?? this.control.value.length;
+      return {
+        text: this.control.value,
+        cursor,
+        selectionEnd: this.control.selectionEnd ?? cursor,
+        hanri: this.rememberedHanriReadings.map(span => ({ ...span })),
+        hangul: this.rememberedHangulReadings.map(span => ({ ...span })),
+      };
+    }
+
+    // Put typed text back with its remembered readings, and reopen its menu. It is not
+    // autocorrected again until it changes (docs/ime-autocorrect-plan.md, 3.7).
+    restoreTyping(state) {
+      this.autocorrection = null;
+      this.composer.setText(state.text, state.cursor);
+      this.rememberedHanriReadings = state.hanri.map(span => ({ ...span }));
+      this.rememberedHangulReadings = state.hangul.map(span => ({ ...span }));
+      this.rememberedTextSnapshot = normalizeApostrophes(state.text);
+      this.sparedText = this.composer.text();
+      this.candidateSelectionExplicit = false;
+      this.updateControlFromComposer();
+    }
+
+    forgetSparedText() {
+      if (this.sparedText !== null && this.control.value !== this.sparedText) this.sparedText = null;
+    }
+
+    // Backspace straight after an autocorrection restores what was typed. False if there is
+    // none, or the text or cursor has since changed.
+    undoAutocorrection(pending = this.autocorrection) {
+      this.autocorrection = null;
+      if (!pending || !this.isEnabled() || this.control.value !== pending.after.text ||
+        this.control.selectionStart !== pending.after.cursor ||
+        this.control.selectionEnd !== pending.after.cursor) return false;
+      this.restoreTyping(pending.before);
+      this.control.focus();
+      return true;
+    }
+
     handleKeydown(event) {
+      // Only the next key can take an autocorrection back. A modifier alone is not a key, and a
+      // phone's keyboard reports 229 here and its real input through beforeinput.
+      const autocorrection = this.autocorrection;
+      if (event.keyCode !== 229 && !["Shift", "Control", "Alt", "Meta"].includes(event.key)) {
+        this.autocorrection = null;
+      }
       if (!this.shouldHandleKey(event)) return;
+      if (event.key === "Backspace" && this.undoAutocorrection(autocorrection)) {
+        event.preventDefault();
+        return;
+      }
       // Moving the caret over a selection (or extending it with Shift) is the browser's job; the
       // composer path below would delete the selected text first.
       if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
@@ -2249,7 +2490,14 @@ const TangliengimImeCore = (() => {
         }
         return;
       }
+      const autocorrection = this.autocorrection;
+      this.autocorrection = null;
       if (!this.isEnabled() || this.externalCompositionActive || event.isComposing || !event.cancelable) return;
+
+      if (event.inputType === "deleteContentBackward" && this.undoAutocorrection(autocorrection)) {
+        event.preventDefault();
+        return;
+      }
 
       if (event.inputType === "insertText" && event.data) {
         event.preventDefault();
@@ -2286,6 +2534,8 @@ const TangliengimImeCore = (() => {
 
     handleInput(event) {
       if (this.internalUpdate) return;
+      this.autocorrection = null;
+      this.forgetSparedText();
       this.candidateSelectionExplicit = false;
       if (this.nativeCompositionActive || this.externalCompositionActive || event?.isComposing) return;
       const imeEnabled = this.isEnabled();
@@ -2318,6 +2568,7 @@ const TangliengimImeCore = (() => {
       // Native preedit (including Pinyin apostrophes) must not be rewritten.
       if (this.externalCompositionActive || this.nativeCompositionActive ||
         event?.isComposing || event?.keyCode === 229) return;
+      if (event?.type === "click") this.autocorrection = null;
       if (
         event?.type === "keyup" &&
         this.activeCandidates.length &&
@@ -2655,17 +2906,18 @@ const TangliengimImeCore = (() => {
     }
 
     // One candidate that converts the whole stretch into words, or null. topSuffix is the first
-    // of the ordinary candidates, which convert only the end of the range.
-    findPhraseCandidate(range, topSuffix) {
+    // of the ordinary candidates, which convert only the end of the range. typoLayout null
+    // keeps corrections out of the phrase.
+    findPhraseCandidate(range, topSuffix, typoLayout = this.typoLayout) {
       const units = this.phraseStretch(range);
       if (units.length < 2 || units.length > PHRASE_SYLLABLE_LIMIT) return null;
       const typedUnits = units.map(({ start, end }) =>
         TangliengimHangulIme.normalizeNativeCandidateInput(this.typedCandidateForm(start, end)));
-      const lookup = phraseSpanLookup(this.candidatesByReading, typedUnits);
+      const lookup = phraseSpanLookup(this.candidatesByReading, typedUnits, typoLayout);
       const result = phraseForRun(typedUnits, lookup, topSuffix?.convertedSyllables || 0);
       if (!result) return null;
 
-      const segments = result.segments.map(({ startUnit, endUnit, entry }) => {
+      const segments = result.segments.map(({ startUnit, endUnit, entry, correction }) => {
         let { start } = units[startUnit];
         const { end } = units[endUnit - 1];
         const hangul = !entry || ["hangul_override", "hangul_plain"].includes(entry.kind);
@@ -2678,7 +2930,7 @@ const TangliengimImeCore = (() => {
         }
         // An unconverted syllable reads as typed, not as lookup normalised it.
         const reading = entry ? entry.reading : this.typedCandidateForm(start, end);
-        return { start, end, entry, hangul, output, reading };
+        return { start, end, entry, hangul, output, reading, ...(correction ? { correction: true } : {}) };
       });
       return {
         entry: {
@@ -2747,6 +2999,77 @@ const TangliengimImeCore = (() => {
         return twins;
       }
       return [];
+    }
+
+    // Autocorrect (docs/ime-autocorrect-plan.md, 3.3): the longest ending of the typed run, of
+    // two or more syllables, that is one typing slip from a word. Like a twin word it is never
+    // shorter than the longest ending spelled as typed, which starts at lastStart. The run goes
+    // back past a typed ’, which may itself be the slip. A word already chosen in Hangul is
+    // left alone. The candidates are marked `correction`, and `certain` when they are one word.
+    findCorrectionCandidates(range, lastStart = range.end) {
+      const none = { candidates: [], typedHangul: null };
+      if (!typoNeighbours(this.typoLayout)) return none;
+      const { text, end } = range;
+      let runStart = range.start;
+      if (this.control.selectionStart === this.control.selectionEnd) {
+        while (runStart > 0 && (isImeCandidateChar(text[runStart - 1]) ||
+          normalizeApostrophes(text[runStart - 1]) === "’")) runStart -= 1;
+      }
+      this.syncRememberedReadings(text);
+      for (const span of this.rememberedHangulReadings) {
+        if (!span.explicit && span.start < end) runStart = Math.max(runStart, Math.min(span.end, end));
+      }
+      const index = typoIndexFor(this.candidatesByReading);
+      for (let start = runStart; start < end && start <= lastStart;) {
+        const at = start;
+        start = readingUnitAt(text, at)?.end ?? at + 1;
+        if (isToneMark(text[at])) continue;
+        const suffix = text.slice(at, end);
+        if (syllableCount(suffix) < CORRECTION_MIN_SYLLABLES) break;
+        if ([...suffix].some(isHanriChar)) continue;
+        // Longer than any word's keystrokes, even counting a tone mark after every one.
+        if (suffix.length > index.maxLength * 2) continue;
+        const typed = this.typedCandidateForm(at, end);
+        const typedForm = typedSandhiToTaipei(TangliengimHangulIme.normalizeNativeCandidateInput(typed));
+        // Words spelled as typed are not looked up across a ’, so a word that has one and is
+        // spelled right is caught here: it is the longest ending spelled as typed.
+        if (/['’]/u.test(suffix) && index.has(typedForm)) break;
+        const matched = typoWordsFor(typedForm, this.typoLayout, index);
+        const before = text.slice(0, at);
+        const directly = normalizeApostrophes(before).endsWith("’");
+        const words = followsApostrophe(this.precedingText() + before)
+          ? hangulEntriesAfterApostrophe(matched, directly)
+          : [...matched];
+        if (!words.length) continue;
+        const certain = isOneWord(words);
+        const lookupKey = adaptiveLookupKey((directly ? "’" : "") + typedSandhiToTaipei(typed));
+        const readingBase = TangliengimHangulIme.normalizeReadingBase(
+          TangliengimHangulIme.normalizeNativeCandidateInput(suffix));
+        return {
+          candidates: words.map(entry => {
+            const replacement = ["hangul_override", "hangul_plain"].includes(entry.kind)
+              ? TangliengimHangulIme.normalizeReadingBase(entry.reading || entry.hanri)
+              : entry.hanri;
+            return {
+              entry,
+              correction: true,
+              certain,
+              lookupKey,
+              start: candidateReplacementStart(text, at, replacement),
+              end,
+              length: suffix.length,
+              convertedSyllables: syllableCount(suffix),
+            };
+          }),
+          typedHangul: {
+            entry: { hanri: readingBase || suffix, reading: typedForm, readingBase, kind: "hangul_plain", generatedCandidate: true },
+            start: at,
+            end,
+            length: suffix.length,
+          },
+        };
+      }
+      return none;
     }
 
     findCandidates() {
@@ -2823,7 +3146,18 @@ const TangliengimImeCore = (() => {
           break;
         }
       }
+      // Where that ending starts in the text. A tone typed before it belongs to the syllable
+      // before, so a correction of the same syllables still counts as no shorter.
+      const typedFrom = typedStart < chars.length
+        ? starts[typedStart] + (isToneMark(chars[typedStart]) ? chars[typedStart].length : 0)
+        : range.end;
       found.push(...this.findTwinCandidates(range, chars, starts, afterApostrophe, found.length > 0, typedStart));
+      // Text a Backspace restored is not autocorrected again: its corrections are offered, but
+      // never first, and its phrase uses none.
+      const spared = this.sparedText !== null && this.sparedText === this.control.value;
+      const corrections = this.findCorrectionCandidates(range, typedFrom);
+      found.push(...corrections.candidates.map(candidate =>
+        spared ? { ...candidate, certain: false } : candidate));
 
       const seen = new Set();
       const uniqueCandidates = found
@@ -2834,18 +3168,49 @@ const TangliengimImeCore = (() => {
           return true;
         });
       // A choice that covers more of the typed text comes first (Haru, 2026-12-01): a longer
-      // twin-vowel word goes above shorter words spelled as typed. At the same length the
-      // spelling as typed comes first. The typed Hangul stays last.
+      // twin-vowel word or certain correction goes above shorter words spelled as typed. At the
+      // same length the order is as typed, twin, correction. Uncertain corrections follow all
+      // of those, whatever their length. The typed Hangul stays last.
+      const generated = candidate => Boolean(candidate.entry.generatedCandidate);
+      const uncertain = candidate => Boolean(candidate.correction && !candidate.certain);
       const staticCandidates = uniqueCandidates.sort((left, right) =>
-          Number(Boolean(left.entry.generatedCandidate)) - Number(Boolean(right.entry.generatedCandidate)) ||
-          (left.entry.generatedCandidate ? 0 : right.length - left.length)
+          Number(generated(left)) - Number(generated(right)) ||
+          Number(uncertain(left)) - Number(uncertain(right)) ||
+          (generated(left) || uncertain(left) ? 0 : right.length - left.length)
         );
-      const ranked = this.preferences.rank(staticCandidates, staticCandidates[0]?.lookupKey || "");
+      // The menu's top word spelled as typed: a twin or corrected word is not one.
+      const topTyped = staticCandidates.find(candidate =>
+        !candidate.twin && !candidate.correction && !generated(candidate));
+      const typedKey = staticCandidates.find(candidate => !candidate.correction && candidate.lookupKey)?.lookupKey;
+      // What was typed stays a choice for a correction's span. When a correction would come
+      // first, it is one tap away: second after a certain one, and first, so Space keeps it,
+      // before uncertain ones. Otherwise it heads the typed Hangul at the end.
+      const { typedHangul } = corrections;
+      if (staticCandidates.some(candidate => candidate.correction)) {
+        const [top] = staticCandidates;
+        const at = staticCandidates.findIndex(candidate => candidate.entry.kind === "hangul_plain" &&
+          candidate.start === typedHangul.start && candidate.end === typedHangul.end);
+        if (top.correction) {
+          const [plain] = at < 0 ? [typedHangul] : staticCandidates.splice(at, 1);
+          staticCandidates.splice(top.certain ? 1 : 0, 0, plain);
+        } else if (at < 0 && typedHangul.start < typedFrom) {
+          // Longer than any ending spelled as typed, so no ordinary choice keeps all of it.
+          const first = staticCandidates.findIndex(generated);
+          staticCandidates.splice(first < 0 ? staticCandidates.length : first, 0, typedHangul);
+        }
+      }
+      const ranked = this.preferences.rank(staticCandidates,
+        typedKey || staticCandidates.find(candidate => candidate.lookupKey)?.lookupKey || "");
+      // Corrections are learned among themselves, under what was typed for them.
+      const slots = ranked.flatMap((candidate, slot) => (candidate.correction ? [slot] : []));
+      if (slots.length > 1) {
+        const own = staticCandidates.filter(candidate => candidate.correction);
+        this.preferences.rank(own, own[0].lookupKey).forEach((candidate, i) => { ranked[slots[i]] = candidate; });
+      }
       // The phrase goes above the ordinary candidates, which learning orders as before.
-      // A phrase must convert more than the menu's top word spelled as typed; a twin-vowel
-      // word does not count here.
+      // A phrase must convert more than the menu's top word spelled as typed.
       const phrase = afterApostrophe ? null
-        : this.findPhraseCandidate(range, staticCandidates.find(candidate => !candidate.twin));
+        : this.findPhraseCandidate(range, topTyped, spared ? null : this.typoLayout);
       return (phrase ? [phrase, ...ranked] : ranked).slice(0, this.candidateLimit);
     }
 
@@ -2910,9 +3275,12 @@ const TangliengimImeCore = (() => {
         const button = document.createElement("button");
         button.type = "button";
         button.tabIndex = -1;
-        button.className = candidate.entry.kind === "phrase"
-          ? "ime-candidate ime-candidate-phrase"
-          : "ime-candidate";
+        // A correction's reading line (a Hangul word's own text) shows the right spelling.
+        button.className = [
+          "ime-candidate",
+          candidate.entry.kind === "phrase" && "ime-candidate-phrase",
+          isAutocorrection(candidate) && "ime-candidate-correction",
+        ].filter(Boolean).join(" ");
         button.setAttribute("role", "option");
         button.setAttribute("aria-selected", String(index === this.activeCandidateIndex));
         button.classList.toggle("selected", index === this.activeCandidateIndex);
@@ -2990,6 +3358,20 @@ const TangliengimImeCore = (() => {
     }
 
     commitCandidateSelection(candidate, explicit) {
+      // A correction taken without choosing it (Enter here, Space or Enter on Android) is an
+      // autocorrection, which the next Backspace takes back. One tapped or picked is a choice.
+      const before = !explicit && isAutocorrection(candidate) ? this.typingState() : null;
+      this.autocorrection = null;
+      this.writeCandidate(candidate, explicit);
+      if (before) {
+        this.autocorrection = {
+          before,
+          after: { text: this.control.value, cursor: this.control.selectionStart },
+        };
+      }
+    }
+
+    writeCandidate(candidate, explicit) {
       if (explicit && !candidate.entry.generatedCandidate) {
         this.preferences.record(candidate.lookupKey, sourceEntryId(candidate.entry));
       }
@@ -3071,6 +3453,12 @@ const TangliengimImeCore = (() => {
 
   return {
     PHRASE_SYLLABLE_LIMIT,
+    TYPO_LAYOUTS,
+    typoNeighbours,
+    slipVariants,
+    createTypoIndex,
+    typoIndexFor,
+    typoWordsFor,
     twinForms,
     followsApostrophe,
     phraseForRun,

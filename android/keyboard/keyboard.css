@@ -77,9 +77,11 @@ body.composing #buffer {
 
 /* With nothing being typed, the strip holds the toolbar instead, as on Gboard. */
 .toolbar {
+  position: relative;
   display: none;
   flex: 1 1 auto;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 0 8px;
 }
@@ -102,6 +104,16 @@ body:not(.composing) #candidates.hanri-candidate-menu {
   border-radius: 19px;
   background: transparent;
   color: #44546a;
+}
+
+/* Back, at the left edge while a panel is open: out of the row, so the others stay centred. */
+.tool-back {
+  position: absolute;
+  left: 8px;
+}
+
+.tool-button[hidden] {
+  display: none;
 }
 
 .tool-button svg {
@@ -207,8 +219,9 @@ body:not(.composing) #candidates.hanri-candidate-menu {
   display: none;
 }
 
-/* Key grid in Gboard's proportions: ten equal columns, a half-key inset on the second letter
-   row, and wide Shift and Backspace. */
+/* Key grid in Gboard's proportions: ten equal columns and wide Shift and Backspace. With ’
+   the second letter row fills all ten, so it has no inset. Autocorrect's touch neighbour
+   table (TYPO_LAYOUTS.touch in shared/web-ime-core.js) follows these positions. */
 #keys {
   --gap: 6px;
   --side: 4px;

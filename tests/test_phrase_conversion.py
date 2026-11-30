@@ -57,10 +57,11 @@ class EngineCases(unittest.TestCase):
                 # and offers no phrase for text a typed apostrophe attaches.
                 typed = units(case['typed'].split('’')[-1])
                 lookup = PAD.phrase_span_lookup(INDEX, typed)
-                # The menu's top word spelled as typed; a twin-vowel word does not count.
+                # The menu's top word spelled as typed; a twin-vowel or corrected word does not count.
                 suffix = next((length for length in range(len(typed), 0, -1)
                                if (words := lookup(len(typed) - length, len(typed)))
-                               and not getattr(words, 'twins', 0)), 0)
+                               and not getattr(words, 'twins', 0)
+                               and not getattr(words, 'corrections', 0)), 0)
                 result = None
                 if not PAD.follows_apostrophe(case['typed']):
                     result = PAD.phrase_for_run(typed, lookup, suffix)
@@ -96,6 +97,56 @@ class EngineCases(unittest.TestCase):
                          [(0, 1, 'a'), (1, 2, 'b')], 'the spelling as typed before a twin')
         self.assertEqual(split(2, {(0, 2): twin_word, (0, 1): entry('a', 1)}),
                          [(0, 2, 'twin')], 'a twin word before a syllable left over')
+        # A correction costs as much as one extra word: it wins only when it saves two or more.
+        fixed = PAD.CorrectionWords([entry('fixed', 0)])
+        self.assertEqual(split(3, {(0, 3): fixed, (0, 1): entry('a', 1), (1, 2): entry('b', 2),
+                                   (2, 3): entry('c', 3)}), [(0, 3, 'fixed')], 'one word before three')
+        self.assertEqual(split(2, {(0, 2): fixed, (0, 1): entry('a', 1), (1, 2): entry('b', 2)}),
+                         [(0, 1, 'a'), (1, 2, 'b')], 'at the same total, the words as typed')
+        self.assertEqual(split(2, {(0, 2): fixed, (0, 1): entry('a', 1)}),
+                         [(0, 2, 'fixed')], 'a corrected word before a syllable left over')
+
+    def test_shared_corrections(self):
+        '''The corrections a menu offers on the physical keyboard (docs/ime-autocorrect-plan.md).'''
+        for typed, covers, ids, certain, *only in FIXTURE['corrections']:
+            if only == ['touch']:
+                continue
+            with self.subTest(typed):
+                match = PAD.menu_correction_match(INDEX, typed)
+                self.assertEqual([entry['entry_id'] for entry in match['words']] if match else [], ids)
+                self.assertEqual(toneless(typed[match['start']:]) if match else None, covers)
+                self.assertEqual(match['certain'] if match else None, certain)
+
+    def test_a_correct_spelling_with_an_apostrophe_is_not_corrected(self):
+        spelled = {PAD.phrase_entry_reading(entry) for entries in INDEX.values() for entry in entries
+                   if not entry.get('auto_sandhi') and not entry.get('corrected')
+                   and '’' in PAD.phrase_entry_reading(entry)}
+        self.assertIn('메4’시', spelled)
+        for reading in sorted(spelled):
+            match = PAD.menu_correction_match(INDEX, reading)
+            self.assertFalse(match and match['certain'] and match['start'] == 0, (reading, match))
+
+    def test_neighbour_table_and_keystrokes(self):
+        table = PAD.TYPO_LAYOUT_PHYSICAL
+        # The examples of section 3.2.
+        self.assertEqual(sorted(table['k']), sorted('jliom'))
+        self.assertEqual(sorted(table['l']), sorted('kop'))
+        self.assertEqual(table['\u2019'], ())
+        self.assertEqual(len(table), 27)
+        for key, near in table.items():
+            for other in near:
+                self.assertIn(key, table[other])
+        self.assertEqual(PAD.reading_keys('긴아띧'), 'rlsdkEle')
+        self.assertEqual(PAD.reading_keys('긴이띧'), 'rlsdlEle')
+        self.assertEqual(PAD.reading_keys('ᄀᅷᅙᅡ’'), 'rknGk’')
+        self.assertIsNone(PAD.reading_keys('걔'))
+        self.assertIsNone(PAD.reading_keys('A'))
+        variants = PAD.slip_variants('Rk', table)
+        for expected in ('rk', 'kR', 'Ek'):
+            self.assertIn(expected, variants)
+        self.assertEqual(len(set(variants)), len(variants))
+        self.assertNotIn('Rk', variants)
+        self.assertNotIn('Y', PAD.slip_variants('y', table), 'Shift on this key types a tone')
 
     def test_shared_twins(self):
         """ㅚ/ㅞ and ㅣ/ㅢ find each other's words as the web menu does (section 11)."""
@@ -282,6 +333,125 @@ class PadMenu(unittest.TestCase):
                 self.assertTrue(result.endswith(' '))
                 self.assertEqual(toneless(result[:-1]), written)
         self.assertFalse(self.preferences.exists(), 'Space teaches nothing')
+
+    def use_real_keys(self):
+        '''Let on_keypress() run, with real undo states and no window.'''
+        pad = self.pad
+        del pad.push_undo_state
+        pad.undo_stack, pad.redo_stack = [], []
+        pad.keep_text_cursor_steady_while_typing = lambda: None
+        pad.keyboard_guide_key_from_event = lambda event: None
+        pad.set_keyboard_guide_physical_key_pressed = lambda *args: None
+        pad.bopomofo_ctrl_punctuation = lambda event: None
+        pad.selected_offsets = lambda: None
+        pad.delete_selection_if_any = lambda *args, **kwargs: False
+        pad.literal_digit_from_event = lambda event: None
+        pad.show_candidate_popup = lambda: None
+
+        def key(keysym, char=''):
+            return pad.on_keypress(SimpleNamespace(keysym=keysym, char=char, state=0))
+
+        return key
+
+    def fresh(self):
+        self.pad.chosen_hangul_prefixes = []
+        self.pad.suppressed_hanri_contexts = set()
+        self.pad.autocorrect_spared = None
+
+    def choices(self, menu) -> list[str]:
+        return [label.split('  ')[1] for label in menu['labels']]
+
+    def test_a_certain_correction_comes_first_with_the_typed_hangul_second(self):
+        self.assertEqual(self.choices(self.open_menu('긴이띧'))[:2], ['今仔日', '긴이띧'])
+        self.assertEqual(self.choices(self.open_menu('킈긴이띧'))[:2], ['去今仔日', '今仔日'])
+        self.open_menu('긴이띧')
+        self.pad.commit_candidate(1, explicit=True)
+        self.assertEqual(self.pad.composer.text(), '긴이띧', 'the typed Hangul is one tap away')
+        menu = self.open_menu('킈', before='긴이띧')
+        self.assertFalse(any(conversion and PAD.HokkienIMEPad.is_autocorrection(conversion)
+                             for conversion in menu.get('choice_conversions') or []),
+                         'Hangul chosen this way is not corrected afterwards')
+        self.assertFalse(self.preferences.exists())
+
+    def test_a_hangul_word_spelled_as_typed_stays_first(self):
+        # 안네 and 안니 are Hangul words one slip apart; the Pad shows each as a plain row.
+        for typed, other in (('안네', '안니'), ('안니', '안네')):
+            with self.subTest(typed):
+                self.fresh()
+                shown = self.choices(self.open_menu(typed))
+                self.assertEqual(shown[0], typed)
+                self.assertIn(other, shown[1:])
+
+    def test_uncertain_corrections_follow_every_other_choice(self):
+        for typed in ('거끼', '귀셔ㅅ'):
+            with self.subTest(typed):
+                self.fresh()
+                menu = self.open_menu(typed)
+                corrected = [index for index, conversion in enumerate(menu['choice_conversions'])
+                             if conversion and PAD.HokkienIMEPad.is_autocorrection(conversion)]
+                self.assertEqual(len(corrected), 2)
+                # Only the typed Hangul may follow them.
+                self.assertEqual(corrected, [corrected[0], corrected[0] + 1])
+                self.assertTrue(all(choice == typed for choice in menu['choices'][corrected[-1] + 1:]),
+                                menu['choices'])
+                self.assertIn(typed, menu['choices'])
+        self.fresh()
+        self.assertEqual(self.space('귀셔ㅅ'), '귀셔ㅅ ', 'Space does not apply an uncertain correction')
+
+    def test_space_or_enter_then_backspace_restores_the_typed_text(self):
+        key = self.use_real_keys()
+        pad = self.pad
+        for name, char, written in (('space', ' ', '今仔日 '), ('Return', '\r', '今仔日')):
+            with self.subTest(name):
+                self.fresh()
+                pad.undo_stack.clear()
+                self.open_menu('긴이띧')
+                key(name, char)
+                self.assertEqual(pad.composer.text(), written)
+                key('BackSpace', '\x08')
+                self.assertEqual(pad.composer.text(), '긴이띧')
+                self.assertEqual(pad.undo_stack, [], 'the autocorrection left no undo step behind')
+                self.assertEqual(pad.hanri_instance_readings, [])
+                menu = pad.candidate
+                self.assertIn('今仔日', self.choices(menu), 'the menu reopens and still offers it')
+                self.assertIn('긴이띧', self.choices(menu), 'and the text as typed')
+                self.assertNotEqual(self.choices(menu)[0], '今仔日')
+                phrase = menu.get('phrase') or {'segments': []}
+                self.assertFalse(any(part.get('correction') for part in phrase['segments']))
+                key('space', ' ')
+                self.assertNotIn('今仔日', pad.composer.text(), 'not corrected again')
+                after = pad.composer.text()
+                key('BackSpace', '\x08')
+                self.assertEqual(pad.composer.text(), after[:-1], 'an ordinary Backspace deletes')
+        self.assertFalse(self.preferences.exists(), 'an autocorrection teaches nothing')
+
+    def test_only_the_next_key_undoes_and_a_picked_correction_is_a_choice(self):
+        key = self.use_real_keys()
+        pad = self.pad
+        self.open_menu('긴이띧')
+        key('space', ' ')
+        key('Left')
+        key('Right')
+        key('BackSpace', '\x08')
+        self.assertEqual(pad.composer.text(), '今仔日', 'an ordinary Backspace after another key')
+        for pick in ('click', 'navigate'):
+            with self.subTest(pick):
+                self.fresh()
+                self.open_menu('긴이띧')
+                if pick == 'click':
+                    pad.commit_candidate(0, explicit=True)
+                else:
+                    pad.set_candidate_index(0)
+                    key('Return', '\r')
+                self.assertEqual(pad.composer.text(), '今仔日')
+                key('BackSpace', '\x08')
+                self.assertEqual(pad.composer.text(), '今仔')
+        self.assertFalse(self.preferences.exists(), 'a correction teaches the Pad nothing')
+
+    def test_only_hangul_typing_is_corrected(self):
+        self.pad.input_mode = SimpleNamespace(get=lambda: 'lomari')
+        self.assertIsNone(self.pad.typo_layout())
+        self.assertIsNone(self.pad.correction_match('긴이띧'))
 
     def test_space_takes_the_first_candidate_not_the_highlighted_one(self):
         self.open_menu('시')

@@ -1,5 +1,5 @@
 {
-  "about": "Shared by tests/check_phrase_conversion.cjs (web, Android) and tests/test_phrase_conversion.py (desktop). 'typed' is the run as typed, with tone digits. 'phrase' is null when no phrase is offered, otherwise one [first syllable, end syllable, entry ID or null] per segment; null leaves the syllable as typed. 'text' is what accepting the phrase writes, and 'reading' what its menu shows: the tones as they will be read, so a joined word shows its sandhi tone. 'space' lists what Space leaves before its space on Android and the desktop Pad, with tone digits dropped: the first candidate. 'afterApostrophe' lists typed runs where no web menu choice writes Hanri, with what the first choice writes. See docs/ime-phrase-conversion-plan.md, sections 4 and 5. 'twins' lists, for a typed run, the text its twin-vowel words replace (ㅚ/ㅞ and ㅣ/ㅢ swapped) and their entry IDs in menu order, after the words spelled as typed unless they cover more of the text; null and [] when there are none (section 11).",
+  "about": "Shared by tests/check_phrase_conversion.cjs (web, Android) and tests/test_phrase_conversion.py (desktop). 'typed' is the run as typed, with tone digits. 'phrase' is null when no phrase is offered, otherwise one [first syllable, end syllable, entry ID or null] per segment; null leaves the syllable as typed. 'text' is what accepting the phrase writes, and 'reading' what its menu shows: the tones as they will be read, so a joined word shows its sandhi tone. 'space' lists what Space leaves before its space on Android and the desktop Pad, with tone digits dropped: the first candidate. 'afterApostrophe' lists typed runs where no web menu choice writes Hanri, with what the first choice writes. See docs/ime-phrase-conversion-plan.md, sections 4 and 5. 'twins' lists, for a typed run, the text its twin-vowel words replace (ㅚ/ㅞ and ㅣ/ㅢ swapped) and their entry IDs in menu order, after the words spelled as typed unless they cover more of the text; null and [] when there are none (section 11). 'corrections' (docs/ime-autocorrect-plan.md) lists, for a typed run, the text its corrections replace, their entry IDs in menu order and whether they are certain; null, [] and null when there are none. A fifth item, 'touch' or 'physical', limits a case to that keyboard; without it a case holds on both, and the desktop Pad runs the unmarked and 'physical' ones.",
   "afterApostrophe": [
     ["’킈", "’킈"],
     ["꽈’에", "꽈’에"],
@@ -38,7 +38,34 @@
     ["의", "이"],
     ["가긔", "家己"],
     ["또듸", "또디"],
-    ["킈ᄉᆤ", "去銷"]
+    ["킈ᄉᆤ", "去銷"],
+    ["긴이띧", "今仔日"],
+    ["킈긴이띧", "去今仔日"],
+    ["거댬봘", "五點半"],
+    ["구ㅏ대", "交代"],
+    ["이래", "이來"],
+    ["거끼", "孤疑"],
+    ["귀셔ㅅ", "귀셔ㅅ"]
+  ],
+  "corrections": [
+    ["긴이띧", "긴이띧", ["U+4ECA_U+4ED4_U+65E5_00"], true],
+    ["긴5이1띧1", "긴이띧", ["U+4ECA_U+4ED4_U+65E5_00"], true],
+    ["긴2이1띧1", null, [], null],
+    ["킈긴이띧", "긴이띧", ["U+4ECA_U+4ED4_U+65E5_00"], true],
+    ["거댬봘", "거댬봘", ["U+4E94_U+9EDE_U+534A_00"], true],
+    ["구ㅏ대", "구ㅏ대", ["U+4EA4_U+4EE3_00"], true],
+    ["오디", "오디", ["U+5E7C_U+7A1A_00", "U+6CB9_U+6C60_00"], false],
+    ["거끼", "거끼", ["U+5609_U+7FA9_00", "U+6545_U+610F_00"], false, "physical"],
+    ["거끼", "거끼", ["U+5609_U+7FA9_00"], true, "touch"],
+    ["귀셔ㅅ", "귀셔ㅅ", ["U+6B78_U+5C6C_00", "U+6B78_U+5BBF_00"], false],
+    ["이래", "이래", ["U+610F_U+611B_00"], true],
+    ["긴", null, [], null],
+    ["긷", null, [], null],
+    ["今이띧", null, [], null],
+    ["ㄱ’ㄴ아띧", "ㄱ’ㄴ아띧", ["U+4ECA_U+4ED4_U+65E5_00"], true, "touch"],
+    ["ㄱ’ㄴ아띧", null, [], null, "physical"],
+    ["리미롷킈", "리미롷킈", ["U+98F2_U+2019_U+B877_U+D088_00"], true, "touch"],
+    ["리미롷킈", null, [], null, "physical"]
   ],
   "twins": [
     ["외", "외", ["U+8A71_00"]],
@@ -194,6 +221,32 @@
       "phrase": [[0, 1, "U+53BB_00"], [1, 3, "U+5BB6_U+5DF1_00"]],
       "text": "去家己",
       "reading": "킈2가5기5"
+    },
+    {
+      "name": "a correction that is the whole run makes no phrase",
+      "typed": "긴이띧",
+      "phrase": null
+    },
+    {
+      "name": "a certain correction that saves two words is used inside a phrase",
+      "typed": "킈긴이띧",
+      "phrase": [[0, 1, "U+53BB_00"], [1, 4, "U+4ECA_U+4ED4_U+65E5_00"]],
+      "text": "去今仔日",
+      "reading": "킈2긴5아1띧1"
+    },
+    {
+      "name": "two words as typed beat one corrected word",
+      "typed": "이래",
+      "phrase": [[0, 1, "U+C774_00"], [1, 2, "U+4F86_00"]],
+      "text": "이來",
+      "reading": "이5래4"
+    },
+    {
+      "name": "an uncertain correction is never used inside a phrase",
+      "typed": "거끼",
+      "phrase": [[0, 1, "U+5B64_00"], [1, 2, "U+7591_00"]],
+      "text": "孤疑",
+      "reading": "거5끼4"
     },
     {
       "name": "seventeen syllables get no phrase",

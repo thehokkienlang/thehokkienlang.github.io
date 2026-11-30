@@ -72,7 +72,8 @@ function element() {
 async function loadKeyboard({ appKeepsText = false } = {}) {
   const sent = [];
   const app = { text: '' };
-  const elements = new Map(['#buffer', '#candidates', '#keys', '#toolbar', '#settings-button', '#clipboard-button']
+  const elements = new Map(['#buffer', '#candidates', '#keys', '#toolbar', '#settings-button', '#clipboard-button',
+    '#back-button']
     .map(selector => [selector, element()]));
   const context = vm.createContext({
     console: { log() {} }, setTimeout, clearTimeout, queueMicrotask,
@@ -89,6 +90,14 @@ async function loadKeyboard({ appKeepsText = false } = {}) {
     enter: () => { sent.push('<enter>'); app.text += '\n'; },
     deleteBackward: () => { sent.push('<delete>'); app.text = app.text.slice(0, -1); },
     commit: text => { sent.push(text); app.text += text; }, showKeyboardPicker() {},
+    // As TliKeyboardService does it: only while the app's text still ends with what was sent.
+    revertLastCommit: (committed, typed) => {
+      if (!app.text.endsWith(committed)) return false;
+      sent.push('<revert>');
+      app.text = app.text.slice(0, -committed.length);
+      app.composing = { text: typed, cursor: typed.length };
+      return true;
+    },
     ...(appKeepsText ? { textBeforeCursor: () => app.text } : {}),
   };
   for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js']) vm.runInContext(read(file), context);
@@ -147,6 +156,93 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   tap('Backspace'); tap('Backspace'); tap('Backspace');
   keys(KHI);
   assert.equal(controller.activeCandidates[0].entry.hanri, '去', `after deleting the apostrophe: ${label}`);
+}
+
+// Autocorrect (docs/ime-autocorrect-plan.md): Space and Enter apply a certain correction that
+// comes first, and Backspace as the next key takes it back.
+async function checkAutocorrect() {
+  const { controller, tap, sent, app, buffer, strip, context } = await loadKeyboard();
+  const sentAfter = action => { sent.length = 0; action(); return [...sent]; };
+  // Typed on the keyboard's own keys; a capital is Shift then the key.
+  const keys = text => {
+    for (const key of text) {
+      if (key === key.toLowerCase()) tap(key);
+      else { tap('Shift'); tap(key.toLowerCase()); }
+    }
+  };
+  const SLIP = 'rlsdlEle'; // 긴이띧, a slip for 긴아띧 今仔日
+  const clearApp = () => { app.text = ''; };
+
+  for (const [key, committed] of [['Space', '今仔日 '], ['Enter', '今仔日']]) {
+    context.TliKeyboard.reset();
+    clearApp();
+    keys(SLIP);
+    assert.equal(buffer.value, '긴이띧');
+    assert.deepEqual(sentAfter(() => tap(key)), [committed], `${key} autocorrects`);
+    assert.deepEqual(sentAfter(() => tap('Backspace')), ['<revert>'], `${key}: Backspace takes it back`);
+    assert.equal(app.text, '', 'the correction and what came with it are removed');
+    assert.equal(buffer.value, '긴이띧', 'the typed text is composing again');
+    assert.deepEqual(app.composing, { text: '긴이띧', cursor: 3 });
+    assert.ok(controller.activeCandidates.some(c => c.entry.hanri === '今仔日'), 'still offered');
+    sent.length = 0;
+    tap(key);
+    assert.equal(sent.length, 1);
+    assert.ok(!sent[0].includes('今仔日'), `the next ${key} does not autocorrect it again: ${sent[0]}`);
+    // That commit is no autocorrection: Backspace is ordinary again.
+    assert.deepEqual(sentAfter(() => tap('Backspace')), ['<delete>']);
+  }
+
+  // The same text typed again is corrected again, and a second Backspace deletes in the buffer.
+  context.TliKeyboard.reset();
+  clearApp();
+  keys(SLIP);
+  assert.deepEqual(sentAfter(() => tap('Space')), ['今仔日 ']);
+  tap('Backspace');
+  tap('Backspace');
+  assert.ok(buffer.value.startsWith('긴이') && buffer.value !== '긴이띧', buffer.value);
+
+  // Any other key forgets the autocorrection.
+  for (const other of ['Space', ',', 'Shift', 'Symbols']) {
+    context.TliKeyboard.reset();
+    clearApp();
+    keys(SLIP);
+    tap('Space');
+    tap(other);
+    assert.ok(!sentAfter(() => tap('Backspace')).includes('<revert>'), `forgotten after ${other}`);
+    if (other === 'Symbols') tap('Letters');
+  }
+
+  // If the app's text no longer ends with what was sent, Backspace deletes as usual.
+  context.TliKeyboard.reset();
+  clearApp();
+  keys(SLIP);
+  tap('Space');
+  app.text += '!';
+  assert.deepEqual(sentAfter(() => tap('Backspace')), ['<delete>']);
+  assert.equal(buffer.value, '');
+
+  assert.equal(JSON.stringify(controller.preferences.snapshot().selections), '{}', 'Autocorrect teaches nothing');
+
+  // A tapped correction is a choice: Backspace after it deletes as usual.
+  context.TliKeyboard.reset();
+  clearApp();
+  keys(SLIP);
+  await tapCandidate(strip, strip.children[0]);
+  assert.equal(app.text, '今仔日');
+  assert.deepEqual(sentAfter(() => tap('Backspace')), ['<delete>']);
+
+  // This keyboard's own neighbours: ’ is beside ㅣ here, so ’ typed for ㅣ is a slip.
+  context.TliKeyboard.reset();
+  clearApp();
+  keys('r');
+  tap('’');
+  keys('sdkEle');
+  assert.equal(buffer.value, 'ㄱ’ㄴ아띧');
+  assert.deepEqual(sentAfter(() => tap('Space')), ['今仔日 ']);
+  assert.deepEqual(sentAfter(() => tap('Backspace')), ['<revert>']);
+  assert.equal(buffer.value, 'ㄱ’ㄴ아띧');
+  tap('Space');
+  controller.preferences.reset(); // the tap above was learned
 }
 
 (async () => {
@@ -327,7 +423,16 @@ async function checkApostropheAcrossCommits(appKeepsText) {
     keys.listeners.click.forEach(listener => listener({ target: { closest: selector => (selector === '.clipboard-clear' ? {} : null) } }));
     assert.deepEqual(calls, ['settings', 'clear']);
     assert.ok(keys.children[0].children.some(child => child.classList.contains('clipboard-empty')), 'cleared');
+    // The back button shows only while the panel is open, and returns to the letters.
+    const back = elements.get('#back-button');
+    assert.equal(back.hidden, false, 'back is offered in the clipboard');
+    click(back);
+    assert.equal(keys.dataset.layer, 'tli');
+    assert.ok(!keys.children[0].classList.contains('clipboard-panel'), 'back to the keyboard');
+    assert.equal(back.hidden, true, 'and the back button goes');
   }
+
+  await checkAutocorrect();
 
   // The setup screen's reset request clears what the keyboard has learned.
   controller.preferences.record('킈', 'U+53BB_00');
@@ -335,5 +440,5 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   assert.equal(context.TliKeyboard.resetLearned(), true);
   assert.equal(learned(), '{}');
 
-  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, the menu follows the cursor, toolbar and clipboard, ${fixture.space.length} shared Space cases.`);
+  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, the menu follows the cursor, toolbar and clipboard, autocorrect and its undo, ${fixture.space.length} shared Space cases.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

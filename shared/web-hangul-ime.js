@@ -823,8 +823,33 @@ const TangliengimHangulIme = (() => {
     return output;
   }
 
+  const JAMO_TO_KEY = Object.fromEntries(Object.entries(KEY_TO_JAMO).map(([key, jamo]) => [jamo, key]));
+  // Spellings nativeKoreanInputUnits does not split: ힻ is typed ㅡㅔ, and a lone ㄹㅎ cluster
+  // shows as ㅀ.
+  const EXTRA_KEYSTROKES = { "ힻ": "mp", "ㅀ": "fg" };
+
+  // The 2-set keystrokes that type value, a reading without tones: 긴아띧 is "rlsdkEle". ’ is
+  // a key like the others. Null when some of it cannot be typed on this layout.
+  function readingKeys(value) {
+    let keys = "";
+    for (const char of normalizeApostrophes(value)) {
+      if (char === HANGUL_CHOSEONG_FILLER) continue;
+      if (char === "’" || char in EXTRA_KEYSTROKES) {
+        keys += EXTRA_KEYSTROKES[char] || char;
+        continue;
+      }
+      const units = nativeKoreanInputUnits(char);
+      if (!units.length || units.some((unit) => !unit.compose || !(unit.text in JAMO_TO_KEY))) return null;
+      keys += units.map((unit) => JAMO_TO_KEY[unit.text]).join("");
+    }
+    return keys || null;
+  }
+
   return {
     Composer,
+    KEY_TO_JAMO: Object.freeze({ ...KEY_TO_JAMO }),
+    SHIFT_PRESERVED_KEYS,
+    readingKeys,
     containsNativeKoreanInput,
     composeNativeVowelInputs,
     keyboardGuideOutput,

@@ -18,6 +18,7 @@
   const keys = document.querySelector("#keys");
   const toolbar = document.querySelector("#toolbar");
   const clipboardButton = document.querySelector("#clipboard-button");
+  const backButton = document.querySelector("#back-button");
 
   // TLI writes the apostrophe as part of its spelling (食飽’쀄), so it has its own key at the end
   // of the home row, where ' sits on a physical QWERTY keyboard.
@@ -150,6 +151,8 @@
     enterBehavior: "none",
     candidateLimit: 24,
     precedingText: () => preceding,
+    // Autocorrect assumes this keyboard's neighbouring keys.
+    typoLayout: "touch",
   });
 
   // After a typed apostrophe everything up to the next space stays in Hangul, even once part of
@@ -160,8 +163,14 @@
   var sent = "";
   var preceding = "";
 
+  // The last text handed to the app, and the autocorrection that Space or Enter just made,
+  // until the next key: Backspace takes it back (docs/ime-autocorrect-plan.md, 3.7).
+  let lastCommit = "";
+  let autocorrection = null;
+
   function send(text) {
     sent = (sent + text).slice(-CONTEXT_LENGTH);
+    lastCommit = text;
     host.commit(text);
   }
 
@@ -271,10 +280,28 @@
   // without choosing it, so nothing is learned. To keep Hangul, tap the Hangul candidate.
   // A typed tone asks for the syllable as written, so with one in the buffer they keep the
   // text as typed, tone marks included; a tap on a candidate still converts it.
+  // When the first candidate corrects a typing slip, returns what it would take to undo it.
   function convertFirst() {
-    if (typedTones().size) return;
+    if (typedTones().size) return null;
     const [first] = controller.activeCandidates;
-    if (first) controller.applyCandidate(first, false);
+    if (!first) return null;
+    const typed = { shown: written(buffer.value, new Map()).text, pendingWritten: [...pendingWritten], sent, preceding };
+    controller.applyCandidate(first, false);
+    const state = controller.autocorrection?.before;
+    return state ? { ...typed, state } : null;
+  }
+
+  // Put the typed text back where the autocorrected text went, composing again with its menu.
+  // False, changing nothing, if the app no longer has that text before its cursor.
+  function takeBack({ commit, shown, state, pendingWritten: pending, sent: sentBefore, preceding: precedingBefore }) {
+    if (!host.revertLastCommit?.(commit, shown)) return false;
+    sent = sentBefore;
+    preceding = precedingBefore;
+    pendingWritten = pending;
+    // The app already shows this as its composing text.
+    lastSent = `${shown}\u0000${shown.length}`;
+    controller.restoreTyping(state);
+    return true;
   }
 
   // Where each typed tone lands once `candidate` replaces part of the buffer. A tone stays on a
@@ -310,6 +337,7 @@
 
   // The app moved on (new field, cursor moved away): drop the buffer without touching its text.
   function reset() {
+    autocorrection = null;
     lastSent = "";
     sent = "";
     preceding = "";
@@ -351,6 +379,9 @@
   }
 
   function press(key) {
+    const undoable = autocorrection;
+    autocorrection = null;
+    if (key === "Backspace" && undoable && !buffer.value && takeBack(undoable)) return;
     switch (key) {
       case "Shift": setShift(!shifted); return;
       case "Symbols": layer = "symbols"; shifted = false; render(); return;
@@ -365,18 +396,21 @@
           host.deleteBackward();
         }
         return;
-      case "Space":
+      case "Space": {
         // One press finishes the composition and types the space, as on Gboard's Korean keyboard.
-        convertFirst();
+        const corrected = convertFirst();
         if (!commitBuffer(null, " ")) send(" ");
+        else if (corrected) autocorrection = { ...corrected, commit: lastCommit };
         return;
-      case "Enter":
-        convertFirst();
+      }
+      case "Enter": {
+        const corrected = convertFirst();
         if (!commitBuffer()) {
           sent = ""; // a line break, or the field's action: either ends the stretch
           host.enter();
-        }
+        } else if (corrected) autocorrection = { ...corrected, commit: lastCommit };
         return;
+      }
     }
     if (layer === "tli" && key === APOSTROPHE) {
       startComposition();
@@ -466,6 +500,7 @@
     cancelPending();
     keys.dataset.layer = layer;
     clipboardButton.setAttribute("aria-pressed", String(layer === "clipboard"));
+    backButton.hidden = layer !== "clipboard";
     if (layer === "clipboard") {
       renderClipboard();
       return;
@@ -567,6 +602,7 @@
   }
 
   function typeAlternate(alternate) {
+    autocorrection = null;
     if (alternate.input) {
       insertInput(alternate.input);
     } else {
@@ -618,7 +654,12 @@
     if (key === "Space") {
       // A tap types a space; holding the space bar opens the system keyboard picker.
       spaceHeld = false;
-      repeatTimer = setTimeout(() => { spaceHeld = true; commitBuffer(); host.showKeyboardPicker(); }, 500);
+      repeatTimer = setTimeout(() => {
+        spaceHeld = true;
+        autocorrection = null;
+        commitBuffer();
+        host.showKeyboardPicker();
+      }, 500);
       return;
     }
     if (key in CONTROL_LABELS) {
@@ -655,6 +696,7 @@
     // The clipboard list scrolls, so it acts on a tap (click), as the emoji grid does.
     const clip = event.target.closest(".clip");
     if (clip) {
+      autocorrection = null;
       commitBuffer();
       send(clip.dataset.clip);
       layer = "tli";
@@ -688,6 +730,7 @@
   candidates.addEventListener("click", event => {
     const button = event.target.closest(".ime-candidate");
     if (!button) return;
+    autocorrection = null; // a tapped candidate is a choice
     const replacement = button.dataset.written
       ? { start: Number(button.dataset.start), hanri: button.dataset.hanri, written: button.dataset.written }
       : null;
@@ -736,14 +779,17 @@
   }
 
   // The toolbar, shown while nothing is being typed (as on Gboard): the phone's keyboard settings,
-  // and the clipboard panel in place of the keys. A tap must not take focus from the app.
+  // and the clipboard panel in place of the keys, with a back button to the letters while it is
+  // open. A tap must not take focus from the app.
   toolbar.addEventListener("pointerdown", event => event.preventDefault());
   document.querySelector("#settings-button").addEventListener("click", () => host.openSettings?.());
-  clipboardButton.addEventListener("click", () => {
-    layer = layer === "clipboard" ? "tli" : "clipboard";
+  function showLayer(next) {
+    layer = next;
     shifted = false;
     render();
-  });
+  }
+  clipboardButton.addEventListener("click", () => showLayer(layer === "clipboard" ? "tli" : "clipboard"));
+  backButton.addEventListener("click", () => showLayer("tli"));
 
   render();
   fetch("/public/data/hokkien-hanri-dict.json")

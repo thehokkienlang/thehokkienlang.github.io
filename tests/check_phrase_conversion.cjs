@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const { loadDictionaryData } = require('../tools/dictionary_data.cjs');
 const data = loadDictionaryData(path.join(root, 'public/data/hokkien-hanri-dict.json'));
-const { cases, afterApostrophe, twins } = JSON.parse(read('tests/fixtures/phrase-conversion-cases.json'));
+const { cases, afterApostrophe, twins, corrections } = JSON.parse(read('tests/fixtures/phrase-conversion-cases.json'));
 
 function element() {
   const listeners = {};
@@ -36,9 +36,9 @@ const core = context.TangliengimImeCore;
 const index = core.createDictionaryIndex(data.entries);
 const plain = value => JSON.parse(JSON.stringify(value));
 
-function controller() {
+function controller(options = {}) {
   return core.createTextImeController({ control: element(), candidateContainer: element(),
-    entries: data.entries, dictionaryIndex: index, candidateLimit: 9 });
+    entries: data.entries, dictionaryIndex: index, candidateLimit: 9, ...options });
 }
 // Type as the IME does: tone digits stay hidden and only pick candidates.
 function type(ime, typed) {
@@ -65,10 +65,10 @@ for (const testCase of cases) {
   const typedUnits = units(testCase.typed.split('’').at(-1));
   const lookup = core.phraseSpanLookup(index.candidatesByReading, typedUnits);
   let suffix = 0;
-  // The menu's top word spelled as typed; a twin-vowel word does not count.
+  // The menu's top word spelled as typed; a twin-vowel or corrected word does not count.
   for (let length = typedUnits.length; length > 0 && !suffix; length -= 1) {
     const words = lookup(typedUnits.length - length, typedUnits.length);
-    if (words.length && !words.twins) suffix = length;
+    if (words.length && !words.twins && !words.corrections) suffix = length;
   }
   const result = core.followsApostrophe(testCase.typed, testCase.typed.length)
     ? null : core.phraseForRun(typedUnits, lookup, suffix);
@@ -172,8 +172,17 @@ for (const text of ['꽈’에 킈쟣븡', '꽈’에\n킈쟣븡', '꽈’에　
     '0-1': entry('p', 5), '1-3': entry('q', 6), '0-2': entry('r', 1), '2-3': entry('s', 9), '3-4': entry('end', 1),
   };
   assert.deepEqual(split(4, tie), ['0-2:r', '2-3:s', '3-4:end'], 'Then canonical order from the left');
-  // Cost: syllables left over, twin vowels swapped, words, static slots.
-  assert.deepEqual(Array.from(core.segmentReadingRun(['x', 'x'], () => []).cost), [2, 0, 0, 0]);
+  // Cost: syllables left over, twin vowels swapped, words plus corrections, corrections,
+  // words, static slots.
+  assert.deepEqual(Array.from(core.segmentReadingRun(['x', 'x'], () => []).cost), [2, 0, 0, 0, 0, 0]);
+  // A correction costs as much as one extra word: it wins only when it saves two or more.
+  const fixed = Object.assign([entry('fixed', 0)], { corrections: 1 });
+  assert.deepEqual(split(3, { '0-3': fixed, '0-1': entry('a', 1), '1-2': entry('b', 2), '2-3': entry('c', 3) }),
+    ['0-3:fixed'], 'One corrected word before three words');
+  assert.deepEqual(split(2, { '0-2': fixed, '0-1': entry('a', 1), '1-2': entry('b', 2) }),
+    ['0-1:a', '1-2:b'], 'At the same total, the words as typed');
+  assert.deepEqual(split(2, { '0-2': fixed, '0-1': entry('a', 1) }),
+    ['0-2:fixed'], 'A corrected word before a syllable left over');
   // A word found only through a twin vowel loses to the spelling as typed, even when it would
   // make fewer words.
   const twinWord = Object.assign([entry('twin', 0)], { twins: 1 });
@@ -289,7 +298,7 @@ for (const [after, reading] of [
     assert.deepEqual(plain(found.map(c => c.entry.id)), ids, `twin words: ${typed}`);
     if (covers) assert.equal(ime.control.value.slice(found[0].start, found[0].end), covers, `twin span: ${typed}`);
     // Longer choices first; at the same length the spelling as typed first (Haru, 2026-12-01).
-    const words = list.filter(c => c.entry.kind !== 'phrase' && !c.entry.generatedCandidate);
+    const words = list.filter(c => c.entry.kind !== 'phrase' && !c.entry.generatedCandidate && !c.correction);
     for (let at = 1; at < words.length; at += 1) {
       const [a, b] = [words[at - 1], words[at]];
       assert.ok(a.length > b.length || (a.length === b.length && (!a.twin || b.twin)),
@@ -319,4 +328,213 @@ for (const [after, reading] of [
     `a learned twin stays below: ${learned.join(' ')}`);
 }
 
-console.log(`OK: phrase conversion; ${cases.length} shared cases, ${twins.length} twin cases, tie-breaks and controller commits.`);
+// Autocorrect for typing slips (docs/ime-autocorrect-plan.md).
+
+// The neighbour tables are generated from the keyboard rows; the examples are section 3.2's.
+{
+  const near = (layout, key) => [...core.TYPO_LAYOUTS[layout][key]].sort();
+  const keys = text => [...text].sort();
+  assert.deepEqual(near('touch', 'k'), keys('jlinm'), 'ㅏ: ㅓ ㅣ ㅑ ㅜ ㅡ');
+  assert.deepEqual(near('physical', 'k'), keys('jliom'));
+  assert.deepEqual(near('touch', 'l'), keys('k’om'), 'ㅣ: ㅏ ’ ㅐ ㅡ');
+  assert.deepEqual(near('physical', 'l'), keys('kop'), 'ㅣ: ㅏ ㅐ ㅔ');
+  assert.deepEqual(near('touch', '’'), keys('lp'));
+  assert.deepEqual(near('physical', '’'), []);
+  const touch = Object.keys(core.TYPO_LAYOUTS.touch);
+  assert.equal(touch.length, 27, 'The keys that type Hangul or ’');
+  assert.equal(touch.filter(key => near('touch', key).join() !== near('physical', key).join()).length, 26);
+  for (const layout of ['touch', 'physical']) {
+    for (const key of touch) {
+      for (const other of core.TYPO_LAYOUTS[layout][key]) {
+        assert.ok(core.TYPO_LAYOUTS[layout][other].includes(key), `${layout}: ${key} and ${other} touch`);
+      }
+    }
+  }
+  const hangul = context.TangliengimHangulIme;
+  assert.deepEqual(touch.filter(key => key !== '’').sort(), Object.keys(hangul.KEY_TO_JAMO)
+    .filter(key => key === key.toLowerCase()).sort(), 'Every unshifted Hangul key takes part');
+  assert.equal(hangul.readingKeys('긴아띧'), 'rlsdkEle');
+  assert.equal(hangul.readingKeys('긴이띧'), 'rlsdlEle');
+  assert.equal(hangul.readingKeys('ᄀᅷᅙᅡ’'), 'rknGk’', 'Special jamo split into their keys');
+  assert.equal(hangul.readingKeys('걔'), null, 'This layout has no key for ㅒ');
+  assert.equal(hangul.readingKeys('A'), null);
+  const variants = Array.from(core.slipVariants('Rk', 'physical'));
+  assert.ok(variants.includes('rk') && variants.includes('kR') && variants.includes('Ek'),
+    'A missed Shift, a swap, and a neighbour with Shift still held');
+  assert.equal(new Set(variants).size, variants.length);
+  assert.ok(!variants.includes('Rk'));
+  assert.ok(Array.from(core.slipVariants('y', 'physical')).every(next => next !== 'Y'), 'Shift on ㅛ is a tone');
+}
+
+// The shared cases, through each keyboard's menu.
+const toneless = text => text.replace(/[1-5]/g, '');
+for (const [typed, covers, ids, certain, only] of corrections) {
+  for (const typoLayout of only ? [only] : ['touch', 'physical']) {
+    const label = `${typoLayout}: ${typed}`;
+    const ime = controller({ typoLayout });
+    const list = type(ime, typed);
+    const found = list.filter(c => c.correction);
+    assert.deepEqual(plain(found.map(c => c.entry.id)), ids, `corrections: ${label}`);
+    // Without corrections, no phrase uses one and the rest of the menu is the same, but for
+    // the typed Hangul a correction brings forward.
+    const without = type(controller({ typoLayout: null }), typed);
+    assert.ok(!without.some(c => c.correction || c.segments?.some(s => s.correction)), `off: ${label}`);
+    const kept = menu(list.filter(c => !c.correction && c.entry.kind !== 'phrase')).map(JSON.stringify);
+    for (const item of menu(without.filter(c => c.entry.kind !== 'phrase')).slice(0, kept.length)) {
+      assert.ok(kept.includes(JSON.stringify(item)), `nothing replaced: ${label}`);
+    }
+    if (!ids.length) continue;
+    assert.ok(found.every(c => c.certain === certain), `certainty: ${label}`);
+    assert.equal(toneless(ime.control.value.slice(found[0].start, found[0].end)), covers, `span: ${label}`);
+    const ordinary = list.filter(c => c.entry.kind !== 'phrase');
+    const first = ordinary.indexOf(found[0]);
+    if (certain) {
+      if (first === 0) {
+        assert.equal(ordinary[1].entry.kind, 'hangul_plain', `the typed Hangul is second: ${label}`);
+        assert.equal(ordinary[1].start, found[0].start, label);
+      }
+    } else {
+      assert.ok(first > 0, `an uncertain correction is never first: ${label}`);
+      assert.ok(ordinary.slice(0, first).every(c => !c.correction), label);
+      assert.ok(ordinary.slice(first + found.length).every(c => c.entry.generatedCandidate),
+        `uncertain corrections follow every other word: ${label}`);
+    }
+    assert.ok(list.some(c => c.entry.kind === 'hangul_plain' && c.start === found[0].start && c.end === found[0].end),
+      `what was typed stays a choice: ${label}`);
+    const shown = ime.candidateContainer.children[list.indexOf(found[0])];
+    assert.match(shown.className, /ime-candidate-correction/, `styling hook: ${label}`);
+  }
+}
+{
+  const list = type(controller(), '긴이띧');
+  assert.deepEqual(Array.from(list.slice(0, 2), c => c.entry.hanri), ['今仔日', '긴이띧']);
+  assert.equal(list[0].entry.reading, '긴5아1띧1', 'A correction shows the right spelling');
+  // A slip never changes a typed tone, and one syllable is never corrected, although words
+  // are one slip away from it.
+  assert.ok(core.typoWordsFor('긷', 'physical', core.typoIndexFor(index.candidatesByReading)).length);
+}
+// A correctly spelled word with a ’ is never corrected, although ordinary lookup stops at
+// the ’ and another word may be one slip away (메4’시 is not 미4’시).
+{
+  const spelled = new Set(data.entries.filter(e => e.active && !e.autoSandhi && !e.correctedFrom &&
+    e.reading.includes('’')).map(e => e.reading));
+  assert.ok(spelled.has('메4’시'));
+  for (const typoLayout of ['touch', 'physical']) {
+    for (const reading of spelled) {
+      const ime = controller({ typoLayout });
+      ime.control.value = reading;
+      ime.control.setSelectionRange(reading.length, reading.length);
+      const found = ime.findCandidates();
+      assert.ok(!(found[0]?.correction && found[0].certain), `${typoLayout}: ${reading} is spelled right`);
+    }
+  }
+}
+// With nothing spelled as typed, uncertain corrections follow the typed Hangul.
+assert.deepEqual(Array.from(type(controller(), '귀셔ㅅ'), c => [c.entry.hanri, Boolean(c.correction)]),
+  [['귀셔ㅅ', false], ['歸屬', true], ['歸宿', true]]);
+
+// A Hangul word already chosen is left alone.
+{
+  const ime = controller({ candidateLimit: 24 });
+  const list = type(ime, '긴이');
+  ime.applyCandidate(list.find(c => c.entry.kind === 'hangul_plain'), true);
+  assert.equal(ime.getRememberedHangulReadings().length, 1, '이 is chosen in Hangul');
+  assert.ok(!type(ime, '띧').some(c => c.correction), 'No correction across chosen Hangul');
+}
+
+// Backspace straight after an autocorrecting Enter restores what was typed (3.7).
+{
+  const pressEnter = ime => ime.handleKeydown(keyEvent('Enter'));
+  const ways = {
+    keydown: ime => ime.handleKeydown(keyEvent('Backspace')),
+    beforeinput: ime => ime.handleBeforeInput({ inputType: 'deleteContentBackward', cancelable: true, preventDefault() {} }),
+    method: ime => ime.backspace(),
+  };
+  for (const [name, backspace] of Object.entries(ways)) {
+    const ime = controller();
+    ime.control.value = '。';
+    ime.control.setSelectionRange(0, 0);
+    type(ime, '킈긴5이띧');
+    pressEnter(ime);
+    assert.equal(ime.control.value, '去今仔日。', name);
+    backspace(ime);
+    assert.equal(ime.control.value, '킈긴이띧。', `restored: ${name}`);
+    assert.equal(ime.control.selectionStart, 4, name);
+    assert.deepEqual(plain(ime.getRememberedHanriReadings()), [], name);
+    assert.deepEqual(plain(ime.getRememberedHangulReadings().map(s => [s.reading, s.explicit])), [['긴5', true]],
+      `typed tones come back: ${name}`);
+    // The menu reopens, offers the correction, and no longer applies one by itself.
+    assert.ok(ime.activeCandidates.some(c => c.entry.hanri === '今仔日'), name);
+    assert.ok(ime.activeCandidates.some(c => c.entry.kind === 'hangul_plain' && c.entry.hanri === '긴이띧'),
+      `the text as typed is still a choice: ${name}`);
+    assert.ok(!ime.activeCandidates[0].correction, name);
+    assert.ok(!ime.activeCandidates.some(c => c.segments?.some(s => s.correction)), name);
+    pressEnter(ime);
+    assert.ok(!ime.control.value.includes('今仔日'), `not corrected again: ${name}`);
+    backspace(ime);
+    assert.ok(!ime.control.value.includes('긴이띧'), `an ordinary Backspace now deletes: ${name}`);
+  }
+
+  // Typing anything else ends the exemption, and only the next key can undo.
+  const ime = controller();
+  type(ime, '긴이띧');
+  pressEnter(ime);
+  ime.handleKeydown(keyEvent('Backspace'));
+  // Spared from autocorrection, not from conversion: the first choice is what it would be
+  // without corrections.
+  assert.equal(ime.activeCandidates[0].entry.hanri, '今이日', 'spared: the uncorrected phrase');
+  assert.equal(type(controller({ typoLayout: null }), '긴이띧')[0].entry.hanri, '今이日');
+  type(ime, 'ㄱ');
+  ime.backspace();
+  assert.equal(ime.activeCandidates[0].entry.hanri, '今仔日', 'typing something else ends the exemption');
+  pressEnter(ime);
+  type(ime, 'ㄱ');
+  ime.backspace();
+  assert.equal(ime.control.value, '今仔日', 'only the next key undoes');
+  // A modifier alone is not the next key.
+  ime.clear();
+  type(ime, '긴이띧');
+  pressEnter(ime);
+  ime.handleKeydown(keyEvent('Shift'));
+  ime.handleKeydown(keyEvent('Backspace'));
+  assert.equal(ime.control.value, '긴이띧');
+
+  // A correction the user picks is a choice: Backspace then deletes as usual.
+  for (const pick of [
+    chosen => chosen.candidateContainer.children[0].listeners.click(),
+    chosen => { chosen.setCandidateIndex(0, true); pressEnter(chosen); },
+  ]) {
+    const chosen = controller();
+    type(chosen, '긴이띧');
+    pick(chosen);
+    assert.equal(chosen.control.value, '今仔日');
+    chosen.handleKeydown(keyEvent('Backspace'));
+    assert.equal(chosen.control.value, '今仔');
+  }
+  ime.preferences.reset();
+}
+
+// Picking a correction again and again never lifts it above a choice spelled as typed.
+for (const [typed, pick] of [['거끼', '故意'], ['감샤', null], ['긴이띧', '今仔日']]) {
+  const ime = controller();
+  const before = type(controller(), typed);
+  const target = pick || before.find(c => c.correction)?.entry.hanri;
+  if (!target) continue;
+  for (let round = 0; round < 8; round += 1) {
+    const list = type(ime, typed);
+    ime.applyCandidate(list.find(c => c.correction && c.entry.hanri === target), true);
+    ime.control.value = '';
+    ime.control.setSelectionRange(0, 0);
+    ime.syncComposerFromControl();
+  }
+  const after = type(ime, typed);
+  const typedChoices = list => Array.from(list.filter(c => !c.correction), c => c.entry.hanri);
+  assert.deepEqual(typedChoices(after), typedChoices(before), `choices spelled as typed do not move: ${typed}`);
+  assert.equal(after.findIndex(c => c.correction), before.findIndex(c => c.correction), typed);
+  if (typed === '거끼') {
+    assert.equal(after.find(c => c.correction).entry.hanri, '故意', 'Learning reorders corrections among themselves');
+  }
+  ime.preferences.reset();
+}
+
+console.log(`OK: phrase conversion; ${cases.length} shared cases, ${twins.length} twin cases, ${corrections.length} correction cases, tie-breaks, undo and controller commits.`);

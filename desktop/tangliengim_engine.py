@@ -1793,7 +1793,7 @@ def phrase_reading_index(hanri_dict: dict) -> dict[str, list[dict]]:
                 if key:
                     groups.setdefault(key, {}).setdefault(id(entry), entry)
     ranking = dictionary_ranking_api()
-    return {key: ranking.rank_entries(list(group.values()), key) for key, group in groups.items()}
+    return PhraseIndex((key, ranking.rank_entries(list(group.values()), key)) for key, group in groups.items())
 
 
 def _phrase_tones_by_position(reading: str) -> tuple[str, dict[int, str]]:
@@ -1898,6 +1898,209 @@ class TwinWords(list):
         self.twins = twins
 
 
+class CorrectionWords(list):
+    """Words found only by correcting a typing slip, which a phrase counts."""
+
+    corrections = 1
+
+
+# Autocorrect for typing slips (docs/ime-autocorrect-plan.md): a word whose keystrokes differ
+# from the typed ones by one slip is offered too: a neighbouring key, a missed Shift, or two
+# keystrokes swapped. Mirrors the same rules in shared/web-ime-core.js.
+CORRECTION_MIN_SYLLABLES = 2
+
+
+def neighbour_table(rows: tuple, stagger: tuple) -> dict[str, tuple[str, ...]]:
+    """The keys each key touches: beside it in its row, and overlapping it in the next rows.
+
+    stagger is each row's offset in key widths. Only keys that type Hangul or ’ take part.
+    """
+    keys = [(key, level, stagger[level] + at)
+            for level, row in enumerate(rows) for at, key in enumerate(row)]
+    typing = [item for item in keys if item[0] == '’' or item[0] in KEY_TO_JAMO]
+
+    def touches(one: tuple, other: tuple) -> bool:
+        rows_apart = abs(one[1] - other[1])
+        apart = abs(one[2] - other[2])
+        return apart == 1 if rows_apart == 0 else rows_apart == 1 and apart < 1
+
+    return {one[0]: tuple(other[0] for other in typing if touches(one, other)) for one in typing}
+
+
+# A physical QWERTY keyboard, whose ' key types ’: the layout the desktop Pad is typed on.
+TYPO_LAYOUT_PHYSICAL = neighbour_table(("qwertyuiop", "asdfghjkl;’", "zxcvbnm,./"), (0, 0.25, 0.75))
+
+JAMO_TO_KEY = {jamo: key for key, jamo in KEY_TO_JAMO.items()}
+# The jamo that type each vowel and final, as nativeKoreanInputUnits() splits them.
+_VOWEL_JAMO = {
+    **{medial: jamo for jamo, medial in COMPAT_TO_V.items() if jamo != 'ㅢ'},
+    'ᅪ': 'ㅗㅏ', 'ᅫ': 'ㅗㅐ', 'ᅬ': 'ㅗㅣ', 'ᅰ': 'ㅜㅔ', 'ᅱ': 'ㅜㅣ', 'ᅴ': 'ㅡㅣ',
+    'ᅷ': 'ㅏㅜ', 'ᆤ': 'ㅑㅜ', 'ힻ': 'ㅡㅔ',
+}
+_FINAL_JAMO = dict(zip(
+    (chr(code) for code in range(0x11A8, 0x11C3)),
+    ('ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ',
+     'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅅㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ')))
+_COMPAT_KEY_JAMO = {
+    'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅐ', 'ㅚ': 'ㅗㅣ', 'ㅞ': 'ㅜㅔ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ', 'ㅀ': 'ㄹㅎ',
+}
+
+
+def _jamo_for_keys(ch: str) -> str | None:
+    """The compatibility jamo that type ch, one per key, or None if the layout cannot."""
+    if '가' <= ch <= '힣':
+        offset = ord(ch) - 0xAC00
+        initial = L_TO_COMPAT.get(chr(0x1100 + offset // 588))
+        vowel = _VOWEL_JAMO.get(chr(0x1161 + offset % 588 // 28))
+        final = _FINAL_JAMO[chr(0x11A7 + offset % 28)] if offset % 28 else ''
+        return initial + vowel + final if initial and vowel else None
+    return (L_TO_COMPAT.get(ch) or _VOWEL_JAMO.get(ch) or _FINAL_JAMO.get(ch)
+            or _COMPAT_KEY_JAMO.get(ch) or ch)
+
+
+def reading_keys(value: str) -> str | None:
+    """The 2-set keystrokes that type value, a reading without tones: 긴아띧 is rlsdkEle.
+
+    ’ is a key like the others. None when some of it cannot be typed on this layout.
+    """
+    keys = []
+    for ch in str(value or '').replace("'", '’'):
+        if ch == HANGUL_CHOSEONG_FILLER:
+            continue
+        if ch == '’':
+            keys.append(ch)
+            continue
+        jamo = _jamo_for_keys(ch)
+        if jamo is None or any(part not in JAMO_TO_KEY for part in jamo):
+            return None
+        keys.extend(JAMO_TO_KEY[part] for part in jamo)
+    return ''.join(keys) or None
+
+
+def slip_variants(keys: str, layout: dict) -> list[str]:
+    """Every key string one slip from keys, each once, in the web engine's order.
+
+    Neighbouring keys, then missed Shifts, then swaps, each from left to right. With Shift
+    held, a neighbour gives its own Shift form.
+    """
+    found: dict[str, None] = {}
+
+    def replace(at: int, key: str) -> None:
+        found[keys[:at] + key + keys[at + 1:]] = None
+
+    for at, key in enumerate(keys):
+        shifted = key in SHIFT_PRESERVED_KEYS
+        for nearby in layout.get(key.lower() if shifted else key, ()):
+            replace(at, nearby.upper() if shifted and nearby.upper() in SHIFT_PRESERVED_KEYS else nearby)
+    for at, key in enumerate(keys):
+        if key in SHIFT_PRESERVED_KEYS:
+            replace(at, key.lower())
+        elif key.upper() in SHIFT_PRESERVED_KEYS:
+            replace(at, key.upper())
+    for at in range(len(keys) - 1):
+        if keys[at] != keys[at + 1]:
+            found[keys[:at] + keys[at + 1] + keys[at] + keys[at + 2:]] = None
+    found.pop(keys, None)
+    return list(found)
+
+
+class PhraseIndex(dict):
+    """phrase_reading_index()'s words by lookup key, which keeps its own typo index."""
+
+    typo: tuple[dict, int] | None = None
+
+
+def create_typo_index(index: dict) -> tuple[dict[str, list[dict]], int]:
+    """Words by the keys that type them, in static order, and the longest key string.
+
+    Built from the readings the index uses. Unlike its lookup keys, a key string keeps its ’.
+    """
+    by_keys: dict[str, dict[int, dict]] = {}
+    for lookup_key, entries in index.items():
+        for entry in entries:
+            readings = [phrase_entry_reading(entry), entry.get('raw', {}).get('reading', '')]
+            if not entry.get('auto_sandhi'):
+                readings.extend(entry.get('headwordAliases', []))
+            for reading in readings:
+                if phrase_lookup_key(reading) != lookup_key:
+                    continue
+                toneless = strip_reading_tones(normalize_tone_symbols_to_digits(str(reading)))
+                keys = reading_keys(toneless.replace(NONSTANDARD_READING_MARK, ''))
+                if keys:
+                    by_keys.setdefault(keys, {}).setdefault(id(entry), entry)
+    return ({keys: list(group.values()) for keys, group in by_keys.items()},
+            max(map(len, by_keys), default=0))
+
+
+def typo_index_for(index: dict) -> tuple[dict[str, list[dict]], int]:
+    """The typo index of a phrase_reading_index(), built once when first needed."""
+    if not isinstance(index, PhraseIndex):
+        return create_typo_index(index)
+    if index.typo is None:
+        index.typo = create_typo_index(index)
+    return index.typo
+
+
+def _tones_by_key_position(reading: str) -> dict[int, str]:
+    """A reading's tones by the number of keystrokes up to the end of the toned syllable.
+
+    A slip keeps the number of keys, so this lines a typed tone up with the corrected
+    word's syllable even where the slip changed how the keys group into syllables.
+    """
+    base, tones = _phrase_tones_by_position(reading)
+    return {len(reading_keys(base[:position + 1]) or ''): tone for position, tone in tones.items()}
+
+
+def _final_j_typed_form(text: str) -> str:
+    """Read a final ㅈ after ㅏ or ㅑ as the special vowel it is shorthand for."""
+    output = []
+    for ch in text:
+        syllable = decompose_precomposed_syllable(ch)
+        special = syllable and syllable[2] == 'ᆽ' and FINAL_J_SHORTCUT_MEDIALS.get(syllable[1])
+        output.append(syllable[0] + special if special else ch)
+    return ''.join(output)
+
+
+def typo_output_is_one_word(words: list[dict]) -> bool:
+    """A correction is certain when exactly one word is one slip away."""
+    return len({phrase_entry_output(entry) for entry in words}) == 1
+
+
+def typo_words_for(form: str, layout: dict, index: dict, joined: bool = False) -> list[dict]:
+    """The words one slip from a typed form that its typed tones allow.
+
+    index is a phrase_reading_index(). joined: more text follows with no space, so a tone
+    typed on the last syllable may be a sandhi tone, and words that have it there come
+    first. A typed tone is otherwise strict. Mirrors typoWordsFor() in the web engine.
+    """
+    by_keys, longest = typo_index_for(index)
+    keys = reading_keys(_phrase_tones_by_position(form)[0])
+    if not keys or len(keys) > longest:
+        return []
+    found: dict[int, dict] = {}
+    for variant in slip_variants(keys, layout):
+        for entry in by_keys.get(variant, ()):
+            found.setdefault(id(entry), entry)
+    words = list(found.values())
+    if not words:
+        return words
+    typed_tones = _tones_by_key_position(form)
+    if not typed_tones:
+        return [entry for entry in words if not entry.get('auto_sandhi')]
+
+    def fits(reading: str) -> bool:
+        tones = _tones_by_key_position(reading)
+        return all(tones.get(position) == tone for position, tone in typed_tones.items())
+
+    if joined and len(keys) in typed_tones:
+        as_joined = [entry for entry in words if fits(joined_word_reading(entry))]
+        if as_joined:
+            return as_joined
+    return [entry for entry in words
+            if fits(phrase_entry_reading(entry))
+            or (entry.get('corrected') and fits(entry.get('citation_reading') or entry.get('reading', '')))]
+
+
 def joined_word_reading(entry: dict) -> str:
     """A word's reading when more text follows it with no space.
 
@@ -1933,11 +2136,11 @@ def phrase_surface_reading(segments: list[dict], followed_by_text: bool = False)
     return ''.join(parts)
 
 
-def phrase_span_lookup(index: dict, typed_units: list[str]):
+def phrase_span_lookup(index: dict, typed_units: list[str], layout: dict | None = TYPO_LAYOUT_PHYSICAL):
     """Return lookup(i, j): the words a menu would offer for those syllables typed alone.
 
     A tone typed on the last syllable of a span that more syllables follow is a sandhi
-    tone, so words that have it there come first.
+    tone, so words that have it there come first. layout None keeps corrections out.
     """
     typed = phrase_typed_form(''.join(typed_units))
     forms = []
@@ -1960,7 +2163,8 @@ def phrase_span_lookup(index: dict, typed_units: list[str]):
         return filter_phrase_entries(form, entries)
 
     def lookup(start: int, end: int) -> list[dict]:
-        """The words as typed; failing those, the words of the nearest twin spelling."""
+        """The words as typed; failing those, the words of the nearest twin spelling;
+        failing those, over two or more syllables, a certain correction."""
         form = ''.join(forms[start:end])
         exact = words_for(form, end)
         if exact:
@@ -1969,6 +2173,10 @@ def phrase_span_lookup(index: dict, typed_units: list[str]):
             words = twin_words_fit_tones(twin, words_for(twin, end))
             if words:
                 return TwinWords(words, swaps)
+        if layout and end - start >= CORRECTION_MIN_SYLLABLES:
+            words = typo_words_for(_final_j_typed_form(form), layout, index, end < len(typed_units))
+            if words and typo_output_is_one_word(words):
+                return CorrectionWords(words)
         return []
 
     # Whether the dictionary stores this spelling at all, whatever tones were typed.
@@ -1980,12 +2188,15 @@ def segment_reading_run(units: list, lookup) -> dict:
     """Split units into words: fewest syllables left over, twin vowels, then fewest words.
 
     lookup(i, j) gives the ranked words for units[i:j]; a word is the first of them.
-    Ties prefer the longest last word, then canonical order from the left.
+    A correction costs as much as one extra word, and with the same total, fewer
+    corrections win. The cost is (left over, twin vowels, words plus corrections,
+    corrections, words, static slots). Ties prefer the longest last word, then canonical
+    order from the left.
     """
     ranking = dictionary_ranking_api()
 
     def word_key(word: tuple) -> tuple:
-        start, end, entry = word
+        start, end, entry = word[:3]
         return (ranking.canonical_key(entry), ranking.generated(entry), start - end, start)
 
     def path_key(path: tuple) -> tuple:
@@ -1995,7 +2206,7 @@ def segment_reading_run(units: list, lookup) -> dict:
     count = len(units)
     # best[i] holds, for each length of a path's last word, the best path over i units.
     best: list[dict[int, tuple]] = [{} for _ in range(count + 1)]
-    best[0][0] = ((0, 0, 0, 0), (), ())
+    best[0][0] = ((0, 0, 0, 0, 0, 0), (), ())
 
     def keep(end: int, last_length: int, path: tuple) -> None:
         held = best[end].get(last_length)
@@ -2007,20 +2218,24 @@ def segment_reading_run(units: list, lookup) -> dict:
             entries = lookup(start, end)
             # A word found only through twin vowels counts them, so a spelling as typed wins.
             twins = getattr(entries, 'twins', 0)
-            for last_length, ((left, swapped, words_used, slots), words, segments) in list(best[start].items()):
+            corrections = getattr(entries, 'corrections', 0)
+            for last_length, (cost, words, segments) in list(best[start].items()):
+                left, swapped, weighted, corrected, words_used, slots = cost
                 if entries:
-                    word = (start, end, entries[0])
+                    word = (start, end, entries[0], bool(corrections))
                     # The word is the span's first entry, so its static slot is 0.
                     keep(end, end - start,
-                         ((left, swapped + twins, words_used + 1, slots), words + (word,), segments + (word,)))
+                         ((left, swapped + twins, weighted + 1 + corrections, corrected + corrections,
+                           words_used + 1, slots), words + (word,), segments + (word,)))
                 if start == end - 1:
                     keep(end, last_length,
-                         ((left + 1, swapped, words_used, slots), words, segments + ((start, end, None),)))
+                         ((left + 1, *cost[1:]), words, segments + ((start, end, None, False),)))
 
     _length, winner = min(best[count].items(),
                           key=lambda item: (item[1][0], -item[0], path_key(item[1])))
     return {'cost': winner[0], 'segments': [
-        {'start_unit': start, 'end_unit': end, 'entry': entry} for start, end, entry in winner[2]]}
+        {'start_unit': start, 'end_unit': end, 'entry': entry, **({'correction': True} if corrected else {})}
+        for start, end, entry, corrected in winner[2]]}
 
 
 def phrase_for_run(units: list, lookup, suffix_syllables: int = 0) -> dict | None:
@@ -2124,6 +2339,47 @@ def menu_twin_match(index: dict, text: str, before: str = '') -> dict | None:
             words.extend(entry for entry in found if entry not in words)
         if words:
             return {'start': start, 'typed': typed_form, 'words': words}
+    return None
+
+
+def menu_correction_match(index: dict, text: str, before: str = '',
+                          layout: dict = TYPO_LAYOUT_PHYSICAL) -> dict | None:
+    """The corrections a web menu offers for the typed run that ends at the cursor.
+
+    text is the run, which may hold a typed ’ that is itself the slip. The longest ending,
+    of two or more syllables and no shorter than the longest one spelled as typed, that is
+    one slip from a word: where it starts, the typed form, the words, and whether they are
+    certain. Mirrors findCorrectionCandidates() in shared/web-ime-core.js.
+    """
+    before = _phrase_apostrophes(before)
+    run = _phrase_apostrophes(text)
+    # Words spelled as typed never reach back over an apostrophe in the web menus.
+    tail = run.rfind('’') + 1
+    typed_match = menu_suffix_match(index, text[tail:], before + text[:tail])
+    last_start = tail + typed_match['start'] if typed_match else len(text)
+    start = 0
+    while start < len(text) and start <= last_start:
+        at = start
+        start = phrase_unit_at(text, at)[0]
+        if text[at] in TONE_DIGITS or text[at] in TONE_SYMBOLS:
+            continue
+        suffix = text[at:]
+        if phrase_syllable_count(suffix) < CORRECTION_MIN_SYLLABLES:
+            break
+        if field_has_hanri(suffix):
+            continue
+        typed_form = _final_j_typed_form(phrase_typed_form(suffix))
+        # Words spelled as typed are not looked up across a ’, so a word that has one and is
+        # spelled right is caught here: it is the longest ending spelled as typed.
+        if '’' in _phrase_apostrophes(suffix) and (
+                reading_keys(_phrase_tones_by_position(typed_form)[0]) in typo_index_for(index)[0]):
+            break
+        words = typo_words_for(typed_form, layout, index)
+        if follows_apostrophe(before + run[:at]):
+            words = hangul_entries_after_apostrophe(words, (before + run[:at]).endswith('’'))
+        if words:
+            return {'start': at, 'typed': typed_form, 'words': words,
+                    'certain': typo_output_is_one_word(words)}
     return None
 
 
@@ -4563,8 +4819,18 @@ ENGINE_NAMES = (
     'lomari_glide_if_null_initial',
     'mark_untoned_audio_units',
     'medial_typing_components',
+    'create_typo_index',
+    'menu_correction_match',
     'menu_suffix_match',
     'menu_twin_match',
+    'neighbour_table',
+    'reading_keys',
+    'slip_variants',
+    'typo_index_for',
+    'typo_output_is_one_word',
+    'typo_words_for',
+    'CorrectionWords',
+    'TYPO_LAYOUT_PHYSICAL',
     'mixed_audio_hanri_match',
     'normalize_keyboard_char',
     'normalize_tone_symbols_to_digits',

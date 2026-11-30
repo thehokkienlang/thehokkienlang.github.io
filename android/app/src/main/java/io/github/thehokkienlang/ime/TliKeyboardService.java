@@ -33,6 +33,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.json.JSONArray;
 
@@ -340,6 +344,39 @@ public class TliKeyboardService extends InputMethodService {
                 compositionStart = -1;
                 connection.commitText(text, 1);
             });
+        }
+
+        // Takes back an autocorrection: if the text before the cursor still ends with what was
+        // sent, it is replaced by what had been typed, composing again. Otherwise returns false
+        // and changes nothing. It runs on the main thread, after the commits already waiting
+        // there, and the page waits for its answer.
+        @JavascriptInterface
+        public boolean revertLastCommit(final String sent, final String typed) {
+            FutureTask<Boolean> task = new FutureTask<>(() -> {
+                InputConnection connection = getCurrentInputConnection();
+                if (connection == null || sent.isEmpty() || typed.isEmpty()) return false;
+                CharSequence before = connection.getTextBeforeCursor(sent.length(), 0);
+                if (before == null || !sent.contentEquals(before)) return false;
+                CharSequence selected = connection.getSelectedText(0);
+                if (selected != null && selected.length() > 0) return false;
+                connection.beginBatchEdit();
+                connection.deleteSurroundingText(sent.length(), 0);
+                connection.setComposingText(typed, 1);
+                connection.endBatchEdit();
+                composing = true;
+                compositionStart = -1;
+                return true;
+            });
+            main.post(task);
+            try {
+                return task.get(1, TimeUnit.SECONDS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } catch (ExecutionException | TimeoutException unavailable) {
+                // The app did not answer: Backspace then deletes as usual.
+            }
+            task.cancel(false);
+            return false;
         }
 
         // What the app holds before the cursor, or null if it cannot say. The page only checks it
