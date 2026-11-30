@@ -701,7 +701,7 @@ Haru's decisions:
 | Which syllables | Every ㅚ ㅞ ㅣ ㅢ syllable, with any initial and final (괴 ↔ 궤, 리 ↔ 릐, 킈 ↔ 키). |
 | Longer words | Yes, and phrase conversion: 가긔 finds 家己, 의쟣븡 gives 이食飯. |
 | Which IMEs | All three: web, Android and the desktop Pad. |
-| A longer twin word vs a shorter word as typed | The word as typed first, always. At 또듸, 豬 and 佇 (듸) come before 또디. |
+| A longer twin word vs a shorter word as typed | First answered "as typed first" (2026-11-30). **Changed 2026-12-01: the longer choice first.** At 킈ᄉᆤ the menu is 去銷 (phrase), 起痟, then 銷, 痟, 數. At the same length the spelling as typed comes first. |
 | Learning | A twin word never climbs above a word spelled as typed. |
 
 Rules, the same in `shared/web-ime-core.js` and `desktop/tangliengim_engine.py`:
@@ -710,8 +710,11 @@ Rules, the same in `shared/web-ime-core.js` and `desktop/tangliengim_engine.py`:
   typed span may be swapped, up to two syllables at once. Spellings with fewer
   swaps come first, then the leftmost swaps.
 - **Where twins go in the menu** (`findTwinCandidates`, `menu_twin_match`). The
-  longest ending that is a word once swapped adds its words after every word
-  spelled as typed. It may be longer than the typed match, but never shorter:
+  longest ending that is a word once swapped adds its words. A choice covering
+  more of the text comes first, so a longer twin word goes above shorter words
+  spelled as typed; at the same length the words spelled as typed come first.
+  The phrase stays on top, and the typed Hangul last. A twin word may be longer
+  than the typed match, but never shorter:
   as with typed words, the menu holds the longest match. At 겅리, 公里 is not
   followed by 릐. With no word spelled as typed, the twin words come first and
   the typed Hangul follows them.
@@ -728,9 +731,9 @@ Rules, the same in `shared/web-ime-core.js` and `desktop/tangliengim_engine.py`:
   conversion of its own span, so a longer twin word can sit in a menu built
   for a shorter one. Like the Pad's own menus, it offers a leading-apostrophe
   form (’릐) only after a typed apostrophe.
-- **Space** (Android and the Pad) takes the first candidate as before: a word
-  spelled as typed if there is one, otherwise the first twin word. 의 gives 이,
-  외 gives 矮.
+- **Space** (Android and the Pad) takes the first candidate: the phrase, else
+  the longest word, preferring the spelling as typed at the same length. 의
+  gives 이, 외 gives 矮, 또듸 gives 또디.
 
 `tests/fixtures/phrase-conversion-cases.json` holds the shared `twins`, `space`
 and phrase cases for both engines. All three menu snapshots were recaptured
@@ -738,3 +741,19 @@ after review. With twins switched off, both engines reproduce their old
 snapshots exactly. With twins on, every changed menu is the old menu with twin
 words added after the typed ones: 80 of 8,050 web menus, and 20 changed keys in
 the dictionary baseline.
+
+## 12. Toolbar (Android, Haru, 2026-12-01)
+
+As on Gboard, the strip shows two buttons while nothing is being typed. Once
+typing starts, they give way to the candidates.
+
+- **Settings** opens the phone's keyboard settings
+  (`Settings.ACTION_INPUT_METHOD_SETTINGS`).
+- **Clipboard** replaces the keys with a panel of texts copied while the
+  keyboard runs, newest first, up to 20. Tapping one types it and brings the
+  letters back. **Clear** empties the list.
+  - The list lives in the keyboard's memory only, on the phone.
+  - Text an app marks as sensitive (`android.content.extra.IS_SENSITIVE`,
+    such as a password) is never listed.
+  - The service reads the clipboard as the keyboard in use, through a
+    clipboard listener and again when the panel opens.

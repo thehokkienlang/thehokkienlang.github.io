@@ -72,7 +72,8 @@ function element() {
 async function loadKeyboard({ appKeepsText = false } = {}) {
   const sent = [];
   const app = { text: '' };
-  const elements = new Map(['#buffer', '#candidates', '#keys'].map(selector => [selector, element()]));
+  const elements = new Map(['#buffer', '#candidates', '#keys', '#toolbar', '#settings-button', '#clipboard-button']
+    .map(selector => [selector, element()]));
   const context = vm.createContext({
     console: { log() {} }, setTimeout, clearTimeout, queueMicrotask,
     document: {
@@ -106,7 +107,7 @@ async function loadKeyboard({ appKeepsText = false } = {}) {
     for (const type of ['pointerdown', 'pointerup']) for (const listener of keys.listeners[type]) listener(event);
   };
   const strip = elements.get('#candidates');
-  return { context, controller, sent, tap, strip, app, buffer: elements.get('#buffer') };
+  return { context, controller, sent, tap, strip, app, buffer: elements.get('#buffer'), elements, keys, host: context.TliHost };
 }
 
 // Once an apostrophe is typed, nothing becomes Hanri until a space, even after the keyboard has
@@ -298,11 +299,41 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   tap('Space');
   assert.deepEqual(sent, ['당롕ˊ걱 '], 'a typed tone keeps the text as typed');
 
+  // The toolbar (nothing being typed): settings opens the phone's keyboard settings, and the
+  // clipboard panel lists copied texts, newest first; tapping one types it.
+  {
+    const { elements, keys, host, sent: typed } = await loadKeyboard();
+    const calls = [];
+    let history = ['둏’에', '東寧'];
+    Object.assign(host, {
+      openSettings: () => calls.push('settings'),
+      clipboardItems: () => JSON.stringify(history),
+      clearClipboardHistory: () => { calls.push('clear'); history = []; },
+    });
+    const click = (element, target = element) => {
+      for (const listener of element.listeners.click || []) listener({ target: { closest: () => target } });
+    };
+    click(elements.get('#settings-button'));
+    assert.deepEqual(calls, ['settings']);
+    click(elements.get('#clipboard-button'));
+    const [panel] = keys.children;
+    assert.ok(panel.classList.contains('clipboard-panel'), 'the panel replaces the keys');
+    const clips = panel.children.filter(child => child.classList.contains('clip'));
+    assert.deepEqual(clips.map(clip => clip.dataset.clip), history, 'newest first');
+    keys.listeners.click.forEach(listener => listener({ target: { closest: selector => (selector === '.clip' ? clips[1] : null) } }));
+    assert.deepEqual(typed, ['東寧'], 'a tapped clip is typed');
+    assert.ok(!keys.children[0].classList.contains('clipboard-panel'), 'then the letters return');
+    click(elements.get('#clipboard-button'));
+    keys.listeners.click.forEach(listener => listener({ target: { closest: selector => (selector === '.clipboard-clear' ? {} : null) } }));
+    assert.deepEqual(calls, ['settings', 'clear']);
+    assert.ok(keys.children[0].children.some(child => child.classList.contains('clipboard-empty')), 'cleared');
+  }
+
   // The setup screen's reset request clears what the keyboard has learned.
   controller.preferences.record('킈', 'U+53BB_00');
   assert.notEqual(learned(), '{}');
   assert.equal(context.TliKeyboard.resetLearned(), true);
   assert.equal(learned(), '{}');
 
-  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, the menu follows the cursor, ${fixture.space.length} shared Space cases.`);
+  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, the menu follows the cursor, toolbar and clipboard, ${fixture.space.length} shared Space cases.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
