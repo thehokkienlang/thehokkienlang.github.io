@@ -389,6 +389,9 @@
         options.onCandidatesChanged?.();
       },
       enterBehavior: 'none', toneInputStyle: options.toneInputStyle || 'hidden',
+      // Autocorrect is off where song text is entered, where a spelling the dictionary lacks is
+      // not a slip. Only a search box asks for it.
+      typoLayout: options.typoLayout || null,
     });
     state.controllers.push(controller);
     return controller;
@@ -1029,6 +1032,7 @@
       state.dictionaryIndex = window.TangliengimImeCore.createDictionaryIndex(state.dictionary);
       fillClassificationSelects(snapshot);
       state.searchController = attachIme($('songFilter'), $('songFilterCandidates'), renderSongList, {
+        typoLayout: 'physical',
         onCandidatesChanged: () => {
           if (!$('songFilterCandidates').hidden) setSongListOpen(false);
           else renderSongList();

@@ -549,6 +549,17 @@
           "entry_id": "U+9019_U+99AC_00"
         }
       ]
+    },
+    {
+      "date": "2026-11-30",
+      "decision": "康 is read 컹1, with the gloss good things; benefits. 好康 is now written 好空; confirmed by the maintainer",
+      "added": [],
+      "reread": [
+        {
+          "entry_id": "U+5EB7_00",
+          "reading": "컹1"
+        }
+      ]
     }
   ]
 }

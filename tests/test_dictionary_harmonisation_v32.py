@@ -23,8 +23,13 @@ class DictionaryHarmonisationTests(unittest.TestCase):
 
     def test_reviewed_additions_have_the_approved_readings(self):
         additions = list(self.report['added'])
+        reread = {}
         for follow_up in self.report.get('followUps', []):
             additions.extend(follow_up['added'])
+            # A later reviewed decision may give an earlier addition a new reading.
+            reread.update((change['entry_id'], change['reading']) for change in follow_up.get('reread', []))
+        self.assertLessEqual(set(reread), {entry['entry_id'] for entry in additions})
+        additions = [{**entry, 'reading': reread.get(entry['entry_id'], entry['reading'])} for entry in additions]
         for expected in additions:
             with self.subTest(entry=expected['entry_id']):
                 current = self.rows.get(expected['entry_id']) or self.archived[expected['entry_id']]

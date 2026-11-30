@@ -2561,7 +2561,6 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 坎坎坷坷	〃	캄1캄1켿켿1	〃	〃	pit; uneven; rough		lexical	U+574E_U+574E_U+5777_U+5777_00
 坎欹	〃	캄1캬1	傾斜; 不平	倾斜; 不平	pit; uneven; tilted; leaning		lexical	U+574E_U+6B39_00
 坎坷	〃	캄1켿1	〃	〃	pit; uneven; rough		lexical	U+574E_U+5777_00
-康	〃	캉1	好處	好处	good things; benefits (in 好康)		lexical	U+5EB7_00
 空	〃	캉1	〃	〃	empty; air		lexical	U+7A7A_00
 空喙薄舌	〃	캉5취2봏짛1	尖嘴薄舌; 多嘴	〃	sharp-tongued; talkative		lexical	U+7A7A_U+5599_U+8584_U+820C_00
 空空	〃	캉5캉1	〃	〃	empty		lexical	U+7A7A_U+7A7A_00
@@ -2586,6 +2585,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 苦衷	〃	커1졍1	〃	〃	bitter; suffering; inner feeling		lexical	U+82E6_U+8877_00
 苦楚	〃	커1처2	〃	〃	bitter; suffering; clear		lexical	U+82E6_U+695A_00
 苦勸	苦劝	커1킁	〃	苦劝	bitter; suffering; advise; persuade		lexical	U+82E6_U+52F8_00
+康	〃	컹1	好處	好处	good things; benefits		lexical	U+5EB7_00
 悾	〃	컹1	傻	〃	foolish; empty-headed		lexical	U+60BE_00
 框	〃	컹1	〃	〃	frame		lexical	U+6846_00
 空氣	空气	컹5키	〃	空气	air		lexical	U+7A7A_U+6C23_00
@@ -2947,7 +2947,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 好水	〃	호1쥐2	〃	〃	good water		lexical	U+597D_U+6C34_00
 好車	好车	호1챠1	〃	好车	good car		lexical	U+597D_U+8ECA_00
 何處	何处	호추	〃	何处	what; how; place; deal with		lexical	U+4F55_U+8655_00
-好康	〃	호1캉1	好處; 好東西	好处; 好东西	good things; benefits; a good deal		lexical	U+597D_U+5EB7_00
+好空	〃	호1캉1	好處; 好東西	好处; 好东西	good things; benefits; a good deal		lexical	U+597D_U+7A7A_00
 好看	〃	호1콸	〃	〃	good-looking; nice to look at		lexical	U+597D_U+770B_00
 好歹	〃	호1팰2	好壞	好坏	good or bad		lexical	U+597D_U+6B79_00
 好漢	好汉	호1한	〃	好汉	good man		lexical	U+597D_U+6F22_00

@@ -480,10 +480,11 @@
     setSearchKeyboard(!state.searchHangul);
     $("search").focus({ preventScroll: true });
   });
+  // No autocorrect in the entry fields: a new spelling is not a slip for an existing word.
   const composers = [
-    core.createTextImeController({ control: $("hanri"), candidateContainer: $("headwordCandidates"),
+    core.createTextImeController({ control: $("hanri"), candidateContainer: $("headwordCandidates"), typoLayout: null,
       enabled: () => $("keyboard").checked && !state.selectedDefunct, onUpdate: () => { updateAutomaticReading(); setDirty(true); scheduleSimplifiedFields(); }, enterBehavior: "commit", toneInputStyle: "symbols" }),
-    core.createTextImeController({ control: $("reading"), candidateContainer: $("readingCandidates"),
+    core.createTextImeController({ control: $("reading"), candidateContainer: $("readingCandidates"), typoLayout: null,
       enabled: () => $("keyboard").checked && !state.selectedDefunct, onUpdate: () => { if (!generatingReading) readingManual = Boolean($("reading").value); setDirty(true); scheduleSimplifiedFields(); }, enterBehavior: "commit", toneInputStyle: "digits" }),
   ];
   async function refreshComposers() {

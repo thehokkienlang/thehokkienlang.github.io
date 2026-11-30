@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "2bf19c6041314c923c859c112d6f2594be9ffba6f3d20733f45f58652e3ceef8",
+    "sourceSha256": "422b82fc0b41f4fc58db6aed49f1d1756c46dfb63479da0cb93c06cad34ee3dc",
     "categorySourceSha256": "20302f3469c7f9331050619a37102140a07c407af2dc1981c72c79fa9125445c",
     "entryCount": 6132
   },
   "jsonSections": {
-    "entries": "3cbff816204ee629fe7441884ffd0bd98f6dfc034aff59a06f7072262f150d0d",
-    "entryIdentity": "c80fcba6ac46866bb933b558840792179087b716e5efb03d0e41567c1d1b4aac",
-    "indexes": "f2ce24e51b0ac4a4540e7bdca6552e463bad372a647b840279d66986a730482c",
+    "entries": "07b061dad5e392c16dc06516b99f334e0ac67d6d20d06493acd708d1c3aa733b",
+    "entryIdentity": "d9ca0a17d7ad0d5b9a34fea9c5513044297f260dc618231acea3db9a60c59aa3",
+    "indexes": "847a15bc4f940ffef5bf1b51df75d2d2d22599d148d30a7d82e56149f61f2e94",
     "categories": "7fd5b43386d71c0b8f5c4f8955bf187e8a0655544aec5e03d5515116d9b1f38b",
     "runtime": "6cf368961651134d0a82de59749387990fce125a2e0ce2eaae05de3f311cd6c9",
     "counts": "96e0b16f57f0dda95c4378496d24a4d331dba7c36e33958408c6ad0493e11029",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "382c404675b2de219238fbdeb1585bb759eb07f6b787420ab400f6a91c685e15",
-    "staticRanking": "747dc1f5e0a2f58ff67ee5014175ed830ea691b25398d387506dff397a34f581"
+    "lookupMetadata": "91005354dfc06b18c7e5b2f4812d13c835138777dc4f67ccb00b5a6d2c1a4bd1",
+    "staticRanking": "46df20ee37012930fbbdeccc06160d7903f82dba9e4743165d5382e73aee0b7f"
   },
   "candidateOrder": [
     [
@@ -15550,8 +15550,6 @@
     [
       "캉",
       [
-        "U+5EB7_00",
-        "U+5EB7_00-sandhi",
         "U+7A7A_00",
         "U+7A7A_00-sandhi"
       ]
@@ -15695,6 +15693,8 @@
     [
       "컹",
       [
+        "U+5EB7_00",
+        "U+5EB7_00-sandhi",
         "U+60BE_00",
         "U+60BE_00-sandhi",
         "U+6846_00",
@@ -17996,8 +17996,14 @@
     [
       "호캉",
       [
-        "U+597D_U+5EB7_00",
-        "U+597D_U+5EB7_00-sandhi"
+        "U+597D_U+7A7A_00",
+        "U+597D_U+7A7A_00-sandhi"
+      ]
+    ],
+    [
+      "好康",
+      [
+        "U+597D_U+7A7A_00"
       ]
     ],
     [
@@ -54008,11 +54014,6 @@
       "캉",
       [
         [
-          "U+5EB7_00",
-          "康",
-          "캉1"
-        ],
-        [
           "U+7A7A_00",
           "空",
           "캉1"
@@ -54322,6 +54323,11 @@
     [
       "컹",
       [
+        [
+          "U+5EB7_00",
+          "康",
+          "컹1"
+        ],
         [
           "U+60BE_00",
           "悾",
@@ -59458,14 +59464,24 @@
       "호캉",
       [
         [
-          "U+597D_U+5EB7_00",
-          "好康",
+          "U+597D_U+7A7A_00",
+          "好空",
           "호1캉1"
         ],
         [
           "fallback",
           "호캉",
           "호캉"
+        ]
+      ]
+    ],
+    [
+      "好康",
+      [
+        [
+          "U+597D_U+7A7A_00",
+          "好空",
+          "호1캉1"
         ]
       ]
     ],

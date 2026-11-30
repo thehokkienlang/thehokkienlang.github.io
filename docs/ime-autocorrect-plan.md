@@ -388,14 +388,17 @@ Then recapture the three expectations under the Dictionary Update SOP, step 6.
   one neighbouring key away on the real keyboard (14.6% on the draft table), and no
   longer reading does.
 
+**Local editors (decided after 0.72).** Autocorrect is off (`typoLayout: null`) in the
+Dictionary Editor's headword and reading fields and in the Song Editor's text
+fields, where a new spelling is not a slip. Their search boxes keep it. This
+follows Android's convention that each field says whether typing in it should be
+corrected ([InputType](https://developer.android.com/reference/android/text/InputType)).
+
 **To confirm**
 
 - **Space after an undo (3.7).** The restored text is spared from autocorrection,
   not from conversion. For 긴이띧 the next Space writes **今이日**, as it did before
   autocorrect, not the bare Hangul.
-- **Local editors.** "Everything else uses physical" includes the Dictionary Editor
-  and Song Editor fields. There, Enter can now replace a new spelling with an
-  existing word one slip away. `typoLayout: null` would turn this off per field.
 
 **Rules added where the plan did not say**
 

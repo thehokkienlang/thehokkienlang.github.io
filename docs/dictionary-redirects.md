@@ -18,6 +18,7 @@ Sorted by the original reading using the existing Tangliengim jamo collation (sy
 | 쳰5커1 | 쳰5커1 | 千箍 | 촁5커1 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+5343_U+7B8D_00 |
 | 퇀솯 | 퇀솯 | 傳說 | 돤솯 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+50B3_U+8AAA_00 |
 | 핀돨5 | 핀돨5 | 貧惰 | 빈돨5 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+8CA7_U+60F0_00 |
+| 好康 | 호1캉1 | 好空 | 호1캉1 | headword | Headword now written 好空. | Maintainer review | 2026-11-30 | U+597D_U+7A7A_00 |
 
 ## Updating redirects
 
