@@ -640,16 +640,29 @@
         commitBuffer(replacement, "", tones);
         return;
       }
-      // Picked with text still after the cursor (the user had moved back): keep composing,
-      // move to the end, and offer what is left there. 당롕|걱 → 東寧걱|, with 걱's menu.
+      // Picked with text still after the cursor (the user had moved back): keep composing, and
+      // step forward one syllable, offering that syllable alone (Haru, 2026-11-30).
+      // 당|롕걱 → 東롕|걱 with 롕's menu; then 東寧걱| with 걱's.
       if (replacement) pendingWritten.push(replacement);
       keepTypedTones(tones);
-      const end = buffer.value.length;
-      buffer.setSelectionRange(end, end);
+      const next = nextSyllableEnd(buffer.value, bufferCursor());
+      buffer.setSelectionRange(next, next);
       showMenuAtCursor();
       sync();
     });
   });
+
+  // The end of the first Hangul syllable at or after `index`, passing over Hanri and other
+  // text already written; the end of the text if none is left.
+  function nextSyllableEnd(text, index) {
+    for (let at = index; at < text.length;) {
+      const unit = core.readingUnitAt(text, at);
+      if (!unit) break;
+      if (unit.canCarryTone) return unit.end;
+      at = unit.end;
+    }
+    return text.length;
+  }
 
   // After a pick, a syllable that stayed as typed Hangul is still marked as typed with its tone,
   // so the tone keeps filtering its candidates and is written when it is sent.
