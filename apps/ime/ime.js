@@ -319,6 +319,10 @@ function updateToneOverlay() {
 function updateImePresentation() {
   updateToneOverlay();
   updateLomariPreview();
+  const url = new URL(window.location.href);
+  if (imeText.value) url.searchParams.set("text", imeText.value);
+  else url.searchParams.delete("text");
+  window.history.replaceState(window.history.state, "", url);
 }
 
 function audioPlanFromText(text) {

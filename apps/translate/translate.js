@@ -43,6 +43,20 @@
     unitRoman: new Map(), rawHangulAudio: new Map(), jamoLomari: new Map(), jamoAudio: new Map(),
   };
 
+  function sourceText() {
+    return state.direction === "en-hok" ? englishText.value : hokkienText.value;
+  }
+
+  function syncShareableUrl() {
+    const url = new URL(window.location.href);
+    const text = sourceText();
+    if (text) url.searchParams.set("text", text);
+    else url.searchParams.delete("text");
+    if (state.direction === "hok-en") url.searchParams.set("direction", state.direction);
+    else url.searchParams.delete("direction");
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || navigator.maxTouchPoints > 1;
   const popup = ImeCore.createCandidatePopupPositioner({ control: hokkienText, container: candidates, boundary: hokkienWrap, placement: "caret" });
   let translateTimer = 0;
@@ -50,7 +64,14 @@
     control: hokkienText,
     candidateContainer: candidates,
     enabled: () => keyboardToggle.checked,
-    onUpdate: () => { updateHokkienPresentation(); updateCounts(); if (state.direction === "hok-en") scheduleTranslation(); },
+    onUpdate: () => {
+      updateHokkienPresentation();
+      updateCounts();
+      if (state.direction === "hok-en") {
+        syncShareableUrl();
+        scheduleTranslation();
+      }
+    },
     onCandidatesChanged: popup.schedule,
     enterBehavior: "newline",
     recomposeNativeKoreanInput: isMobile,
@@ -246,7 +267,17 @@
     englishText.placeholder = reverse ? "" : "Enter English…";
     hokkienText.placeholder = reverse ? "輸入閩南語…" : "";
     keyboardToggle.disabled = !reverse;
-    (reverse ? hokkienText : englishText).focus(); performTranslation();
+    (reverse ? hokkienText : englishText).focus();
+    syncShareableUrl();
+    performTranslation();
+  }
+
+  function loadShareableInput() {
+    const params = new URLSearchParams(window.location.search);
+    state.direction = params.get("direction") === "hok-en" ? "hok-en" : "en-hok";
+    const text = (params.get("text") || "").slice(0, LIMIT);
+    if (state.direction === "hok-en") setHokkienText(text);
+    else englishText.value = text;
   }
 
   async function loadDictionary() {
@@ -260,14 +291,25 @@
     } catch (error) { showToast(`Dictionary unavailable: ${error.message}`); }
   }
 
-  englishText.addEventListener("input", () => { englishText.value = englishText.value.slice(0, LIMIT); updateCounts(); if (state.direction === "en-hok") scheduleTranslation(); });
+  englishText.addEventListener("input", () => {
+    englishText.value = englishText.value.slice(0, LIMIT);
+    updateCounts();
+    if (state.direction === "en-hok") {
+      syncShareableUrl();
+      scheduleTranslation();
+    }
+  });
   hokkienText.addEventListener("scroll", updateToneOverlay);
   document.querySelector("#swapDirection").addEventListener("click", () => { state.direction = state.direction === "en-hok" ? "hok-en" : "en-hok"; updateDirection(); });
-  document.querySelector("#clearEnglish").addEventListener("click", () => { englishText.value = ""; updateCounts(); if (state.direction === "en-hok") performTranslation(); });
+  document.querySelector("#clearEnglish").addEventListener("click", () => {
+    englishText.value = "";
+    updateCounts();
+    if (state.direction === "en-hok") { syncShareableUrl(); performTranslation(); }
+  });
   document.querySelector("#clearHokkien").addEventListener("click", () => { ime.clear(); updateCounts(); if (state.direction === "hok-en") performTranslation(); });
   document.querySelector("#copyEnglish").addEventListener("click", () => copy(englishText.value).catch(() => showToast("Could not copy")));
   document.querySelector("#copyHokkien").addEventListener("click", () => copy(hokkienText.value).catch(() => showToast("Could not copy")));
   audioButton.addEventListener("click", playHokkien); keyboardToggle.addEventListener("change", () => hokkienText.focus());
   new ResizeObserver(updateToneOverlay).observe(hokkienText);
-  updateCounts(); updateDirection(); loadDictionary();
+  loadShareableInput(); updateCounts(); updateDirection(); loadDictionary();
 })();
