@@ -16,6 +16,8 @@
   const buffer = document.querySelector("#buffer");
   const candidates = document.querySelector("#candidates");
   const keys = document.querySelector("#keys");
+  const toolbar = document.querySelector("#toolbar");
+  const clipboardButton = document.querySelector("#clipboard-button");
 
   // TLI writes the apostrophe as part of its spelling (食飽’쀄), so it has its own key at the end
   // of the home row, where ' sits on a physical QWERTY keyboard.
@@ -420,9 +422,54 @@
     return button;
   }
 
+  // The clipboard panel lists texts copied while the keyboard runs, newest first; the host keeps
+  // them in memory only. Tapping one types it.
+  function clipboardItems() {
+    try {
+      const items = JSON.parse(host.clipboardItems?.() || "[]");
+      return Array.isArray(items) ? items.filter(item => typeof item === "string" && item) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderClipboard() {
+    const panel = document.createElement("div");
+    panel.className = "clipboard-panel";
+    const items = clipboardItems();
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "clipboard-empty";
+      empty.textContent = "Copied text appears here";
+      panel.append(empty);
+    }
+    for (const text of items) {
+      const clip = document.createElement("button");
+      clip.type = "button";
+      clip.className = "clip";
+      clip.textContent = text;
+      clip.dataset.clip = text;
+      panel.append(clip);
+    }
+    const bottom = document.createElement("div");
+    bottom.className = "row row-clipboard-bottom";
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "clipboard-clear";
+    clear.textContent = "Clear";
+    clear.disabled = !items.length;
+    bottom.append(makeKey("Letters"), clear, ...["Space", "Backspace", "Enter"].map(makeKey));
+    keys.replaceChildren(panel, bottom);
+  }
+
   function render() {
     cancelPending();
     keys.dataset.layer = layer;
+    clipboardButton.setAttribute("aria-pressed", String(layer === "clipboard"));
+    if (layer === "clipboard") {
+      renderClipboard();
+      return;
+    }
     if (layer === "emoji") {
       const grid = document.createElement("div");
       grid.className = "emoji-grid";
@@ -605,6 +652,18 @@
   keys.addEventListener("click", event => {
     const button = event.target.closest(".key.emoji");
     if (button) press(button.dataset.key);
+    // The clipboard list scrolls, so it acts on a tap (click), as the emoji grid does.
+    const clip = event.target.closest(".clip");
+    if (clip) {
+      commitBuffer();
+      send(clip.dataset.clip);
+      layer = "tli";
+      render();
+    }
+    if (event.target.closest(".clipboard-clear")) {
+      host.clearClipboardHistory?.();
+      render();
+    }
   });
   document.addEventListener("contextmenu", event => event.preventDefault());
 
@@ -675,6 +734,16 @@
       }
     }
   }
+
+  // The toolbar, shown while nothing is being typed (as on Gboard): the phone's keyboard settings,
+  // and the clipboard panel in place of the keys. A tap must not take focus from the app.
+  toolbar.addEventListener("pointerdown", event => event.preventDefault());
+  document.querySelector("#settings-button").addEventListener("click", () => host.openSettings?.());
+  clipboardButton.addEventListener("click", () => {
+    layer = layer === "clipboard" ? "tli" : "clipboard";
+    shifted = false;
+    render();
+  });
 
   render();
   fetch("/public/data/hokkien-hanri-dict.json")

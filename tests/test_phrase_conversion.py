@@ -171,10 +171,15 @@ class PadMenu(unittest.TestCase):
             self.pad.commit_candidate(len(menu['choices']) - 1, explicit=True)
             self.assertEqual(self.pad.composer.text(), '話')
         self.assertFalse(self.preferences.exists(), 'a twin word teaches nothing')
-        # A word spanning more than the menu's own: 또듸 offers 또디 after 豬 and 佇 for 듸.
+        # A twin word spanning more than the menu's own comes first: 또듸 offers 또디 above
+        # 豬 and 佇 for 듸, and 킈ᄉᆤ offers 起痟 right after the phrase 去銷.
         menu = self.open_menu('또듸')
-        self.pad.commit_candidate(len(menu['choices']) - 1, explicit=True)
+        self.assertTrue(menu['labels'][0].split('  ')[1] == '또디', menu['labels'])
+        self.pad.commit_candidate(0, explicit=True)
         self.assertEqual(self.pad.composer.text(), '또디')
+        labels = [label.split('  ')[1] for label in self.open_menu('킈ᄉᆤ')['labels']]
+        self.assertEqual(labels[:2], ['去銷', '起痟'])
+        self.assertLess(labels.index('起痟'), labels.index('銷'))
         # The Pad's own menus offer an apostrophe form only after a typed apostrophe.
         self.assertFalse(any('’' in label for label in self.open_menu('의')['labels']))
 

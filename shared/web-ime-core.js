@@ -2833,8 +2833,12 @@ const TangliengimImeCore = (() => {
           seen.add(key);
           return true;
         });
+      // A choice that covers more of the typed text comes first (Haru, 2026-12-01): a longer
+      // twin-vowel word goes above shorter words spelled as typed. At the same length the
+      // spelling as typed comes first. The typed Hangul stays last.
       const staticCandidates = uniqueCandidates.sort((left, right) =>
-          Number(Boolean(left.entry.generatedCandidate)) - Number(Boolean(right.entry.generatedCandidate))
+          Number(Boolean(left.entry.generatedCandidate)) - Number(Boolean(right.entry.generatedCandidate)) ||
+          (left.entry.generatedCandidate ? 0 : right.length - left.length)
         );
       const ranked = this.preferences.rank(staticCandidates, staticCandidates[0]?.lookupKey || "");
       // The phrase goes above the ordinary candidates, which learning orders as before.

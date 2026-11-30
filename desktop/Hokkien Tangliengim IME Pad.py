@@ -6813,12 +6813,12 @@ class HokkienIMEPad:
         return candidate['prefix'] + candidate['choices'][position]
 
     def with_twin_choices(self, candidate: dict | None) -> dict | None:
-        """Add the twin-vowel words after the menu's own choices (Haru, 2026-11-30).
+        """Add the twin-vowel words to the menu (Haru, 2026-11-30 and 2026-12-01).
 
-        ㅚ and ㅞ, and ㅣ and ㅢ, also find each other's words; what was typed always comes
-        first. A twin word may span more of the text than the menu's own words, so each is
-        a conversion of its own, as the phrase is. They are fixed in place: learning never
-        lifts one above a word spelled as typed.
+        ㅚ and ㅞ, and ㅣ and ㅢ, also find each other's words. A choice covering more of the
+        text comes first, so a twin word longer than the menu's own words goes above them;
+        at the same length the menu's own come first. Each twin word is a conversion of its
+        own, as the phrase is. They are fixed in place: learning never moves them.
         """
         current = self.composer.text()
         cursor_pos = self.composer.display_cursor_pos()
@@ -6838,6 +6838,7 @@ class HokkienIMEPad:
                 'choice_auto_sandhi': [False], 'choice_entries': [None],
             }
         count = len(candidate['choices'])
+        longer = start < len(candidate['prefix'])
         defaults = {'choice_readings': None, 'choice_auto_sandhi': False, 'choice_entries': None,
                     'choice_conversions': None}
         result = dict(candidate)
@@ -6860,6 +6861,13 @@ class HokkienIMEPad:
                 result[field].append(default)
             result['choice_conversions'][-1] = {
                 'start': segment['start'], 'end': cursor_pos, 'segments': [segment]}
+        if longer:
+            # Move the twin words, now at the end, above the menu's own shorter choices.
+            added = len(result['choices']) - count
+            for field in ('choices', *defaults):
+                result[field] = result[field][count:] + result[field][:count]
+            labels = labels[count:] + labels[:count]
+            assert len(labels) == count + added
         result['labels'] = [f'{number}  {label}' for number, label in enumerate(labels, 1)]
         return result
 
@@ -6913,13 +6921,14 @@ class HokkienIMEPad:
         before = current[:cursor_pos]
         run_start = self.menu_run_start(before)
         match = menu_suffix_match(self.phrase_index(), before[run_start:], before[:run_start])
-        if not match or not match['words']:
-            # With no word spelled as typed, the first twin-vowel word comes first.
-            twin = menu_twin_match(self.phrase_index(), before[run_start:], before[:run_start])
-            if not twin:
-                return None
+        twin = menu_twin_match(self.phrase_index(), before[run_start:], before[:run_start])
+        if twin and (not match or not match['words'] or twin['start'] < match['start']):
+            # A twin-vowel word comes first when it covers more than the words spelled as
+            # typed, or when there are none.
             segment = self.conversion_segment(before, run_start + twin['start'], cursor_pos, twin['words'][0])
             return {'start': segment['start'], 'end': cursor_pos, 'segments': [segment]}
+        if not match or not match['words']:
+            return None
         start = run_start + match['start']
         raw = before[start:]
         if self.input_mode.get() == 'lomari' and self.lomari_raw:

@@ -279,8 +279,8 @@ for (const [after, reading] of [
   assert.equal(type(ime, '킈감샤')[0].entry.reading, reading, `before ${JSON.stringify(after)}`);
 }
 
-// Twin vowels (section 11): ㅚ/ㅞ and ㅣ/ㅢ also find each other's words, after every word spelled
-// as typed, and learning never lifts a twin word above them.
+// Twin vowels (section 11): ㅚ/ㅞ and ㅣ/ㅢ also find each other's words, after the words spelled
+// as typed unless they cover more of the text, and learning never moves a twin word past them.
 {
   for (const [typed, covers, ids] of twins) {
     const ime = controller();
@@ -288,14 +288,21 @@ for (const [after, reading] of [
     const found = list.filter(c => c.twin);
     assert.deepEqual(plain(found.map(c => c.entry.id)), ids, `twin words: ${typed}`);
     if (covers) assert.equal(ime.control.value.slice(found[0].start, found[0].end), covers, `twin span: ${typed}`);
-    const typedWords = list.map((c, at) => (!c.twin && !c.entry.generatedCandidate ? at : -1)).filter(at => at >= 0);
-    const firstTwin = list.findIndex(c => c.twin);
-    assert.ok(firstTwin < 0 || typedWords.every(at => at < firstTwin), `spelled as typed first: ${typed}`);
+    // Longer choices first; at the same length the spelling as typed first (Haru, 2026-12-01).
+    const words = list.filter(c => c.entry.kind !== 'phrase' && !c.entry.generatedCandidate);
+    for (let at = 1; at < words.length; at += 1) {
+      const [a, b] = [words[at - 1], words[at]];
+      assert.ok(a.length > b.length || (a.length === b.length && (!a.twin || b.twin)),
+        `longer first, then as typed: ${typed}`);
+    }
   }
   assert.deepEqual(plain(core.twinForms('외리')), [
     { form: '웨리', swaps: 1 }, { form: '외릐', swaps: 1 }, { form: '웨릐', swaps: 2 },
   ].map(plain), 'Twin spellings, fewest swaps first');
   assert.deepEqual(plain(core.twinForms('가')), [], 'No twin vowel, no twin spelling');
+  // 킈ᄉᆤ: the phrase, then 起痟 (two syllables, through ㅢ/ㅣ), then the one-syllable words.
+  assert.deepEqual(plain(type(controller(), '킈ᄉᆤ').slice(0, 5).map(c => c.entry.hanri)),
+    ['去銷', '起痟', '銷', '痟', '數'], 'longer first');
 
   // Picking 話 under 외 again and again never puts it above 矮 and 鞋.
   const ime = controller();

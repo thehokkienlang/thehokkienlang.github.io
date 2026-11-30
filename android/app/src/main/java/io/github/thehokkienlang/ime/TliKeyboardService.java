@@ -1,13 +1,19 @@
 package io.github.thehokkienlang.ime;
 
 import android.annotation.SuppressLint;
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.inputmethodservice.InputMethodService;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PersistableBundle;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,7 +30,11 @@ import android.widget.FrameLayout;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+
+import org.json.JSONArray;
 
 /**
  * The TLI system keyboard. The keys, candidates and composition logic are the website's own
@@ -43,6 +53,13 @@ public class TliKeyboardService extends InputMethodService {
     private static final int CONTEXT_LENGTH = 200;
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    // Texts copied while the keyboard runs, newest first. Kept in memory only, on this phone.
+    private static final int CLIPBOARD_LIMIT = 20;
+    private final List<String> clipboardHistory = new ArrayList<>();
+    private ClipboardManager clipboard;
+    private final ClipboardManager.OnPrimaryClipChangedListener clipChanged = () -> rememberClip(true);
+    // What was on the clipboard when the history was cleared: not listed again until copied anew.
+    private volatile String clearedClip;
     private WebView keyboard;
     private FrameLayout frame;
     private boolean pageReady;
@@ -62,6 +79,33 @@ public class TliKeyboardService extends InputMethodService {
     public void onCreate() {
         super.onCreate();
         getSharedPreferences(SETTINGS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(settingsChanged);
+        clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) clipboard.addPrimaryClipChangedListener(clipChanged);
+    }
+
+    /**
+     * Adds the clipboard's current text to the history, unless the app that copied it marked it
+     * sensitive (a password, for example). Android lets the keyboard in use read the clipboard.
+     */
+    private void rememberClip(boolean copied) {
+        if (copied) clearedClip = null;
+        if (clipboard == null) return;
+        try {
+            ClipData clip = clipboard.getPrimaryClip();
+            if (clip == null || clip.getItemCount() == 0) return;
+            ClipDescription description = clip.getDescription();
+            PersistableBundle extras = description == null ? null : description.getExtras();
+            if (extras != null && extras.getBoolean("android.content.extra.IS_SENSITIVE", false)) return;
+            CharSequence text = clip.getItemAt(0).coerceToText(this);
+            if (text == null || text.length() == 0 || text.toString().equals(clearedClip)) return;
+            synchronized (clipboardHistory) {
+                clipboardHistory.remove(text.toString());
+                clipboardHistory.add(0, text.toString());
+                while (clipboardHistory.size() > CLIPBOARD_LIMIT) clipboardHistory.remove(clipboardHistory.size() - 1);
+            }
+        } catch (RuntimeException ignored) {
+            // The clipboard is unavailable just now; the history stays as it was.
+        }
     }
 
     /** Applies a waiting reset now if the page is loaded, otherwise when it next is. */
@@ -158,6 +202,7 @@ public class TliKeyboardService extends InputMethodService {
     @Override
     public void onDestroy() {
         getSharedPreferences(SETTINGS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(settingsChanged);
+        if (clipboard != null) clipboard.removePrimaryClipChangedListener(clipChanged);
         if (keyboard != null) {
             keyboard.destroy();
             keyboard = null;
@@ -223,6 +268,38 @@ public class TliKeyboardService extends InputMethodService {
 
     /** Called by keyboard.js. WebView calls these off the main thread. */
     private final class Bridge {
+        // The toolbar's settings button: the phone's keyboard settings.
+        @JavascriptInterface
+        public void openSettings() {
+            main.post(() -> {
+                Intent intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(intent);
+                } catch (RuntimeException ignored) {
+                    // No settings screen on this phone.
+                }
+            });
+        }
+
+        // The clipboard panel's list, newest first, as a JSON array of strings. What is on the
+        // clipboard now is added first, in case it was copied before the keyboard started.
+        @JavascriptInterface
+        public String clipboardItems() {
+            rememberClip(false);
+            synchronized (clipboardHistory) {
+                return new JSONArray(clipboardHistory).toString();
+            }
+        }
+
+        @JavascriptInterface
+        public void clearClipboardHistory() {
+            synchronized (clipboardHistory) {
+                if (!clipboardHistory.isEmpty()) clearedClip = clipboardHistory.get(0);
+                clipboardHistory.clear();
+            }
+        }
+
         @JavascriptInterface
         public void setComposing(final String text) {
             main.post(() -> {
