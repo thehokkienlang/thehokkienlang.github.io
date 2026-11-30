@@ -428,6 +428,24 @@ still holds typed tones beside their syllables. The desktop Pad has its own
 tone output setting and is unchanged. `tests/check_android_keyboard.cjs` covers
 these cases, and checks the shared Space fixture with the typed tones kept.
 
+**Moving the cursor back (Haru, 2026-11-30).** Before Space or Enter, the user
+can move the cursor back inside the composing text, for example by tapping in
+the app's text:
+
+- **The menu follows the cursor.** At 당롕|걱, the strip offers 東寧 for 당롕.
+- **Picking with text after the cursor sends nothing yet.** The text becomes
+  `東寧걱`, the cursor moves to the end, and the strip offers the choices for
+  걱.
+- **Text typed after moving back goes in the middle,** and the app's cursor
+  stays with it. A typed tone there is written in place.
+- **Space and Enter** still finish the whole composition, converting the first
+  candidate for the text before the cursor.
+
+`TliKeyboardService.onUpdateSelection` passes a cursor move inside the
+composing text to `TliKeyboard.moveCursor`, instead of ending the composition.
+`setComposingAt` places the app's cursor back where the page has it. A move out
+of the composing text, or a selection, still finishes it as before.
+
 ### 5.4 Desktop Pad (D3)
 
 - Add `segment_reading_run(units, lookup)` to `desktop/tangliengim_engine.py`.

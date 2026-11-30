@@ -47,6 +47,8 @@ public class TliKeyboardService extends InputMethodService {
     private FrameLayout frame;
     private boolean pageReady;
     private boolean composing;
+    // Where the composing text starts in the app's text, once the app has reported it; -1 before.
+    private int compositionStart = -1;
     // Held in a field because SharedPreferences keeps only a weak reference to its listeners.
     private final SharedPreferences.OnSharedPreferenceChangeListener settingsChanged = (settings, key) -> {
         if (RESET_LEARNED.equals(key)) applyLearnedReset();
@@ -133,13 +135,24 @@ public class TliKeyboardService extends InputMethodService {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
         if (!composing) return;
         boolean ended = candidatesStart < 0;
-        boolean movedAway = !ended && (newSelStart != newSelEnd || newSelEnd != candidatesEnd);
-        if (ended || movedAway) {
-            // The user moved the cursor or the app ended the composition: keep the text, start afresh.
-            InputConnection connection = getCurrentInputConnection();
-            if (movedAway && connection != null) connection.finishComposingText();
-            resetPage();
+        boolean inside = !ended && newSelStart == newSelEnd
+                && newSelEnd >= candidatesStart && newSelEnd <= candidatesEnd;
+        if (inside) {
+            // The cursor is still in the composing text (at its end, or moved back by the user):
+            // the page offers the menu for what comes before it. A report about text the page has
+            // already changed has a different length, and the page ignores it.
+            compositionStart = candidatesStart;
+            if (keyboard != null && pageReady) {
+                keyboard.evaluateJavascript("window.TliKeyboard && window.TliKeyboard.moveCursor("
+                        + (newSelEnd - candidatesStart) + "," + (candidatesEnd - candidatesStart) + ")", null);
+            }
+            return;
         }
+        // The app ended the composition, or the user moved the cursor out of it or selected text:
+        // keep the text, start afresh.
+        InputConnection connection = getCurrentInputConnection();
+        if (!ended && connection != null) connection.finishComposingText();
+        resetPage();
     }
 
     @Override
@@ -156,6 +169,7 @@ public class TliKeyboardService extends InputMethodService {
 
     private void resetPage() {
         composing = false;
+        compositionStart = -1;
         if (keyboard != null && pageReady) {
             keyboard.evaluateJavascript("window.TliKeyboard && window.TliKeyboard.reset()", null);
         }
@@ -217,9 +231,25 @@ public class TliKeyboardService extends InputMethodService {
                 if (text.isEmpty()) {
                     connection.commitText("", 1);
                     composing = false;
+                    compositionStart = -1;
                 } else {
                     connection.setComposingText(text, 1);
                     composing = true;
+                }
+            });
+        }
+
+        // The composing text with the cursor `cursor` characters into it, where the user moved
+        // it. Only the end can be said through setComposingText, so the cursor is then placed.
+        @JavascriptInterface
+        public void setComposingAt(final String text, final int cursor) {
+            main.post(() -> {
+                InputConnection connection = getCurrentInputConnection();
+                if (connection == null) return;
+                connection.setComposingText(text, 1);
+                composing = true;
+                if (cursor < text.length() && compositionStart >= 0) {
+                    connection.setSelection(compositionStart + cursor, compositionStart + cursor);
                 }
             });
         }
@@ -230,6 +260,7 @@ public class TliKeyboardService extends InputMethodService {
                 InputConnection connection = getCurrentInputConnection();
                 if (connection == null) return;
                 composing = false;
+                compositionStart = -1;
                 connection.commitText(text, 1);
             });
         }

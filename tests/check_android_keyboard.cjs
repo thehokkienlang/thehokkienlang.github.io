@@ -83,7 +83,9 @@ async function loadKeyboard({ appKeepsText = false } = {}) {
   });
   context.window = context;
   context.TliHost = {
-    setComposing() {}, enter: () => { sent.push('<enter>'); app.text += '\n'; },
+    setComposing: text => { app.composing = { text, cursor: text.length }; },
+    setComposingAt: (text, cursor) => { app.composing = { text, cursor }; },
+    enter: () => { sent.push('<enter>'); app.text += '\n'; },
     deleteBackward: () => { sent.push('<delete>'); app.text = app.text.slice(0, -1); },
     commit: text => { sent.push(text); app.text += text; }, showKeyboardPicker() {},
     ...(appKeepsText ? { textBeforeCursor: () => app.text } : {}),
@@ -149,7 +151,7 @@ async function checkApostropheAcrossCommits(appKeepsText) {
 (async () => {
   await checkApostropheAcrossCommits(true);
   await checkApostropheAcrossCommits(false);
-  const { context, controller, sent, tap, strip, buffer } = await loadKeyboard();
+  const { context, controller, sent, tap, strip, buffer, app } = await loadKeyboard();
   const sentAfter = action => { sent.length = 0; action(); return [...sent]; };
   const typeText = text => controller.insertText(text);
   const learned = () => JSON.stringify(controller.preferences.snapshot().selections);
@@ -237,11 +239,61 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   await tapCandidate(strip, written);
   assert.deepEqual(sent, [written.dataset.written]);
 
+  // Moving the cursor back before Space or Enter: the strip offers the text before the cursor,
+  // and a pick there keeps composing, moving to the end with the rest offered (당롕|걱 → 東寧걱|).
+  sent.length = 0;
+  typeText('당롕걱');
+  assert.equal(context.TliKeyboard.moveCursor(1, 99), false, 'A report about other text is ignored');
+  assert.equal(context.TliKeyboard.moveCursor(2, 3), true);
+  assert.equal(buffer.selectionStart, 2);
+  assert.equal(controller.activeCandidates[0].entry.hanri, '東寧', 'menu for the text before the cursor');
+  assert.equal(controller.activeCandidates[0].end, 2);
+  await tapCandidate(strip, strip.children[0]);
+  assert.deepEqual(sent, [], 'a pick with text after it sends nothing yet');
+  assert.equal(buffer.value, '東寧걱');
+  assert.equal(buffer.selectionStart, 3, 'the cursor moves to the end');
+  assert.deepEqual(app.composing, { text: '東寧걱', cursor: 3 });
+  const rest = controller.activeCandidates[0];
+  assert.ok(rest && rest.start === 2 && rest.end === 3, 'menu for what is left');
+  tap('Space');
+  assert.equal(sent.length, 1);
+  assert.ok(sent[0].startsWith('東寧') && sent[0].endsWith(' ') && !sent[0].includes('걱'), sent[0]);
+
+  // At 당|롕걱 the strip offers 당 alone, and the rest follows the pick.
+  sent.length = 0;
+  typeText('당롕걱');
+  assert.equal(context.TliKeyboard.moveCursor(1, 3), true);
+  assert.ok(controller.activeCandidates.length && controller.activeCandidates.every(c => c.end === 1),
+    'menu for 당 alone');
+  assert.ok(controller.activeCandidates.some(c => c.entry.hanri === '東'));
+  await tapCandidate(strip, strip.children[controller.activeCandidates.findIndex(c => c.entry.hanri === '東')]);
+  assert.deepEqual(sent, []);
+  assert.equal(buffer.value, '東롕걱');
+  assert.equal(buffer.selectionStart, 3);
+  tap('Space');
+  assert.equal(sent.length, 1);
+  assert.ok(sent[0].startsWith('東') && !/[롕걱]/.test(sent[0]), sent[0]);
+
+  // Text typed after moving back goes in the middle, and the app's cursor stays with it.
+  sent.length = 0;
+  typeText('당걱');
+  context.TliKeyboard.moveCursor(1, 2);
+  for (const key of 'fPd') tap(key);
+  assert.equal(buffer.value, '당롕걱');
+  assert.deepEqual(app.composing, { text: '당롕걱', cursor: 2 });
+  // A typed tone in the middle is written there, and the cursor counts its mark.
+  tap('Shift'); tap('i');
+  assert.deepEqual(app.composing, { text: '당롕ˊ걱', cursor: 3 });
+  assert.equal(context.TliKeyboard.moveCursor(1, 4), true);
+  assert.equal(buffer.selectionStart, 1);
+  tap('Space');
+  assert.deepEqual(sent, ['당롕ˊ걱 '], 'a typed tone keeps the text as typed');
+
   // The setup screen's reset request clears what the keyboard has learned.
   controller.preferences.record('킈', 'U+53BB_00');
   assert.notEqual(learned(), '{}');
   assert.equal(context.TliKeyboard.resetLearned(), true);
   assert.equal(learned(), '{}');
 
-  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, ${fixture.space.length} shared Space cases.`);
+  console.log(`OK: Android keyboard; Space and Enter convert, typed tones are kept, the menu follows the cursor, ${fixture.space.length} shared Space cases.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
