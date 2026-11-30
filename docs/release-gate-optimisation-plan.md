@@ -307,8 +307,6 @@ exists. The rules:
 - Never rerun a gate that passed when nothing has changed since.
 - After a failure, fix it, then use `--from <section>`. Run one full pass
   before pushing only when option A applies.
-- After pushing, check the workflow once with `gh run watch`, or have the app
-  watch it, instead of polling repeatedly.
 
 ## 3. Result
 

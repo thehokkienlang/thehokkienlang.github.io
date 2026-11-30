@@ -86,9 +86,6 @@ CI builds and validates the published site after the selected source checks pass
 - Run long checks in the background with their output in a file. Read only the
   result line, or the failing section if there is one.
 - Never rerun a check that passed when nothing has changed since.
-- After pushing, check the workflow run once (for example `gh run watch`).
-  Don't poll it repeatedly. If it fails, fix the commit forward; never
-  republish the same failing commit without diagnosis.
 
 ## Dictionary data rules
 
@@ -148,9 +145,7 @@ Do not commit or push a partial dictionary update.
    - machine-specific absolute paths
 
    Include project edits made by any collaborating agent.
-10. **Commit, push and verify the deployment.** Push the current branch and
-    check the GitHub Pages workflow. If the deployment fails, fix the actual
-    failing expectation or generated artifact.
+10. **Commit and push.** Push the current branch.
 
 ### Baseline rule
 
