@@ -188,28 +188,43 @@
     return tones;
   }
 
+  // Rare Hanri picked as "written in Hangul" while text after them is still being typed. They
+  // stay Hanri in the buffer, where the IME knows them, and are swapped as the buffer is sent.
+  let pendingWritten = [];
+
   // The buffer as the app should see it: tone marks added, and rare Hanri swapped for Hangul.
-  function written(text, tones, replacement = null) {
+  // Also returns where the buffer's `cursor` falls in that text.
+  function written(text, tones, replacements = pendingWritten, cursor = text.length) {
     let output = "";
+    let displayCursor = 0;
     for (let index = 0; index < text.length;) {
-      if (replacement && index === replacement.start && text.startsWith(replacement.hanri, index)) {
-        output += replacement.written;
-        index += replacement.hanri.length;
+      if (index === cursor) displayCursor = output.length;
+      const swap = replacements.find(item => item.start === index && text.startsWith(item.hanri, index));
+      if (swap) {
+        output += swap.written;
+        index += swap.hanri.length;
         continue;
       }
       output += text[index];
       if (tones.has(index)) output += UPPER_TONES[tones.get(index)];
       index += 1;
     }
-    return output;
+    if (cursor >= text.length) displayCursor = output.length;
+    return { text: output, cursor: displayCursor };
   }
 
+  const bufferCursor = () => buffer.selectionStart ?? buffer.value.length;
+
+  // The app shows the composing text with the cursor where the buffer has it, so text typed
+  // after moving back lands in the middle.
   function sync() {
-    const text = written(buffer.value, typedTones());
+    const shown = written(buffer.value, typedTones(), pendingWritten, bufferCursor());
     document.body.classList.toggle("composing", Boolean(buffer.value));
-    if (text === lastSent) return;
-    lastSent = text;
-    host.setComposing(text);
+    const key = `${shown.text}\u0000${shown.cursor}`;
+    if (key === lastSent) return;
+    lastSent = key;
+    if (host.setComposingAt && shown.text) host.setComposingAt(shown.text, shown.cursor);
+    else host.setComposing(shown.text);
   }
 
   // Hand the buffer to the app as finished text, followed by `suffix` in the same commit.
@@ -217,10 +232,37 @@
   function commitBuffer(replacement = null, suffix = "", tones = typedTones()) {
     const text = buffer.value;
     if (!text) return false;
-    send(written(text, tones, replacement) + suffix);
+    send(written(text, tones, replacement ? [...pendingWritten, replacement] : pendingWritten).text + suffix);
     lastSent = "";
+    pendingWritten = [];
     controller.clear();
     return true;
+  }
+
+  // The user moved the cursor inside the composing text (the app reports it as an offset into
+  // what it shows). The menu then offers what comes before the new position. `length` is what
+  // the app holds as composing text; a report about older text is ignored.
+  function moveCursor(offset, length) {
+    const text = buffer.value;
+    if (!text) return false;
+    const tones = typedTones();
+    if (written(text, tones).text.length !== length) return false;
+    let target = text.length;
+    for (let index = 0; index <= text.length; index += 1) {
+      if (written(text, tones, pendingWritten, index).cursor >= offset) { target = index; break; }
+    }
+    if (target === bufferCursor() && buffer.selectionEnd === target) return true;
+    buffer.setSelectionRange(target, target);
+    const shown = written(text, tones, pendingWritten, target);
+    lastSent = `${shown.text}\u0000${shown.cursor}`;
+    showMenuAtCursor();
+    return true;
+  }
+
+  function showMenuAtCursor() {
+    controller.syncComposerFromControl();
+    controller.unresolvedCandidateContext = controller.candidateContextKey();
+    controller.renderCandidates();
   }
 
   // Space and Enter first convert to the strip's first candidate, as if it had been taken
@@ -243,7 +285,7 @@
         start: candidate.start,
         end: candidate.end,
         hangul: ["hangul_override", "hangul_plain"].includes(candidate.entry.kind),
-        output: null,
+        output: ["hangul_override", "hangul_plain"].includes(candidate.entry.kind) ? null : candidate.entry.hanri,
       }];
     const moved = new Map();
     for (const [offset, digit] of tones) {
@@ -269,6 +311,7 @@
     lastSent = "";
     sent = "";
     preceding = "";
+    pendingWritten = [];
     if (buffer.value) controller.clear();
     setShift(false);
   }
@@ -589,10 +632,36 @@
     const replacement = button.dataset.written
       ? { start: Number(button.dataset.start), hanri: button.dataset.hanri, written: button.dataset.written }
       : null;
-    const tones = tonesBeforePick;
+    const tones = tonesBeforePick || new Map();
     tonesBeforePick = null;
-    queueMicrotask(() => commitBuffer(replacement, "", tones || new Map()));
+    queueMicrotask(() => {
+      // Picked at the end: the composition is finished.
+      if (bufferCursor() >= buffer.value.length) {
+        commitBuffer(replacement, "", tones);
+        return;
+      }
+      // Picked with text still after the cursor (the user had moved back): keep composing,
+      // move to the end, and offer what is left there. 당롕|걱 → 東寧걱|, with 걱's menu.
+      if (replacement) pendingWritten.push(replacement);
+      keepTypedTones(tones);
+      const end = buffer.value.length;
+      buffer.setSelectionRange(end, end);
+      showMenuAtCursor();
+      sync();
+    });
   });
+
+  // After a pick, a syllable that stayed as typed Hangul is still marked as typed with its tone,
+  // so the tone keeps filtering its candidates and is written when it is sent.
+  function keepTypedTones(tones) {
+    const text = buffer.value;
+    controller.syncRememberedReadings(text);
+    for (const span of controller.rememberedHangulReadings) {
+      for (const offset of tones.keys()) {
+        if (offset >= span.start && offset < span.end) span.explicit = true;
+      }
+    }
+  }
 
   render();
   fetch("/public/data/hokkien-hanri-dict.json")
@@ -609,5 +678,5 @@
     return true;
   }
 
-  window.TliKeyboard = { reset, commitBuffer, resetLearned };
+  window.TliKeyboard = { reset, commitBuffer, resetLearned, moveCursor };
 })();
