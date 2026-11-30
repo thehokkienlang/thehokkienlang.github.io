@@ -240,7 +240,7 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   assert.deepEqual(sent, [written.dataset.written]);
 
   // Moving the cursor back before Space or Enter: the strip offers the text before the cursor,
-  // and a pick there keeps composing, moving to the end with the rest offered (당롕|걱 → 東寧걱|).
+  // and a pick there keeps composing, stepping one syllable on (당롕|걱 → 東寧걱|, offering 걱).
   sent.length = 0;
   typeText('당롕걱');
   assert.equal(context.TliKeyboard.moveCursor(1, 99), false, 'A report about other text is ignored');
@@ -251,7 +251,7 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   await tapCandidate(strip, strip.children[0]);
   assert.deepEqual(sent, [], 'a pick with text after it sends nothing yet');
   assert.equal(buffer.value, '東寧걱');
-  assert.equal(buffer.selectionStart, 3, 'the cursor moves to the end');
+  assert.equal(buffer.selectionStart, 3, 'the cursor steps one syllable on, here to the end');
   assert.deepEqual(app.composing, { text: '東寧걱', cursor: 3 });
   const rest = controller.activeCandidates[0];
   assert.ok(rest && rest.start === 2 && rest.end === 3, 'menu for what is left');
@@ -259,20 +259,29 @@ async function checkApostropheAcrossCommits(appKeepsText) {
   assert.equal(sent.length, 1);
   assert.ok(sent[0].startsWith('東寧') && sent[0].endsWith(' ') && !sent[0].includes('걱'), sent[0]);
 
-  // At 당|롕걱 the strip offers 당 alone, and the rest follows the pick.
+  // At 당|롕걱 the strip offers 당 alone. Each pick then steps one syllable on and offers that
+  // syllable alone: 東롕|걱 offers 롕, then 東寧걱| offers 걱.
   sent.length = 0;
   typeText('당롕걱');
   assert.equal(context.TliKeyboard.moveCursor(1, 3), true);
-  assert.ok(controller.activeCandidates.length && controller.activeCandidates.every(c => c.end === 1),
-    'menu for 당 alone');
-  assert.ok(controller.activeCandidates.some(c => c.entry.hanri === '東'));
-  await tapCandidate(strip, strip.children[controller.activeCandidates.findIndex(c => c.entry.hanri === '東')]);
+  const tapHanri = hanri => tapCandidate(strip,
+    strip.children.filter(child => !child.classList.contains('candidate-written'))[
+      controller.activeCandidates.findIndex(c => c.entry.hanri === hanri)]);
+  const offersOnly = (start, end, label) => assert.ok(controller.activeCandidates.length &&
+    controller.activeCandidates.every(c => c.start === start && c.end === end), label);
+  offersOnly(0, 1, 'menu for 당 alone');
+  await tapHanri('東');
   assert.deepEqual(sent, []);
   assert.equal(buffer.value, '東롕걱');
+  assert.equal(buffer.selectionStart, 2, 'one syllable on');
+  offersOnly(1, 2, 'menu for 롕 alone, not 롕걱');
+  await tapHanri('寧');
+  assert.equal(buffer.value, '東寧걱');
   assert.equal(buffer.selectionStart, 3);
+  offersOnly(2, 3, 'menu for 걱');
   tap('Space');
   assert.equal(sent.length, 1);
-  assert.ok(sent[0].startsWith('東') && !/[롕걱]/.test(sent[0]), sent[0]);
+  assert.ok(sent[0].startsWith('東寧') && !/[롕걱]/.test(sent[0]), sent[0]);
 
   // Text typed after moving back goes in the middle, and the app's cursor stays with it.
   sent.length = 0;

@@ -433,9 +433,11 @@ can move the cursor back inside the composing text, for example by tapping in
 the app's text:
 
 - **The menu follows the cursor.** At 당롕|걱, the strip offers 東寧 for 당롕.
-- **Picking with text after the cursor sends nothing yet.** The text becomes
-  `東寧걱`, the cursor moves to the end, and the strip offers the choices for
-  걱.
+- **Picking with text after the cursor sends nothing yet.** The cursor steps
+  forward one syllable, and the strip offers that syllable alone (Haru: one
+  syllable at a time, even where the rest would form a word). At 당|롕걱,
+  picking 東 gives 東롕|걱 with 롕's choices. Picking 寧 then gives 東寧걱| with
+  걱's choices. At 당롕|걱, picking 東寧 gives 東寧걱| directly.
 - **Text typed after moving back goes in the middle,** and the app's cursor
   stays with it. A typed tone there is written in place.
 - **Space and Enter** still finish the whole composition, converting the first
