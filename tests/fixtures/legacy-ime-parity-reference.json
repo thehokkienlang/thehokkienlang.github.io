@@ -31,7 +31,7 @@
       }
     },
     {
-      "input": "안네",
+      "input": "按呢",
       "expected": {
         "taipei": {
           "segments": [
@@ -323,8 +323,8 @@
   ],
   "overrides": [
     {
-      "text": "안네",
-      "expected": "안1네1"
+      "text": "또디",
+      "expected": "또디1"
     },
     {
       "text": "릐",
