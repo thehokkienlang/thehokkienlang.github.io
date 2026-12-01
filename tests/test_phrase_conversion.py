@@ -374,13 +374,13 @@ class PadMenu(unittest.TestCase):
         self.assertFalse(self.preferences.exists())
 
     def test_a_hangul_word_spelled_as_typed_stays_first(self):
-        # 안네 and 안니 are Hangul words one slip apart; the Pad shows each as a plain row.
-        for typed, other in (('안네', '안니'), ('안니', '안네')):
+        # 안네 and 안니 are both readings of 按呢; the typed Hangul still leads the menu.
+        for typed in ('안네', '안니'):
             with self.subTest(typed):
                 self.fresh()
                 shown = self.choices(self.open_menu(typed))
                 self.assertEqual(shown[0], typed)
-                self.assertIn(other, shown[1:])
+                self.assertIn('按呢', shown[1:])
 
     def test_uncertain_corrections_follow_every_other_choice(self):
         for typed in ('거끼', '귀셔ㅅ'):

@@ -25,8 +25,6 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 ’뽀ˊ		’뽀4	不	〃	not		hangul_override	U+2019_U+BF40_00
 샹ˊ		샹4	誰	谁	who		hangul_override	U+C0F9_00
 아ˉ		아5	啊	〃	ah		hangul_override	U+C544_00
-안ˆ네ˆ		안1네1	這樣; 那樣	这样; 那样	like this; like that		hangul_override	U+C548_U+B124_00
-안ˆ니ˆ		안1니1	這樣; 那樣	这样; 那样	like this; like that		hangul_override	U+C548_U+B2C8_00
 애		애	應該; 想要	应该; 想要	should; want		hangul_override	U+C560_00
 ’에		’에	的	〃	’s; possessive particle; attributive particle		hangul_override	U+2019_U+C5D0_00
 ’이		’이	他	〃	him		hangul_override	U+2019_U+C774_00
@@ -1722,6 +1720,8 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 安	〃	안1	〃	〃	peace; safe		lexical	U+5B89_00
 按	〃	안2	從; 如何	从; 如何	from; how (as in 按怎)		lexical	U+6309_00
 晏	〃	안	〃	〃	late		lexical	U+664F_00
+按呢	〃	안1네1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_00
+按呢	〃	안1니1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_01
 安寧	安宁	안5롕4	〃	安宁	peaceful; tranquil		lexical	U+5B89_U+5BE7_00
 安排	安排	안5배4	安排	安排	to make arrangement		lexical	U+5B89_U+6392_00
 安心	〃	안5심1	〃	〃	feel at ease		lexical	U+5B89_U+5FC3_00
