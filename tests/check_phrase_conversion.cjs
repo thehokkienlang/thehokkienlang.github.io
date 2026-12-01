@@ -85,6 +85,10 @@ for (const testCase of cases) {
       testCase.phrase.map(([, , id]) => id), `menu words: ${testCase.name}`);
     assert.equal(list[0].entry.hanri, testCase.text, `menu text: ${testCase.name}`);
     assert.equal(list[0].entry.reading, testCase.reading, `menu reading: ${testCase.name}`);
+    // The menu shows it in the sandhi that was typed (Haru, 2026-12-01), so a typed open 4 stays a 4.
+    const dialect = core.typedSandhiDialect(testCase.typed);
+    assert.equal(list[0].displayReading ?? list[0].entry.reading,
+      core.readingInSandhiDialect(testCase.reading, dialect), `menu reading as typed: ${testCase.name}`);
     assert.doesNotMatch(list[0].entry.hanri + list[0].entry.reading, /\s/u, `no added space: ${testCase.name}`);
     ime.applyCandidate(list[0]);
     const head = testCase.typed.slice(0, testCase.typed.lastIndexOf('’') + 1);

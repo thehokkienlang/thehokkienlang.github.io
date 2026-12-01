@@ -7162,8 +7162,32 @@ class HokkienIMEPad:
             return None
         if self.current_hanri_candidate_is_suppressed():
             return None
-        return self.keep_hangul_after_apostrophe(self.with_phrase_candidate(
-            self.with_correction_choices(self.with_twin_choices(self.find_word_candidate()))))
+        return self.with_typed_sandhi_dialect(self.keep_hangul_after_apostrophe(self.with_phrase_candidate(
+            self.with_correction_choices(self.with_twin_choices(self.find_word_candidate())))))
+
+    def with_typed_sandhi_dialect(self, candidate: dict | None) -> dict | None:
+        """Show the menu in the sandhi the typed run is written in (Haru, 2026-12-01).
+
+        A run with only Singapore open sandhi marks (겅ˊᄌᆤˊ웨ˉ) stays Singapore in the menu,
+        and a Hangul choice keeps those marks.  A run that is Taipei, has no sandhi marks, or
+        mixes the two (겅ˆᄌᆤˊ웨ˉ) shows the stored Taipei readings.  Lookup reads the run as
+        Taipei either way, and what a Hanri choice writes is unchanged.  The website does the
+        same in shared/web-ime-core.js (withTypedSandhiDialect).
+        """
+        if not candidate:
+            return candidate
+        before = self.composer.text()[:self.composer.display_cursor_pos()]
+        if typed_sandhi_dialect(before[self.menu_run_start(before):]) != 'singapore':
+            return candidate
+
+        def singapore(text: str) -> str:
+            return reading_in_sandhi_dialect(text, 'singapore')
+
+        result = dict(candidate)
+        result['choices'] = [singapore(choice) for choice in candidate['choices']]
+        result['labels'] = [f"{number}  {singapore(label.split('  ', 1)[-1])}"
+                            for number, label in enumerate(candidate['labels'], 1)]
+        return result
 
     def find_word_candidate(self) -> dict | None:
         """Return an exact or predictive Hanri candidate record.

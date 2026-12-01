@@ -85,6 +85,35 @@ for (const [typed, expected] of [
   assert.equal(core.typedSandhiToTaipei(typed), expected, `typed sandhi (browser core): ${typed}`);
 }
 
+// Which sandhi a typed run is written in decides how a menu shows its readings (Haru, 2026-12-01):
+// only open sandhi on a syllable joined to the next tells Singapore (ˊ, 4) from Taipei (ˆ, 1).
+// Only Singapore marks give Singapore; Taipei marks, no marks, or a mix of the two give Taipei. The
+// same cases are in tests/test_typed_sandhi.py for the Python engine.
+for (const [typed, expected] of [
+  ['겅ˊᄌᆤˊ웨ˉ', 'singapore'], ['겅ˆᄌᆤˊ웨ˉ', 'taipei'], ['겅ˊᄌᆤˆ웨ˉ', 'taipei'], ['겅ˆᄌᆤˆ웨ˉ', 'taipei'],
+  ['정4래5', 'singapore'], ['정4래5정1래5', 'taipei'], ['정ˏ래ˍ', 'singapore'], ['정ꞈ래ˍ', 'taipei'],
+  ['정4', 'taipei'], ['정4 래5', 'taipei'], ['정4’래5', 'taipei'], ['뎍4호1', 'taipei'], ['정2래5', 'taipei'],
+  ['', 'taipei'], ['歹勢', 'taipei'], ['정4래5정4래5', 'singapore'],
+]) {
+  assert.equal(engine.typedSandhiDialect(typed), expected, `typed dialect: ${typed}`);
+  assert.equal(core.typedSandhiDialect(typed), expected, `typed dialect (browser core): ${typed}`);
+}
+// A Taipei reading as Singapore shows it: an open sandhi 1 joined to the next syllable is 4.
+for (const [taipei, singapore] of [
+  ['팰ˆ세', '팰ˊ세'], ['팰ꞈ세', '팰ˏ세'], ['팰1세', '팰4세'], ['팰ˆ세ˉ', '팰ˊ세ˉ'],
+  ['겅ˆᄌᆤˆ웨ˉ', '겅ˊᄌᆤˊ웨ˉ'], ['팰ˆ', '팰ˆ'], ['팰1', '팰1'], ['뎍1호1', '뎍1호1'], ['심5래5', '심5래5'],
+  ['정1’래5', '정1’래5'], ['정1 래5', '정1 래5'], ['', ''],
+]) {
+  assert.equal(engine.taipeiSandhiToSingapore(taipei), singapore, `Singapore display: ${taipei}`);
+  assert.equal(core.taipeiSandhiToSingapore(taipei), singapore, `Singapore display (browser core): ${taipei}`);
+  assert.equal(engine.readingInSandhiDialect(taipei, 'singapore'), singapore);
+  assert.equal(engine.readingInSandhiDialect(taipei, 'taipei'), taipei);
+}
+// Showing Singapore and reading it back is the identity wherever the Taipei form held a sandhi 1.
+for (const taipei of ['팰ˆ세', '겅ˆᄌᆤˆ웨ˉ', '정1래5정1래5']) {
+  assert.equal(engine.typedSandhiToTaipei(engine.taipeiSandhiToSingapore(taipei)), taipei, `round trip: ${taipei}`);
+}
+
 // Phrase conversion runs with no browser too, and splits a run as the browser core does.
 const split = (api, dictionary) => {
   const units = ['킈', '쟣', '븡'];

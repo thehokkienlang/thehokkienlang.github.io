@@ -289,8 +289,13 @@ const TangliengimEngine = (() => {
   // separator or the end is a citation syllable, where 4 is correct, and checked syllables keep
   // theirs. Mirrors typed_sandhi_to_taipei() in desktop/tangliengim_engine.py.
   const TYPED_TONE4_TO_TAIPEI = Object.freeze({ 4: "1", "ˊ": "ˆ", "ˏ": "ꞈ" });
+  // The same open sandhi syllables the other way, for showing a Taipei reading as Singapore says it.
+  const TAIPEI_TONE1_TO_SINGAPORE = Object.freeze({ 1: "4", "ˆ": "ˊ", "ꞈ": "ˏ" });
 
-  function typedSandhiToTaipei(text) {
+  // Calls visit(unit, tone) for every open (not checked) syllable that carries a tone mark and is
+  // joined to the next syllable: the only place Taipei and Singapore sandhi differ. visit returns
+  // the tone to write there (the text is rebuilt from the results).
+  function mapOpenJoinedTones(text, visit) {
     const source = String(text ?? "");
     let output = "";
     let index = 0;
@@ -298,16 +303,52 @@ const TangliengimEngine = (() => {
       const unit = readingUnitAt(source, index);
       if (!unit) break;
       const next = Math.max(unit.end, index + 1);
-      if (!unit.canCarryTone || !(source[unit.end] in TYPED_TONE4_TO_TAIPEI)) {
+      if (!unit.canCarryTone || !isToneMark(source[unit.end] || "")) {
         output += source.slice(index, next);
         index = next;
         continue;
       }
+      const tone = source[unit.end];
       const joined = readingUnitAt(source, unit.end + 1)?.canCarryTone;
-      output += unit.text + (joined && !isCheckedFinalUnit(unit.text) ? TYPED_TONE4_TO_TAIPEI[source[unit.end]] : source[unit.end]);
+      output += unit.text + (joined && !isCheckedFinalUnit(unit.text) ? visit(unit, tone) : tone);
       index = unit.end + 1;
     }
     return output + source.slice(index);
+  }
+
+  function typedSandhiToTaipei(text) {
+    return mapOpenJoinedTones(text, (_unit, tone) => TYPED_TONE4_TO_TAIPEI[tone] ?? tone);
+  }
+
+  // A Taipei reading as Singapore shows it: an open sandhi tone 1 joined to the next syllable is
+  // tone 4 (ˆ becomes ˊ, ꞈ becomes ˏ, a digit stays a digit). Checked syllables and the last
+  // syllable keep their tone. Mirrors taipei_sandhi_to_singapore() in desktop/tangliengim_engine.py,
+  // and shared/web-sandhi-display.js does the same for the finished pages.
+  function taipeiSandhiToSingapore(text) {
+    return mapOpenJoinedTones(text, (_unit, tone) => TAIPEI_TONE1_TO_SINGAPORE[tone] ?? tone);
+  }
+
+  // Which sandhi a typed run is written in (Haru, 2026-12-01). Sandhi on an open syllable joined to
+  // the next one is where Taipei (tone 1, ˆ) and Singapore (tone 4, ˊ) differ, so those marks say
+  // which the typist means. A run with only Singapore ones is "singapore"; one with only Taipei
+  // ones, none at all, or a mix of both is "taipei", the form every reading is stored in. A menu
+  // shows its readings in this dialect, so a Singapore run stays Singapore in it. Mirrors
+  // typed_sandhi_dialect() in desktop/tangliengim_engine.py.
+  function typedSandhiDialect(text) {
+    let taipei = false;
+    let singapore = false;
+    mapOpenJoinedTones(text, (_unit, tone) => {
+      if (tone in TYPED_TONE4_TO_TAIPEI) singapore = true;
+      else if (tone in TAIPEI_TONE1_TO_SINGAPORE) taipei = true;
+      return tone;
+    });
+    return singapore && !taipei ? "singapore" : "taipei";
+  }
+
+  // A reading as a menu shows it in a dialect. Readings are stored in Taipei, so only Singapore
+  // changes them.
+  function readingInSandhiDialect(reading, dialect) {
+    return dialect === "singapore" ? taipeiSandhiToSingapore(reading) : String(reading ?? "");
   }
 
   function codePointAtInfo(text, index) {
@@ -1444,7 +1485,8 @@ const TangliengimEngine = (() => {
     searchableEntry, stripLegacyInlineToneMarks, isToneMark, inputToneDigit, isPrecomposedHangul,
     isInitialJamo, isVowelJamo, isFinalJamo, hangulFinalJamo, citationToTaipeiSandhiTone,
     citationReadingToTaipeiSandhi, isCheckedFinalUnit,
-    singaporeTone1AudioReplacement, typedSandhiToTaipei, codePointAtInfo, isHanriChar, readingUnitAt, headwordUnitAt,
+    singaporeTone1AudioReplacement, typedSandhiToTaipei, taipeiSandhiToSingapore, typedSandhiDialect,
+    readingInSandhiDialect, codePointAtInfo, isHanriChar, readingUnitAt, headwordUnitAt,
     readingUnitToneEnd, toneOverlaySpansFromReading, compareCanonicalValue, compareCanonicalEntries,
     rankingLookupKey, sourceEntryId, sameCandidateRecord, rankEntries, MAX_SELECTION_COUNT,
     PREFERENCE_STORAGE_KEY, adaptiveLookupKey, adaptiveScore, sanitizeCandidatePreferences,
@@ -1467,7 +1509,8 @@ const TangliengimImeCore = (() => {
     normalizeEnglishSearch, normalizeLomariSearchAliases, queryVariants, searchableEntry,
     stripLegacyInlineToneMarks, isToneMark, inputToneDigit, citationToTaipeiSandhiTone,
     citationReadingToTaipeiSandhi, isCheckedFinalUnit,
-    singaporeTone1AudioReplacement, typedSandhiToTaipei, codePointAtInfo, isHanriChar, readingUnitAt, headwordUnitAt,
+    singaporeTone1AudioReplacement, typedSandhiToTaipei, taipeiSandhiToSingapore, typedSandhiDialect,
+    readingInSandhiDialect, codePointAtInfo, isHanriChar, readingUnitAt, headwordUnitAt,
     readingUnitToneEnd, toneOverlaySpansFromReading, compareCanonicalEntries, rankingLookupKey,
     sourceEntryId, sameCandidateRecord, rankEntries, MAX_SELECTION_COUNT, PREFERENCE_STORAGE_KEY,
     adaptiveLookupKey, adaptiveScore, sanitizeCandidatePreferences, createCandidatePreferences,
@@ -1516,6 +1559,12 @@ const TangliengimImeCore = (() => {
     rt.textContent = mark;
     ruby.append(rt);
     return ruby;
+  }
+
+  // The reading a menu row shows, and a Hangul choice keeps: the stored Taipei one, or its
+  // Singapore form when the typed run is Singapore (typedSandhiDialect).
+  function candidateReading(candidate) {
+    return candidate.displayReading ?? candidate.entry.reading;
   }
 
   // varies: optional Set of the indexes (in reading) of tone marks that differ by sandhi.
@@ -3211,7 +3260,24 @@ const TangliengimImeCore = (() => {
       // A phrase must convert more than the menu's top word spelled as typed.
       const phrase = afterApostrophe ? null
         : this.findPhraseCandidate(range, topTyped, spared ? null : this.typoLayout);
-      return (phrase ? [phrase, ...ranked] : ranked).slice(0, this.candidateLimit);
+      const shown = (phrase ? [phrase, ...ranked] : ranked).slice(0, this.candidateLimit);
+      return this.withTypedSandhiDialect(range, shown);
+    }
+
+    // The menu shows its readings in the sandhi the typed run is written in (Haru, 2026-12-01):
+    // a run with only Singapore open sandhi marks (겅ˊᄌᆤˊ웨ˉ) stays Singapore, while one that
+    // is Taipei, has no sandhi marks, or mixes the two (겅ˆᄌᆤˊ웨ˉ) shows the stored Taipei
+    // readings. Lookup reads the run as Taipei either way. A Singapore menu gives its candidates
+    // `dialect` and a `displayReading`, which is what the menu shows and a Hangul choice keeps.
+    withTypedSandhiDialect(range, candidates) {
+      const typed = TangliengimHangulIme.normalizeNativeCandidateInput(
+        this.typedCandidateForm(range.start, range.end));
+      if (typedSandhiDialect(typed) !== "singapore") return candidates;
+      return candidates.map(candidate => ({
+        ...candidate,
+        dialect: "singapore",
+        displayReading: readingInSandhiDialect(candidate.entry.reading, "singapore"),
+      }));
     }
 
     renderCandidates() {
@@ -3293,7 +3359,7 @@ const TangliengimImeCore = (() => {
         hanri.className = "candidate-hanri";
         if (["hangul_override", "hangul_plain"].includes(candidate.entry.kind)) {
           hanri.classList.add("candidate-hangul");
-          hanri.append(renderToneMarkedReading(candidate.entry.reading));
+          hanri.append(renderToneMarkedReading(candidateReading(candidate)));
         } else {
           hanri.append(...choiceTextParts(candidate.entry.hanri));
         }
@@ -3301,7 +3367,7 @@ const TangliengimImeCore = (() => {
         const reading = document.createElement("span");
         reading.className = "candidate-reading";
         if (!["hangul_override", "hangul_plain"].includes(candidate.entry.kind)) {
-          reading.append(renderToneMarkedReading(candidate.entry.reading));
+          reading.append(renderToneMarkedReading(candidateReading(candidate)));
         }
 
         button.append(number, hanri);
@@ -3392,7 +3458,7 @@ const TangliengimImeCore = (() => {
         this.rememberHangulReading(
           candidate.start,
           candidate.start + replacement.length,
-          candidate.entry.reading || replacement,
+          candidateReading(candidate) || replacement,
           candidate.entry.kind === "hangul_plain" ? null : candidate.entry,
           next,
           false
@@ -3431,7 +3497,8 @@ const TangliengimImeCore = (() => {
         const start = placed.get(segment);
         if (segment.hangul) {
           this.rememberHangulReading(
-            start, start + segment.output.length, segment.entry.reading || segment.output,
+            start, start + segment.output.length,
+            readingInSandhiDialect(segment.entry.reading || segment.output, candidate.dialect),
             segment.entry, next, false
           );
         } else {
@@ -3507,6 +3574,9 @@ const TangliengimImeCore = (() => {
     singaporeTone1AudioReplacement,
     tonesByBasePosition,
     typedSandhiToTaipei,
+    taipeiSandhiToSingapore,
+    typedSandhiDialect,
+    readingInSandhiDialect,
     typedTonesAreCompatibleWithEntry,
   };
 })();

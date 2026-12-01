@@ -3,6 +3,12 @@
 Current references for working on the site, the dictionary and the editors.
 Finished migrations, audits and their ledgers are in [`history/`](history/).
 
+## Input method
+
+- [ime-platforms.md](ime-platforms.md): every platform the IME runs on (web, Translator, Android keyboard, desktop Pad and shell, editors), what each is built from, and what must match across them.
+- [sandhi-toggle-plan.md](sandhi-toggle-plan.md): the Taipei/Singapore preference, and how a menu follows the typed sandhi.
+- [ime-phrase-conversion-plan.md](ime-phrase-conversion-plan.md), [ime-autocorrect-plan.md](ime-autocorrect-plan.md): phrase conversion and autocorrect.
+
 ## Dictionary
 
 - [dictionary-tsv-schema.md](dictionary-tsv-schema.md): the TSV production contract (columns, order, encoding, IDs).

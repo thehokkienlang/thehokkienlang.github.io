@@ -211,6 +211,39 @@ class PadMenu(unittest.TestCase):
             self.pad.composer.insert_literal(' ')
         return self.pad.composer.text()
 
+    def test_the_menu_shows_the_sandhi_the_typed_run_is_written_in(self):
+        """Haru, 2026-12-01: only Singapore open sandhi keeps a menu Singapore; a mix is all Taipei.
+
+        The same cases for the web menu are in tests/check_typed_sandhi_menu.cjs.
+        """
+        shown = lambda menu: [label.split('  ', 1)[-1] for label in menu['labels']]
+        singapore = self.open_menu('겅ˊᄌᆤˊ웨ˉ')
+        self.assertEqual(singapore['choices'][0], '講鳥話')
+        self.assertIn('겅ˊᄌᆤˊ웨ˉ', shown(singapore)[0])
+        self.assertNotIn('ˆ', ''.join(singapore['labels']))
+        mixed = self.open_menu('겅ˆᄌᆤˊ웨ˉ')
+        self.assertIn('겅ˆᄌᆤˆ웨ˉ', shown(mixed)[0])
+        self.assertNotIn('ˊ', ''.join(mixed['labels']))
+        # The same words in the same order, whichever sandhi was typed.
+        self.assertEqual(singapore['choices'], mixed['choices'])
+        # A word: its stored reading is 팰1세, and a Hangul choice keeps the marks that were typed.
+        for typed, mark, other in (('팰ˊ세', 'ˊ', 'ˆ'), ('팰ˆ세', 'ˆ', 'ˊ'), ('팰4세', 'ˊ', 'ˆ')):
+            self.pad.suppressed_hanri_contexts = set()
+            menu = self.open_menu(typed)
+            self.assertEqual(menu['choices'][0], '歹勢', typed)
+            self.assertIn(f'팰{mark}세', menu['choices'], typed)
+            self.assertNotIn(f'팰{other}세', menu['choices'], typed)
+            self.assertNotIn(other, ''.join(menu['labels']), typed)
+            self.pad.candidate_index = menu['choices'].index(f'팰{mark}세')
+            self.pad.commit_candidate(explicit=True)
+            self.assertEqual(self.pad.composer.text(), f'팰{mark}세', typed)
+        # What a Hanri choice writes is the same in both.
+        for typed in ('팰ˊ세', '팰ˆ세'):
+            self.pad.suppressed_hanri_contexts = set()  # a choice just made hides the same menu once
+            self.open_menu(typed)
+            self.pad.commit_candidate(0, explicit=True)
+            self.assertEqual(self.pad.composer.text(), '歹勢', typed)
+
     def test_twin_words_follow_the_menu_and_learn_nothing(self):
         menu = self.open_menu('외')
         labels = [label.split('  ', 1)[-1] for label in menu['labels']]
@@ -243,8 +276,10 @@ class PadMenu(unittest.TestCase):
                     self.assertFalse(menu and menu.get('phrase'))
                     continue
                 self.assertEqual(menu['choices'][0], case['text'], 'the phrase is the first choice')
-                self.assertEqual(menu['labels'][0],
-                                 f"1  {case['text']}  {PAD.is_fully_toned_reading(case['reading'])}")
+                # 'reading' is the Taipei one the dictionary stores; the menu shows it in the sandhi
+                # that was typed (Haru, 2026-12-01), so a typed open 4 stays a 4.
+                reading = PAD.reading_in_sandhi_dialect(case['reading'], PAD.typed_sandhi_dialect(case['typed']))
+                self.assertEqual(menu['labels'][0], f"1  {case['text']}  {PAD.is_fully_toned_reading(reading)}")
                 self.assertEqual([part['entry'] and part['entry']['entry_id'] for part in menu['phrase']['segments']],
                                  [identity for _start, _end, identity in case['phrase']])
                 self.assertEqual(len(menu['choices']), len(menu['labels']))
