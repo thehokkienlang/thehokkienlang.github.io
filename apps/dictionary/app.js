@@ -641,7 +641,7 @@ function renderResults() {
     const node = template.content.firstElementChild.cloneNode(true);
     const hanri = node.querySelector(".hanri");
     hanri.replaceChildren(renderEntryHeadword(group));
-    node.querySelector(".entry-meta").textContent = siteText(`${visibleKind(group.kind)} · ${group.readings.length} reading${group.readings.length === 1 ? "" : "s"}`);
+    node.querySelector(".entry-meta").textContent = siteText(visibleKind(group.kind));
     const readings = node.querySelector(".readings");
     group.readings.slice(0, 8).forEach((entry) => readings.append(renderReading(entry)));
     if (group.readings.length > 8) {
