@@ -1,29 +1,64 @@
 """Shared story presentation without altering archived or audited source bodies."""
 
 import html
+import json
 import re
 from html.parser import HTMLParser
 
 from simplified_lookup import simplified_headword
-from song_title_readings import song_title
+from song_title_readings import FirstHeading, phonetics, song_title
 
-EGG_ROUTE = '/read/stories/the-egg/'
+STORY_MARKER_RE = re.compile(r'<!--\s*story:([a-z0-9]+(?:-[a-z0-9]+)*)\s*-->')
+STORY_ROUTE_RE = re.compile(r'/(?:zh-hant/|zh-hans/)?read/stories/([a-z0-9]+(?:-[a-z0-9]+)*)/')
 
-# The Hokkien story text is stored once and shared by every language record. Each record keeps its own
-# header and footnotes and marks the place of the story with this comment.
-STORY_MARKER = '<!-- story:the-egg -->'
-SHARED_STORY_FILE = 'content/stories/the-egg.story.html'
+
+def story_slug(record):
+    markers = STORY_MARKER_RE.findall(record.get('body', ''))
+    if markers:
+        if len(markers) != 1:
+            raise ValueError(f"{record.get('route')}: the story marker must appear exactly once")
+        return markers[0]
+    match = STORY_ROUTE_RE.fullmatch(record.get('route', ''))
+    if not match:
+        raise ValueError(f"Invalid story route: {record.get('route')}")
+    return match[1]
+
+
+def story_settings(root, slug):
+    settings = json.loads((root / 'content/stories' / f'{slug}.story.json').read_text(encoding='utf-8'))
+    settings['titleText'] = visible_story_title(settings['title'])
+    return settings
+
+
+def visible_story_title(source, converter=None):
+    converter = converter or phonetics()
+    # Preserve author-written spaces outside an explicit Hanri/reading bracket.
+    parts = re.split(r'(\[[^\]]*\]|\s+)', source)
+    return ''.join(part if part.isspace() else converter.visible_source_for_lomari_next_line(part)
+                   for part in parts if part).strip()
+
+
+def localized(values, language, default=''):
+    value = values.get(language) if isinstance(values, dict) else values
+    if value is None and language == 'zh-Hans' and isinstance(values, dict):
+        value = values.get('zh-Hant', default)
+        parser = SimplifiedHTML()
+        parser.feed(str(value))
+        value = ''.join(parser.parts)
+    return default if value is None else value
 
 
 def assemble_story(record, root):
-    """The record with its story marker replaced by the shared story; other records are unchanged."""
+    """Resolve exactly one marker, retaining all surrounding author markup."""
     body = record.get('body')
-    if not isinstance(body, str) or STORY_MARKER not in body:
+    if not isinstance(body, str) or '<!-- story:' not in body:
         return record
-    if body.count(STORY_MARKER) != 1:
+    slug = story_slug(record)
+    markers = list(STORY_MARKER_RE.finditer(body))
+    if len(markers) != 1 or body.count('<!-- story:') != 1:
         raise ValueError(f"{record.get('route')}: the story marker must appear exactly once")
-    story = (root / SHARED_STORY_FILE).read_text(encoding='utf-8').rstrip()
-    return {**record, 'body': body.replace(STORY_MARKER, story)}
+    story = (root / 'content/stories' / f'{slug}.story.html').read_text(encoding='utf-8').rstrip()
+    return {**record, 'body': STORY_MARKER_RE.sub(lambda _: story, body, count=1)}
 
 
 class SoundCloudPlayer(HTMLParser):
@@ -44,14 +79,14 @@ class SoundCloudPlayer(HTMLParser):
 def soundcloud_source(body):
     players = SoundCloudPlayer(body).players
     if len(players) != 1:
-        raise ValueError('The Egg must have exactly one SoundCloud player')
+        raise ValueError('A recorded story must have exactly one SoundCloud player')
     return players[0][2]
 
 
 def shared_soundcloud(body, src):
     players = SoundCloudPlayer(body).players
     if len(players) != 1:
-        raise ValueError('The Egg must have exactly one SoundCloud player')
+        raise ValueError('A recorded story must have exactly one SoundCloud player')
     start, tag, _ = players[0]
     replacement, count = re.subn(r'\bsrc=("[^"]*"|\x27[^\x27]*\x27)',
                                 lambda _: 'src="' + html.escape(src, quote=True) + '"', tag)
@@ -104,18 +139,33 @@ class SimplifiedHTML(HTMLParser):
         self.parts.append(f'<!--{data}-->')
 
 
-def simplified_egg(traditional):
+def simplified_story(traditional):
     parser = SimplifiedHTML()
     parser.feed(traditional['body'])
     parser.close()
-    return {**traditional, 'language': 'zh-Hans', 'route': '/zh-hans' + EGG_ROUTE,
+    return {**traditional, 'language': 'zh-Hans', 'route': '/zh-hans/read/stories/' + story_slug(traditional) + '/',
+            'title': localized({'zh-Hant': traditional.get('title', '')}, 'zh-Hans'),
             'body': ''.join(parser.parts),
             'derivedFrom': {'route': traditional['route'], 'language': 'zh-Hant',
                             'conversion': 'tw2s-mandarin-text'}}
 
 
-def egg_presentation(record, player_source):
-    heading, body = song_title({**record, 'title': '卵'})
-    subtitle = 'The Egg' if record['language'] == 'en' else '蛋'
-    body = f'<h2 class="story-subtitle">{subtitle}</h2>' + shared_soundcloud(body, player_source)
-    return heading, body
+def story_presentation(record, settings):
+    converter = phonetics()
+    title = visible_story_title(settings['title'], converter)
+    title_html = converter.convert_hangul_to_html(settings['title'], 'plain')['html']
+    first = FirstHeading(record['body'])
+    header = '<h2>' + title_html + '</h2>'
+    authored_body = record['body']
+    if first.end is not None:
+        authored_body = authored_body[:first.start] + header + authored_body[first.end:]
+    else:
+        authored_body = header + authored_body
+    heading, body = song_title({**record, 'title': title, 'body': authored_body})
+    subtitle = localized(settings.get('subtitles', {}), record['language'])
+    source = settings.get('recording') or ''
+    if source:
+        body = shared_soundcloud(body, source)
+    elif SoundCloudPlayer(body).players:
+        raise ValueError('This story has a player but no shared recording setting')
+    return heading, (f'<h2 class="story-subtitle">{html.escape(subtitle)}</h2>' if subtitle else '') + body

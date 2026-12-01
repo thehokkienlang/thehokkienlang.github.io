@@ -16,6 +16,7 @@ on:
       - "data/**"
       - "shared/web-hangul-ime.js"
       - "shared/web-ime-core.js"
+      - "shared/tli-keyboard-session.js"
       - "shared/web-ime-menu.css"
       - "shared/web-punctuation.css"
       - "shared/web-hangul-font.css"

@@ -1,0 +1,53 @@
+name: Build Windows IME
+
+# Builds the Windows input method's folder with the current dictionary and engine, checks it,
+# and attaches it to the run.
+#
+# It publishes nothing yet. How users get it is still open (decision D3 in
+# docs/windows-pime-ime-plan.md), and windows/published-version.txt names no release.
+# A release step added later must pass --latest=false to `gh release create`: the /ime/
+# page's Android link downloads from the latest release.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "windows/**"
+      - "data/**"
+      - "shared/web-hangul-ime.js"
+      - "shared/web-ime-core.js"
+      - "shared/tli-keyboard-session.js"
+      - "shared/tli-sandhi.json"
+      - "tests/check_windows_ime.cjs"
+      - "tools/candidate_preferences.py"
+      - "tools/build_dictionary_json.py"
+      - ".github/workflows/windows-ime.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-ime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      # PIME runs input methods in its own 32-bit Node 22.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          architecture: x86
+      - name: Assemble the input method
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows/build.ps1
+      - name: Check the input method
+        run: node tests/check_windows_ime.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TLI-Windows-IME
+          path: windows/dist/tli/
+          retention-days: 30

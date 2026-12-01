@@ -195,11 +195,14 @@ No database migration, retry loop, decay or arbitrary history eviction is added.
 
 ### Desktop atomicity and concurrency
 
-The shared stable per-user file is reread under a thread lock and an OS-exclusive
-sibling `.lock` file for each record/reset. Separate processes serialize successful
+The shared stable per-user file is reread under a thread lock and a sibling `.lock`
+file for each record/reset. The lock is a file that only one writer can create, so
+the Windows input method's Node store (`windows/pime/tli/preference-store.js`) takes
+it the same way the Python store does. Separate processes serialize successful
 read-modify-write operations. The lock wait is bounded at 250 ms to avoid hanging
 input; contention/permissions failures retain session-local state instead of writing
-without a lock. OS locks are released when a process exits, including a crash.
+without a lock. A writer deletes its lock when done. One left by a crash expires
+after 10 seconds, as does the `.lock` file earlier versions never removed.
 
 Writes use a unique same-directory temporary file, flush/fsync and atomic replacement.
 An interrupted write never truncates the valid preference file; an orphan temporary

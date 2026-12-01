@@ -34,11 +34,6 @@ INDEX_DESCRIPTIONS = {
         "zh-Hant": "附東寧音讀音的閩南語故事與文學。",
         "zh-Hans": "附东宁音读音的闽南语故事与文学。",
     },
-    "/read/stories/the-egg/": {
-        "en": "A Hokkien translation of Andy Weir's The Egg, written in Tangliengim (TLI).",
-        "zh-Hant": "Andy Weir《The Egg》的閩南語翻譯，以東寧音書寫。",
-        "zh-Hans": "Andy Weir《The Egg》的闽南语翻译，以东宁音书写。",
-    },
     "/search/": {
         "en": "Search the guides, songs and stories on HokkienLang.",
         "zh-Hant": "搜尋 HokkienLang 的指南、歌曲與故事。",
@@ -71,7 +66,9 @@ def _excerpt(body: str, language: str) -> str:
     return cut.rstrip(" ,;:·—-") + "…"
 
 
-def description(title: str, base_route: str, body: str, content_type: str, language: str, home: str) -> str:
+def description(title: str, base_route: str, body: str, content_type: str, language: str, home: str, story_description=None) -> str:
+    if story_description:
+        return story_description
     if base_route == "/":
         return home
     if base_route in INDEX_DESCRIPTIONS:

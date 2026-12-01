@@ -1,0 +1,61 @@
+"""Shared story markup is lossless, validated and independent of language notes."""
+import copy
+import json
+from pathlib import Path
+import sys
+import unittest
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from story_source import check_story_sources, import_story_html, render_story_block, render_story_source
+
+
+class StorySourceTests(unittest.TestCase):
+    def test_egg_round_trip_is_byte_for_byte(self):
+        source = json.loads((ROOT / 'content/stories/the-egg.story.json').read_text(encoding='utf-8'))
+        raw = (ROOT / 'content/stories/the-egg.story.html').read_bytes()
+        self.assertEqual(render_story_source(source).encode('utf-8'), raw)
+        self.assertEqual(len([b for b in source['blocks'] if b['kind']=='html']), 68)
+        self.assertEqual(len([b for b in source['blocks'] if b['kind']=='break']), 5)
+        self.assertEqual(check_story_sources(ROOT), [])
+
+    def test_import_preserves_whitespace_attributes_and_line_endings(self):
+        raw = '\r\n<p class="indent-2em"><ruby title="keep">卵<rt>능ˉ</rt></ruby></p>\r\n\r\n<hr class="wp-block-separator has-alpha-channel-opacity">\r\n'
+        source = {'version':1, **import_story_html(raw)}
+        self.assertEqual(render_story_source(source), raw)
+
+    def test_tli_uses_the_shared_converter_initial_class_and_footnote(self):
+        rendered = render_story_block({'kind':'tli', 'text':'릐호[^1]', 'initial':True})
+        self.assertIn('class="story-initial"', rendered)
+        self.assertIn('<a href="#_ftn1" id="_ftnref1">¹</a>', rendered)
+        self.assertNotIn('TLIStoryFootnote', rendered)
+        self.assertNotIn('lyric-lomari', rendered)
+        self.assertNotIn('gloss-link', rendered)
+
+    def test_invalid_taipei_digits_and_duplicate_initials_fail(self):
+        with self.assertRaisesRegex(ValueError, 'Taipei'):
+            render_story_block({'kind':'tli','text':'정4래5'})
+        source={'version':1,'blocks':[{'kind':'tli','text':'릐호','initial':True},{'kind':'tli','text':'릐호','initial':True}]}
+        with self.assertRaisesRegex(ValueError,'first paragraph'):
+            render_story_source(source)
+
+    def test_html_is_never_normalized_or_mutated(self):
+        source={'version':1,'blocks':[{'kind':'html','html':'<p class="indent-2em"><span style="display:inline-block"><a title="a &amp; b" href="https://example.test/">卵</a></span></p>'}]}
+        original=copy.deepcopy(source)
+        self.assertEqual(render_story_source(source), source['blocks'][0]['html']+'\n')
+        self.assertEqual(source, original)
+
+    def test_hand_editing_rendered_html_reports_a_source_mismatch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            path=root/'content/stories/example.story.html'
+            path.parent.mkdir(parents=True)
+            source={'version':1,'blocks':[{'kind':'html','html':'<p class="indent-2em">Before</p>'}]}
+            path.with_suffix('.json').write_text(json.dumps(source),encoding='utf-8')
+            path.write_text('<p class="indent-2em">Hand edit</p>',encoding='utf-8')
+            self.assertIn('edit the .story.json source or re-import',check_story_sources(root)[0])
+
+
+if __name__ == '__main__':
+    unittest.main()

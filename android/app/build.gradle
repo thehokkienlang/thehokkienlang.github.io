@@ -12,7 +12,7 @@ def syncWebAssets = tasks.register("syncWebAssets", Sync) {
     from(new File(repo, "shared")) {
         into "shared"
         include "web-hangul-ime.js", "web-ime-core.js", "web-ime-menu.css", "web-punctuation.css",
-                "web-hangul-font.css"
+                "web-hangul-font.css", "tli-keyboard-session.js"
     }
     from(new File(repo, "assets/fonts")) {
         into "assets/fonts"

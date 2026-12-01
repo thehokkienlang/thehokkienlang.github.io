@@ -1,0 +1,11 @@
+{
+  "name": "東寧音 TLI",
+  "version": "0.01",
+  "guid": "{fa4c9bca-f101-45e9-a7ce-1a2b9a2fc55e}",
+  "locale": "nan-Hant-TW",
+  "fallbackLocale": "zh-TW",
+  "icon": "icon.ico",
+  "win8_icon": "",
+  "moduleName": "index",
+  "serviceName": ""
+}

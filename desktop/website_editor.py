@@ -98,6 +98,22 @@ class WebsiteEditorController:
                                                   payload.get('labels'), payload.get('overwriteRevision'))
         if action == "song-editor-snapshot":
             return self.service.song_editor_snapshot()
+        if action == "story-editor-snapshot":
+            return self.service.story_editor_snapshot()
+        if action == "story-editor-story":
+            return self.service.story_editor_story(payload.get("slug"))
+        if action == "render-story":
+            if "block" in payload:
+                return self.service.render_story_block(payload.get("block"), editor=bool(payload.get("editor")))
+            if "title" in payload:
+                return self.service.render_story_title(payload.get("title"))
+            return self.service.render_story_draft(payload.get("draft"))
+        if action == "save-story":
+            with self.lock:
+                return self.service.save_story(payload.get("slug"), payload.get("fingerprints"), payload.get("draft"))
+        if action == "publish-story":
+            return self.start_job("publish-story", lambda progress: self._publish_content(
+                "story", payload.get("paths"), payload.get("title"), progress))
         if action == "song-editor-song":
             return self.service.song_editor_song(payload.get("file"))
         if action == "simplify-song-title":
@@ -153,17 +169,20 @@ class WebsiteEditorController:
         return self.service.push()
 
     def _publish_song(self, paths, title, progress):
+        return self._publish_content("song", paths, title, progress)
+
+    def _publish_content(self, kind, paths, title, progress):
         if not isinstance(paths, list):
-            raise WebsiteEditorError("Save the song before publishing it.")
+            raise WebsiteEditorError(f"Save the {kind} before publishing it.")
         validation = self.validate("site", progress)
         changed = {item["path"] for item in self.service.changes()["files"]}
         selected = [path for path in paths if path in changed]
         if not selected:
-            raise WebsiteEditorError("This song has no unpublished source changes.")
-        clean_title = self.service._plain(title, "Song title", required=True)
-        progress("Committing the validated song source")
-        committed = self.service.commit(f"Publish song: {clean_title}", selected, validation["fingerprint"])
-        progress("Pushing the song to GitHub")
+            raise WebsiteEditorError(f"This {kind} has no unpublished source changes.")
+        clean_title = self.service._plain(title, f"{kind.title()} title", required=True)
+        progress(f"Committing the validated {kind} source")
+        committed = self.service.commit(f"Publish {kind}: {clean_title}", selected, validation["fingerprint"])
+        progress(f"Pushing the {kind} to GitHub")
         pushed = self.service.push()
         return {"ok": True, "commit": pushed["commit"], "paths": selected,
                 "message": f"Published {clean_title} to GitHub ({committed['commit'][:7]})."}

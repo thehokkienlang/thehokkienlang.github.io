@@ -33,6 +33,8 @@ JAVASCRIPT_FILES = (
     "desktop/dictionary_editor_ui/editor.js",
     "desktop/website_editor_ui/website-editor.js",
     "desktop/website_editor_ui/song-editor.js",
+    "desktop/website_editor_ui/story-editor.js",
+    "desktop/website_editor_ui/story-tli-field.js",
     "desktop/website_editor_ui/vendor/pinyin-pro.js",
     "desktop/website_editor_ui/lyric-timing.js",
     "desktop/website_editor_ui/lyric-companion.js",
@@ -48,6 +50,11 @@ JAVASCRIPT_FILES = (
     "apps/ime/ime.js",
     "shared/web-ime-core.js",
     "shared/web-hangul-ime.js",
+    "shared/tli-keyboard-session.js",
+    "windows/pime/tli/engine.js",
+    "windows/pime/tli/index.js",
+    "windows/pime/tli/preference-store.js",
+    "windows/pime/tli/virtual-dom.js",
     "shared/web-phonetic-output.js",
     "shared/web-audio-player.js",
 )
@@ -65,11 +72,17 @@ PYTHON_FILES = (
     "desktop/Tangliengim Editors.pyw",
     "tools/dictionary_editor_service.py",
     "tools/website_editor_service.py",
+    "tools/story_editor_service.py",
+    "tools/story_presentations.py",
+    "tools/story_source.py",
+    "tools/story_visual_editor.py",
+    "tools/import_story_source.py",
     "tools/lyric_timing.py",
     "tools/check_lyric_timings.py",
     "tools/check_compound_glosses.py",
     "tools/check_stored_sandhi_tones.py",
     "tools/compressed_audio.py",
+    "tools/build_windows_ime_assets.py",
     "tools/dictionary_editor_publish.py",
     "desktop/Hokkien Tangliengim IME Pad.py",
     "desktop/hokkien_tone_marker_gui.py",
@@ -164,6 +177,8 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
 
     add("Release gate scope tests", *py, "-m", "unittest", "discover", "-s", "tests",
         "-p", "test_check_release_scope.py", stage=0)
+    add("Story sources match shared HTML", *py, "tools/story_source.py", stage=0)
+    add("Story TLI visual fields", "node", "tests/check_story_tli_field.cjs", stage=0)
     add("Lyric timings match song lyrics", *py, "tools/check_lyric_timings.py", stage=0)
     add("Dictionary TSV schema", *py, "tools/validate_dictionary_tsv.py", stage=0)
     add("Canonical source order (read-only)", *py, "tools/sort_dictionary_tsv.py", "--check", stage=0)
@@ -184,6 +199,7 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
     add("Phrase conversion", "node", "tests/check_phrase_conversion.cjs")
     add("Desktop phrase conversion", *py, "tests/test_phrase_conversion.py")
     add("Android keyboard Space and Enter", "node", "tests/check_android_keyboard.cjs")
+    add("Windows input method", "node", "tests/check_windows_ime.cjs")
     add("Sandhi preference", "node", "tests/check_sandhi_preference.cjs")
     add("Sandhi display on song pages", "node", "tests/check_sandhi_display.cjs")
     add("Static priority and reading defaults", "node", "tools/check_static_ranking.cjs")
@@ -236,7 +252,8 @@ def website_path(path: str) -> bool:
                         "tools/site_languages.py", "tools/site_search.py", "tools/lyric_timing.py",
                         "tools/check_lyric_timings.py",
                         "tools/song_title_readings.py", "tools/lomari_sync.py", "tools/check_site.py",
-                        "tests/test_wordpress_migration.py", "tests/test_song_title_readings.py"}
+                        "tests/test_wordpress_migration.py", "tests/test_song_title_readings.py",
+                        "tests/check_story_tli_field.cjs"}
             or (path.startswith("tests/test_site_") and path.endswith(".py")))
 
 
@@ -256,7 +273,7 @@ WEBSITE_SECTIONS = {
     "Python syntax", "Release gate scope tests", "Build published site", "Validate published site",
     "Stored readings keep Taipei sandhi digits", "Lomari follows the Hokkien text",
     "Sandhi display on song pages", "Site, migration and song-title tests",
-    "Lyric timings match song lyrics",
+    "Lyric timings match song lyrics", "Story sources match shared HTML", "Story TLI visual fields",
     "Song-title reading tests", "Site tests", "Validate built Web applications",
 }
 

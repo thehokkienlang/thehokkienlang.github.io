@@ -14,7 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
-from candidate_preferences import FilePreferenceStore, adaptive_score, rank_candidates, sanitize
+from candidate_preferences import (LOCK_STALE_SECONDS, FilePreferenceStore, adaptive_score,
+                                   rank_candidates, sanitize)
 from check_adaptive_desktop import load
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,7 +187,15 @@ def processes(path):
             time.sleep(0.01)
         child.kill();child.communicate(timeout=20)
         assert path.read_bytes() == original, 'Interrupted writes may not truncate the only valid file'
-        assert store.record('x', 'A') == 76, 'Process death must release the OS lock'
+        lock = path.with_name(path.name + '.lock')
+        assert lock.exists(), 'The killed writer was holding the lock'
+        assert store.record('x', 'A') == 76, 'A held lock defers the selection without losing it'
+        assert path.read_bytes() == original, 'A fresh lock must not be taken over'
+        expired = time.time() - LOCK_STALE_SECONDS - 1
+        os.utime(lock, (expired, expired))
+        assert store.flush(5), "A dead writer's lock must expire"
+        assert json.loads(path.read_text(encoding='utf-8'))['selections']['x']['A'] == 76
+        assert not lock.exists(), 'A released lock is removed'
     finally:
         if child.poll() is None: child.kill();child.communicate()
 

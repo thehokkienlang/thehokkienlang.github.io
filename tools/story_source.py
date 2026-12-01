@@ -1,0 +1,178 @@
+"""Lossless shared story sources and rendering for the build and local editor."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from check_stored_sandhi_tones import non_final_open_tone4
+
+SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
+BREAKS = {'plain': '<hr class="wp-block-separator has-alpha-channel-opacity">',
+          'dots': '<hr class="wp-block-separator has-alpha-channel-opacity is-style-dots">'}
+FOOTNOTE = re.compile(r'\[\^([1-9][0-9]*)\]')
+
+
+def validate_slug(slug):
+    if not isinstance(slug, str) or not SLUG.fullmatch(slug) or len(slug) > 100:
+        raise ValueError('Use a story slug of lower-case ASCII letters, digits and single hyphens.')
+    return slug
+
+
+def import_story_html(text):
+    """Keep every source character, including whitespace outside the blocks."""
+    blocks, end = [], 0
+    for match in re.finditer(r'<p\b[^>]*>.*?</p>|<hr\b[^>]*>', text, re.S | re.I):
+        before = text[end:match.start()]
+        if before.strip():
+            raise ValueError('The story contains content outside paragraphs and breaks; import it manually.')
+        value = match[0]
+        block = {'id': f'block-{len(blocks)+1}', 'before': before}
+        if value.lower().startswith('<hr'):
+            style = 'dots' if 'is-style-dots' in value else 'plain'
+            if value != BREAKS[style]:
+                raise ValueError('An unsupported break needs a manual lossless import.')
+            block.update(kind='break', style=style)
+        else:
+            block.update(kind='html', html=value)
+        blocks.append(block)
+        end = match.end()
+    if text[end:].strip() or not blocks:
+        raise ValueError('The story must contain paragraphs or breaks.')
+    return {'blocks': blocks, 'trailing': text[end:]}
+
+
+def render_story_block(block, converter=None):
+    if not isinstance(block, dict):
+        raise ValueError('Each story block must be an object.')
+    kind = block.get('kind')
+    if kind == 'html':
+        value = block.get('html')
+        if not isinstance(value, str) or not re.fullmatch(r'<p\b[^>]*>.*</p>', value, re.S | re.I):
+            raise ValueError('An HTML block must contain one complete paragraph.')
+        if len(re.findall(r'<p\b', value, re.I)) != 1:
+            raise ValueError('Keep one paragraph per HTML block.')
+        if block.get('visualEdit') is not None:
+            from story_visual_editor import edit_html_paragraph
+            if converter is None:
+                from song_title_readings import phonetics
+                converter = phonetics()
+            return edit_html_paragraph(value, block['visualEdit'], converter)
+        return value
+    if kind == 'break':
+        if block.get('style', 'plain') not in BREAKS:
+            raise ValueError('Choose a plain or dotted break.')
+        return BREAKS[block.get('style', 'plain')]
+    if kind != 'tli':
+        raise ValueError('Choose a TLI paragraph, preserved HTML paragraph or break.')
+    text = block.get('text')
+    if not isinstance(text, str) or not text.strip() or '\0' in text or len(text) > 100_000:
+        raise ValueError('A TLI paragraph needs text (up to 100,000 characters).')
+    if '<' in text or '>' in text:
+        raise ValueError('Use a preserved HTML block for HTML markup.')
+    if non_final_open_tone4(text):
+        raise ValueError('Stored TLI text must keep Taipei sandhi digits; report non-final open tone 4 for review.')
+    if converter is None:
+        from song_title_readings import phonetics
+        converter = phonetics()
+    # Footnote tokens are removed before conversion so their digits cannot become tones.
+    pieces, cursor = [], 0
+    for match in FOOTNOTE.finditer(text):
+        pieces.append(text[cursor:match.start()])
+        pieces.append(f'TLIStoryFootnote{match[1]}Token')
+        cursor = match.end()
+    pieces.append(text[cursor:])
+    converted = converter.convert_hangul_to_html(''.join(pieces), 'plain')['html']
+    for number in FOOTNOTE.findall(text):
+        converted = converted.replace(f'TLIStoryFootnote{number}Token',
+                                      f'<a href="#_ftn{number}" id="_ftnref{number}">{superscript(number)}</a>')
+    if block.get('initial'):
+        # Match the complete first annotation, preserving any nowrap span the converter supplies.
+        match = re.match(r'(\s*)((?:<span\b[^>]*>.*?</span>)|(?:<a\b[^>]*>.*?</a>)|(?:<ruby\b[^>]*>.*?</ruby>)|[^<])', converted, re.S)
+        if match:
+            converted = converted[:match.start(2)] + '<span class="story-initial">' + match[2] + '</span>' + converted[match.end(2):]
+    return '<p class="indent-2em">\n' + converted + '\n</p>'
+
+
+def superscript(number):
+    return str(number).translate(str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹'))
+
+
+def render_story_source(source, converter=None):
+    if not isinstance(source, dict) or source.get('version') != 1:
+        raise ValueError('Unsupported story source version; expected version 1.')
+    blocks = source.get('blocks')
+    if not isinstance(blocks, list) or not blocks or len(blocks) > 2000:
+        raise ValueError('A story needs between 1 and 2,000 blocks.')
+    ids = [block.get('id') for block in blocks if block.get('id')]
+    if len(ids) != len(set(ids)):
+        raise ValueError('Story block identifiers must be unique.')
+    initial = [index for index, block in enumerate(blocks) if block.get('initial')]
+    first_paragraph = next((index for index, block in enumerate(blocks) if block.get('kind') != 'break'), None)
+    if len(initial) > 1 or (initial and initial[0] != first_paragraph):
+        raise ValueError('Only the first paragraph may be marked as the initial.')
+    parts = []
+    for block in blocks:
+        before = block.get('before', '\n\n' if parts else '')
+        if not isinstance(before, str) or before.strip():
+            raise ValueError('Spacing between story blocks may contain only whitespace.')
+        parts.append(before + render_story_block(block, converter))
+    trailing = source.get('trailing', '\n')
+    if not isinstance(trailing, str) or trailing.strip():
+        raise ValueError('Trailing story spacing may contain only whitespace.')
+    return ''.join(parts) + trailing
+
+
+def reference_numbers(story):
+    numbers = re.findall(r'\bid=["\']_ftnref([1-9][0-9]*)["\']', story)
+    if len(numbers) != len(set(numbers)):
+        raise ValueError('Each footnote reference must occur exactly once.')
+    return set(numbers)
+
+
+def check_story_sources(root: Path):
+    problems = []
+    for path in sorted((root / 'content/stories').glob('*.story.html')):
+        source = path.with_suffix('.json')
+        try:
+            if not source.is_file():
+                raise ValueError('missing editor source; re-import the story HTML')
+            rendered = render_story_source(json.loads(source.read_text(encoding='utf-8'))).encode('utf-8')
+            if rendered != path.read_bytes():
+                raise ValueError('HTML differs from its editor source; edit the .story.json source or re-import the HTML')
+        except (ValueError, OSError, TypeError) as error:
+            problems.append(f'{path.name}: {error}')
+    for source in sorted((root / 'content/stories').glob('*.story.json')):
+        if not source.with_suffix('.html').is_file():
+            problems.append(f'{source.name}: missing rendered .story.html')
+    manifest_path = root / 'migration/wordpress-map.json'
+    if manifest_path.is_file():
+        from story_presentations import STORY_MARKER_RE, story_slug
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        for row in manifest.get('records', []):
+            record = json.loads((root / row['file']).read_text(encoding='utf-8'))
+            if record.get('type') != 'stories':
+                continue
+            try:
+                body = record.get('body', '')
+                markers = STORY_MARKER_RE.findall(body)
+                if len(markers) != 1 or body.count('<!-- story:') != 1:
+                    raise ValueError('the story marker must appear exactly once')
+                slug = markers[0]
+                if story_slug({'route':record['route']}) != slug:
+                    raise ValueError('the marker slug does not match the story route')
+                shared = (root / 'content/stories' / f'{slug}.story.html').read_text(encoding='utf-8')
+                references = reference_numbers(shared)
+                notes = re.findall(r'\bid=["\']_ftn([1-9][0-9]*)["\']', body)
+                if references != set(notes) or len(notes) != len(set(notes)):
+                    raise ValueError('footnote references and language notes must agree exactly')
+            except (ValueError, OSError) as error:
+                problems.append(f'{row["file"]}: {error}')
+    return problems
+
+
+if __name__ == '__main__':
+    import sys
+    problems = check_story_sources(Path(__file__).resolve().parents[1])
+    print('\n'.join(problems) if problems else 'OK: every story source matches its shared HTML byte-for-byte.')
+    sys.exit(bool(problems))

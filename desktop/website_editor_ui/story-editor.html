@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="editor-token" content="__EDITOR_TOKEN__">
+  <title>Story Editor · Tangliengim</title>
+  <link rel="stylesheet" href="website-editor.css">
+  <link rel="stylesheet" href="/shared/web-ime-menu.css">
+  <link rel="stylesheet" href="story-editor.css">
+  <script src="/shared/web-hangul-ime.js" defer></script>
+  <script src="/shared/web-ime-core.js" defer></script>
+  <script src="/shared/web-phonetic-output.js" defer></script>
+  <script src="story-tli-field.js" defer></script>
+  <script src="story-editor.js" defer></script>
+</head>
+<body>
+  <header class="cms-header">
+    <div class="identity"><span class="identity-mark" aria-hidden="true">東<br><b>롕</b></span><div><span>THEHOKKIENLANG</span><h1>Story Editor</h1></div></div>
+    <div class="header-status"><a class="editor-hub-link" href="/editors/">Editors</a><span class="local-badge">Local only</span></div>
+  </header>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <section class="story-browser" aria-label="Story search">
+    <div class="story-browser-heading"><strong>Stories</strong><button id="newStory" type="button">New</button></div>
+    <label class="story-filter"><span class="visually-hidden">Find a story</span><input id="storyFilter" type="search" placeholder="Find a story" autocomplete="off"></label>
+    <div id="storyList" class="story-list"></div>
+  </section>
+  <main class="story-editor-shell">
+    <section class="story-form-panel">
+      <form id="storyForm">
+        <section class="story-panel story-title-panel"><h2>Title</h2>
+          <div id="titleField"></div>
+          <iframe id="titlePreview" class="title-preview" title="TLI title preview" sandbox></iframe>
+        </section>
+        <details class="story-panel story-collapsible"><summary><span><strong>Story details</strong><small>Languages, cover, route and home card</small></span></summary><div class="collapsible-body">
+          <div class="settings-grid">
+            <label>Slug<input id="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="new-story"></label>
+            <label>Order<input id="order" type="number" step="1" value="0"></label>
+            <div id="localizedSettings" class="localized-settings wide"></div>
+            <label>Cover image path<input id="coverSrc" placeholder="/assets/content/…"></label>
+            <label>Cover alt text<input id="coverAlt"></label>
+            <label class="wide">SoundCloud player URL <small>Optional; use https://w.soundcloud.com/player/…</small><input id="recording" type="url"></label>
+          </div>
+          <label class="check-label"><input id="homeEnabled" type="checkbox">Show a home-page card</label>
+          <div id="homeSettings" class="settings-grid" hidden></div>
+        </div></details>
+        <section class="story-panel story-copy-panel"><div class="panel-bar"><div><h2>Story text</h2><p>Every paragraph is ready to edit, using the same TLI controls as the Song Editor.</p></div><span id="blockCount"></span></div>
+          <div class="story-tone-explainer"><strong>Reading row above, TLI text below.</strong><span>Hangul tones render over the text: 1 ˆ · 2 ˋ · 3 plain · 4 ˊ · 5 ˉ</span></div>
+          <div id="blocks" class="story-blocks"></div>
+          <div class="block-add"><button id="addParagraph" type="button">Add paragraph</button><button id="addBreak" type="button">Add section break</button></div>
+        </section>
+        <details class="story-panel story-collapsible"><summary><span><strong>Page translations and notes</strong><small>English, Traditional Chinese and derived Simplified Chinese</small></span></summary><div class="collapsible-body">
+          <div class="language-tabs" role="tablist" aria-label="Language records">
+            <button id="tab-en" role="tab" aria-selected="true" aria-controls="languageFields" type="button" data-language="en">English</button>
+            <button id="tab-zh-Hant" role="tab" aria-selected="false" aria-controls="languageFields" type="button" data-language="zh-Hant">繁體中文</button>
+            <button id="tab-zh-Hans" role="tab" aria-selected="false" aria-controls="languageFields" type="button" data-language="zh-Hans">简体中文 · Derived</button>
+          </div>
+          <div id="languageFields" role="tabpanel" aria-labelledby="tab-en"></div>
+        </div></details>
+      </form>
+      <div class="story-actions"><button id="save" class="primary" type="button">Save locally</button><button id="publish" type="button">Publish to GitHub</button><span id="saveState" role="status"></span></div>
+      <section id="publishProgress" class="story-panel" hidden><strong id="publishStatus"></strong><pre id="publishLog"></pre></section>
+    </section>
+    <section class="story-preview-panel" aria-label="Story preview">
+      <div class="panel-bar"><div><strong>Generated website preview</strong><span id="previewState">Updates as you type</span></div><div class="preview-controls"><select id="previewLanguage" aria-label="Preview language"><option value="en">English</option><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文 · Derived</option></select><button id="preview" type="button">Update now</button></div></div>
+      <iframe id="pagePreview" title="Story page preview" sandbox="allow-scripts allow-presentation"></iframe>
+    </section>
+  </main>
+</body>
+</html>

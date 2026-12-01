@@ -1,0 +1,22 @@
+/* The same visual-source and reading-row contract used by the story form. */
+const assert = require('node:assert/strict');
+global.window = global;
+require('../shared/web-hangul-ime.js');
+require('../shared/web-ime-core.js');
+const core = global.TangliengimImeCore;
+const field = require('../desktop/website_editor_ui/story-tli-field.js');
+const source='[卵능5] 릐2호 [𡚸뽀3]';
+const parsed=field.sourcePresentation(source,core);
+assert.equal(parsed.text,'卵 릐호 𡚸');
+assert.equal(field.serializeSource(parsed.text,parsed.annotations),source);
+const shown=field.readingPresentation(parsed.text,parsed.annotations);
+assert.equal(shown.value,'능ˉ 릐ˋ호 뽀');
+const edited=field.changedReading(shown,shown.value.replace('능ˉ','능ˊ'));
+assert.equal(edited.span.base,'卵');
+assert.equal(edited.reading,'능ˊ');
+assert.equal(field.changedReading(shown,'replace the entire row'),null);
+assert.equal(field.sourcePresentation('[^1] 릐호',core).text,'[^1] 릐호');
+assert.deepEqual(field.applyToneToReading('능ˉ',1,'2',core),{value:'능ˋ',caret:2});
+assert.deepEqual(field.applyToneToReading('능ˉ',2,'3',core),{value:'능',caret:1});
+assert.deepEqual(field.applyToneToReading('릐 호',3,'4',core),{value:'릐 호ˊ',caret:4});
+console.log('OK: story TLI fields round-trip source and edit readings without showing markup.');

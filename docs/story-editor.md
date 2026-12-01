@@ -1,0 +1,76 @@
+# Structured story editor
+
+Open **Story Editor** from **Tangliengim Editors** (`npm run editor`). Choose a
+story on the left or select **New story**. A saved slug is fixed; new slugs use
+lower-case ASCII letters, digits and single hyphens.
+
+The title and paragraphs use the Song Editor's compact typing interface:
+readable Hanri and Hangul, an editable reading row directly above the text,
+tone marks drawn over Hangul and the shared TLI IME with word candidates. It
+deliberately omits song-only Lomari and timing controls. Authors do not need to
+read or write HTML or bracket notation. Source notation is handled behind the
+fields.
+
+Every paragraph is visible and editable in one continuous manuscript; there is
+no technical HTML/TLI paragraph choice in the interface. Select a word and
+choose its named edit button, or double-click it, to set its reading and tone. Tone buttons
+use the same 1–5 marks shown above the text. Existing link, gloss-hint and
+reading-hint fields are grouped under an advanced disclosure. The website
+preview stays beside the form and updates after typing pauses.
+New words use the reading you type or choose from the IME. Stored readings keep
+Taipei sandhi digits; the reader's Singapore preference never enters the source.
+
+Existing paragraphs, including The Egg, stay backed by their original HTML.
+Unchanged words keep their original ruby, gloss links, hints, wrapping spans,
+entities and whitespace. A reading edit changes that word's reading in place.
+Text edits render the affected text, retaining surrounding markup. Opening and
+closing a paragraph without editing it preserves its source byte-for-byte.
+The editor never rebuilds an entire old paragraph from inferred citation tones.
+
+Add a paragraph or a plain/dotted section break, move items or remove them. New
+paragraphs start without gloss links or a Lomari line. Only
+the first paragraph may be marked as the initial. The Egg's imported paragraphs
+remain HTML internally; editing them visually does not convert them to a new
+authoring format.
+
+Set subtitles, descriptions, reading-list order, an optional existing cover
+under `assets/content/`, an optional SoundCloud player URL and an optional home
+card. A story may have an English page, a Traditional Chinese page, or both.
+The Simplified page is derived from Traditional and is read-only.
+
+Language tabs edit the page title, original title, formatted credits and
+footnote rows. Credits, terms and notes are displayed as formatted text, with
+buttons for bold, italic and links. Existing markup is retained until the field
+is edited. Write a reference as `[^1]` in paragraph text and provide note 1 in
+every enabled language. Every reference must have a note and every note must
+have a reference; a new footnote term receives its numbered backlink automatically.
+
+The complete website preview updates automatically, including the derived
+Simplified preview. **Update now** is available when an immediate refresh is
+useful. Story details and translated page records are collapsible so the shared
+Hokkien manuscript remains the main editing surface.
+
+**Save locally** validates and writes the shared source (`<slug>.story.json`),
+rendered text (`<slug>.story.html`), language records and, when needed, the
+content manifest. Pending visual edits are applied to HTML blocks before the
+source is saved; editor-only visual drafts are not stored in the story file.
+Files are prepared before replacement, with rollback on a write failure.
+External changes stop the save and leave the on-screen draft intact. Existing
+language pages cannot be removed by this editor.
+
+**Publish to GitHub** saves first, validates the site, commits only the saved
+source paths and pushes using existing Git credentials. Its commit message is
+`Publish story: <title>`, preserving the visible title.
+
+The release gate checks shared HTML against its source byte-for-byte, marker
+counts and footnotes. For a deliberate, reviewed hand edit outside the editor,
+re-import the HTML explicitly:
+
+```powershell
+python -X utf8 tools/import_story_source.py <slug> --replace-blocks
+python -X utf8 tools/check_release.py --changed --quiet
+```
+
+Review the resulting source diff before saving. Re-importing retains every
+paragraph and its surrounding whitespace and leaves language records untouched.
+Sentence timing, self-hosted audio, uploads and 荔鏡記 remain outside this editor.

@@ -25,6 +25,13 @@ class ScopeTests(unittest.TestCase):
             for paths in ([path], [path, "content/song.json"], ["content/song.json", path]):
                 self.assertEqual(gate.profile_for_paths(paths), "dictionary", paths)
 
+    def test_windows_input_method_edits_run_its_check(self):
+        for path in ("windows/pime/tli/index.js", "windows/dev-install.ps1",
+                     "shared/tli-keyboard-session.js", "tests/check_windows_ime.cjs"):
+            self.assertEqual(gate.profile_for_paths([path]), "dictionary", path)
+        for source_only in (True, False):
+            self.assertIn("Windows input method", {s.label for s in gate.build_sections(source_only)})
+
     def test_empty_and_documentation_changes(self):
         for paths in ([], ["README.md", "docs/notes.md", ".claude/settings.json"]):
             self.assertEqual(gate.profile_for_paths(paths), "none")

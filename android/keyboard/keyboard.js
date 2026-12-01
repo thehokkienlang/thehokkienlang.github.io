@@ -22,7 +22,7 @@
 
   // TLI writes the apostrophe as part of its spelling (食飽’쀄), so it has its own key at the end
   // of the home row, where ' sits on a physical QWERTY keyboard.
-  const APOSTROPHE = "’";
+  const { APOSTROPHE, createKeyboardSession } = window.TangliengimKeyboardSession;
   // The bottom row and the symbol pages follow Gboard's English layout.
   const BOTTOM = [",", "Emoji", "Space", ".", "Enter"];
   const LAYERS = {
@@ -52,7 +52,6 @@
   const EMOJI = [..."😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🤩🥳😏😒😞😔😟😕🙁😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰😥😓🤗🤔🤭🤫🤥😶😐😑😬🙄😯😦😧😮😲🥱😴🤤😪😵🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿👻💀👽🤖💩😺😸😹😻😼😽🙀😿😾👍👎👌🤌🤏🤞🤟🤘🤙👈👉👆👇👋🤚🖐✋🖖👏🙌👐🤲🙏💪🫶💖💗💓💞💕💘💝💔🧡💛💚💙💜🖤🤍🤎💯💢💥💫💦💨🔥⭐🌟✨🎉🎊🎁🎂🍰🍜🍚🍵🍺🍻🥂☕🌸🌺🌻🌹🍀🌈☀🌙⛅🌧⚡❄🐶🐱🐭🐹🐰🦊🐻🐼🐯🦁🐮🐷🐸🐵🐔🐧🐦🦆🦉🐴🦄🐝🦋🐢🐍🐙🐠🐬🐳"];
   let layer = "tli";
   let shifted = false;
-  let lastSent = "";
 
   // In candidates a tone sits above its Hangul in the lower form (ꞈ ˎ ˏ ˍ), as on the website.
   // A tone key shows its mark alone, with no Hangul to sit above, so it uses the upper form (ˆ ˋ ˊ ˉ).
@@ -84,42 +83,15 @@
     if (!fontSupport.has(char)) fontSupport.set(char, drawn(char) !== missingGlyph);
     return fontSupport.get(char);
   }
-  // 到𦤾 becomes 到달: each unsupported character is replaced by its own syllable. Returns the
-  // pieces, each marked as Hanri or Hangul, or null when every character is widely supported.
-  function writtenParts(entry) {
-    const chars = [...entry.hanri];
-    if (chars.every(widelySupported)) return null;
-    const base = entry.readingBase || hangul.normalizeReadingBase(entry.reading || "");
-    const units = [];
-    for (let index = 0; index < base.length;) {
-      const unit = core.readingUnitAt(base, index);
-      if (!unit) break;
-      units.push(unit.text);
-      index = unit.end;
-    }
-    if (units.length !== chars.length) return base ? [{ text: base, hangul: true }] : null;
-    return chars.map((char, index) => (widelySupported(char)
-      ? { text: char, hangul: false }
-      : { text: units[index], hangul: true }));
-  }
-  // The pieces of a candidate that need Hangul standing in for a rare Hanri, or null.
-  function candidateParts(candidate) {
-    if (candidate.entry.kind !== "phrase") return writtenParts(candidate.entry);
-    const words = candidate.segments.map(segment => (segment.hangul ? null : writtenParts(segment.entry)));
-    if (!words.some(Boolean)) return null;
-    return candidate.segments.flatMap((segment, index) =>
-      words[index] || [{ text: segment.output, hangul: segment.hangul }]);
-  }
-  // A Hanri this phone may draw as an empty box keeps its candidate, and a second candidate
-  // right after it offers the same word with those characters in Hangul (到𦤾, then 到달).
-  // The user picks whichever reads correctly on their screen.
-  function offerHangulForRareHanri() {
-    [...candidates.querySelectorAll(".ime-candidate")].forEach((button, index) => {
-      const candidate = controller.activeCandidates[index];
-      if (!candidate || ["hangul_override", "hangul_plain"].includes(candidate.entry.kind)) return;
-      const parts = candidateParts(candidate);
-      if (!parts) return;
-      const written = parts.map(part => part.text).join("");
+
+  // The session offers a rare Hanri's word a second time with Hangul standing in for it, as an
+  // extra menu item right after it. Its button is drawn as a copy of the candidate's own.
+  function drawWrittenItems(items, index, controller) {
+    const buttons = [...candidates.querySelectorAll(".ime-candidate")];
+    for (const item of items) {
+      const button = buttons[item.index];
+      if (!item.written || !button) continue;
+      const { candidate, parts, written } = item;
       const option = button.cloneNode(true);
       option.classList.remove("selected");
       option.classList.add("candidate-written");
@@ -139,210 +111,40 @@
       // The IME applies the candidate (its tones and learning); the click below swaps the text.
       option.addEventListener("click", () => controller.applyCandidate(candidate, true));
       button.after(option);
-    });
+    }
+    candidates.scrollLeft = 0;
   }
 
-  const controller = core.createTextImeController({
+  // The system-keyboard work (composing text, commits, the apostrophe rule, taking back an
+  // autocorrection) is shared with the Windows input method.
+  const session = createKeyboardSession({
+    core,
+    hangul,
+    toneMarks: UPPER_TONES,
     control: buffer,
     candidateContainer: candidates,
-    enabled: () => true,
-    onUpdate: sync,
-    onCandidatesChanged: () => { offerHangulForRareHanri(); candidates.scrollLeft = 0; },
-    enterBehavior: "none",
-    candidateLimit: 24,
-    precedingText: () => preceding,
     // Autocorrect assumes this keyboard's neighbouring keys.
     typoLayout: "touch",
+    host: {
+      setComposing: (text, cursor) => {
+        if (host.setComposingAt && text) host.setComposingAt(text, cursor);
+        else host.setComposing(text);
+      },
+      synced: composing => document.body.classList.toggle("composing", composing),
+      commit: text => host.commit(text),
+      showCandidates: drawWrittenItems,
+      canDraw: widelySupported,
+      // The keyboard does not yet read from the app whether a field wants autocorrect.
+      fieldCorrects: () => true,
+      textBeforeCursor: () => host.textBeforeCursor?.(),
+      revertLastCommit: (commit, shown) => host.revertLastCommit?.(commit, shown),
+    },
   });
-
-  // After a typed apostrophe everything up to the next space stays in Hangul, even once part of
-  // it has been handed to the app (a tapped candidate or punctuation), so the IME needs the text
-  // before the composition. It is read as a composition starts, while none of it is composing.
-  // An app that cannot say leaves what this keyboard itself has sent.
-  const CONTEXT_LENGTH = 200;
-  var sent = "";
-  var preceding = "";
-
-  // The last text handed to the app, and the autocorrection that Space or Enter just made,
-  // until the next key: Backspace takes it back (docs/ime-autocorrect-plan.md, 3.7).
-  let lastCommit = "";
-  let autocorrection = null;
-
-  function send(text) {
-    sent = (sent + text).slice(-CONTEXT_LENGTH);
-    lastCommit = text;
-    host.commit(text);
-  }
-
-  function startComposition() {
-    if (buffer.value) return;
-    const known = host.textBeforeCursor?.();
-    preceding = typeof known === "string" ? known : sent;
-  }
-
-  // A typed tone is kept out of the buffer's text: the IME holds it beside its syllable, where
-  // it picks the candidates. The app only receives text, so wherever a toned syllable reaches
-  // the app as Hangul, its mark is written after it (랑ˊ). A syllable replaced by Hanri drops
-  // its mark with it. Returns buffer offset → tone digit, the mark going after that character.
-  function typedTones() {
-    const text = buffer.value;
-    const tones = new Map();
-    if (!text) return tones;
-    controller.syncRememberedReadings(text);
-    for (const span of controller.rememberedHangulReadings) {
-      if (!span.explicit || text.slice(span.start, span.end) !== span.hangul) continue;
-      const { tones: byBase } = core.tonesByBasePosition(span.reading);
-      for (const [position, digit] of byBase) {
-        if (UPPER_TONES[digit] && span.start + position < span.end) tones.set(span.start + position, digit);
-      }
-    }
-    return tones;
-  }
-
-  // Rare Hanri picked as "written in Hangul" while text after them is still being typed. They
-  // stay Hanri in the buffer, where the IME knows them, and are swapped as the buffer is sent.
-  let pendingWritten = [];
-
-  // The buffer as the app should see it: tone marks added, and rare Hanri swapped for Hangul.
-  // Also returns where the buffer's `cursor` falls in that text.
-  function written(text, tones, replacements = pendingWritten, cursor = text.length) {
-    let output = "";
-    let displayCursor = 0;
-    for (let index = 0; index < text.length;) {
-      if (index === cursor) displayCursor = output.length;
-      const swap = replacements.find(item => item.start === index && text.startsWith(item.hanri, index));
-      if (swap) {
-        output += swap.written;
-        index += swap.hanri.length;
-        continue;
-      }
-      output += text[index];
-      if (tones.has(index)) output += UPPER_TONES[tones.get(index)];
-      index += 1;
-    }
-    if (cursor >= text.length) displayCursor = output.length;
-    return { text: output, cursor: displayCursor };
-  }
-
-  const bufferCursor = () => buffer.selectionStart ?? buffer.value.length;
-
-  // The app shows the composing text with the cursor where the buffer has it, so text typed
-  // after moving back lands in the middle.
-  function sync() {
-    const shown = written(buffer.value, typedTones(), pendingWritten, bufferCursor());
-    document.body.classList.toggle("composing", Boolean(buffer.value));
-    const key = `${shown.text}\u0000${shown.cursor}`;
-    if (key === lastSent) return;
-    lastSent = key;
-    if (host.setComposingAt && shown.text) host.setComposingAt(shown.text, shown.cursor);
-    else host.setComposing(shown.text);
-  }
-
-  // Hand the buffer to the app as finished text, followed by `suffix` in the same commit.
-  // `tones` are the typed tones to write, by offset in the buffer as it is now.
-  function commitBuffer(replacement = null, suffix = "", tones = typedTones()) {
-    const text = buffer.value;
-    if (!text) return false;
-    send(written(text, tones, replacement ? [...pendingWritten, replacement] : pendingWritten).text + suffix);
-    lastSent = "";
-    pendingWritten = [];
-    controller.clear();
-    return true;
-  }
-
-  // The user moved the cursor inside the composing text (the app reports it as an offset into
-  // what it shows). The menu then offers what comes before the new position. `length` is what
-  // the app holds as composing text; a report about older text is ignored.
-  function moveCursor(offset, length) {
-    const text = buffer.value;
-    if (!text) return false;
-    const tones = typedTones();
-    if (written(text, tones).text.length !== length) return false;
-    let target = text.length;
-    for (let index = 0; index <= text.length; index += 1) {
-      if (written(text, tones, pendingWritten, index).cursor >= offset) { target = index; break; }
-    }
-    if (target === bufferCursor() && buffer.selectionEnd === target) return true;
-    buffer.setSelectionRange(target, target);
-    const shown = written(text, tones, pendingWritten, target);
-    lastSent = `${shown.text}\u0000${shown.cursor}`;
-    showMenuAtCursor();
-    return true;
-  }
-
-  function showMenuAtCursor() {
-    controller.syncComposerFromControl();
-    controller.unresolvedCandidateContext = controller.candidateContextKey();
-    controller.renderCandidates();
-  }
-
-  // Space and Enter first convert to the strip's first candidate, as if it had been taken
-  // without choosing it, so nothing is learned. To keep Hangul, tap the Hangul candidate.
-  // A typed tone asks for the syllable as written, so with one in the buffer they keep the
-  // text as typed, tone marks included; a tap on a candidate still converts it.
-  // When the first candidate corrects a typing slip, returns what it would take to undo it.
-  function convertFirst() {
-    if (typedTones().size) return null;
-    const [first] = controller.activeCandidates;
-    if (!first) return null;
-    const typed = { shown: written(buffer.value, new Map()).text, pendingWritten: [...pendingWritten], sent, preceding };
-    controller.applyCandidate(first, false);
-    const state = controller.autocorrection?.before;
-    return state ? { ...typed, state } : null;
-  }
-
-  // Put the typed text back where the autocorrected text went, composing again with its menu.
-  // False, changing nothing, if the app no longer has that text before its cursor.
-  function takeBack({ commit, shown, state, pendingWritten: pending, sent: sentBefore, preceding: precedingBefore }) {
-    if (!host.revertLastCommit?.(commit, shown)) return false;
-    sent = sentBefore;
-    preceding = precedingBefore;
-    pendingWritten = pending;
-    // The app already shows this as its composing text.
-    lastSent = `${shown}\u0000${shown.length}`;
-    controller.restoreTyping(state);
-    return true;
-  }
-
-  // Where each typed tone lands once `candidate` replaces part of the buffer. A tone stays on a
-  // syllable that remains as typed Hangul; a syllable turned into Hanri loses it. Offsets after
-  // the candidate move with the change in length.
-  function tonesAfterPick(candidate, tones) {
-    const pieces = candidate.entry.kind === "phrase"
-      ? candidate.segments.map(({ start, end, output, hangul }) => ({ start, end, output, hangul }))
-      : [{
-        start: candidate.start,
-        end: candidate.end,
-        hangul: ["hangul_override", "hangul_plain"].includes(candidate.entry.kind),
-        output: ["hangul_override", "hangul_plain"].includes(candidate.entry.kind) ? null : candidate.entry.hanri,
-      }];
-    const moved = new Map();
-    for (const [offset, digit] of tones) {
-      let shift = 0;
-      let kept = true;
-      for (const piece of pieces) {
-        const length = piece.output === null
-          ? piece.end - piece.start // a single Hangul candidate rewrites its syllables in place
-          : piece.output.length;
-        if (offset >= piece.end) { shift += length - (piece.end - piece.start); continue; }
-        if (offset >= piece.start) {
-          kept = piece.hangul && length === piece.end - piece.start;
-        }
-        break;
-      }
-      if (kept) moved.set(offset + shift, digit);
-    }
-    return moved;
-  }
+  const controller = session.controller;
 
   // The app moved on (new field, cursor moved away): drop the buffer without touching its text.
   function reset() {
-    autocorrection = null;
-    lastSent = "";
-    sent = "";
-    preceding = "";
-    pendingWritten = [];
-    if (buffer.value) controller.clear();
+    session.reset();
     setShift(false);
   }
 
@@ -358,13 +160,11 @@
     if (Object.values(TONE_KEYS).includes(input)) {
       const cursor = buffer.selectionStart ?? buffer.value.length;
       if (!controller.previousHangulUnit(buffer.value, cursor)) {
-        commitBuffer();
-        send(hangul.keyboardGuideOutput(input));
+        session.insertAfterComposition(hangul.keyboardGuideOutput(input));
         return;
       }
     }
-    startComposition();
-    controller.insertText(input);
+    session.type(input);
   }
 
   function inputFor(key) {
@@ -379,9 +179,8 @@
   }
 
   function press(key) {
-    const undoable = autocorrection;
-    autocorrection = null;
-    if (key === "Backspace" && undoable && !buffer.value && takeBack(undoable)) return;
+    const undoable = session.takeUndo();
+    if (key === "Backspace" && undoable && !buffer.value && session.takeBack(undoable)) return;
     switch (key) {
       case "Shift": setShift(!shifted); return;
       case "Symbols": layer = "symbols"; shifted = false; render(); return;
@@ -389,38 +188,22 @@
       case "Emoji": layer = "emoji"; shifted = false; render(); return;
       case "Letters": layer = "tli"; render(); return;
       case "Backspace":
-        if (buffer.value) {
-          controller.backspace();
-        } else {
-          sent = sent.slice(0, -1);
-          host.deleteBackward();
-        }
+        if (!session.backspace()) host.deleteBackward();
         return;
-      case "Space": {
-        // One press finishes the composition and types the space, as on Gboard's Korean keyboard.
-        const corrected = convertFirst();
-        if (!commitBuffer(null, " ")) send(" ");
-        else if (corrected) autocorrection = { ...corrected, commit: lastCommit };
+      case "Space":
+        session.space();
         return;
-      }
-      case "Enter": {
-        const corrected = convertFirst();
-        if (!commitBuffer()) {
-          sent = ""; // a line break, or the field's action: either ends the stretch
-          host.enter();
-        } else if (corrected) autocorrection = { ...corrected, commit: lastCommit };
+      case "Enter":
+        if (!session.enter()) host.enter();
         return;
-      }
     }
     if (layer === "tli" && key === APOSTROPHE) {
-      startComposition();
-      controller.insertText(APOSTROPHE);
+      session.typeApostrophe();
       if (shifted) setShift(false);
       return;
     }
     if (layer !== "tli" || key === "," || key === ".") {
-      commitBuffer();
-      send(key);
+      session.insertAfterComposition(key);
       return;
     }
     insertInput(inputFor(key));
@@ -602,13 +385,9 @@
   }
 
   function typeAlternate(alternate) {
-    autocorrection = null;
-    if (alternate.input) {
-      insertInput(alternate.input);
-    } else {
-      commitBuffer();
-      send(alternate.text);
-    }
+    session.takeUndo();
+    if (alternate.input) insertInput(alternate.input);
+    else session.insertAfterComposition(alternate.text);
   }
 
   // Type the key that is waiting: its chosen alternate after a hold, itself after a tap.
@@ -656,8 +435,8 @@
       spaceHeld = false;
       repeatTimer = setTimeout(() => {
         spaceHeld = true;
-        autocorrection = null;
-        commitBuffer();
+        session.takeUndo();
+        session.commitBuffer();
         host.showKeyboardPicker();
       }, 500);
       return;
@@ -696,9 +475,8 @@
     // The clipboard list scrolls, so it acts on a tap (click), as the emoji grid does.
     const clip = event.target.closest(".clip");
     if (clip) {
-      autocorrection = null;
-      commitBuffer();
-      send(clip.dataset.clip);
+      session.takeUndo();
+      session.insertAfterComposition(clip.dataset.clip);
       layer = "tli";
       render();
     }
@@ -725,58 +503,19 @@
       if (child === button) break;
     }
     const candidate = controller.activeCandidates[index];
-    tonesBeforePick = candidate ? tonesAfterPick(candidate, typedTones()) : null;
+    tonesBeforePick = candidate ? session.tonesForPick(candidate) : null;
   }, true);
   candidates.addEventListener("click", event => {
     const button = event.target.closest(".ime-candidate");
     if (!button) return;
-    autocorrection = null; // a tapped candidate is a choice
+    session.takeUndo(); // a tapped candidate is a choice
     const replacement = button.dataset.written
       ? { start: Number(button.dataset.start), hanri: button.dataset.hanri, written: button.dataset.written }
       : null;
     const tones = tonesBeforePick || new Map();
     tonesBeforePick = null;
-    queueMicrotask(() => {
-      // Picked at the end: the composition is finished.
-      if (bufferCursor() >= buffer.value.length) {
-        commitBuffer(replacement, "", tones);
-        return;
-      }
-      // Picked with text still after the cursor (the user had moved back): keep composing, and
-      // step forward one syllable, offering that syllable alone (Haru, 2026-11-30).
-      // 당|롕걱 → 東롕|걱 with 롕's menu; then 東寧걱| with 걱's.
-      if (replacement) pendingWritten.push(replacement);
-      keepTypedTones(tones);
-      const next = nextSyllableEnd(buffer.value, bufferCursor());
-      buffer.setSelectionRange(next, next);
-      showMenuAtCursor();
-      sync();
-    });
+    queueMicrotask(() => session.finishPick(replacement, tones));
   });
-
-  // The end of the first Hangul syllable at or after `index`, passing over Hanri and other
-  // text already written; the end of the text if none is left.
-  function nextSyllableEnd(text, index) {
-    for (let at = index; at < text.length;) {
-      const unit = core.readingUnitAt(text, at);
-      if (!unit) break;
-      if (unit.canCarryTone) return unit.end;
-      at = unit.end;
-    }
-    return text.length;
-  }
-
-  // After a pick, a syllable that stayed as typed Hangul is still marked as typed with its tone,
-  // so the tone keeps filtering its candidates and is written when it is sent.
-  function keepTypedTones(tones) {
-    const text = buffer.value;
-    controller.syncRememberedReadings(text);
-    for (const span of controller.rememberedHangulReadings) {
-      for (const offset of tones.keys()) {
-        if (offset >= span.start && offset < span.end) span.explicit = true;
-      }
-    }
-  }
 
   // The toolbar, shown while nothing is being typed (as on Gboard): the phone's keyboard settings,
   // and the clipboard panel in place of the keys, with a back button to the letters while it is
@@ -806,5 +545,7 @@
     return true;
   }
 
-  window.TliKeyboard = { reset, commitBuffer, resetLearned, moveCursor };
+  window.TliKeyboard = {
+    reset, resetLearned, commitBuffer: () => session.commitBuffer(), moveCursor: session.moveCursor,
+  };
 })();

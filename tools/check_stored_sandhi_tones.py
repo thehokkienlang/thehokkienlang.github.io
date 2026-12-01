@@ -67,8 +67,20 @@ def song_problems() -> list[str]:
     return problems
 
 
+def story_problems() -> list[str]:
+    problems = []
+    for path in sorted((ROOT / 'content/stories').glob('*.story.json')):
+        source = json.loads(path.read_text(encoding='utf-8'))
+        for position, block in enumerate(source.get('blocks', []), start=1):
+            if block.get('kind') == 'tli' and non_final_open_tone4(block.get('text', '')):
+                problems.append(f'{path.name} paragraph {position}: {block["text"]}')
+        if non_final_open_tone4(source.get('title', '')):
+            problems.append(f'{path.name} title: {source["title"]}')
+    return problems
+
+
 def main() -> int:
-    problems = dictionary_problems() + song_problems()
+    problems = dictionary_problems() + song_problems() + story_problems()
     if problems:
         print("Stored readings must use Taipei sandhi digits; a non-final open syllable with tone 4 is a")
         print("Singapore reading. Fix it with the Taipei digit (1), or report it for review:")

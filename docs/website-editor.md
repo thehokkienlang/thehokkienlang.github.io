@@ -68,19 +68,23 @@ These are deliberately separate operations:
 - Image and audio asset upload/management is deferred. Existing asset paths can
   still be used in page HTML.
 
-## The Egg: one shared Hokkien story
+## Stories: one shared Hokkien source
 
-The Hokkien text of The Egg (the 68 paragraphs and the three dotted breaks) is
-stored once, in `content/stories/the-egg.story.html`. The English and
-Traditional Chinese records (`content/stories/the-egg.json`,
-`content/zh-hant/stories/the-egg.json`) keep only their own header, recording
-and footnotes, and mark the story's place with `<!-- story:the-egg -->`.
+Open **Story Editor** from **Tangliengim Editors** to edit existing stories or
+create a story with English and/or Traditional Chinese records. Simplified
+Chinese is derived from Traditional. See [story-editor.md](story-editor.md).
 
-- The build replaces the marker with the shared file (`assemble_story` in
-  `tools/story_presentations.py`) before the Simplified page is derived and
-  before search indexing, so every published page and the search index see the
-  full story.
-- The Website Editor lists only `*.json` files, so it shows the marker, not the
-  story. Edit the story in `the-egg.story.html` directly; one edit changes all
-  three languages.
-- Keep the marker exactly once in each record. A test enforces this.
+The Egg's 68 paragraphs are imported as preserved HTML blocks in
+`content/stories/the-egg.story.json`. Their gloss links, ruby titles, wrapping
+spans and whitespace are retained exactly. The editor writes the shared
+`the-egg.story.html` from that source. The Egg's imported paragraphs stay HTML.
+
+Language records keep their headers, credits and footnotes, with exactly one
+`<!-- story:<slug> -->` marker. The build replaces that marker before deriving
+Simplified and indexing search. Shared settings control titles, the recording,
+optional cover and home card, descriptions and reading-list order.
+
+The Website Editor's page list omits `.story.json` authoring sources; use the
+Story Editor for shared text. A hand edit to `.story.html` alone fails the build.
+Edit the authoring source or explicitly re-import reviewed HTML as described in
+the Story Editor guide.

@@ -57,7 +57,10 @@ def git(repo: Path, *arguments: str, timeout=180, check=True) -> subprocess.Comp
     return result
 
 
-class WebsiteEditorService:
+from story_editor_service import StoryEditorMixin
+
+
+class WebsiteEditorService(StoryEditorMixin):
     def __init__(self, repo: Path):
         self.repo = Path(repo).resolve()
         self.content = self.repo / CONTENT_ROOT
@@ -107,6 +110,8 @@ class WebsiteEditorService:
 
     def page_path(self, relative: str) -> Path:
         target = self._inside(self.content, relative, suffix=".json")
+        if target.name.endswith('.story.json'):
+            raise WebsiteEditorError("Use the Story Editor to edit shared story sources.", code="forbidden")
         if target.name in SONG_LIST_FILES:
             raise WebsiteEditorError("The song sound and mood lists are fixed. Change them in the repository, "
                                      "not in this editor.", code="forbidden")
@@ -126,7 +131,7 @@ class WebsiteEditorService:
     def pages(self) -> list[dict]:
         pages = []
         for path in sorted(self.content.rglob("*.json")):
-            if path.name in SONG_LIST_FILES:
+            if path.name in SONG_LIST_FILES or path.name.endswith('.story.json'):
                 continue
             try:
                 raw, record = self._load_json(path)

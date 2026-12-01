@@ -100,7 +100,9 @@ async function loadKeyboard({ appKeepsText = false } = {}) {
     },
     ...(appKeepsText ? { textBeforeCursor: () => app.text } : {}),
   };
-  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js']) vm.runInContext(read(file), context);
+  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/tli-keyboard-session.js']) {
+    vm.runInContext(read(file), context);
+  }
   let controller;
   const create = context.TangliengimImeCore.createTextImeController;
   context.TangliengimImeCore = { ...context.TangliengimImeCore,

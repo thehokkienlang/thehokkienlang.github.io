@@ -8,10 +8,12 @@
 
 **Where the content is:**
 
-- The Hokkien story is stored once, in `content/stories/the-egg.story.html`.
+- The editable Hokkien source and shared settings are in
+  `content/stories/the-egg.story.json`; its preserved HTML blocks generate
+  `content/stories/the-egg.story.html` without changing the handmade markup.
 - The language files `content/stories/the-egg.json` and
   `content/zh-hant/stories/the-egg.json` hold only the header and footnotes.
-- Editing the story is described in `docs/website-editor.md`.
+- Editing the story is described in `docs/story-editor.md`.
 
 The formatting clean-up and the dictionary audit are done. All 268 linked words
 and 77 unlinked ruby words are in the dictionary (commits af829c6, e0b9843,

@@ -7,7 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from story_presentations import STORY_MARKER, SimplifiedHTML, assemble_story, egg_presentation, shared_soundcloud, simplified_egg, soundcloud_source
+from story_presentations import SimplifiedHTML, assemble_story, story_presentation, shared_soundcloud, simplified_story, soundcloud_source, story_settings
+
+STORY_MARKER = '<!-- story:the-egg -->'
 
 
 class StoryPresentationTests(unittest.TestCase):
@@ -21,8 +23,8 @@ class StoryPresentationTests(unittest.TestCase):
     def test_all_presentations_reuse_the_working_recording_and_promote_title(self):
         src = soundcloud_source(self.traditional['body'])
         self.assertIn('2352652016', src)
-        for record in (self.traditional, self.english, simplified_egg(self.traditional)):
-            heading, body = egg_presentation(record, src)
+        for record in (self.traditional, self.english, simplified_story(self.traditional)):
+            heading, body = story_presentation(record, story_settings(ROOT, 'the-egg'))
             self.assertEqual(heading, '<ruby class="hanri-title">卵<rt>능ˉ</rt></ruby>')
             self.assertEqual(soundcloud_source(body), src)
             self.assertNotIn('<h2 class="wp-block-heading">', body)
@@ -60,11 +62,11 @@ class StoryPresentationTests(unittest.TestCase):
 
         original = paragraphs(self.traditional['body'])
         self.assertGreater(len(original), 50)
-        self.assertEqual(original, paragraphs(simplified_egg(self.traditional)['body']))
+        self.assertEqual(original, paragraphs(simplified_story(self.traditional)['body']))
 
     def test_simplified_is_derived_without_mutating_the_source(self):
         before = json.dumps(self.traditional, ensure_ascii=False)
-        derived = simplified_egg(self.traditional)
+        derived = simplified_story(self.traditional)
         self.assertEqual(json.dumps(self.traditional, ensure_ascii=False), before)
         self.assertEqual(derived['route'], '/zh-hans/read/stories/the-egg/')
         self.assertEqual(derived['sourceSha256'], self.traditional['sourceSha256'])

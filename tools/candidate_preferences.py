@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import csv
-import errno
 import json
 import math
 import os
+import secrets
 import tempfile
 import threading
 import time
@@ -22,6 +22,51 @@ MAX_SELECTION_COUNT = 255
 SCHEMA_VERSION = 1
 _LOCK = threading.RLock()
 LOCK_WAIT_SECONDS = 0.25
+# Far longer than any write takes, so only a writer that died still holds its lock.
+LOCK_STALE_SECONDS = 10.0
+
+
+def _is_stale(path: Path) -> bool:
+    # abs(): a clock set back must not make a lock immortal.
+    return abs(time.time() - path.stat().st_mtime) > LOCK_STALE_SECONDS
+
+
+def _clear_stale_lock(path: Path, token: str) -> bool:
+    """Remove a lock whose writer died holding it. True if the lock can be retried now."""
+    try:
+        if not _is_stale(path):
+            return False
+        # Renaming first means only one writer can take any one lock file away.
+        aside = path.with_name(f'{path.name}.{token}.stale')
+        os.rename(path, aside)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    try:
+        if not _is_stale(aside):
+            os.rename(aside, path)  # Another writer had just replaced it: give it back.
+            return False
+        aside.unlink()
+    except OSError:
+        pass
+    return True
+
+
+def _release_lock(path: Path, token: str) -> None:
+    deadline = time.monotonic() + LOCK_WAIT_SECONDS
+    while True:
+        try:
+            if path.read_text(encoding='ascii', errors='replace') == token:
+                path.unlink()
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            # A waiting writer may be reading it. If it stays busy it expires as stale.
+            if time.monotonic() >= deadline:
+                return
+            time.sleep(0.005)
 
 
 def lookup_key(value: str) -> str:
@@ -153,30 +198,29 @@ class FilePreferenceStore:
 
     @contextmanager
     def _file_lock(self):
-        stream = None
+        """Hold the writer lock; yields False if another writer kept it too long.
+
+        The lock is a file only one writer can create, which the Windows input method's
+        Node store (windows/pime/tli/preference-store.js) takes the same way. Both must
+        keep this protocol.
+        """
+        path = self.path.with_name(self.path.name + '.lock')
+        token = f'{os.getpid()}-{secrets.token_hex(8)}'
         locked = False
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            stream = self.path.with_name(self.path.name + '.lock').open('a+b')
-            if os.name == 'nt':
-                import msvcrt
-                stream.seek(0, os.SEEK_END)
-                if not stream.tell():
-                    stream.write(b'\0'); stream.flush()
-            else:
-                import fcntl
             deadline = time.monotonic() + LOCK_WAIT_SECONDS
             while True:
                 try:
-                    if os.name == 'nt':
-                        stream.seek(0)
-                        msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-                    else:
-                        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    locked = True
+                    with path.open('x', encoding='ascii') as stream:
+                        locked = True
+                        stream.write(token)
                     break
-                except OSError as error:
-                    if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) or time.monotonic() >= deadline:
+                except (FileExistsError, PermissionError):
+                    # PermissionError: Windows, while the previous lock file is being deleted.
+                    if _clear_stale_lock(path, token):
+                        continue
+                    if time.monotonic() >= deadline:
                         break
                     time.sleep(0.005)
         except OSError:
@@ -184,20 +228,8 @@ class FilePreferenceStore:
         try:
             yield locked
         finally:
-            if stream is not None:
-                if locked:
-                    try:
-                        if os.name == 'nt':
-                            stream.seek(0)
-                            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-                        else:
-                            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-                    except OSError:
-                        pass
-                try:
-                    stream.close()
-                except OSError:
-                    pass
+            if locked:
+                _release_lock(path, token)
 
     def _save(self, payload: dict) -> bool:
         temporary = None

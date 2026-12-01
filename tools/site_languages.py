@@ -36,11 +36,24 @@ def base_route(route):
     return route[len(PREFIXES[language_for_route(route)]):]
 
 
+STORY_LANGUAGES = None
+
+
+def configure_story_languages(records):
+    global STORY_LANGUAGES
+    STORY_LANGUAGES = {}
+    for record in records:
+        if record.get('type') == 'stories':
+            STORY_LANGUAGES.setdefault(base_route(record['route']), set()).add(record['language'])
+
+
 def language_url(route, language):
     base = base_route(route)
     if base in LOCAL_PATHS:
         return PREFIXES[language] + base
-    if base == "/read/stories/the-egg/":
+    if base.startswith('/read/stories/'):
+        if STORY_LANGUAGES is not None and language not in STORY_LANGUAGES.get(base, set()):
+            return None
         return PREFIXES[language] + base
     return base + ("?" + urlencode({"lang": language}) if language != "en" else "")
 

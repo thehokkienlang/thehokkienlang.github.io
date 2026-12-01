@@ -13,10 +13,10 @@ from pathlib import Path
 from song_title_readings import song_lomari, song_sort_reading, song_title
 from tangliengim_collation import reading_sort_key
 from import_wordpress import ImportedHTML, source_key
-from site_languages import LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text
+from site_languages import LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text, configure_story_languages
 from site_search import document as search_document, hanri_fold_map, lyric_lines
 from simplified_lookup import simplified_headword
-from story_presentations import EGG_ROUTE, assemble_story, egg_presentation, simplified_egg, soundcloud_source
+from story_presentations import assemble_story, story_presentation, simplified_story, story_settings, story_slug, localized
 from lyric_timing import decorate_lyrics
 from image_descriptions import describe_images
 from page_meta import description as page_description, meta_tags
@@ -538,7 +538,7 @@ def home_launch(language, listen=""):
     )
 
 
-def home_showcase(language, song_records=()):
+def home_showcase(language, song_records=(), story_records=None):
     labels = {
         "en": {
             "label": "Explore HokkienLang",
@@ -549,9 +549,6 @@ def home_showcase(language, song_records=()):
             "read_meta": "Read",
             "read_title": "Literature works",
             "read_copy": "Meet Hokkien on the page through short fiction and dramatic literature, with pronunciation kept close to the text.",
-            "egg_kind": "Short story",
-            "egg_title": "The Egg",
-            "egg_note": "A philosophical story presented in Hokkien.",
             "mirror_kind": "Classical literature",
             "mirror_title": "Tale of the Lychee Mirror",
             "mirror_note": "A Hokkien dramatic tradition in a reading edition.",
@@ -570,9 +567,6 @@ def home_showcase(language, song_records=()):
             "read_meta": "閱讀",
             "read_title": "文學讀物",
             "read_copy": "透過短篇小說與戲曲文學閱讀閩南語，讓讀音緊貼原文。",
-            "egg_kind": "短篇小說",
-            "egg_title": "《卵》",
-            "egg_note": "以閩南語呈現的哲思故事。",
             "mirror_kind": "古典文學",
             "mirror_title": "《荔鏡記》",
             "mirror_note": "閩南戲曲傳統的閱讀版本。",
@@ -591,9 +585,6 @@ def home_showcase(language, song_records=()):
             "read_meta": "阅读",
             "read_title": "文学读物",
             "read_copy": "通过短篇小说与戏曲文学阅读闽南语，让读音紧贴原文。",
-            "egg_kind": "短篇小说",
-            "egg_title": "《卵》",
-            "egg_note": "以闽南语呈现的哲思故事。",
             "mirror_kind": "古典文学",
             "mirror_title": "《荔镜记》",
             "mirror_note": "闽南戏曲传统的阅读版本。",
@@ -612,15 +603,36 @@ def home_showcase(language, song_records=()):
             f'<span>{html.escape(label)}</span><span aria-hidden="true">&#8594;</span></a>'
         )
 
-    literature = (
-        '<div class="home-literature-grid">'
-        f'<a class="home-literature-work" href="{html.escape(language_url("/read/stories/the-egg/", language) or language_url("/read/stories/the-egg/", "zh-Hant"), quote=True)}">'
-        '<img src="/assets/content/wordpress/a544aeacfa20-the-egg.png" alt="">'
-        f'<span class="home-work-kind">{html.escape(labels["egg_kind"])}</span>'
-        f'<h3><ruby>卵<rt>능ˉ</rt></ruby> <span>{html.escape(labels["egg_title"])}</span></h3>'
-        f'<p>{html.escape(labels["egg_note"])}</p></a>'
-        '</div>'
-    )
+    if story_records is None:
+        # Direct callers use the same manifest-driven data as the build.
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / 'migration/wordpress-map.json').read_text(encoding='utf-8'))
+        story_records = []
+        for row in manifest['records']:
+            record = json.loads((root / row['file']).read_text(encoding='utf-8'))
+            if record.get('type') == 'stories':
+                story_records.append((record, story_settings(root, story_slug(record))))
+    cards, seen = [], set()
+    for record, settings in sorted(story_records, key=lambda pair: (pair[1].get('order', 0), pair[0]['route'])):
+        slug = story_slug(record)
+        if slug in seen or not settings.get('home'):
+            continue
+        destination = language_url(record['route'], language)
+        if destination is None:
+            continue
+        seen.add(slug)
+        home = settings['home']
+        cover = settings.get('cover') or {}
+        heading, _ = story_presentation(record, settings)
+        heading = heading.replace(' class="hanri-title"', '')
+        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language), quote=True)}">'
+                 if cover.get('src') else '')
+        cards.append(
+            f'<a class="home-literature-work" href="{html.escape(destination, quote=True)}">' + image +
+            f'<span class="home-work-kind">{html.escape(localized(home.get("kind", {}), language))}</span>' +
+            f'<h3>{heading} <span>{html.escape(localized(home.get("title", settings.get("subtitles", {})), language))}</span></h3>' +
+            f'<p>{html.escape(localized(home.get("note", {}), language))}</p></a>')
+    literature = '<div class="home-literature-grid">' + ''.join(cards) + '</div>'
     eligible_songs = [record for record in song_records if base_route(record["route"]) != "/songs/月下煮茶/"]
     song_links = [
         f'<a href="{html.escape(language_url(record["route"], language) or record["route"], quote=True)}">'
@@ -681,7 +693,7 @@ def home_compare(section, language, listen=""):
     )
 
 
-def curate_home_body(body, language, song_records=(), listen=""):
+def curate_home_body(body, language, song_records=(), listen="", story_records=None):
     marker = {"en": "Learn TLI", "zh-Hant": "學習東寧音", "zh-Hans": "学习东宁音"}[language]
     marker_position = body.find(marker)
     if marker_position == -1:
@@ -701,7 +713,7 @@ def curate_home_body(body, language, song_records=(), listen=""):
     compare = home_compare(section, language, listen) if section else ""
     if section:
         introduction = introduction[:section.start()] + introduction[section.end():]
-    return compare + home_showcase(language, song_records) + f'<div class="home-essay">{introduction.rstrip()}</div>'
+    return compare + home_showcase(language, song_records, story_records) + f'<div class="home-essay">{introduction.rstrip()}</div>'
 
 
 LEADING_LANGUAGE_SWITCHER = re.compile(
@@ -919,12 +931,18 @@ def document(root, title, route, body, content_type="index", source_url=None, he
             values["HEADINGATTRS"] = " data-sandhi-fixed"
     values["BRAND"] = site_brand(root, language)
     values["META"] = meta_tags(title, route, page_description(
-        title, base_route(route), body, content_type, language, home_introductions[language]), language)
+        title, base_route(route), body, content_type, language, home_introductions[language],
+        localized(story_settings(root, story_slug({'route': route})).get('description', {}), language)
+        if content_type == 'stories' else None), language)
     # One pass prevents source content resembling a placeholder from becoming executable template markup.
     return re.sub(r"__([A-Z]+)__", lambda match: values[match[1]], template)
 
 
 def build_content(root: Path, output: Path):
+    from story_source import check_story_sources
+    problems = check_story_sources(root)
+    if problems:
+        raise ValueError('\n'.join(problems))
     CLASSIFICATION_CACHE.clear()  # the song files may have changed since the last build
     content = root / "content"
     if not content.exists():
@@ -954,9 +972,11 @@ def build_content(root: Path, output: Path):
     for values in versions_by_route.values():
         values.sort(key=lambda item: (song_version(item).get("order", 0), item["route"]))
     source_routes = {source_key(item["sourceUrl"]): item["route"] for item in records}
-    traditional_egg = next(item for item in records if item['route'] == '/zh-hant' + EGG_ROUTE)
-    egg_player = soundcloud_source(traditional_egg['body'])
-    records.append(simplified_egg(traditional_egg))
+    records.extend(simplified_story(item) for item in list(records)
+                   if item.get('type') == 'stories' and item.get('language') == 'zh-Hant')
+    configure_story_languages(records)
+    story_data = [(item, story_settings(root, story_slug(item))) for item in records if item.get('type') == 'stories']
+    settings_by_slug = {story_slug(item): settings for item, settings in story_data}
     # After every record exists, so derived pages such as the simplified Egg are published too.
     published_records = [
         item for item in records
@@ -1001,8 +1021,8 @@ def build_content(root: Path, output: Path):
             raise ValueError(f"Invalid or duplicate content route: {route}")
         paths.add(route)
         target.parent.mkdir(parents=True, exist_ok=True)
-        if base_route(route) == EGG_ROUTE:
-            heading_html, body = egg_presentation(record, egg_player)
+        if record['type'] == 'stories':
+            heading_html, body = story_presentation(record, settings_by_slug[story_slug(record)])
         elif record["type"] == "songs" and route in versions_by_route:
             heading_html, _ = song_title(record)
             rendered_versions = []
@@ -1025,7 +1045,7 @@ def build_content(root: Path, output: Path):
             body = song_meta_html(root, str(record.get("singer", "")).strip(), route) + decorate_lyrics(root, record, body)
         if base_route(route) == "/":
             body = curate_home_body(body, record["language"], [item for item in published_records if item["type"] == "songs"],
-                                    listen_button(root, record["language"], "學生", "학솅1"))
+                                    listen_button(root, record["language"], "學生", "학솅1"), story_data)
         if record["type"] == "guides":
             body = expand_listen_tokens(root, record["language"], body)
         body = describe_images(body, record["language"])
@@ -1037,8 +1057,10 @@ def build_content(root: Path, output: Path):
             if destination is None:
                 continue
             title = record["title"].replace("Tangliengim", "TLI")
-            if base_route(route) == EGG_ROUTE:
-                title = "卵 · " + ("The Egg" if indexed_language == "en" else "蛋")
+            if record['type'] == 'stories':
+                settings = settings_by_slug[story_slug(record)]
+                subtitle = localized(settings.get('subtitles', {}), indexed_language)
+                title = settings['titleText'] + (' · ' + subtitle if subtitle else '')
             search_documents[indexed_language].append(search_document(
                 f'{indexed_language}:{record["id"]}:{base_route(route)}', title, destination,
                 search_kinds.get(record["type"], "page"), heading_html or "", body,
@@ -1208,7 +1230,8 @@ def build_content(root: Path, output: Path):
     for language in languages:
         prefix = PREFIXES[language]
         guides = [item for item in published_records if item["type"] == "guides" and item["language"] == language and base_route(item["route"]).startswith("/learn/")]
-        stories = [{**item, "title": text("The Egg", language)} for item in published_records if item["type"] == "stories" and item["language"] == language]
+        stories = sorted([item for item in published_records if item["type"] == "stories" and item["language"] == language],
+                         key=lambda item: (settings_by_slug[story_slug(item)].get('order', 0), item['route']))
         literature = [{**item, "route": language_url(item["route"], language), "title": text("Tale of the Lychee Mirror", language)} for item in published_records if item["type"] == "literature"]
         sections[prefix + "/learn/"] = (text("Learn Tangliengim", language), learn_index(guides, language))
         sections[prefix + "/read/"] = (text("Read in Hokkien", language), (f'<h2>{text("Literature", language)}</h2>' + listing(literature) if literature else "") + f'<h2>{text("Stories", language)}</h2>' + listing(stories))
