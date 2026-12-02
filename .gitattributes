@@ -10,3 +10,6 @@ docs/dictionary-redirects.md text eol=lf
 assets/fonts/OFL.txt -text whitespace=-blank-at-eol,cr-at-eol
 assets/fonts/OFL-NotoSansKR.txt -text whitespace=-blank-at-eol,cr-at-eol
 assets/fonts/OFL-NotoSans.txt -text whitespace=-blank-at-eol,cr-at-eol
+
+# Patches must keep their exact bytes (some context lines are CRLF).
+windows/pime-fork/patches/** -text

@@ -1,0 +1,70 @@
+diff --git a/PIMETextService/AsyncConnector.cpp b/PIMETextService/AsyncConnector.cpp
+index 6a7aae5..2ce661a 100644
+--- a/PIMETextService/AsyncConnector.cpp
++++ b/PIMETextService/AsyncConnector.cpp
+@@ -30,7 +30,7 @@ namespace PIME {
+ namespace {
+ 
+ constexpr UINT WM_PIME_ASYNC_DONE = WM_USER + 0x4101;
+-constexpr wchar_t kWindowClassName[] = L"PIME_AsyncConnector_MsgWnd";
++constexpr wchar_t kWindowClassName[] = L"Tli_AsyncConnector_MsgWnd";
+ constexpr int kDefaultRpcTimeoutMs = 15000;
+ constexpr size_t kMaxIpcMessageLength = 4 * 1024 * 1024; // 4 MB
+ 
+diff --git a/PIMETextService/DllEntry.cpp b/PIMETextService/DllEntry.cpp
+index bf2e4b5..bd8578f 100644
+--- a/PIMETextService/DllEntry.cpp
++++ b/PIMETextService/DllEntry.cpp
+@@ -194,5 +194,5 @@ STDAPI DllRegisterServer(void) {
+ 		wcscpy_s(modulePath + len - suffixLen, 5, L".dll");
+ 	}
+ #endif
+-	return module->registerServer(L"PIMETextService", langProfiles.data(), static_cast<int>(langProfiles.size()), modulePath);
++	return module->registerServer(L"TangliengimTextService", langProfiles.data(), static_cast<int>(langProfiles.size()), modulePath);
+ }
+diff --git a/PIMETextService/PIMEClient.cpp b/PIMETextService/PIMEClient.cpp
+index 8b4e4a7..3b708b9 100644
+--- a/PIMETextService/PIMEClient.cpp
++++ b/PIMETextService/PIMEClient.cpp
+@@ -808,7 +808,7 @@ wstring Client::getPipeName(const wchar_t* baseName) {
+ 	}
+ 
+ 	pipeName += username.get();
+-	pipeName += L"\\PIME\\";
++	pipeName += L"\\TangliengimIME\\";
+ 	pipeName += baseName;
+ 	return pipeName;
+ }
+diff --git a/PIMETextService/PIMEImeModule.cpp b/PIMETextService/PIMEImeModule.cpp
+index 3e09587..f2fd9bb 100644
+--- a/PIMETextService/PIMEImeModule.cpp
++++ b/PIMETextService/PIMEImeModule.cpp
+@@ -35,14 +35,14 @@ using json = nlohmann::json;
+ namespace PIME {
+ 
+ namespace {
+-// CLSID of our Text service
+-// {35F67E9D-A54D-4177-9697-8B0AB71A9E04}
++// CLSID of our Text service (Tangliengim TLI's own; not PIME's)
++// {17ACC4BA-F160-4831-A5F3-BE6C217CF595}
+ const GUID g_textServiceClsid = 
+-{ 0x35f67e9d, 0xa54d, 0x4177, { 0x96, 0x97, 0x8b, 0xa, 0xb7, 0x1a, 0x9e, 0x4 } };
++{ 0x17acc4ba, 0xf160, 0x4831, { 0xa5, 0xf3, 0xbe, 0x6c, 0x21, 0x7c, 0xf5, 0x95 } };
+ 
+-// {53BCC437-ED0E-4D7D-9B46-57CAB8A9F255}
++// {823566AE-9A22-4418-8E3A-B7564B9415B7}
+ static const GUID g_inputDisplayAttributeGuid = 
+-{ 0x53bcc437, 0xed0e, 0x4d7d, { 0x9b, 0x46, 0x57, 0xca, 0xb8, 0xa9, 0xf2, 0x55 } };
++{ 0x823566ae, 0x9a22, 0x4418, { 0x8e, 0x3a, 0xb7, 0x56, 0x4b, 0x94, 0x15, 0xb7 } };
+ 
+ static std::vector<Ime::ComPtr<Ime::DisplayAttributeInfo>> createDisplayAttrInfos() {
+     auto inputAttrib = Ime::ComPtr<Ime::DisplayAttributeInfo>::make(g_inputDisplayAttributeGuid);
+@@ -63,7 +63,7 @@ ImeModule::ImeModule(HMODULE module):
+ 		result = ::SHGetFolderPathW(NULL, CSIDL_PROGRAM_FILES, NULL, 0, path);
+ 	if(result == S_OK) { // program files folder is found
+ 		programDir_ = path;
+-		programDir_ += L"\\PIME";
++		programDir_ += L"\\TangliengimIME";
+ 
+ 		// load backend information
+ 		std::ifstream fp(programDir_ + L"\\backends.json", std::ifstream::binary);

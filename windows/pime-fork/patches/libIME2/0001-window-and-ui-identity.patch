@@ -1,0 +1,31 @@
+diff --git a/src/CandidateWindow.cpp b/src/CandidateWindow.cpp
+index db2898c..b0a5d4e 100644
+--- a/src/CandidateWindow.cpp
++++ b/src/CandidateWindow.cpp
+@@ -69,11 +69,11 @@ STDMETHODIMP CandidateWindow::GetDescription(BSTR *pbstrDescription) {
+     return S_OK;
+ }
+ 
+-// {BD7CCC94-57CD-41D3-A789-AF47890CEB29}
++// {201B88C8-E9C5-42CD-A862-58F95366E76C}
+ STDMETHODIMP CandidateWindow::GetGUID(GUID *pguid) {
+     if (!pguid)
+         return E_INVALIDARG;
+-    *pguid = { 0xbd7ccc94, 0x57cd, 0x41d3, { 0xa7, 0x89, 0xaf, 0x47, 0x89, 0xc, 0xeb, 0x29 } };
++    *pguid = { 0x201b88c8, 0xe9c5, 0x42cd, { 0xa8, 0x62, 0x58, 0xf9, 0x53, 0x66, 0xe7, 0x6c } };
+     return S_OK;
+ }
+ 
+diff --git a/src/Window.cpp b/src/Window.cpp
+index cff3d7e..40cbf5f 100644
+--- a/src/Window.cpp
++++ b/src/Window.cpp
+@@ -22,7 +22,7 @@
+ 
+ namespace Ime {
+ 
+-static TCHAR g_imeWindowClassName[] = _T("LibImeWindow");
++static TCHAR g_imeWindowClassName[] = _T("TliImeWindow");
+ static HINSTANCE g_hinstance = NULL;
+ 
+ static std::mutex g_hwndMapMutex;

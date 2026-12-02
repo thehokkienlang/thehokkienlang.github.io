@@ -1,0 +1,74 @@
+# TLI's own PIME build
+
+What `docs/windows-installer-plan.md` (phases 2 and 3) builds the Windows installer from: PIME
+2.0.0-beta6 with **our names and IDs**, so that it can sit beside a real PIME. It changes
+nothing about how PIME behaves.
+
+```
+identity.json        the new names and GUIDs, and what a build must and must not contain
+patches/PIME/        patches to PIME's text service and launcher
+patches/libIME2/     patches to the library under it (a submodule of PIME)
+apply-patches.ps1    applies them to a checkout; stops at the first that does not apply
+check_identity.py    scans built files for PIME's identifiers, and for ours
+test_check_identity.py   tests of that scan, on made-up files
+```
+
+## What the patches change
+
+Everything shared with a real PIME install, found by searching its C++, Rust and installer
+sources (plan section 4). Each row is one thing two installs would have fought over.
+
+| What | PIME | TLI |
+|---|---|---|
+| Text service CLSID | `{35F67E9D-…}` | `{17ACC4BA-F160-4831-A5F3-BE6C217CF595}` |
+| Display attribute GUID | `{53BCC437-…}` | `{823566AE-9A22-4418-8E3A-B7564B9415B7}` |
+| Candidate window UI element GUID | `{BD7CCC94-…}` | `{201B88C8-E9C5-42CD-A862-58F95366E76C}` |
+| Install folder the DLL looks in | `…\PIME` | `…\TangliengimIME` |
+| Pipe | `\\.\pipe\<user>\PIME\Launcher` | `\\.\pipe\<user>\TangliengimIME\Launcher` |
+| DLL | `PIMETextService.dll` (and `_arm64`, `_x64`) | `TliTextService.dll` (and `_arm64`, `_x64`) |
+| Launcher | `PIMELauncher.exe` | `TliLauncher.exe` |
+| Launcher's mutex and quit event | `PIMELauncher2_…` | `TliLauncher_…` |
+| Window classes | `PIME_AsyncConnector_MsgWnd`, `LibImeWindow` | `Tli_AsyncConnector_MsgWnd`, `TliImeWindow` |
+| Registered COM name | `PIMETextService` | `TangliengimTextService` |
+| Version resources, launcher help and messages | PIME | Tangliengim TLI |
+
+**The three new GUIDs are fixed forever.** Windows keys each user's keyboards on them. TLI's own
+profile GUID (`{fa4c9bca-…}` in `windows/pime/tli/ime.json`) is unchanged.
+
+Left as PIME has it, on purpose: Windows' own GUIDs (the input mode icon, the capability
+categories); the `PIME_MSG|` line prefix between the launcher and the Node backend (`nime`
+prints it; nothing outside the two processes sees it); the names of the Rust crate and source
+files; and every copyright notice. The registry keys and installer are phase 3's.
+
+## Checking
+
+`check_identity.py` fails if a built DLL or launcher contains any of PIME's GUIDs (as a block,
+built in code, or as text in either encoding) or names, or lacks any of ours, including the
+pipe name in both files. It lists other mentions of "PIME" for a person to read. It was tried on
+the official beta6 files and rejects them.
+
+```
+python -X utf8 -m unittest test_check_identity        # in this folder
+python -X utf8 check_identity.py --dll X.dll --launcher TliLauncher.exe
+```
+
+`.github/workflows/windows-tli-host-build.yml` runs all of it: patches, Rust tests, the three
+builds, the check.
+
+## Upgrading PIME
+
+1. Check out the new PIME and libIME2, apply the patches one at a time, and fix the one that no
+   longer fits. Patches are kept small so that this is quick.
+2. Regenerate each with `git diff` from the repository (libIME2's from inside libIME2), keeping
+   the folders and the numbering.
+3. Search the new sources for identifiers PIME has added (new GUIDs, pipe or event names,
+   window classes), put them in `identity.json` and the patches, and build.
+4. Update the pinned commits in the workflow.
+
+The patch files keep exact bytes (`-text` in `.gitattributes`): some context lines have Windows
+line endings. Never let an editor or a Git setting rewrite them.
+
+## Licences
+
+PIME and libIME2 are LGPL. These patches modify them, so a release publishes this folder and an
+archive of the patched sources (plan section 8).

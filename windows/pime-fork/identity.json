@@ -1,0 +1,50 @@
+{
+  "about": "Tangliengim TLI's own identity, replacing PIME's (docs/windows-installer-plan.md, section 4). The three new GUIDs were generated once on 2026-12-02 and must never change: Windows keys each user's keyboards on them. check_identity.py reads this file.",
+  "names": {
+    "folder": "TangliengimIME",
+    "dll": "TliTextService",
+    "launcher": "TliLauncher"
+  },
+  "oldGuids": {
+    "clsid": "35F67E9D-A54D-4177-9697-8B0AB71A9E04",
+    "displayAttribute": "53BCC437-ED0E-4D7D-9B46-57CAB8A9F255",
+    "candidateWindow": "BD7CCC94-57CD-41D3-A789-AF47890CEB29"
+  },
+  "newGuids": {
+    "clsid": "17ACC4BA-F160-4831-A5F3-BE6C217CF595",
+    "displayAttribute": "823566AE-9A22-4418-8E3A-B7564B9415B7",
+    "candidateWindow": "201B88C8-E9C5-42CD-A862-58F95366E76C"
+  },
+  "forbidden": {
+    "strings": [
+      {"text": "\\PIME\\"},
+      {"text": "\\PIME", "terminated": true},
+      {"text": "PIMELauncher"},
+      {"text": "PIMETextService"},
+      {"text": "PIME_AsyncConnector"},
+      {"text": "LibImeWindow"},
+      {"text": "Software\\PIME"}
+    ]
+  },
+  "required": {
+    "dll": {
+      "guids": ["clsid", "displayAttribute", "candidateWindow"],
+      "strings": [
+        {"text": "\\TangliengimIME\\"},
+        {"text": "\\TangliengimIME", "terminated": true},
+        {"text": "Tli_AsyncConnector_MsgWnd"},
+        {"text": "TliImeWindow"},
+        {"text": "TangliengimTextService"},
+        {"text": "TliTextService.dll"}
+      ]
+    },
+    "launcher": {
+      "guids": [],
+      "strings": [
+        {"text": "\\TangliengimIME\\Launcher"},
+        {"text": "TliLauncher_WatchdogMutex"},
+        {"text": "TliLauncher_QuitEvent"}
+      ]
+    }
+  }
+}
