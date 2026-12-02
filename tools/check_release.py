@@ -197,6 +197,7 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
         add("Shared Web IME behaviour", "node", "tools/check_web_apps.cjs", "--source")
     add("Browser-free engine (mobile keyboard source)", "node", "tests/check_engine_headless.cjs")
     add("Phrase conversion", "node", "tests/check_phrase_conversion.cjs")
+    add("Menu follows the typed sandhi", "node", "tests/check_typed_sandhi_menu.cjs")
     add("Desktop phrase conversion", *py, "tests/test_phrase_conversion.py")
     add("Android keyboard Space and Enter", "node", "tests/check_android_keyboard.cjs")
     add("Windows input method", "node", "tests/check_windows_ime.cjs")

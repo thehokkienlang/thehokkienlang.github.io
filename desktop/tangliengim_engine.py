@@ -715,6 +715,28 @@ def is_checked_final_before_tone(reading: str, tone_index: int) -> bool:
     return final in CHECKED_FINALS_FOR_SANDHI
 
 
+def _open_joined_tone_indexes(source: str) -> list[tuple[int, str]]:
+    """The (index, digit) of every tone on an open syllable joined to the next one.
+
+    That is where Taipei and Singapore sandhi differ (a 1 in Taipei, a 4 in Singapore): a
+    syllable before a space, separator or the end is a citation syllable, and checked
+    syllables keep their tone.  The index is that of the tone character in source, which may
+    be a digit or a mark.
+    """
+    digits = normalize_tone_symbols_to_digits(source)  # same length, so indexes agree
+    found = []
+    for index, char in enumerate(digits):
+        if char not in TONE_DIGITS or index == 0 or index + 1 >= len(digits):
+            continue
+        if source[index] not in TONE_DIGITS and source[index] not in TONE_SYMBOLS:
+            continue
+        if not is_hangulish_for_tone(digits[index - 1]) or not is_hangulish_for_tone(digits[index + 1]):
+            continue
+        if not is_checked_final_before_tone(digits, index):
+            found.append((index, char))
+    return found
+
+
 def typed_sandhi_to_taipei(text: str) -> str:
     """Read a typed non-final open tone 4 as Taipei's tone 1.
 
@@ -728,17 +750,49 @@ def typed_sandhi_to_taipei(text: str) -> str:
     digits pass the result to normalize_tone_symbols_to_digits().
     """
     source = str(text or '')
-    digits = normalize_tone_symbols_to_digits(source)  # same length, so indexes agree
     replacement = {'4': '1', 'ˊ': 'ˆ', 'ˏ': 'ꞈ'}
     result = list(source)
-    for index, char in enumerate(digits):
-        if char != '4' or source[index] not in replacement or index == 0 or index + 1 >= len(digits):
-            continue
-        if not is_hangulish_for_tone(digits[index - 1]) or not is_hangulish_for_tone(digits[index + 1]):
-            continue
-        if not is_checked_final_before_tone(digits, index):
+    for index, digit in _open_joined_tone_indexes(source):
+        if digit == '4' and source[index] in replacement:
             result[index] = replacement[source[index]]
     return ''.join(result)
+
+
+def taipei_sandhi_to_singapore(text: str) -> str:
+    """Show a Taipei reading as Singapore says it: an open sandhi tone 1 becomes 4.
+
+    The reverse of typed_sandhi_to_taipei().  Only a tone 1 on an open syllable joined to the
+    next one changes (ˆ becomes ˊ, ꞈ becomes ˏ, a digit stays a digit); checked syllables, the
+    last syllable and every other character are unchanged.  Display only: readings are stored
+    in Taipei (docs/sandhi-toggle-plan.md).  Mirrors taipeiSandhiToSingapore() in
+    shared/web-ime-core.js.
+    """
+    source = str(text or '')
+    replacement = {'1': '4', 'ˆ': 'ˊ', 'ꞈ': 'ˏ'}
+    result = list(source)
+    for index, digit in _open_joined_tone_indexes(source):
+        if digit == '1' and source[index] in replacement:
+            result[index] = replacement[source[index]]
+    return ''.join(result)
+
+
+def typed_sandhi_dialect(text: str) -> str:
+    """Which sandhi a typed run is written in: 'singapore' or 'taipei' (Haru, 2026-12-01).
+
+    Only open sandhi on a syllable joined to the next one tells them apart: Singapore has
+    tone 4 (ˊ) where Taipei has tone 1 (ˆ).  A run with only Singapore marks is
+    'singapore'.  One with only Taipei marks, none at all, or a mix of both is 'taipei', the
+    form every reading is stored in.  A menu shows its readings in this dialect, so 겅ˊᄌᆤˊ웨ˉ
+    stays Singapore in it and 겅ˆᄌᆤˊ웨ˉ is all Taipei.  Mirrors typedSandhiDialect() in
+    shared/web-ime-core.js.
+    """
+    tones = {digit for _index, digit in _open_joined_tone_indexes(str(text or ''))}
+    return 'singapore' if '4' in tones and '1' not in tones else 'taipei'
+
+
+def reading_in_sandhi_dialect(reading: str, dialect: str) -> str:
+    """A reading as a menu shows it in a dialect; readings are stored in Taipei."""
+    return taipei_sandhi_to_singapore(reading) if dialect == 'singapore' else str(reading or '')
 
 
 def final_hangul_unit_needs_implicit_tone(reading: str) -> tuple[int, str] | None:
@@ -4875,5 +4929,8 @@ ENGINE_NAMES = (
     'twin_forms',
     'twin_words_fit_tones',
     'typed_sandhi_to_taipei',
+    'taipei_sandhi_to_singapore',
+    'typed_sandhi_dialect',
+    'reading_in_sandhi_dialect',
     'visible_text_to_audio_segments',
 )

@@ -50,6 +50,8 @@ repository. Never replace them with Pinyin or literal English translations.
 - `shared/`: browser logic and styles.
 - `tools/`: build and release checks. `tests/`: automated tests.
 - Generated, never edit by hand: `_site/`, `public/data/*.json`.
+- The IME exists on the web, Android, the desktop Pad and the desktop web shell, as two
+  implementations of one set of rules. Read `docs/ime-platforms.md` before changing IME behaviour.
 
 ## Build and checks (Windows)
 

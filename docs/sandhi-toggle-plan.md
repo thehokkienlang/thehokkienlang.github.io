@@ -144,6 +144,34 @@ tone 4 never occurs in the dictionary (checked 2026-11-19: 0 cases). So IME
 lookup and the editors can safely treat a typed non-final open 4 as 1, and
 store 1. This is independent of the toggle and can come before or after it.
 
+## The IME menu follows the typed sandhi (Haru, 2026-12-01)
+
+The IME menus used to show every reading in Taipei, because lookup reads a typed 4 as 1 and the
+entries store Taipei. Now a menu shows its readings in the sandhi the typed run is written in:
+
+- Only open sandhi on a syllable joined to the next one tells the two apart (tone 1 ˆ in Taipei,
+  tone 4 ˊ in Singapore; checked syllables, the last syllable and syllables before a space or ’ are
+  the same in both).
+- A run with **only Singapore** marks stays Singapore in the menu: 겅ˊᄌᆤˊ웨ˉ shows 講鳥話
+  겅ˊᄌᆤˊ웨ˉ, and a Hangul choice writes those marks.
+- A run with **only Taipei** marks, **no** sandhi marks, or a **mix** of the two (겅ˆᄌᆤˊ웨ˉ) shows
+  the stored Taipei readings, all of them.
+- Lookup is unchanged: the run is read as Taipei either way, so the same words come in the same
+  order, and what a Hanri choice writes never changes. Stored readings stay Taipei.
+- This does not use the site-wide Taipei/Singapore preference. A run with no sandhi marks has
+  nothing to follow, so its menu stays Taipei whatever the preference is.
+- Tones typed on a syllable survive choosing a Hangul word, so a mixed run keeps its own mix once
+  written; only the menu rows show it as Taipei.
+
+Where: `typedSandhiDialect()`, `taipeiSandhiToSingapore()` and `readingInSandhiDialect()` in the
+engine (`shared/web-ime-core.js`, mirrored by `typed_sandhi_dialect()`,
+`taipei_sandhi_to_singapore()` and `reading_in_sandhi_dialect()` in `desktop/tangliengim_engine.py`).
+The web menu (`withTypedSandhiDialect` in `TextImeController`, which the IME Pad, the Translator
+and the Android keyboard share) gives each candidate a `displayReading`; the desktop Pad does the
+same in `with_typed_sandhi_dialect`. Tests: `tests/check_typed_sandhi_menu.cjs`,
+`tests/check_engine_headless.cjs`, `tests/test_typed_sandhi.py`, and the Pad cases in
+`tests/test_phrase_conversion.py`.
+
 ## Implementation steps
 
 Each step is one commit, checked as `AGENTS.md` describes (`--changed --quiet`).

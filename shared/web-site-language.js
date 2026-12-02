@@ -51,13 +51,13 @@
     "No text to play": ["尚無可播放的文字", "尚无可播放的文字"],
     "Dictionary candidates unavailable; Hangul typing still works": ["無法載入詞典候選，仍可輸入諺文", "无法加载词典候选，仍可输入谚文"],
     "Listen to": ["聆聽", "收听"], "No audio for": ["暫無語音：", "暂无语音："],
+    "Hanri": ["漢字", "汉字"], "Hangul": ["諺文", "谚文"], "Mixed": ["混寫", "混写"],
   };
   const text = value => {
     if (language === "en") return value;
     if (messages[value]) return messages[value][simplified ? 1 : 0];
     let match;
     if ((match = /^(\d+) active TSV entries$/.exec(value))) return `${match[1]} ${simplified ? "个有效词条" : "個有效詞條"}`;
-    if ((match = /^(Hanri|Hangul|Mixed) · (\d+) readings?$/.exec(value))) return `${(simplified ? {Hanri: "汉字", Hangul: "谚文", Mixed: "混写"} : {Hanri: "漢字", Hangul: "諺文", Mixed: "混寫"})[match[1]]} · ${match[2]} ${simplified ? "种读音" : "種讀音"}`;
     if ((match = /^(.*?)(\d+) results?(?: · showing (\d+)-(\d+))?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}${match[3] ? ` · ${match[3]}–${match[4]}` : ""}`;
     if ((match = /^\+(\d+) more readings$/.exec(value))) return `+${match[1]} ${simplified ? "种读音" : "種讀音"}`;
     if ((match = /^No entries in (.*) match this search\.$/.exec(value))) return `${text(match[1])}：${simplified ? "找不到匹配词条" : "找不到相符詞條"}`;
