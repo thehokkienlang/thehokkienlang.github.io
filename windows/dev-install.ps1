@@ -4,6 +4,10 @@
 #   powershell -ExecutionPolicy Bypass -File windows\dev-install.ps1 -Register    # and register
 #   ... -Uninstall [-Register]                                                    # take it out
 #
+# It also installs (or, with -Uninstall, removes) the TLI Windows font through
+# install-font.ps1, unless given -NoFont. The font goes to the account running this script:
+# if you elevate as a different account, pass -NoFont and run install-font.ps1 as yourself.
+#
 # Run windows\build.ps1 first. Writing into Program Files needs an administrator PowerShell.
 # Install PIME with at least one Node input method selected (McBopomofo, emojime ...), or it
 # has no Node backend. Run this again after every PIME upgrade or reinstall: PIME's installer
@@ -21,7 +25,8 @@ param(
     [string]$PimeDir = (Join-Path ${env:ProgramFiles(x86)} 'PIME'),
     [string]$Locale = 'zh-Hant-TW',
     [switch]$Register,
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [switch]$NoFont
 )
 
 $ErrorActionPreference = 'Stop'
@@ -100,6 +105,11 @@ if (-not $Uninstall) {
     Write-Host "Copied to $target (locale $Locale)."
 } else {
     Write-Host "Removed $target."
+}
+
+if (-not $NoFont) {
+    # Before PIME restarts: the adapter asks for the font only once it finds it installed.
+    & (Join-Path $PSScriptRoot 'install-font.ps1') -Uninstall:$Uninstall
 }
 
 if ($Register) {

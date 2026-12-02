@@ -4,9 +4,16 @@ An input method that types TLI straight into Windows apps, built on
 [PIME](https://github.com/EasyIME/PIME). The plan, and what is still unproven, is in
 `docs/windows-pime-ime-plan.md`.
 
-**It is barely tested in real apps.** It has typed in Notepad through PIME. Otherwise its
-tests drive it with a stand-in written from PIME's source. Treat it as untested until the
-live spike (plan section 9) and the app matrix (10.2) are done.
+**It is only lightly tested in real apps.** It has typed through PIME in Notepad and in
+other apps that were not recorded. Its automated tests drive it with a stand-in written
+from PIME's source. Treat it as unproven until the live spike (plan section 9) and the app
+matrix (10.2) are done.
+
+## Release
+
+Users will get TLI from **our own installer**, which installs 東寧音 TLI and no other input
+method. It is planned, not built: `docs/windows-installer-plan.md`. Everything below is for
+development, on top of an installed PIME.
 
 ## What it is
 
@@ -18,8 +25,11 @@ pime/tli/                      the folder PIME loads
   preference-store.js          learned words, shared with the desktop Pad
   windows-font-coverage.json   the Hanri base Windows 11 fonts draw
   ime.json, icon.ico, mode-latin.ico
+fonts/                         the TLI Windows font for the candidate window (its README)
 build.ps1                      assembles dist/tli/
 dev-install.ps1                puts dist/tli/ into a local PIME
+install-font.ps1               installs or removes the font for the current user
+probe-composition-font.ps1     reports the font an app gives text in a box
 published-version.txt          the released version ("none" so far)
 ```
 
@@ -37,8 +47,11 @@ node tests\check_windows_ime.cjs
 ```
 
 The check needs the dictionary JSON, which the build makes. It is part of the release gate
-(`tools/check_release.py`). The coverage list and icons are checked in;
-`python -X utf8 tools/build_windows_ime_assets.py` rebuilds them on Windows 11.
+(`tools/check_release.py`), as is `tests/test_dictionary_windows_font.py`. The coverage
+list, icons and font are checked in. On Windows 11,
+`python -X utf8 tools/build_windows_ime_assets.py` rebuilds the first two, and
+`python -X utf8 tools/build_windows_ime_font.py` the font. Rebuild the font when its test
+reports a dictionary character it lacks.
 
 ## Install for development
 
@@ -56,6 +69,11 @@ The check needs the dictionary JSON, which the build makes. It is part of the re
 
 3. Add **東寧音 TLI** in Windows' language settings.
 
+`dev-install.ps1` also installs the **TLI Windows** font for the account running it, which
+the candidate window uses. `-NoFont` skips that. If your administrator PowerShell runs as
+a different account, pass `-NoFont`, then run `install-font.ps1` as yourself, without
+administrator rights. Without the font the window uses Microsoft JhengHei UI.
+
 Know before you register:
 
 - **PIME has no supported way to add an input method.** `-Register` runs `regsvr32` on
@@ -66,7 +84,7 @@ Know before you register:
   installs as `zh-Hant-TW`. `-Locale nan-Hant-TW` tries the other, which could leave
   PIME's other input methods unregistered if it fails. Reinstalling PIME repairs that.
 - **Every PIME upgrade or reinstall removes TLI.** Run the script again afterwards.
-- To remove it: `dev-install.ps1 -Uninstall -Register`.
+- To remove it, font included: `dev-install.ps1 -Uninstall -Register`.
 
 ## Keys
 
@@ -75,12 +93,17 @@ tones. Choose with ↑ ↓, Tab or PageUp and PageDown, then Enter. PIME's candi
 cannot be clicked. Space converts to the first candidate. Tap Shift to switch between TLI
 (閩) and English (A). Ctrl+Z in the app undoes a conversion.
 
-**Known problem:** in Windows 11 Notepad, text not yet committed shows as boxes, while
-committed words are fine. The cause is not established (plan 9.5, P1).
-`windows\probe-composition-font.ps1` shows which font Notepad gives the composing text.
+**Known problem, set aside:** in Windows 11 Notepad, text not yet committed shows as boxes,
+while committed words are fine. Other apps are reported to work. The cause is not
+established (plan 9.4, P1). `windows\probe-composition-font.ps1` can show which font an app
+gives the composing text, if this is taken up again.
+
+**Confirmed live:** the numbered rows, and Taiwanese Hanri with readable Hangul in the
+candidate list (plan 9.4, P2 and P3). Not yet checked there: old-style syllables, tone
+marks, and sandboxed apps such as Start search.
 
 After changing the code, build again and run `dev-install.ps1` without `-Register`, as
-administrator. It copies the new files and restarts PIME.
+administrator. It copies the new files, installs the font and restarts PIME.
 
 ## Privacy
 

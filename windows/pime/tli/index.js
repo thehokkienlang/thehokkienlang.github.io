@@ -37,12 +37,23 @@ const PAGE_SIZE = 9;
 // "<key>. " before each. These number the rows, as the web menu does. They are labels only:
 // the keys are handled here, where digits still type tones.
 const SELECTION_KEYS = '123456789'.slice(0, PAGE_SIZE);
-const CANDIDATE_UI = Object.freeze({
-  candFontName: 'Malgun Gothic', // ships with Windows and joins old-style syllables (spike S5)
-  candFontSize: 16,
-  candPerRow: 1,
-  candUseCursor: true,
-});
+// As the web menu (shared/web-ime-menu.css): one choice per row, the highlighted one marked,
+// and choices 1.2rem high, about 19 px, which is 14 points at 100% scaling.
+const CANDIDATE_UI = Object.freeze({ candFontSize: 14, candPerRow: 1, candUseCursor: true });
+
+// The window draws with a single GDI font, so the TLI Windows font holds Taiwanese Hanri,
+// Hangul that joins old-style syllables, and the tone marks (plan P3, D12).
+const TLI_FONT = 'TLI Windows';
+const TLI_FONT_FILE = 'tli-windows-v2.ttf';
+// Without it: Traditional Chinese shapes, with Hangul through Windows' font linking. Never
+// Malgun Gothic, whose own Hanja would give Hanri Korean shapes.
+const STAND_IN_FONT = 'Microsoft JhengHei UI';
+
+// install-font.ps1 puts it in the user's own font folder.
+function tliFontInstalled(env = process.env) {
+  return Boolean(env.LOCALAPPDATA) &&
+    fs.existsSync(path.join(env.LOCALAPPDATA, 'Microsoft', 'Windows', 'Fonts', TLI_FONT_FILE));
+}
 const MODE_COMMAND = 1;
 const MODE_ICON_ID = 'windows-mode-icon'; // PIME's name for the taskbar's input-mode icon
 const MODE_BUTTON_ID = 'switch-mode';
@@ -79,6 +90,7 @@ function createTextService({
   canDraw = null,
   // PIME does not yet tell a backend what a field holds (spike S9), so every field corrects.
   fieldCorrects = () => true,
+  fontInstalled = tliFontInstalled,
   report = reportFailure,
 } = {}) {
   let shared = null;
@@ -152,11 +164,15 @@ function createTextService({
     const marked = reading => [...hangul.normalizeReadingToneKey(String(reading || ''))]
       .map(char => (/[1-5*]/.test(char) ? toneMarks[char] || '' : char))
       .join('');
+    // A row shows the reading in the sandhi the typed run is written in: the shared menu gives a
+    // Singapore run's candidates a displayReading, and every other row the stored Taipei one
+    // (docs/sandhi-toggle-plan.md, docs/ime-platforms.md).
     client.label = ({ candidate, written }) => {
       const { entry } = candidate;
-      if (['hangul_override', 'hangul_plain'].includes(entry.kind)) return marked(entry.reading);
+      const shown = candidate.displayReading ?? entry.reading;
+      if (['hangul_override', 'hangul_plain'].includes(entry.kind)) return marked(shown);
       const output = written || entry.hanri;
-      const reading = marked(entry.reading);
+      const reading = marked(shown);
       return reading && reading !== output ? `${output}  ${reading}` : output;
     };
     return client;
@@ -309,7 +325,8 @@ function createTextService({
       client.session.controller.preferences.reload(); // what the Pad has learned meanwhile
       const adding = !client.buttonsAdded;
       client.buttonsAdded = true;
-      return { customizeUI: { ...CANDIDATE_UI }, setSelKeys: SELECTION_KEYS, ...modeButtons(client, adding) };
+      const customizeUI = { ...CANDIDATE_UI, candFontName: fontInstalled() ? TLI_FONT : STAND_IN_FONT };
+      return { customizeUI, setSelKeys: SELECTION_KEYS, ...modeButtons(client, adding) };
     },
     onDeactivate(client) {
       client.session.reset();

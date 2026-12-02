@@ -5,11 +5,11 @@ Read this first when a change says "update the IME everywhere" or "across all pl
 
 The Hangul the IME types spells Hokkien, not Korean (see `AGENTS.md`).
 
-## The rule: one engine, three surfaces
+## The rule: one engine, three surfaces (and the platforms below)
 
 | Layer | Source of truth | Used by |
 |---|---|---|
-| **Browser engine and controller** | `shared/web-hangul-ime.js` (Hangul composer), `shared/web-ime-core.js` (dictionary index, candidate lookup, ranking, phrase conversion, autocorrect, menu, tone overlay) | every web surface, the Android keyboard, the desktop web shell, the editors |
+| **Browser engine and controller** | `shared/web-hangul-ime.js` (Hangul composer), `shared/web-ime-core.js` (dictionary index, candidate lookup, ranking, phrase conversion, autocorrect, menu, tone overlay) | every web surface, the Android keyboard, the Windows input method for PIME, the desktop web shell, the editors |
 | **Python pronunciation engine** | `desktop/tangliengim_engine.py` (GUI-free: Lomari, audio planning, sandhi, menu match rules) | the desktop Pad, the site build, the editors |
 | **Dictionary** | `data/hokkien_hanri_dict.tsv`, built to `public/data/*.json` (generated, git-ignored) | everything |
 
@@ -105,6 +105,29 @@ free of browser APIs: `tests/check_engine_headless.cjs` runs it with no `window`
   localhost server, never copied into the public build (`npm run editor`, or
   `Open Website Editor.cmd`).
 
+### 8. Windows input method, TLI for PIME (system-wide)
+
+- **Source:** `windows/` (`pime/tli/` is the adapter that PIME's Node backend loads; see
+  `windows/README.md`, `docs/windows-pime-ime-plan.md`, and `docs/windows-installer-plan.md` for the
+  planned installer). It types into any Windows app.
+- **What it is:** the **same** `web-hangul-ime.js`, `web-ime-core.js` and dictionary JSON, run in
+  Node with a tiny virtual DOM (`windows/pime/tli/engine.js`, `virtual-dom.js`), plus
+  `shared/tli-keyboard-session.js`, which the Android keyboard shares. `windows/build.ps1` **copies**
+  those files into `windows/dist/tli/`; a development install puts that folder into PIME
+  (`windows/dev-install.ps1`). There is no second copy of the engine in the repository, but **a
+  change to the shared files reaches Windows only after a build and an install**.
+- **What is not shared:** PIME's candidate window is plain text, so the adapter builds each row
+  itself from `controller.activeCandidates` (`client.label` in `windows/pime/tli/index.js`). **When
+  the controller's menu rendering gains a rule** (a reading it shows, a field on a candidate), the
+  adapter must follow it. `displayReading` (the sandhi the typed run is written in) is the latest.
+- **Typing:** physical keyboard, as the web IME; tone digits 1 2 4 5; typo layout `physical`;
+  candidates numbered 1 to 9 (the numbers are labels, digits still type tones); a TLI font for the
+  window (`windows/fonts/`).
+- **Learning:** the same local file as the Pad (`tools/candidate_preferences.py`), through
+  `windows/pime/tli/preference-store.js`; both use one lock protocol.
+- **Checks:** `tests/check_windows_ime.cjs` (release gate: "Windows input method"),
+  `tests/test_dictionary_windows_font.py`.
+
 ## Behaviour that must match on every platform
 
 - **Lookup:** reads a typed non-final open tone 4 as Taipei's 1 (`typedSandhiToTaipei` /
@@ -112,6 +135,8 @@ free of browser APIs: `tests/check_engine_headless.cjs` runs it with no `window`
 - **Menu dialect (2026-12-01):** a menu shows its readings in the sandhi the typed run is written in;
   only Singapore open sandhi stays Singapore, and a mix of the two is Taipei
   (`typedSandhiDialect` / `typed_sandhi_dialect`; see `docs/sandhi-toggle-plan.md`).
+  The Windows input method's rows follow it too (`tests/check_windows_ime.cjs`,
+  `checkTypedSandhiMenu`).
 - **Phrase conversion, twin vowels, autocorrect, ranking:** `docs/ime-phrase-conversion-plan.md`,
   `docs/ime-autocorrect-plan.md`, `docs/candidate-ranking-model.md`.
 - **Stored readings stay Taipei** whatever the preference or typed dialect.

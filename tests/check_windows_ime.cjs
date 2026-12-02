@@ -239,7 +239,9 @@ const hanriRows = pime => pime.controller.activeCandidates.filter(c => !c.entry.
 function checkActivation(pime) {
   assert.equal(pime.selectionKeys, '123456789', 'nine numbered rows; with no keys there would be no rows');
   assert.deepEqual([pime.ui.candPerRow, pime.ui.candUseCursor], [1, true]);
-  assert.ok(pime.ui.candFontName);
+  // The TLI Windows font once it is installed, and never a Korean font in its place.
+  assert.equal(new Pime({ fontInstalled: () => true }).ui.candFontName, 'TLI Windows');
+  assert.equal(new Pime({ fontInstalled: () => false }).ui.candFontName, 'Microsoft JhengHei UI');
   assert.deepEqual([...pime.buttons.keys()], ['windows-mode-icon', 'switch-mode']);
   for (const button of pime.buttons.values()) assert.ok(fs.statSync(button.icon).size > 0, button.icon);
   const profile = JSON.parse(read('windows/pime/tli/ime.json'));
@@ -296,6 +298,50 @@ function checkSpaceAndEnter(pime) {
   assert.equal(pime.text, '去食飯\n ');
   assert.deepEqual(learned(pime), {}, 'Enter without a move teaches nothing');
   return typedCases;
+}
+
+// The menu follows the sandhi that was typed (tests/check_typed_sandhi_menu.cjs holds the web
+// menu's cases): only Singapore open sandhi keeps its rows Singapore; Taipei, no marks, or a mix
+// of the two shows the stored Taipei readings. What reaches the app is not affected.
+function checkTypedSandhiMenu() {
+  // Its own IME and learning file: the Enter below is a choice, which teaches.
+  const pime = new Pime();
+  const rowFor = typed => {
+    pime.restart();
+    pime.type(keysFor(typed));
+    const phrase = pime.controller.activeCandidates.findIndex(c => c.entry.kind === 'phrase');
+    assert.ok(phrase >= 0 && phrase < pime.candidates.length, `a phrase row for ${typed}`);
+    return pime.candidates[phrase];
+  };
+  assert.match(rowFor('겅4ᄌᆤ4웨5'), /겅ˊᄌᆤˊ웨ˉ$/, 'a Singapore run stays Singapore');
+  assert.match(rowFor('겅1ᄌᆤ1웨5'), /겅ˆᄌᆤˆ웨ˉ$/, 'a Taipei run stays Taipei');
+  assert.match(rowFor('겅1ᄌᆤ4웨5'), /겅ˆᄌᆤˆ웨ˉ$/, 'a mix of the two shows Taipei');
+  assert.match(rowFor('겅4ᄌᆤ1웨5'), /겅ˆᄌᆤˆ웨ˉ$/, 'a mix the other way shows Taipei');
+  assert.match(rowFor('겅ᄌᆤ웨5'), /겅ˉᄌᆤˋ웨ˉ$/, 'no sandhi marks shows the stored readings');
+
+  // A word: 歹勢 is stored 팰1세 and shown as Singapore for a Singapore run.
+  const wordRow = typed => {
+    pime.restart();
+    pime.type(keysFor(typed));
+    const at = pime.controller.activeCandidates.findIndex(c => c.entry.hanri === '歹勢');
+    assert.ok(at >= 0 && at < pime.candidates.length, `歹勢 for ${typed}`);
+    return pime.candidates[at];
+  };
+  assert.match(wordRow('팰4세'), /팰ˊ세$/);
+  assert.match(wordRow('팰1세'), /팰ˆ세$/);
+  // Space still converts, and what a Hanri writes is the same either way.
+  for (const typed of ['팰4세', '팰1세']) {
+    pime.restart();
+    pime.type(keysFor(typed));
+    pime.controller.setCandidateIndex(pime.controller.activeCandidates.findIndex(c => c.entry.hanri === '歹勢'), true);
+    pime.key('Enter');
+    assert.equal(pime.text, '歹勢', `Hanri written: ${typed}`);
+  }
+  // A Hangul choice keeps the tones as typed, Singapore ones included.
+  pime.restart();
+  pime.type(keysFor('팰4세'));
+  const hangulRow = pime.controller.activeCandidates.findIndex(c => c.entry.kind === 'hangul_plain');
+  assert.match(pime.candidates[hangulRow], /^팰ˊ세$/, 'the Hangul row shows what was typed');
 }
 
 function checkKeys(pime) {
@@ -865,6 +911,7 @@ async function checkSharedWithPython() {
   checkActivation(pime);
   const spaceCases = checkSpaceAndEnter(pime);
   checkKeys(pime);
+  checkTypedSandhiMenu();
   await checkMenuAndLearning();
   checkCursor(pime);
   checkCursorBeyondBmp();

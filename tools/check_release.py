@@ -83,6 +83,7 @@ PYTHON_FILES = (
     "tools/check_stored_sandhi_tones.py",
     "tools/compressed_audio.py",
     "tools/build_windows_ime_assets.py",
+    "tools/build_windows_ime_font.py",
     "tools/dictionary_editor_publish.py",
     "desktop/Hokkien Tangliengim IME Pad.py",
     "desktop/hokkien_tone_marker_gui.py",

@@ -1,11 +1,11 @@
 # Plan: TLI in every Windows app, through PIME
 
 Drafted 2026-11-30 and brought up to Android keyboard 0.73 on 2026-12-01
-(commit `71c5237`, main). **Steps 1–4 of section 11 are built and pass headless
-checks (2026-12-01). It has had one first try in Notepad (section 9.4):** most of
-the live spike, the app matrix and a release are still to do (section 9.3).
-**Open problems from live use are in section 9.5.** The decisions in
-section 13 were settled as recommended; the spike reopened some (section 9.1).
+(commit `71c5237`, main). **Steps 1–4 of section 11 are built, pass headless
+checks and have typed in Notepad (9.3).** Most of the live spike, the app matrix
+and a release are still to do. **Open problems from live use are in 9.4.** The
+decisions in section 13 were settled as recommended; the spike reopened some
+(9.1).
 Nothing here changes dictionary data, readings, tones, Hanri choices or
 orthography.
 
@@ -247,10 +247,25 @@ upstream with the other PIME changes (section 11).
   Each row shows the output. A Hanri row also shows its Hangul reading after
   it. The window draws plain text, so tone marks can't be stacked as on the
   web; they follow their syllable, in the upper form.
-- **Font.** `customizeUI(candFontName=…)` points the window at a TLI font that
-  joins old-style syllables (ᄋᅷ, ᆤ) and has the tone marks (S5). Apps draw
-  committed text in their own fonts, which the IME can't change, so the
-  installer also installs the TLI fonts (section 8.2).
+- **Look, as close to the web menu as PIME allows.** PIME lets an input method
+  set only the font, its size, candidates per row and whether the highlight
+  shows. So the window matches the web in what those reach: rows numbered 1–9,
+  one choice per row, choices 1.2rem high (14 pt), and the weight of a web
+  choice, built into the TLI Windows font (800). The rest is drawn by
+  libIME2's `CandidateWindow` and fixed there: system colours, a 3D border,
+  blue numbers in the same font, the highlighted row inverted (black) instead
+  of the web's blue `#3875d6` with white text, readings in the choice's colour
+  and size instead of grey and smaller, and 5 px margins. Matching those needs
+  colours, padding and a second text colour made configurable in libIME2,
+  which its source already marks as wanted ("make the color of strings
+  configurable"). That is an upstream change (section 11, Later).
+- **Font.** `customizeUI(candFontName=…)` points the window at the TLI Windows
+  font (`windows/fonts/`): Taiwanese Hanri, Hangul that joins old-style
+  syllables (ᄋᅷ, ᆤ), and the tone marks, all in one font, because the window
+  draws with one GDI font (9.4, P3). Until it is installed, the adapter asks for
+  Microsoft JhengHei UI instead. Apps draw committed text in their own fonts,
+  which the IME can't change, so the installer also installs the TLI fonts
+  (section 8.2).
 - **Rare Hanri.** As on Android, a Hanri that Windows' fonts can't draw gets a
   Hangul twin right after it (到𦤾, then 到달). Android finds those characters
   with a canvas. The Windows backend has no canvas, so S8 measures which
@@ -308,11 +323,10 @@ The Windows IME shares the Pad's and the local web shell's file,
 (`docs/candidate-ranking-model.md`), so a word chosen in Word also moves up in
 the Pad.
 
-That file's writer, `tools/candidate_preferences.py`, locks a `.lock` file
-beside it with `msvcrt.locking` and replaces the file atomically. Node can't
-take that lock. Both stores therefore move to a lock both runtimes can take:
-an exclusively created lock file with a timeout for stale locks, keeping the
-atomic replace. The Python change is covered by
+That file's writer, `tools/candidate_preferences.py`, used to lock a `.lock`
+file beside it with `msvcrt.locking`, which Node can't take. Both stores now use
+a lock both runtimes can take: an exclusively created lock file with a timeout
+for stale locks, keeping the atomic replace. The Python change is covered by
 `tests/test_dictionary_preference_writes.py`, and a Node test checks the same
 behaviour.
 
@@ -325,12 +339,20 @@ windows/
   README.md                 what it is, how to build, how to install for development
   published-version.txt     as android/published-version.txt
   pime/tli/                 the input-method folder PIME loads
-    ime.json, icon.ico
+    ime.json, icon.ico, mode-latin.ico
     index.js                the adapter
+    engine.js               loads the shared web IME and the dictionary
     virtual-dom.js
-  build.ps1                 assembles dist/tli/ from the folder above, plus the shared
-                            engine files, tli-sandhi.json and the dictionary JSON
-  dev-install.ps1           puts dist/tli/ into a local PIME and registers it (S3)
+    preference-store.js     learned words (section 7)
+    windows-font-coverage.json   the Hanri base Windows 11 draws (S8)
+  fonts/                    the TLI Windows font and how it is built (9.4, P3)
+  build.ps1                 assembles dist/tli/ from pime/tli/, plus the shared
+                            engine files, tli-sandhi.json, the dictionary JSON,
+                            the font and its licences
+  dev-install.ps1           puts dist/tli/ into a local PIME; registers it only
+                            with -Register (S3)
+  install-font.ps1          installs or removes the font for the current user
+  probe-composition-font.ps1   reports the font of text in a box (9.4, P1)
 ```
 
 `windows/` is not part of the website build, and GitHub Pages publishes
@@ -340,23 +362,19 @@ dictionary JSON, as the APK build does.
 ### 8.2 How users get it
 
 - **Development:** an add-on for an installed PIME. `dev-install.ps1` puts
-  `tli/` into PIME's folder and registers it the supported way (S3), on Haru's
-  machine first.
-- **Public release:** before it, the PIME maintainers are asked to take TLI as
-  an optional part of PIME's installer, or to say how a third-party add-on
-  should register. Opening that issue is public, so it waits for Haru's
-  go-ahead.
-  - If they take it, TLI ships in PIME's installer, signed by PIME.
-  - If they describe an add-on route, TLI ships as a signed add-on installer
-    that needs PIME installed.
-  - Only if both fail, TLI ships its own installer with a pinned PIME build.
-    That needs our own code signing (SmartScreen warns about unsigned
-    installers, and antivirus false positives were a past PIME problem,
-    [#232](https://github.com/EasyIME/PIME/issues/232)). It must change PIME's
-    CLSID and pipe name so it can't collide with a real PIME install, and it
-    must ship PIME's LGPL source and notices.
+  `tli/` into PIME's folder, on Haru's machine first. PIME has no supported way
+  to register it (S3), so the script runs `regsvr32` only with `-Register`.
+- **Public release:** TLI ships its **own installer** with its own build of
+  PIME, so a user installs 東寧音 TLI alone (Haru, 2026-12-01). The plan,
+  including identity, signing and licences, is
+  `docs/windows-installer-plan.md`. PIME's maintainers are no longer asked
+  first.
 - **Fonts:** the installer installs the TLI fonts per user (no admin rights
-  needed), as an option ticked by default.
+  needed), as an option ticked by default; the installer plan proposes a
+  whole-PC install instead (its D13, not yet decided). For development,
+  `install-font.ps1` does this for the TLI Windows font, and `dev-install.ps1`
+  runs it unless given `-NoFont`. The fonts apps could use for committed text
+  are not packaged yet.
 
 Releases come from a new workflow, `.github/workflows/windows-ime.yml`, on
 `windows-latest`, modelled on `android-keyboard.yml`. It builds the
@@ -393,179 +411,147 @@ building starts. The time and memory targets in S2 are proposals.
 
 Exit: in Notepad, typing 킈쟣븡 and then Space gives `去食飯 `.
 
-### 9.1 Findings so far (2026-12-01)
+### 9.1 Findings (2026-12-01)
 
-These come from reading PIME's source (master `cb496f0`, libIME2 `70d41ec`,
-nime 0.5.0) and from two measurements on Haru's machine, made before PIME was
-installed. **The spike's exit has not been met**, and everything marked "live"
-still needs PIME with its Node backend.
-
-**Checked against tag `v2.0.0-beta6`:** the same libIME2, and identical copies
-of the installer script and its English and Traditional Chinese strings,
-`PIMEClient.cpp`, `DllEntry.cpp`, `CompositionCursor.h`, the Node `server.js`,
-`loadServices.js` and `package.json`, and the launcher's `main.rs` and
-`backend_manager.rs`. `PIMETextService.cpp` differs only in the candidate
-window's font: beta6 sizes it from the system's DPI, and the per-monitor sizing
-came after. So for S5, expect a wrongly sized window on a second monitor at
-another scaling.
-
-**First install (beta6, Standard installation):** only the Python backend and
-Chewing, with no `node` folder. The Node entries are in *Full installation*
-only, or are ticked by hand under *Input method modules with Node ›
-Traditional Chinese*.
+From PIME's source (master `cb496f0`, libIME2 `70d41ec`, nime 0.5.0; the parts
+used are identical in tag `v2.0.0-beta6`) and from runs on Haru's machine.
 
 | | Result |
 |---|---|
-| S1 | **Confirmed:** composition and its cursor (counted in code points), candidates and highlight, commits, preserved keys, language-bar buttons, candidate font. nime passes any reply field to the DLL, so the Node backend stands (D1). **Ruled out: no selection labels.** The window shows only as many candidates as there are selection keys, and paints every row as `<key>. `. With a space as the key, each row starts with a lone dot. This is the DLL's, so the Python fallback would not change it. |
-| S2 | Measured with the adapter on 64-bit Node 24, not PIME's 32-bit Node 22. See 9.2. **Live:** the same in PIME's `node.exe`. |
-| S3 | **No supported way.** PIME's README says not to register its DLL with `regsvr32`, yet only registration scans for new folders. McBopomofoWeb's developers re-register by hand. Every upgrade or reinstall first runs the uninstaller, which deletes `$INSTDIR\node` and the add-on with it. PIME installs the Node backend only if a Node input method was selected. |
-| S4 | **The fallback in section 6 does not happen.** Windows 11 (26200) answers `LocaleNameToLCID` with `0x1000` (custom, unspecified), not 0, for `nan-Hant-TW`, `nan-TW` and `nan`. PIME falls back only on 0, so it would register under LANGID `0x1000`. If that call fails, `DllRegisterServer` returns an error, which can leave other PIME input methods unregistered. PIME also names the per-user registry key after `locale`, even after a fallback. **Live:** what Windows really does with it. Until then `dev-install.ps1` registers under `zh-Hant-TW` unless told otherwise. |
-| S5 | **Ruled out: mouse clicks.** The candidate window's mouse handlers only drag it, and the protocol has no click message. The mode button does take clicks. **Live:** the font, old-style syllables, two monitors. |
-| S6 | **Live.** |
-| S7 | **No message arrives** when focus moves to another field. Each app thread has its own connection, so one app's memory never reaches another. A click elsewhere in the same document during a composition ends it with `forced: false`, and PIME leaves the candidate window up until the next key the input method takes. |
-| S8 | **None.** Base Windows 11 fonts cover all 1,534 distinct dictionary Hanri, including the 8 beyond the BMP. Optional supplemental fonts were not counted. The Windows IME keeps those fonts' coverage, so a Hanri added later is still checked. No rare-Hanri twin shows today. That a font has a character does not prove every app finds it. |
-| S9 | **No message carries the input scope.** `init` carries only `id`, `isWindows8Above`, `isMetroApp`, `isUiLess` and `isConsole`. A password box that disables the keyboard through TSF sends the backend no keys. |
+| S1 | **Node backend stands (D1).** Composition and cursor (in code points), candidates, highlight, commits, preserved keys, buttons and candidate font all work. Rows can't be unlabelled: the window shows one row per selection key and writes `<key>. ` before each, so they are numbered 1–9 (5.1). |
+| S2 | **Targets met** in PIME's own 32-bit Node 22 (9.2). |
+| S3 | **No supported way to add an input method.** Only `regsvr32`, which PIME's README warns against, picks up a new folder. Every PIME upgrade or reinstall deletes the `node` folder and TLI with it. Node is installed only if a Node input method is ticked. |
+| S4 | **The zh-TW fallback never runs.** Windows 11 maps `nan-Hant-TW`, `nan-TW` and `nan` to `0x1000`, not 0, so PIME would register under that placeholder. `dev-install.ps1` registers as `zh-Hant-TW` until a live test settles it. |
+| S5 | **Candidates can't be clicked**; the window only drags. Beta6 sizes it from the system DPI, so a second monitor at other scaling may be wrong. It draws with GDI `ExtTextOutW` in one font, with no DirectWrite (P3). |
+| S6 | Live, not done. |
+| S7 | **No message on a focus change.** Each app thread has its own connection. A click elsewhere ends a composition with `forced: false`. |
+| S8 | **No twins needed today.** Base Windows 11 fonts cover every dictionary Hanri. `windows-font-coverage.json` keeps checking new ones. |
+| S9 | **No input scope reaches the backend.** A password box that turns the keyboard off sends no keys. |
 
-Also found, and handled in the adapter:
+Handled in the adapter: `filterKeyDown` may come twice for one key, so it only
+decides; a reply that ends a composition is echoed back as `forced: false`;
+nothing typed goes to stderr, which the launcher logs.
 
-- An app may call `filterKeyDown` twice for one press, so it must only decide,
-  not act.
-- Ending a composition from a reply calls back `onCompositionTerminated` with
-  `forced: false`, the same value as the click in S7.
-- The launcher logs message contents only when started with `/console` or
-  `/log-file`. It records whatever a backend writes to stderr as an error, so
-  the backend must never write typed text there.
+Effects on the plan: choose with the arrows and Enter (5.1, D5); D2 waits for
+the live S4 test; a development install is run again after any PIME upgrade
+(8.2); a Windows release is never marked *latest*, because the `/ime/` Android
+link downloads the latest release.
 
-What this changes elsewhere in the plan:
+### 9.2 Speed (S2)
 
-- **5.1 and D5:** a candidate can't be clicked. Choose with the arrows and
-  Enter. Only Enter after a move teaches.
-- **5.3:** the rows can't be unlabelled. Settled since: they are numbered (5.1).
-- **6 and D2:** open. Decide after the live S4 test.
-- **8.2 and D3:** development install has no supported route, and any PIME
-  upgrade removes the add-on.
-- **8.2:** a Windows release must not be marked *latest*. The `/ime/` Android
-  link downloads from the latest release.
+705 keys per run, Ryzen 7 5800H.
 
-### 9.2 Speed (S2, on 64-bit Node 24.22)
+- **PIME's Node 22, 32-bit:** activation 443–519 ms (target 1.5 s), keys
+  3.3–4.0 ms at the 95th percentile (target 30 ms), slowest key about 210 ms
+  (building the autocorrect index), memory 72–73 MB.
+- **Under a copy of PIME's `server.js` beside emojime:** 킈쟣븡 then Space gave
+  `去食飯 `; start to ready 730–760 ms warm, about 1.1 s cold, once 1.7 s.
+- `engine.js` runs the shared scripts in a function, not a `vm` context, which
+  was 3–4 times slower to activate.
+- Live: whether letters typed before the DLL connects arrive as Latin.
 
-Three runs on Haru's machine, 705 keys each: first activation about 370 ms
-(target 1.5 s), keys 3.0–3.4 ms at the 95th percentile (target 30 ms), memory
-161–177 MB. The slowest key, about 190 ms, is the first that builds the
-autocorrect index. Loading the shared scripts in a Node `vm` context, as the
-tests of the Android page do, took activation to 1.5 s, because built-ins are
-slow to reach from one, so `engine.js` runs them inside a function instead.
-PIME's 32-bit Node 22 will differ.
+### 9.3 State (2026-12-01)
 
-**In PIME's own Node** (installed beta6: Node 22.23.4, 32-bit, nime 0.5.0; Ryzen
-7 5800H), five runs of the same 705 keys: first activation 443–519 ms, keys
-3.3–4.0 ms at the 95th percentile, slowest key 205–224 ms, memory 72–73 MB.
-**S2's targets are met.** `tests/check_windows_ime.cjs` passes on it too.
+**Built** (section 11, steps 1–4), committed in `7c91189`:
 
-TLI has also run under a copy of the installed `server.js` and `nime`, beside
-`emojime`, driven over stdin and stdout in the launcher's format: 킈쟣븡 then
-Space committed `去食飯 `, two clients stayed separate, a typed `|` passed
-through, and nothing reached stderr. From starting the process to TLI ready
-took 730–760 ms over five runs with the files already read once, and 1,147 ms
-after a fresh copy. The very first such run took 1,748 ms, over the target; its
-cause was not measured. This leaves out the launcher, the pipe and the DLL.
+- `shared/tli-keyboard-session.js`, now used by the Android keyboard too;
+- `windows/`: adapter, virtual DOM, Node preference store, icons, font
+  coverage, `build.ps1`, `dev-install.ps1`, `probe-composition-font.ps1`;
+- the writer lock shared with Python;
+- `tests/check_windows_ime.cjs` in the release gate;
+- `.github/workflows/windows-ime.yml`, which builds and checks but publishes
+  nothing and has never run.
 
-By PIME's source, the DLL connects in the background and passes keys to the app
-until the connection is ready, so letters typed in that first moment may arrive
-as Latin. **Live:** see whether it shows.
+**Built since that commit:** the TLI Windows font, its build script and its gate
+check (`tests/test_dictionary_windows_font.py`), `install-font.ps1`, and
+numbered candidate rows. `install-font.ps1` has run only against a temporary
+folder and registry key, without telling running programs.
 
-### 9.3 State, 2026-12-01
+**Live so far:** PIME 2.0.0-beta6 with Node on Haru's machine.
+`dev-install.ps1 -Register` registered TLI under `0x0404` (zh-Hant-TW). Typing
+in Notepad reached Hanri; the exact `去食飯 ` exit is not yet recorded.
 
-**Built** (section 11, steps 1–4): `shared/tli-keyboard-session.js` with the
-Android keyboard moved onto it; `windows/` (adapter, virtual DOM, Node
-preference store, icons, font coverage, `build.ps1`, `dev-install.ps1`); the
-shared writer lock; `tests/check_windows_ime.cjs` and its gate entry; and
-`.github/workflows/windows-ime.yml`, which builds and checks but publishes
-nothing. `dev-install.ps1` has run only against a stand-in PIME folder, without
-`-Register`; its DLL and `regsvr32` paths were checked against the installed
-PIME, and its registration order and launcher stop follow PIME's installer. The
-workflow has never run. PIME 2.0.0-beta6 with the Node backend is installed on
-Haru's machine, with TLI registered (9.4).
+Haru then reported that other apps work fine (not named), and that there the
+candidate list is numbered, with Taiwanese Hanri and readable Hangul.
 
-**Not done:** the rest of the live parts of S3–S6; the app matrix
-(10.2); installing the TLI fonts (D8; the Hangul font is only shipped as woff2,
-and the candidate window asks for Malgun Gothic until S5 settles a font); the
-public release and its signing (8.2); the `/ime/` download link, whose wording
-Haru reviews. Nothing has been sent to PIME's maintainers.
+**Not done:** the rest of S3–S6, the app matrix (10.2), the public release and
+signing (8.2), and the `/ime/` link (Haru reviews the wording). Nothing has been
+sent to PIME's maintainers.
 
-**Where the build departs from this plan:**
+**Departures from the plan:** `check_android_keyboard.cjs` loads the session
+file (no assertion changed); Enter after moving back ends the composition; no
+separate spike branch; `ime.json` keeps `nan-Hant-TW` and only
+`dev-install.ps1` overrides it.
 
-- 10.1: `check_android_keyboard.cjs` has one edit, adding the session file to
-  the scripts it loads. No assertion changed.
-- 5.1: Enter after moving the cursor back ends the composition, as the table
-  says. A tap on Android would instead keep composing and step on a syllable,
-  and with no clicks Windows has no way to ask for that.
-- 5.3: rare-Hanri twins use the measured font coverage, so none shows today.
-- 9: no throwaway branch; no spike code was kept apart from the build.
-- D2: `ime.json` keeps `nan-Hant-TW`. Only `dev-install.ps1` overrides it.
+### 9.4 Open problems from live use
 
-### 9.4 First live run (2026-12-01)
+#### P1. Notepad shows the composing text as boxes
 
-Windows 11, Notepad 11.2609.11.0, PIME 2.0.0-beta6.
+**Set aside (Haru, 2026-12-01): ignore Notepad.** Haru reports that other apps
+work fine; which ones was not recorded, so this does not stand in for the app
+matrix (10.2). The probe was not run and the cause is not established. Committed
+words display; in Notepad the word being typed does not. The notes below are
+kept in case it is taken up again.
 
-- `dev-install.ps1 -Register` worked. The registry lists TLI under language ID
-  `0x0404`, installed as `zh-Hant-TW`. S3: this unsupported route works once;
-  what an upgrade does to it is still as 9.1 says.
-- Typing in Notepad reached Hanri. The report did not quote the committed text,
-  so the spike's exit (`去食飯 ` exactly) is not yet recorded as met.
-- Two problems showed, written up in 9.5.
+- PIME sets no font on the composition, so the app picks it. The IME sends
+  ordinary Hangul syllables and jamo.
+- Leading guess: Notepad picks the composing font from the keyboard's language
+  (`zh-TW`), gets a Chinese font without Hangul, and does not fall back.
+- **Test:** `windows\probe-composition-font.ps1` reports the font and language
+  of each run of text in the focused box. Run it with a word uncommitted, then
+  committed.
+- If the guess holds, the language tag (D2, S4) decides display, not only where
+  TLI is listed, and section 6's "font fallback is barely affected" is wrong.
+- Still to check: Notepad set to Malgun Gothic; Edge and Word; old-style
+  syllables and tone marks in a composition.
 
-### 9.5 Open problems from live use (2026-12-01)
+#### P2. Candidate rows show dots instead of 1. 2. 3.
 
-Recorded for later work. Haru asked for them to be written down, not fixed.
+**Fixed, and confirmed live by Haru (2026-12-01).** The adapter gave PIME spaces as selection keys; it now gives
+`123456789`, and digits still type tones.
 
-#### P1. In Notepad, text not yet committed shows as boxes
+#### P3. The candidate window draws Hanri as Korean Hanja
 
-**Open. No fix has been attempted.**
+**Fixed with the TLI Windows font (D12).** Haru confirmed live (2026-12-01)
+that the candidate list shows Taiwanese Hanri and readable Hangul.
 
-- **Seen:** while a word is being composed in Notepad, its Hangul shows as
-  boxes. Haru reports that committed words are fine.
-- **Expected:** the composition reads as Hangul, inline, as it will after
-  commit (5.3; the first item checked in 10.2).
-- **Effect:** the writer can't read what they are typing.
-- **Cause: not established.** What is known:
-  - PIME sets no font or language on the composing text (`setCompositionString`
-    in libIME2 sets only the display attribute), so the app chooses.
-  - Of the Windows fonts checked (Malgun Gothic, Microsoft JhengHei, MingLiU,
-    MingLiU-ExtB, Microsoft YaHei, SimSun, Segoe UI, Consolas), only Malgun
-    Gothic holds the syllables of 킈쟣븡.
-  - Committed text displaying correctly suggests Notepad treats the
-    composition differently. One guess is that it picks the composition's font
-    from the keyboard's language, `zh-TW`, and does not fall back. Nothing has
-    tested that.
-- **The test that settles it:** `windows\probe-composition-font.ps1` reports,
-  through UI Automation, the font and language the app gives each run of text
-  in the focused box. Run it, type a word in Notepad, and leave the word
-  uncommitted until the report appears; then repeat after committing. A
-  Chinese font or `zh-TW` on the composing run, and Malgun Gothic or the
-  document font on the committed run, confirms the guess above.
-- **Not checked yet:**
-  - whether setting Notepad's font to Malgun Gothic removes the boxes;
-  - whether other apps (Edge, Word) do the same;
-  - whether Hangul in the candidate window displays correctly;
-  - old-style syllables and tone marks in a composition.
-- **If the language turns out to be the cause,** section 6's "font fallback is
-  barely affected" is wrong, and the choice of tag (D2, S4) decides more than
-  where TLI is listed.
+- **Cause:** the window asked for Malgun Gothic, a Korean font with 7,476 Hanja
+  in Korean shapes. Drawn off-screen with GDI, 直, 骨, 青 and 令 come out in
+  Korean shapes.
+- **Why one font:** the window draws with a single GDI font, and no installed
+  font has everything. Measured on this machine, for the 1,534 dictionary Hanri:
 
-#### P2. Candidates show dots instead of 1. 2. 3.
+  | Installed font | Hanri | Hangul | Tone mark ˆ |
+  |---|---|---|---|
+  | Noto Sans TC | Taiwanese shapes; 13 missing | none | missing |
+  | Noto Sans KR | Korean shapes | all | missing |
+  | Malgun Gothic | Korean shapes | all | yes |
+  | Microsoft JhengHei UI | Taiwanese shapes; 8 missing | none | yes |
 
-**Changed in the repository. Not installed, so not seen live.**
-
-- **Seen:** each candidate row starts with a dot, with no number.
-- **Expected:** rows numbered 1. 2. 3., as in the web menu.
-- **Cause:** the plan's "no selection labels". PIME writes `<key>. ` before
-  every row, and the adapter gave it spaces as the keys.
-- **State:** `index.js` now gives it `123456789` (5.1), and
-  `tests/check_windows_ime.cjs` passes on PIME's Node, including that a digit
-  still types a tone and takes no row. The copy in PIME's folder is still the
-  older one. `windows\dev-install.ps1`, run as administrator without
-  `-Register`, would update it.
+  The installed Noto files are variable TrueType fonts.
+- **The font** is `windows/fonts/tli-windows-v2.ttf` (9.3 MB, 33,024
+  glyphs), built by `tools/build_windows_ime_font.py`; sources, hashes and
+  licences are in `windows/fonts/README.md`:
+  - every Hanri of Noto Sans TC; of the 13 it lacks, 5 come from TLI Menu Hanri
+    (Plangothic) and 8 from Noto Sans SC;
+  - Hangul, old-style and compatibility jamo, with `ljmo`, `vjmo` and `tjmo`,
+    from Noto Sans KR;
+  - Latin, digits, the tone marks and ’ from Noto Sans Bold;
+  - one static TrueType font at the web menu's weight (800; Latin 700), renamed **TLI Windows**, marked for
+    Latin 1 and Big5 and no Korean code page.
+- **Install and use:** `install-font.ps1` installs it per user (D8). The adapter
+  names it in `customizeUI` only when the file is in the user's font folder, and
+  otherwise asks for Microsoft JhengHei UI.
+- **Checked:** the gate checks that every character a candidate row can show,
+  every Hangul syllable, the jamo and the tone marks have a glyph. Off-screen,
+  with the font loaded into one test process and set up as PIME's `createFont`
+  and `ExtTextOutW` do, GDI selected it and drew 去食飯 in Taiwanese shapes,
+  킈쟣븡, joined old-style syllables, the tone marks, the 8 dictionary Hanri
+  beyond the BMP and the 8 from Noto Sans SC. The same test showed that with
+  JhengHei UI, GDI's font linking does draw the Hangul.
+- **Still to check live:** old-style syllables and tone marks in the real
+  candidate window, and that sandboxed apps (Start search, Settings) can read a
+  per-user font.
 
 ## 10. Checks
 
@@ -585,6 +571,9 @@ Recorded for later work. Haru asked for them to be written down, not fixed.
   `tests/check_android_keyboard.cjs` passes without edits.
 - **No text written.** A check that the backend writes no typed text to logs,
   or to any file but the preference file.
+- **`tests/test_dictionary_windows_font.py`.** The candidate window's font has a
+  glyph for every character a row can show. A dictionary update that adds one
+  it lacks fails here until the font is rebuilt (`windows/fonts/README.md`).
 
 ### 10.2 By hand, for each public release
 
@@ -623,19 +612,24 @@ Games and full-screen apps are out of scope for the first release.
 2. **Adapter.** `windows/pime/tli/`, the virtual DOM, `build.ps1`,
    `dev-install.ps1`, `tests/check_windows_ime.cjs` and its release-gate
    entry.
-3. **Candidate window and modes.** Labels, paging, font, rare-Hanri twins,
-   English mode, the button and the icon.
+3. **Candidate window and modes.** Labels, paging, rare-Hanri twins, English
+   mode, the button, the icon and the TLI Windows font (P3).
 4. **Learning** (section 7), with the shared lock.
 5. **App matrix** (10.2). Fix our own problems. Report PIME's upstream, which
    is public, so only with Haru's go-ahead.
-6. **Packaging and release** (8.2). The workflow, signing, `windows/README.md`,
-   and the download link on `/ime/`.
+6. **Packaging and release** (8.2): our own installer, in the phases of
+   `docs/windows-installer-plan.md`, with signing, `windows/README.md` and the
+   download link on `/ime/`.
 
 Later, outside this plan:
 
 - Upstream PIME calls to read the text before the cursor, to replace it, and
   to pass the field's input scope. These bring the full rule in 4.4,
   Backspace take-back (5.4) and autocorrect per field (5.2).
+- Upstream `customizeUI` options for the candidate window's colours (text,
+  background, border, numbers, highlight), padding, and a second colour for
+  the part of a row after a separator, so the window can match the web menu
+  fully (5.3). Public, so it waits for Haru's go-ahead.
 - The Pad's Lomari input mode.
 - Splitting `TextImeController` into state and view (4.2).
 - A settings tool (PIME's `configTool`) for options such as the candidate
@@ -657,10 +651,12 @@ Later, outside this plan:
 - **Language tag.** Under `nan`, Word may not give Hanri its Traditional
   Chinese font. Under the zh-TW fallback, Word may choose an unexpected font
   for Hangul. The TLI fonts cover both.
-- **Antivirus and SmartScreen.** Our own installer, if it comes to that, needs
-  signing to avoid warnings.
+- **Antivirus and SmartScreen.** Our installer shows warnings unsigned, and for
+  a while even when signed.
 - **Licence.** Our input-method files are our own. Shipping PIME binaries
   brings LGPL obligations.
+- **Our own PIME build** has its own risks; see section 13 of the installer
+  plan.
 
 ## 13. Decisions
 
@@ -670,12 +666,13 @@ Settled as recommended:
 |---|---|---|
 | D1 | PIME's Node backend with the shared web engine. Fallback, only if S1 rules it out: Python backend with a Node child | 4.3 |
 | D2 | Registered as `nan-Hant-TW` (Hokkien), falling back to `zh-TW`. Never Korean. IME name 東寧音 TLI | 6 |
-| D3 | Developed as an add-on to an installed PIME. Public release through PIME upstream (in its installer, or as a signed add-on), with our own installer only if both fail | 8.2 |
+| D3 | Developed as an add-on to an installed PIME. **Public release in our own installer, with only TLI** (changed by Haru, 2026-12-01; before, PIME upstream came first). Later decisions D13–D17 are in `docs/windows-installer-plan.md` | 8.2 |
 | D4 | PIME 2.0, one beta pinned | 8.3 |
 | D5 | The keys in 5.1 | 5.1 |
 | D6 | No autocorrect take-back at first; Ctrl+Z in the app | 5.4 |
 | D7 | Learning shared with the Pad, with a lock both runtimes can take | 7 |
-| D8 | TLI fonts installed per user, ticked by default | 8.2 |
+| D8 | TLI fonts installed per user, ticked by default, including the TLI Windows font | 8.2 |
 | D9 | The Hangul reading shown beside Hanri candidates | 5.3 |
 | D10 | First public release 0.1; public releases +0.1, test builds +0.01 | 8.2 |
 | D11 | Autocorrect off in fields that hold addresses, names, numbers or passwords, once the input scope reaches the backend | 5.2 |
+| D12 | The candidate window uses one combined TLI Windows font: Noto Sans TC Hanri, Noto Sans KR Hangul and jamo, Noto Sans tone marks | 9.4 |

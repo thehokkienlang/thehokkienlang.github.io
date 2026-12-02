@@ -1,5 +1,5 @@
 # Reports the font an app gives each run of text in the focused text box, through UI
-# Automation. Used for problem P1 (docs/windows-pime-ime-plan.md, 9.5): run it, switch to the
+# Automation. Used for problem P1 (docs/windows-pime-ime-plan.md, 9.4): run it, switch to the
 # app, start typing a TLI word and leave it uncommitted until the report appears.
 #
 #   powershell -ExecutionPolicy Bypass -File windows\probe-composition-font.ps1 [-Seconds 8]
