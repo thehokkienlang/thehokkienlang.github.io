@@ -1,6 +1,6 @@
 """Check that a build of Tangliengim TLI's text service shares no identifier with PIME.
 
-    python windows/pime-fork/check_identity.py --dll A.dll --dll B.dll --launcher TliLauncher.exe
+    python windows/pime-fork/check_identity.py --dll A.dll --dll B.dll --forwarder F.dll --launcher TliLauncher.exe
 
 Two real installs of the same names would break each other: PIME's installer force-stops any
 program called PIMELauncher.exe, and two text services with one CLSID or one pipe collide
@@ -104,10 +104,11 @@ def pime_mentions(path: Path, limit: int = 30) -> list[str]:
     return [f"{count}x {text!r}" for text, count in sorted(seen.items())][:limit]
 
 
-def run(dlls: list[Path], launchers: list[Path], identity: dict, summary: Path | None = None) -> int:
+def run(dlls: list[Path], launchers: list[Path], forwarders: list[Path], identity: dict,
+        summary: Path | None = None) -> int:
     failures = 0
     lines: list[str] = ["### Identity check", ""]
-    for role, files in (("dll", dlls), ("launcher", launchers)):
+    for role, files in (("dll", dlls), ("forwarder", forwarders), ("launcher", launchers)):
         for path in files:
             found, missing = check_file(path, role, identity)
             status = "OK" if not found and not missing else "FAILED"
@@ -135,17 +136,20 @@ def run(dlls: list[Path], launchers: list[Path], identity: dict, summary: Path |
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dll", action="append", default=[], type=Path, help="a built text service DLL (repeatable)")
+    parser.add_argument("--forwarder", action="append", default=[], type=Path,
+                        help="the ARM64X forwarder DLL: a stub with no code or IDs of its own, which only "
+                             "forwards to the _arm64 and _x64 DLLs")
     parser.add_argument("--launcher", action="append", default=[], type=Path, help="the built launcher")
     parser.add_argument("--identity", type=Path, default=HERE / "identity.json")
     parser.add_argument("--summary", type=Path, help="append a report here (GitHub's step summary)")
     args = parser.parse_args(argv)
-    if not args.dll and not args.launcher:
-        parser.error("name at least one --dll or --launcher")
-    for path in args.dll + args.launcher:
+    if not (args.dll or args.launcher or args.forwarder):
+        parser.error("name at least one --dll, --forwarder or --launcher")
+    for path in args.dll + args.forwarder + args.launcher:
         if not path.is_file():
             print(f"No such file: {path}", file=sys.stderr)
             return 2
-    return run(args.dll, args.launcher, load_identity(args.identity), args.summary)
+    return run(args.dll, args.launcher, args.forwarder, load_identity(args.identity), args.summary)
 
 
 if __name__ == "__main__":

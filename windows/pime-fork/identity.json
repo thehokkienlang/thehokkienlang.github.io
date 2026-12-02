@@ -38,6 +38,13 @@
         {"text": "TliTextService.dll"}
       ]
     },
+    "forwarder": {
+      "guids": [],
+      "strings": [
+        {"text": "TliTextService_arm64"},
+        {"text": "TliTextService_x64"}
+      ]
+    },
     "launcher": {
       "guids": [],
       "strings": [

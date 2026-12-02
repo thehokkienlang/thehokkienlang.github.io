@@ -138,7 +138,7 @@ jobs:
           python -X utf8 ../tli/windows/pime-fork/check_identity.py
           --dll build/PIMETextService/Release/TliTextService.dll
           --dll build64/PIMETextService/Release/TliTextService.dll
-          --dll build_arm64/PIMETextService/Release/TliTextService.dll
+          --forwarder build_arm64/PIMETextService/Release/TliTextService.dll
           --dll build_arm64/PIMETextService/Release/TliTextService_arm64.dll
           --launcher build/PIMELauncher/TliLauncher.exe
           --summary "$env:GITHUB_STEP_SUMMARY"

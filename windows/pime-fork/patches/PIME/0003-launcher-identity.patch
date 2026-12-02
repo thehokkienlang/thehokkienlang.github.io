@@ -63,7 +63,7 @@ index 649776d..6c8c3cb 100644
          );
          assert!(lowered.contains("administrator"), "must name the cause");
 diff --git a/PIMELauncher/src/main.rs b/PIMELauncher/src/main.rs
-index 887bab4..ccdb531 100644
+index 887bab4..0c92cb6 100644
 --- a/PIMELauncher/src/main.rs
 +++ b/PIMELauncher/src/main.rs
 @@ -37,7 +37,7 @@ async fn run_watchdog(original_args: &[String]) {
@@ -84,7 +84,7 @@ index 887bab4..ccdb531 100644
      let mut name_utf16: Vec<u16> = event_name.encode_utf16().collect();
      name_utf16.push(0);
  
-@@ -153,10 +153,10 @@ fn print_help() {
+@@ -153,15 +153,15 @@ fn print_help() {
          }
      }
      println!(
@@ -97,6 +97,12 @@ index 887bab4..ccdb531 100644
  
  OPTIONS:
      /console            Open a console window with live DEBUG logs
+     /log-file <PATH>    Dump DEBUG logs to the specified file (or /log-file=<PATH>)
+-    /quit               Gracefully terminate running PIMELauncher instance
++    /quit               Gracefully terminate running TliLauncher instance
+     /help, /?           Print this help message
+ "#
+     );
 @@ -252,12 +252,12 @@ async fn main() {
  
      // Ensure single instance (using a named mutex)

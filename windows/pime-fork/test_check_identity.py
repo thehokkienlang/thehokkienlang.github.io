@@ -96,6 +96,17 @@ class IdentityCheckTests(unittest.TestCase):
         for guid in NEW.values():
             self.assertEqual(str(uuid.UUID(guid)).upper(), guid)
 
+    def test_the_arm64_forwarder_is_only_a_stub(self):
+        # No code or IDs of its own: it must forward to TLI's DLLs and carry none of PIME's names.
+        stub = b"MZ forwarder\0TliTextService_arm64.DllGetClassObject\0TliTextService_x64.DllGetClassObject"
+        path = self.write("f.dll", stub)
+        self.assertEqual(check.check_file(path, "forwarder", IDENTITY), ([], []))
+        old = self.write("old.dll", b"MZ PIMETextService_arm64.DllGetClassObject")
+        found, missing = check.check_file(old, "forwarder", IDENTITY)
+        self.assertTrue(found and missing)
+        self.assertEqual(check.main(["--forwarder", str(path)]), 0)
+        self.assertEqual(check.main(["--dll", str(self.write("a.dll", dll_bytes())), "--forwarder", str(old)]), 1)
+
     def test_other_mentions_are_reported_but_do_not_fail(self):
         path = self.write("a.dll", dll_bytes(b"made by the PIME developers", utf16("see PIME docs")))
         self.assertEqual(check.check_file(path, "dll", IDENTITY), ([], []))
