@@ -113,8 +113,9 @@ jobs:
             Get-ChildItem build, build64, build_arm64 -Recurse -Include *.exe, *.dll | ForEach-Object { Write-Host "  $($_.FullName)" }
             throw "Missing: $($missing -join ', ')"
           }
-          # No file may carry PIME's own name.
-          $old = Get-ChildItem build, build64, build_arm64 -Recurse -Include 'PIMELauncher*', 'PIMETextService*.dll'
+          # No program may carry PIME's own name. (Folders do: CMake names its build folders after the
+          # targets, and only files are installed.)
+          $old = Get-ChildItem build, build64, build_arm64 -Recurse -File -Include 'PIMELauncher*.exe', 'PIMETextService*.dll'
           if ($old) { throw "Built under PIME's names: $($old.FullName -join ', ')" }
 
       - name: Check the launcher's CRT dependencies (PIME's check)
