@@ -306,7 +306,35 @@ launcher). The five output sizes are the same as the unchanged build's.
 - **Not done:** the branch isn't merged with the Windows work in `main`, and no
   toolchain is pinned yet (phase 3).
 
-### Phase 3 (2026-12-03): written, not yet run
+### Phase 3 result (2026-12-03): done, with one open problem
+
+Run
+[47081851579](https://github.com/thehokkienlang/thehokkienlang.github.io/actions/runs/47081851579)
+passed on its first try, as did the Android keyboard and Windows IME builds that
+the same push started.
+
+- `TLI-Windows-0.01-setup.exe`, unsigned: 28.8 MB, holding 109 MB.
+- Check 1: TLI's test passed on Node.js v24.23.0.
+- Check 3: every installed file and registration was as expected. TLI's text
+  service was the only one added; no Python, no other input method, and no PIME
+  folder or registration was touched.
+- Check 4: the installed launcher, started as the signed-in user, answered on
+  `\\.\pipe\runneradmin\TangliengimIME\Launcher` and typed 킈쟣븡 then Space as
+  `去食飯 `.
+- Check 5: the uninstall left no file, registration, start-up entry or font,
+  and kept the learned words.
+
+**Open: TLI did not appear in the runner account's keyboard list.** The check
+"no keyboard but TLI was added" passed only because nothing was added. TLI
+registers under `zh-Hant-TW`; the likeliest cause is that the runner's account
+has no Chinese (Traditional, Taiwan) language, so Windows doesn't list a keyboard
+of it. Haru's PC has that language. If so, a user without it installs TLI and
+does not see it until they add the language. Phase 5's clean PC must show which,
+and the installer may need to add the language or the keyboard for the user who
+installs it. That check is also to be tightened, so that it requires TLI on the
+list.
+
+### Phase 3 (2026-12-03): what was built
 
 Branch `windows-installer-phase3` is `main` with phase 2 merged in. It adds
 `windows/pime-fork/installer/` and turns phase 2's workflow into
