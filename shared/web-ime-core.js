@@ -1959,6 +1959,7 @@ const TangliengimImeCore = (() => {
       candidateLimit = 9,
       recomposeNativeKoreanInput = false,
       preferences = null,
+      canLearn = () => true,
       normalizationContainer = null,
       toneInputStyle = "hidden",
       // Text that sits before the control's own, where the control holds only the part still
@@ -1971,6 +1972,7 @@ const TangliengimImeCore = (() => {
       this.control = control;
       this.candidateContainer = candidateContainer;
       this.enabled = enabled;
+      this.canLearn = canLearn;
       this.onUpdate = onUpdate;
       this.onCandidatesChanged = onCandidatesChanged;
       this.enterBehavior = enterBehavior;
@@ -3438,7 +3440,7 @@ const TangliengimImeCore = (() => {
     }
 
     writeCandidate(candidate, explicit) {
-      if (explicit && !candidate.entry.generatedCandidate) {
+      if (explicit && this.canLearn() && !candidate.entry.generatedCandidate) {
         this.preferences.record(candidate.lookupKey, sourceEntryId(candidate.entry));
       }
       if (candidate.entry.kind === "phrase") {

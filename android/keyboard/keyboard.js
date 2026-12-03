@@ -53,6 +53,8 @@
   let layer = "tli";
   let shifted = false;
   let lastSent = "";
+  let passwordField = Boolean(window.TliHost);
+  let learningAllowed = !passwordField;
 
   // In candidates a tone sits above its Hangul in the lower form (ꞈ ˎ ˏ ˍ), as on the website.
   // A tone key shows its mark alone, with no Hangul to sit above, so it uses the upper form (ˆ ˋ ˊ ˉ).
@@ -145,7 +147,8 @@
   const controller = core.createTextImeController({
     control: buffer,
     candidateContainer: candidates,
-    enabled: () => true,
+    enabled: () => !passwordField,
+    canLearn: () => learningAllowed,
     onUpdate: sync,
     onCandidatesChanged: () => { offerHangulForRareHanri(); candidates.scrollLeft = 0; },
     enterBehavior: "none",
@@ -169,13 +172,15 @@
   let autocorrection = null;
 
   function send(text) {
-    sent = (sent + text).slice(-CONTEXT_LENGTH);
-    lastCommit = text;
+    if (!passwordField) {
+      sent = (sent + text).slice(-CONTEXT_LENGTH);
+      lastCommit = text;
+    }
     host.commit(text);
   }
 
   function startComposition() {
-    if (buffer.value) return;
+    if (passwordField || buffer.value) return;
     const known = host.textBeforeCursor?.();
     preceding = typeof known === "string" ? known : sent;
   }
@@ -231,7 +236,7 @@
   function sync() {
     const shown = written(buffer.value, typedTones(), pendingWritten, bufferCursor());
     document.body.classList.toggle("composing", Boolean(buffer.value));
-    const key = `${shown.text}\u0000${shown.cursor}`;
+    const key = shown.text ? `${shown.text}\u0000${shown.cursor}` : "";
     if (key === lastSent) return;
     lastSent = key;
     if (host.setComposingAt && shown.text) host.setComposingAt(shown.text, shown.cursor);
@@ -337,6 +342,9 @@
 
   // The app moved on (new field, cursor moved away): drop the buffer without touching its text.
   function reset() {
+    cancelPending();
+    stopRepeat();
+    lastCommit = "";
     autocorrection = null;
     lastSent = "";
     sent = "";
@@ -806,5 +814,15 @@
     return true;
   }
 
-  window.TliKeyboard = { reset, commitBuffer, resetLearned, moveCursor };
+  function startField(password, learn, pin) {
+    passwordField = password;
+    learningAllowed = learn && !password;
+    document.body.classList.toggle("password-field", password);
+    reset();
+    layer = pin ? "symbols" : "tli";
+    render();
+    return true;
+  }
+
+  window.TliKeyboard = { startField, reset, commitBuffer, resetLearned, moveCursor };
 })();

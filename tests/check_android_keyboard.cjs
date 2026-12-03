@@ -106,6 +106,7 @@ async function loadKeyboard({ appKeepsText = false } = {}) {
   context.TangliengimImeCore = { ...context.TangliengimImeCore,
     createTextImeController: options => (controller = create(options)) };
   vm.runInContext(read('android/keyboard/keyboard.js'), context);
+  context.TliKeyboard.startField(false, true, false);
   await new Promise(resolve => setImmediate(resolve));
 
   const keys = elements.get('#keys');
@@ -246,6 +247,31 @@ async function checkAutocorrect() {
 }
 
 (async () => {
+  {
+    const { context, controller, tap, strip, app, keys } = await loadKeyboard();
+    const field = (...mode) => context.TliKeyboard.startField(...mode);
+    const typeKhi = () => { for (const key of 'zml') tap(key); };
+    const learned = () => JSON.stringify(controller.preferences.snapshot().selections);
+    field(true, false, false);
+    typeKhi();
+    assert.ok(context.document.body.classList.contains('password-field'));
+    assert.equal(controller.activeCandidates.length, 0);
+    tap('Space');
+    assert.equal(app.text, '킈 ');
+    field(true, false, true);
+    assert.equal(keys.dataset.layer, 'symbols');
+    tap('1'); tap('2'); tap('Backspace');
+    assert.ok(app.text.endsWith('1'));
+    field(false, false, false);
+    typeKhi();
+    await tapCandidate(strip, strip.children[0]);
+    assert.equal(learned(), '{}');
+    assert.ok(app.text.endsWith('去'));
+    field(false, true, false);
+    typeKhi();
+    await tapCandidate(strip, strip.children[0]);
+    assert.notEqual(learned(), '{}');
+  }
   await checkApostropheAcrossCommits(true);
   await checkApostropheAcrossCommits(false);
   const { context, controller, sent, tap, strip, buffer, app } = await loadKeyboard();

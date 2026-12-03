@@ -14,6 +14,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PersistableBundle;
 import android.provider.Settings;
+import android.text.InputType;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -67,6 +68,10 @@ public class TliKeyboardService extends InputMethodService {
     private WebView keyboard;
     private FrameLayout frame;
     private boolean pageReady;
+    private EditorInfo activeField;
+    private int generation;
+    private volatile int readyGeneration;
+    private volatile boolean passwordField = true;
     private boolean composing;
     // Where the composing text starts in the app's text, once the app has reported it; -1 before.
     private int compositionStart = -1;
@@ -126,6 +131,7 @@ public class TliKeyboardService extends InputMethodService {
     public View onCreateInputView() {
         if (keyboard == null) {
             keyboard = new WebView(this);
+            keyboard.setVisibility(View.INVISIBLE);
             WebSettings settings = keyboard.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true); // learned candidate preferences
@@ -165,15 +171,59 @@ public class TliKeyboardService extends InputMethodService {
         return false; // keep the app visible in landscape
     }
 
+    private void closeField() {
+        readyGeneration = 0;
+        generation++;
+        activeField = null;
+        passwordField = true;
+        composing = false;
+        compositionStart = -1;
+        if (keyboard != null) keyboard.setVisibility(View.INVISIBLE);
+    }
+
+    private void configureField() {
+        if (activeField == null || !pageReady || keyboard == null) return;
+        int type = activeField.inputType & InputType.TYPE_MASK_CLASS;
+        int variation = activeField.inputType & InputType.TYPE_MASK_VARIATION;
+        boolean pin = type == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
+        passwordField = pin || (type == InputType.TYPE_CLASS_TEXT &&
+                (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                 variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                 variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD));
+        boolean learn = !passwordField && (activeField.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
+        int field = generation;
+        keyboard.evaluateJavascript("window.TliKeyboard && window.TliKeyboard.startField("
+                + passwordField + "," + learn + "," + pin + ")", result -> {
+            if (field != generation || !"true".equals(result)) return;
+            keyboard.postVisualStateCallback(field, new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long id) {
+                    if (id != generation) return;
+                    readyGeneration = field;
+                    keyboard.setVisibility(View.VISIBLE);
+                }
+            });
+        });
+    }
+
+    @Override
+    public void onStartInput(EditorInfo info, boolean restarting) {
+        super.onStartInput(info, restarting);
+        closeField();
+    }
+
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
-        resetPage();
+        closeField();
+        activeField = info;
+        configureField();
     }
 
     @Override
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        closeField();
         resetPage();
     }
 
@@ -205,6 +255,7 @@ public class TliKeyboardService extends InputMethodService {
 
     @Override
     public void onDestroy() {
+        closeField();
         getSharedPreferences(SETTINGS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(settingsChanged);
         if (clipboard != null) clipboard.removePrimaryClipChangedListener(clipChanged);
         if (keyboard != null) {
@@ -249,6 +300,7 @@ public class TliKeyboardService extends InputMethodService {
         @Override
         public void onPageFinished(WebView view, String url) {
             pageReady = true;
+            configureField();
             applyLearnedReset();
         }
     }
@@ -272,6 +324,14 @@ public class TliKeyboardService extends InputMethodService {
 
     /** Called by keyboard.js. WebView calls these off the main thread. */
     private final class Bridge {
+        private void postInput(Runnable action) {
+            int field = readyGeneration;
+            if (field == 0) return;
+            main.post(() -> {
+                if (field == readyGeneration) action.run();
+            });
+        }
+
         // The toolbar's settings button: the phone's keyboard settings.
         @JavascriptInterface
         public void openSettings() {
@@ -306,7 +366,7 @@ public class TliKeyboardService extends InputMethodService {
 
         @JavascriptInterface
         public void setComposing(final String text) {
-            main.post(() -> {
+            postInput(() -> {
                 InputConnection connection = getCurrentInputConnection();
                 if (connection == null) return;
                 if (text.isEmpty()) {
@@ -324,7 +384,7 @@ public class TliKeyboardService extends InputMethodService {
         // it. Only the end can be said through setComposingText, so the cursor is then placed.
         @JavascriptInterface
         public void setComposingAt(final String text, final int cursor) {
-            main.post(() -> {
+            postInput(() -> {
                 InputConnection connection = getCurrentInputConnection();
                 if (connection == null) return;
                 connection.setComposingText(text, 1);
@@ -337,7 +397,7 @@ public class TliKeyboardService extends InputMethodService {
 
         @JavascriptInterface
         public void commit(final String text) {
-            main.post(() -> {
+            postInput(() -> {
                 InputConnection connection = getCurrentInputConnection();
                 if (connection == null) return;
                 composing = false;
@@ -352,7 +412,10 @@ public class TliKeyboardService extends InputMethodService {
         // there, and the page waits for its answer.
         @JavascriptInterface
         public boolean revertLastCommit(final String sent, final String typed) {
+            int field = readyGeneration;
+            if (field == 0 || passwordField) return false;
             FutureTask<Boolean> task = new FutureTask<>(() -> {
+                if (field != readyGeneration) return false;
                 InputConnection connection = getCurrentInputConnection();
                 if (connection == null || sent.isEmpty() || typed.isEmpty()) return false;
                 CharSequence before = connection.getTextBeforeCursor(sent.length(), 0);
@@ -383,20 +446,22 @@ public class TliKeyboardService extends InputMethodService {
         // for an apostrophe since the last space; it is not stored.
         @JavascriptInterface
         public String textBeforeCursor() {
+            int field = readyGeneration;
+            if (field == 0 || passwordField) return null;
             InputConnection connection = getCurrentInputConnection();
             if (connection == null) return null;
             CharSequence text = connection.getTextBeforeCursor(CONTEXT_LENGTH, 0);
-            return text == null ? null : text.toString();
+            return text == null || field != readyGeneration ? null : text.toString();
         }
 
         @JavascriptInterface
         public void deleteBackward() {
-            main.post(() -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL));
+            postInput(() -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL));
         }
 
         @JavascriptInterface
         public void enter() {
-            main.post(() -> {
+            postInput(() -> {
                 InputConnection connection = getCurrentInputConnection();
                 EditorInfo info = getCurrentInputEditorInfo();
                 if (connection == null) return;
