@@ -1,0 +1,168 @@
+name: Build TLI's own PIME (Windows installer plan, phase 2)
+
+# Phase 2 of docs/windows-installer-plan.md: build PIME beta6 with TLI's patches (its own names and
+# IDs, windows/pime-fork/patches), then check that the result shares no identifier with PIME. The
+# build steps are phase 1's (windows-pime-build.yml) without the web input methods and PIME's
+# installer: TLI's installer replaces it in phase 3. Nothing is published and no secrets are used.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-installer-phase2]
+    paths:
+      - "windows/pime-fork/**"
+      - ".github/workflows/windows-tli-host-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-tli-host-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # v2.0.0-beta6, and the libIME2 commit its tree records (as in phase 1).
+  PIME_REPOSITORY: EasyIME/PIME
+  PIME_COMMIT: 1911328aac38cc117961a1945fa578316a77f4ff
+  LIBIME2_COMMIT: 70d41ec0a901df1b4f470683d801ff84e50a8016
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      # The patches carry exact line endings, so nothing may convert the sources.
+      - name: Keep line endings as they are
+        run: git config --global core.autocrlf false
+
+      - name: Check out this repository (the patches and the checker)
+        uses: actions/checkout@v6
+        with:
+          path: tli
+
+      - name: Check out PIME at the pinned commit
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.PIME_REPOSITORY }}
+          ref: ${{ env.PIME_COMMIT }}
+          path: pime
+
+      # Only libIME2 is needed; PIME's other submodules are the engines TLI does not ship.
+      - name: Check out libIME2
+        working-directory: pime
+        run: git submodule update --init --depth 1 libIME2
+
+      - name: Confirm the pinned sources
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $head = git rev-parse HEAD
+          if ($head -ne $env:PIME_COMMIT) { throw "PIME is at $head, not $env:PIME_COMMIT" }
+          $lib = git rev-parse HEAD:libIME2
+          if ($lib -ne $env:LIBIME2_COMMIT) { throw "libIME2 is at $lib, not $env:LIBIME2_COMMIT" }
+          if ((git -C libIME2 rev-parse HEAD) -ne $env:LIBIME2_COMMIT) { throw "libIME2 checkout is not $env:LIBIME2_COMMIT" }
+          Write-Host "PIME $head, libIME2 $lib"
+
+      - name: Test the identity checker
+        working-directory: tli/windows/pime-fork
+        run: python -X utf8 -m unittest -v test_check_identity
+
+      - name: Apply TLI's patches
+        shell: pwsh
+        run: ./tli/windows/pime-fork/apply-patches.ps1 -PimeDir ./pime
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 21.x   # as phase 1; used by no step below, kept until the toolchain is pinned
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc
+
+      - name: Run Rust tests
+        working-directory: pime/PIMELauncher
+        run: cargo test --verbose
+
+      # PIME's build.bat, with its engines and installer left out.
+      - name: Build the text service for x86, x64 and ARM64, and the launcher
+        working-directory: pime
+        env:
+          Rust_COMPILER: ${{ env.CARGO_HOME }}\\bin\\rustc.exe
+        shell: cmd
+        run: |
+          cmake . -Bbuild -G "Visual Studio 18 2026" -A Win32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || exit /b 1
+          cmake --build build --config Release || exit /b 1
+          cmake . -Bbuild64 -G "Visual Studio 18 2026" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || exit /b 1
+          cmake --build build64 --config Release --target PIMETextService || exit /b 1
+          cmake . -Bbuild_arm64 -G "Visual Studio 18 2026" -A ARM64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || exit /b 1
+          cmake --build build_arm64 --config Release --target PIMETextService || exit /b 1
+
+      - name: Find the outputs, under their new names
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $wanted = @(
+            'build\PIMELauncher\TliLauncher.exe',
+            'build\PIMETextService\Release\TliTextService.dll',
+            'build64\PIMETextService\Release\TliTextService.dll',
+            'build_arm64\PIMETextService\Release\TliTextService.dll',
+            'build_arm64\PIMETextService\Release\TliTextService_arm64.dll'
+          )
+          $missing = $wanted | Where-Object { -not (Test-Path -LiteralPath $_) }
+          if ($missing) {
+            Write-Host "Built files, to see where the outputs went:"
+            Get-ChildItem build, build64, build_arm64 -Recurse -Include *.exe, *.dll | ForEach-Object { Write-Host "  $($_.FullName)" }
+            throw "Missing: $($missing -join ', ')"
+          }
+          # No program may carry PIME's own name. (Folders do: CMake names its build folders after the
+          # targets, and only files are installed.)
+          $old = Get-ChildItem build, build64, build_arm64 -Recurse -File -Include 'PIMELauncher*.exe', 'PIMETextService*.dll'
+          if ($old) { throw "Built under PIME's names: $($old.FullName -join ', ')" }
+
+      - name: Check the launcher's CRT dependencies (PIME's check)
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" |
+            Select-Object -First 1
+          if (-not $dumpbin) { throw "dumpbin.exe not found" }
+          $deps = & $dumpbin /nologo /dependents build\PIMELauncher\TliLauncher.exe | Out-String
+          Write-Host $deps
+          if ($deps -match 'VCRUNTIME140|MSVCP140') { throw "TliLauncher.exe still imports the dynamic MSVC CRT" }
+
+      - name: Check that nothing is shared with PIME
+        working-directory: pime
+        run: >
+          python -X utf8 ../tli/windows/pime-fork/check_identity.py
+          --dll build/PIMETextService/Release/TliTextService.dll
+          --dll build64/PIMETextService/Release/TliTextService.dll
+          --forwarder build_arm64/PIMETextService/Release/TliTextService.dll
+          --dll build_arm64/PIMETextService/Release/TliTextService_arm64.dll
+          --launcher build/PIMELauncher/TliLauncher.exe
+          --summary "$env:GITHUB_STEP_SUMMARY"
+
+      - name: Record the outputs
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $rows = Get-ChildItem build\PIMELauncher\TliLauncher.exe, build\PIMETextService\Release\TliTextService.dll,
+            build64\PIMETextService\Release\TliTextService.dll, build_arm64\PIMETextService\Release\TliTextService.dll,
+            build_arm64\PIMETextService\Release\TliTextService_arm64.dll | ForEach-Object {
+              '| `{0}` | {1:N0} | `{2}` |' -f $_.Name, $_.Length, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
+            }
+          $table = "### Outputs (unsigned)`n`n| File | Bytes | SHA-256 |`n|---|---|---|`n" + ($rows -join "`n")
+          Write-Host $table
+          $table | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tli-host-unsigned
+          path: |
+            pime/build/PIMELauncher/TliLauncher.exe
+            pime/build/PIMETextService/Release/TliTextService.dll
+            pime/build64/PIMETextService/Release/TliTextService.dll
+            pime/build_arm64/PIMETextService/Release/TliTextService.dll
+            pime/build_arm64/PIMETextService/Release/TliTextService_arm64.dll
+          retention-days: 14

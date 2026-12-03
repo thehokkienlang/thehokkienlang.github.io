@@ -1,0 +1,143 @@
+name: Build PIME unchanged (Windows installer plan, phase 1)
+
+# Phase 1 of docs/windows-installer-plan.md: build PIME 2.0.0-beta6 from source, exactly as its own
+# workflow does but unsigned and with no changes, to prove the toolchain before TLI patches it.
+# Nothing here is published and no secrets are used. The same steps, patched, become TLI's
+# installer build in phase 2.
+#
+# It runs when this file changes on the phase 1 branch, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-installer-phase1]
+    paths:
+      - ".github/workflows/windows-pime-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-pime-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # v2.0.0-beta6, and the libIME2 commit its tree records.
+  PIME_REPOSITORY: EasyIME/PIME
+  PIME_COMMIT: 1911328aac38cc117961a1945fa578316a77f4ff
+  LIBIME2_COMMIT: 70d41ec0a901df1b4f470683d801ff84e50a8016
+
+jobs:
+  build:
+    # PIME's own workflow builds on this image; its build.bat asks for Visual Studio 2026.
+    runs-on: windows-2025
+    steps:
+      - name: Check out PIME at the pinned commit
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.PIME_REPOSITORY }}
+          ref: ${{ env.PIME_COMMIT }}
+          submodules: true
+
+      - name: Confirm the pinned sources
+        shell: pwsh
+        run: |
+          $head = git rev-parse HEAD
+          if ($head -ne $env:PIME_COMMIT) { throw "PIME is at $head, not $env:PIME_COMMIT" }
+          $lib = git rev-parse HEAD:libIME2
+          if ($lib -ne $env:LIBIME2_COMMIT) { throw "libIME2 is at $lib, not $env:LIBIME2_COMMIT" }
+          Write-Host "PIME $head, libIME2 $lib"
+
+      # The build scripts of PIME's own workflow, unchanged.
+      - name: Use Node.js 21.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 21.x
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc
+
+      - name: Install NSIS
+        uses: repolevedavaj/install-nsis@v1.2.0
+        with:
+          nsis-version: 3.08
+
+      - name: Record the toolchain
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $lines = @(
+            "windows image: $env:ImageOS $env:ImageVersion",
+            "Visual Studio: $(& $vswhere -latest -products * -property displayName) $(& $vswhere -latest -products * -property installationVersion)",
+            "cmake: $((cmake --version | Select-Object -First 1))",
+            "rustc: $(rustc --version)",
+            "cargo: $(cargo --version)",
+            "node: $(node --version)",
+            "NSIS: $(& 'C:\Program Files (x86)\NSIS\Bin\makensis.exe' /VERSION)"
+          )
+          $lines | ForEach-Object { Write-Host $_ }
+          "### Toolchain`n" + ($lines -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Run Rust tests
+        run: |
+          cd PIMELauncher
+          cargo test --verbose
+
+      - name: Run build.bat
+        env:
+          Rust_COMPILER: ${{ env.CARGO_HOME }}\\bin\\rustc.exe
+        run: |
+          .\\build.bat
+
+      # PIME's check: the installed tree has no vcruntime140.dll outside its Python folder.
+      - name: Check launcher CRT dependencies
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" |
+            Select-Object -First 1
+          if (-not $dumpbin) { throw "dumpbin.exe not found" }
+          $deps = & $dumpbin /nologo /dependents build\PIMELauncher\PIMELauncher.exe | Out-String
+          Write-Host $deps
+          if ($deps -match 'VCRUNTIME140|MSVCP140') {
+            throw "PIMELauncher.exe still imports the dynamic MSVC CRT"
+          }
+
+      - name: Build the installer
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\NSIS\Bin\makensis.exe" ".\installer\installer.nsi"
+
+      - name: Record the outputs
+        shell: pwsh
+        run: |
+          $files = @(
+            'build\PIMELauncher\PIMELauncher.exe',
+            'build\PIMETextService\Release\PIMETextService.dll',
+            'build64\PIMETextService\Release\PIMETextService.dll',
+            'build_arm64\PIMETextService\Release\PIMETextService.dll',
+            'build_arm64\PIMETextService\Release\PIMETextService_arm64.dll'
+          ) + (Get-ChildItem installer\*.exe | ForEach-Object { 'installer\' + $_.Name })
+          $rows = foreach ($file in $files) {
+            if (-not (Test-Path -LiteralPath $file)) { throw "Missing output: $file" }
+            $item = Get-Item -LiteralPath $file
+            '| `{0}` | {1:N0} | `{2}` |' -f $file, $item.Length, (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLower()
+          }
+          $table = "### Outputs (unsigned)`n`n| File | Bytes | SHA-256 |`n|---|---|---|`n" + ($rows -join "`n")
+          Write-Host $table
+          $table | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pime-beta6-unchanged-unsigned
+          path: |
+            build/PIMELauncher/PIMELauncher.exe
+            build/PIMETextService/Release/PIMETextService.dll
+            build64/PIMETextService/Release/PIMETextService.dll
+            build_arm64/PIMETextService/Release/PIMETextService.dll
+            build_arm64/PIMETextService/Release/PIMETextService_arm64.dll
+            installer/*.exe
+          retention-days: 14

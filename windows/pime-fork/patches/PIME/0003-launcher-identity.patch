@@ -1,0 +1,132 @@
+diff --git a/PIMELauncher/CMakeLists.txt b/PIMELauncher/CMakeLists.txt
+index 297d657..a6f2f62 100644
+--- a/PIMELauncher/CMakeLists.txt
++++ b/PIMELauncher/CMakeLists.txt
+@@ -2,4 +2,4 @@ corrosion_import_crate(MANIFEST_PATH Cargo.toml)
+ 
+ # Rust links the MSVC CRT dynamically by default. PIME ships no VC++
+ # redistributable, so link it statically like the C++ targets (/MT).
+-corrosion_add_target_rustflags(PIMELauncher "-Ctarget-feature=+crt-static")
++corrosion_add_target_rustflags(TliLauncher "-Ctarget-feature=+crt-static")
+diff --git a/PIMELauncher/Cargo.toml b/PIMELauncher/Cargo.toml
+index 74a8f3f..41011ad 100644
+--- a/PIMELauncher/Cargo.toml
++++ b/PIMELauncher/Cargo.toml
+@@ -4,7 +4,7 @@ version = "0.1.0"
+ edition = "2021"
+ 
+ [[bin]]
+-name = "PIMELauncher"
++name = "TliLauncher"
+ path = "src/main.rs"
+ 
+ # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+diff --git a/PIMELauncher/src/elevation.rs b/PIMELauncher/src/elevation.rs
+index 649776d..6c8c3cb 100644
+--- a/PIMELauncher/src/elevation.rs
++++ b/PIMELauncher/src/elevation.rs
+@@ -13,21 +13,21 @@ pub fn should_warn(elevated: bool, is_worker: bool) -> bool {
+ /// run leaves `%APPDATA%\PIME` owned by `BUILTIN\Administrators`, which a
+ /// normal session cannot read.
+ pub fn elevation_advice() -> &'static str {
+-    "PIMELauncher is running as Administrator.\n\
++    "TliLauncher is running as Administrator.\n\
+      \n\
+-     PIME stores per-user settings and language profiles under %APPDATA%\\PIME. \
++     TLI keeps per-user data under %APPDATA%\\TangliengimIME. \
+      Folders created by this elevated run end up owned by Administrators and \
+      become unreadable to your normal session, which silently breaks the input \
+      methods (keys stop composing, with no error anywhere).\n\
+      \n\
+-     Quit this instance and restart PIMELauncher as the normal user \u{2014} sign \
++     Quit this instance and restart TliLauncher as the normal user \u{2014} sign \
+      out and in again, or launch it from a non-elevated terminal.\n\
+      \n\
+-     If %APPDATA%\\PIME was already created by an elevated run, repair it from a \
++     If %APPDATA%\\TangliengimIME was already created by an elevated run, repair it from a \
+      normal (non-administrator) command prompt:\n\
+      \n\
+-     \x20   icacls \"%APPDATA%\\PIME\" /setowner \"%USERDOMAIN%\\%USERNAME%\" /T\n\
+-     \x20   icacls \"%APPDATA%\\PIME\" /reset /T"
++     \x20   icacls \"%APPDATA%\\TangliengimIME\" /setowner \"%USERDOMAIN%\\%USERNAME%\" /T\n\
++     \x20   icacls \"%APPDATA%\\TangliengimIME\" /reset /T"
+ }
+ 
+ /// Whether this process runs with an elevated (Administrator) token.
+@@ -104,7 +104,7 @@ mod tests {
+         let text = elevation_advice();
+         let lowered = text.to_lowercase();
+         assert!(
+-            text.contains("%APPDATA%\\PIME"),
++            text.contains("%APPDATA%\\TangliengimIME"),
+             "must name the poisoned folder"
+         );
+         assert!(lowered.contains("administrator"), "must name the cause");
+diff --git a/PIMELauncher/src/main.rs b/PIMELauncher/src/main.rs
+index 887bab4..0c92cb6 100644
+--- a/PIMELauncher/src/main.rs
++++ b/PIMELauncher/src/main.rs
+@@ -37,7 +37,7 @@ async fn run_watchdog(original_args: &[String]) {
+ 
+     info!("Watchdog started. Monitoring worker...");
+ 
+-    let event_name = get_per_session_name("PIMELauncher2_QuitEvent");
++    let event_name = get_per_session_name("TliLauncher_QuitEvent");
+     let (quit_tx, mut quit_rx) = tokio::sync::mpsc::channel::<()>(1);
+     
+     std::thread::spawn(move || {
+@@ -100,7 +100,7 @@ fn signal_quit_event() {
+     use windows::Win32::Foundation::CloseHandle;
+     use windows::Win32::System::Threading::{CreateEventW, SetEvent};
+ 
+-    let event_name = get_per_session_name("PIMELauncher2_QuitEvent");
++    let event_name = get_per_session_name("TliLauncher_QuitEvent");
+     let mut name_utf16: Vec<u16> = event_name.encode_utf16().collect();
+     name_utf16.push(0);
+ 
+@@ -153,15 +153,15 @@ fn print_help() {
+         }
+     }
+     println!(
+-        r#"PIMELauncher - Background middleware for PIME text services
++        r#"TliLauncher - Background middleware for the Tangliengim TLI text service
+ 
+ USAGE:
+-    PIMELauncher.exe [OPTIONS]
++    TliLauncher.exe [OPTIONS]
+ 
+ OPTIONS:
+     /console            Open a console window with live DEBUG logs
+     /log-file <PATH>    Dump DEBUG logs to the specified file (or /log-file=<PATH>)
+-    /quit               Gracefully terminate running PIMELauncher instance
++    /quit               Gracefully terminate running TliLauncher instance
+     /help, /?           Print this help message
+ "#
+     );
+@@ -252,12 +252,12 @@ async fn main() {
+ 
+     // Ensure single instance (using a named mutex)
+     // The Watchdog process (parent) holds this mutex.
+-    let mutex_name = get_per_session_name("PIMELauncher2_WatchdogMutex");
++    let mutex_name = get_per_session_name("TliLauncher_WatchdogMutex");
+     let _mutex = if !args.is_worker {
+         match create_single_instance_mutex(&mutex_name) {
+             Ok(m) => Some(m),
+             Err(_) => {
+-                error!("Another instance of PIMELauncher2 Watchdog is already running.");
++                error!("Another instance of TliLauncher Watchdog is already running.");
+                 std::process::exit(1);
+             }
+         }
+@@ -320,9 +320,9 @@ fn setup_error_mode() {
+ /// Core logic for the PIME Worker process.
+ async fn run_worker() {
+     let username = get_windows_username();
+-    let pipe_name = format!(r"\\.\pipe\{}\PIME\Launcher", username);
++    let pipe_name = format!(r"\\.\pipe\{}\TangliengimIME\Launcher", username);
+ 
+-    info!("Starting PIMELauncher2 Worker on pipe: {}", pipe_name);
++    info!("Starting TliLauncher Worker on pipe: {}", pipe_name);
+ 
+     let pime_root = resolve_pime_root_dir();
+     info!("Using PIME root directory: {:?}", pime_root);
