@@ -242,12 +242,28 @@ function checkActivation(pime) {
   // The TLI Windows font once it is installed, and never a Korean font in its place.
   assert.equal(new Pime({ fontInstalled: () => true }).ui.candFontName, 'TLI Windows');
   assert.equal(new Pime({ fontInstalled: () => false }).ui.candFontName, 'Microsoft JhengHei UI');
+  // Found where the installer puts it (Windows' font folder) or a development install does.
+  const { tliFontInstalled, TLI_FONT_FILE } = require('../windows/pime/tli/index.js');
+  const fontRoot = path.join(temporary, 'font-folders');
+  const system = path.join(fontRoot, 'Windows');
+  const local = path.join(fontRoot, 'Local');
+  fs.mkdirSync(path.join(system, 'Fonts'), { recursive: true });
+  fs.mkdirSync(path.join(local, 'Microsoft', 'Windows', 'Fonts'), { recursive: true });
+  assert.equal(tliFontInstalled({ SystemRoot: system, LOCALAPPDATA: local }), false);
+  fs.writeFileSync(path.join(system, 'Fonts', TLI_FONT_FILE), 'x');
+  assert.equal(tliFontInstalled({ SystemRoot: system }), true, 'installed for the whole PC');
+  assert.equal(tliFontInstalled({ windir: system }), true);
+  fs.rmSync(path.join(system, 'Fonts', TLI_FONT_FILE));
+  fs.writeFileSync(path.join(local, 'Microsoft', 'Windows', 'Fonts', TLI_FONT_FILE), 'x');
+  assert.equal(tliFontInstalled({ SystemRoot: system, LOCALAPPDATA: local }), true, 'installed for one user');
+  assert.equal(tliFontInstalled({}), false);
   assert.deepEqual([...pime.buttons.keys()], ['windows-mode-icon', 'switch-mode']);
   for (const button of pime.buttons.values()) assert.ok(fs.statSync(button.icon).size > 0, button.icon);
   const profile = JSON.parse(read('windows/pime/tli/ime.json'));
   assert.equal(profile.name, '東寧音 TLI');
   assert.equal(profile.guid, '{fa4c9bca-f101-45e9-a7ce-1a2b9a2fc55e}', 'Windows keys installed keyboards on it');
-  assert.deepEqual([profile.locale, profile.fallbackLocale], ['nan-Hant-TW', 'zh-TW']);
+  // zh-Hant-TW, the one tried live (docs/windows-installer-plan.md, D14).
+  assert.deepEqual([profile.locale, profile.fallbackLocale], ['zh-Hant-TW', 'zh-TW']);
   for (const tag of [profile.locale, profile.fallbackLocale]) assert.doesNotMatch(tag, /^ko/i, 'never Korean');
   assert.ok(fs.existsSync(path.join(tli, `${profile.moduleName}.js`)));
   assert.ok(fs.existsSync(path.join(tli, profile.icon)));

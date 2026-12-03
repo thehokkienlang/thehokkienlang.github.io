@@ -12,8 +12,9 @@ matrix (10.2) are done.
 ## Release
 
 Users will get TLI from **our own installer**, which installs 東寧音 TLI and no other input
-method. It is planned, not built: `docs/windows-installer-plan.md`. Everything below is for
-development, on top of an installed PIME.
+method, with TLI's own build of PIME (`pime-fork/`). It is written but not yet released:
+`docs/windows-installer-plan.md` says where it stands. Everything below is for development,
+on top of an installed PIME.
 
 ## What it is
 
@@ -79,9 +80,9 @@ Know before you register:
 - **PIME has no supported way to add an input method.** `-Register` runs `regsvr32` on
   PIME's installed DLLs, which PIME's README says not to do. Without it the script only
   copies files.
-- **The language is not settled.** `ime.json` asks for `nan-Hant-TW`, but on Windows 11
-  that name maps to a placeholder ID and PIME's `zh-TW` fallback never runs. The script
-  installs as `zh-Hant-TW`. `-Locale nan-Hant-TW` tries the other, which could leave
+- **The language is `zh-Hant-TW`** (installer plan, D14), so TLI is listed under Chinese
+  (Traditional, Taiwan). `nan-Hant-TW` maps to a placeholder ID on Windows 11, where PIME's
+  `zh-TW` fallback never runs. `-Locale nan-Hant-TW` tries it anyway, which could leave
   PIME's other input methods unregistered if it fails. Reinstalling PIME repairs that.
 - **Every PIME upgrade or reinstall removes TLI.** Run the script again afterwards.
 - To remove it, font included: `dev-install.ps1 -Uninstall -Register`.

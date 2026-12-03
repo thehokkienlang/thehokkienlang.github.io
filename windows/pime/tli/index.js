@@ -49,10 +49,15 @@ const TLI_FONT_FILE = 'tli-windows-v2.ttf';
 // Malgun Gothic, whose own Hanja would give Hanri Korean shapes.
 const STAND_IN_FONT = 'Microsoft JhengHei UI';
 
-// install-font.ps1 puts it in the user's own font folder.
+// The installer puts it in Windows' own font folder, for every account
+// (docs/windows-installer-plan.md, D13); a development install (install-font.ps1) in the
+// user's own.
 function tliFontInstalled(env = process.env) {
-  return Boolean(env.LOCALAPPDATA) &&
-    fs.existsSync(path.join(env.LOCALAPPDATA, 'Microsoft', 'Windows', 'Fonts', TLI_FONT_FILE));
+  const folders = [
+    env.SystemRoot || env.windir ? path.join(env.SystemRoot || env.windir, 'Fonts') : null,
+    env.LOCALAPPDATA ? path.join(env.LOCALAPPDATA, 'Microsoft', 'Windows', 'Fonts') : null,
+  ];
+  return folders.some(folder => folder && fs.existsSync(path.join(folder, TLI_FONT_FILE)));
 }
 const MODE_COMMAND = 1;
 const MODE_ICON_ID = 'windows-mode-icon'; // PIME's name for the taskbar's input-mode icon
@@ -440,4 +445,4 @@ function createTextService({
   };
 }
 
-module.exports = { ...createTextService(), createTextService };
+module.exports = { ...createTextService(), createTextService, tliFontInstalled, TLI_FONT_FILE };

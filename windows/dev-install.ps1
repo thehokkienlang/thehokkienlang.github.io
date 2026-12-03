@@ -17,10 +17,9 @@
 # input method. PIME has no supported way to add one, and its README says not to register the
 # DLL by hand (docs/windows-pime-ime-plan.md, S3). Without -Register nothing is registered.
 #
-# -Locale is the language the profile registers under. ime.json asks for nan-Hant-TW, but
-# Windows 11 gives that name a placeholder language ID, so PIME's zh-TW fallback never runs
-# (spike S4). Until that is tested, this installs as zh-Hant-TW. Pass -Locale nan-Hant-TW to
-# test it.
+# -Locale is the language the profile registers under: zh-Hant-TW, as ime.json says
+# (docs/windows-installer-plan.md, D14). Windows 11 gives nan-Hant-TW a placeholder language
+# ID, so PIME's zh-TW fallback never runs (spike S4). Pass -Locale nan-Hant-TW only to test it.
 param(
     [string]$PimeDir = (Join-Path ${env:ProgramFiles(x86)} 'PIME'),
     [string]$Locale = 'zh-Hant-TW',

@@ -11,7 +11,17 @@ patches/libIME2/     patches to the library under it (a submodule of PIME)
 apply-patches.ps1    applies them to a checkout; stops at the first that does not apply
 check_identity.py    scans built files for PIME's identifiers, and for ours
 test_check_identity.py   tests of that scan, on made-up files
+installer/           TLI's own installer (phase 3):
+  tli-installer.nsi      the NSIS script
+  backends.json          the Node backend only
+  NOTICE.txt             the first page: what is inside, under which licence
+  assemble-installer.ps1 gathers the files it packs, as they will be installed
+  check-install.ps1      the machine before installing, after, and after uninstalling
+  check-typing.cjs       types through the installed launcher's pipe, as the DLL does
 ```
+
+`.github/workflows/windows-tli-installer.yml` builds and checks all of it, and attaches the
+unsigned installer to the run.
 
 ## What the patches change
 
@@ -52,7 +62,7 @@ python -X utf8 -m unittest test_check_identity        # in this folder
 python -X utf8 check_identity.py --dll X.dll --launcher TliLauncher.exe
 ```
 
-`.github/workflows/windows-tli-host-build.yml` runs all of it: patches, Rust tests, the three
+`.github/workflows/windows-tli-installer.yml` runs all of it: patches, Rust tests, the three
 builds, the check.
 
 ## Upgrading PIME

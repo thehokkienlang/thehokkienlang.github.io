@@ -1,0 +1,38 @@
+東寧音 TLI for Windows, version {{VERSION}} (test build, unsigned)
+
+TLI types Tangliengim (東寧音), a Hangul-based writing system for Hokkien, into Windows apps.
+https://thehokkienlang.github.io/
+
+This installer puts everything in {{INSTALL_FOLDER}} and the TLI Windows font in the Windows
+font folder. Uninstalling removes it all, except the words TLI has learned
+(%LOCALAPPDATA%\Tangliengim), which the desktop Pad shares.
+
+WHAT IS INSIDE, AND UNDER WHICH LICENCE
+
+TLI's input method, dictionary and the compilation of the TLI Windows font are by
+TheHokkienLang. Their licence has not yet been chosen.
+
+The program that connects TLI to Windows is a modified build of PIME
+(https://github.com/EasyIME/PIME), by Hong Jen Yee (PCMan) and the PIME developers, and of the
+libIME2 library under it. Both are free software under the GNU Lesser General Public License:
+see licenses\PIME-LGPL-2.0.txt and licenses\libIME2-LGPL-2.1.txt. The modification gives this
+build its own names and identifiers, so that it does not clash with an installed PIME; it does
+not change how PIME works.
+
+  PIME                 commit {{PIME_COMMIT}}
+  libIME2              commit {{LIBIME2_COMMIT}}
+  Our changes          https://github.com/thehokkienlang/thehokkienlang.github.io/tree/{{TLI_COMMIT}}/windows/pime-fork
+                       (patches applied to the commits above, and the build steps)
+
+You may obtain the complete corresponding source of the modified PIME and libIME2 from those
+locations. You may modify them and relink as the LGPL allows.
+
+Other parts:
+  Node.js {{NODE_VERSION}}      MIT and others, licenses\Node.js-LICENSE.txt
+  nime, debug, ms, stdio        MIT, with their files in node\node_modules
+  JSON for Modern C++           MIT, licenses\nlohmann-json-LICENSE.MIT.txt
+  Rust crates in the launcher   licenses\rust-crates.txt
+  Fonts (Noto Sans TC, SC, KR, Noto Sans; Plangothic)
+                                SIL Open Font License 1.1, licenses\OFL*.txt
+
+THIS SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND.

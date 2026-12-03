@@ -1,0 +1,272 @@
+name: Build TLI's Windows installer (Windows installer plan, phases 2 and 3)
+
+# docs/windows-installer-plan.md. Phase 2: build PIME beta6 with TLI's patches (its own names and
+# IDs, windows/pime-fork/patches) and check that the result shares no identifier with PIME.
+# Phase 3: build TLI on the Node.js the installer ships, pack TLI's own installer (no other input
+# method, no Python), then install it silently, type through its launcher, and uninstall it,
+# checking the machine at each step. Nothing is published and no secrets are used; the installer
+# is unsigned and attached to the run.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-installer-phase3]
+    paths:
+      - "windows/**"
+      - "shared/web-hangul-ime.js"
+      - "shared/web-ime-core.js"
+      - "shared/tli-keyboard-session.js"
+      - "shared/tli-sandhi.json"
+      - "data/**"
+      - "tests/check_windows_ime.cjs"
+      - ".github/workflows/windows-tli-installer.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-tli-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # v2.0.0-beta6, and the libIME2 commit its tree records (as in phase 1).
+  PIME_REPOSITORY: EasyIME/PIME
+  PIME_COMMIT: 1911328aac38cc117961a1945fa578316a77f4ff
+  LIBIME2_COMMIT: 70d41ec0a901df1b4f470683d801ff84e50a8016
+  # Node.js 24 LTS for 64-bit Windows; the zip's SHA-256 from nodejs.org's SHASUMS256.txt.
+  NODE_VERSION: v24.23.0
+  NODE_ZIP_SHA256: 7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      # The patches carry exact line endings, so nothing may convert the sources.
+      - name: Keep line endings as they are
+        run: git config --global core.autocrlf false
+
+      - name: Check out this repository (the patches and the checker)
+        uses: actions/checkout@v6
+        with:
+          path: tli
+
+      - name: Check out PIME at the pinned commit
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.PIME_REPOSITORY }}
+          ref: ${{ env.PIME_COMMIT }}
+          path: pime
+
+      # Only libIME2 is needed; PIME's other submodules are the engines TLI does not ship.
+      - name: Check out libIME2
+        working-directory: pime
+        run: git submodule update --init --depth 1 libIME2
+
+      - name: Confirm the pinned sources
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $head = git rev-parse HEAD
+          if ($head -ne $env:PIME_COMMIT) { throw "PIME is at $head, not $env:PIME_COMMIT" }
+          $lib = git rev-parse HEAD:libIME2
+          if ($lib -ne $env:LIBIME2_COMMIT) { throw "libIME2 is at $lib, not $env:LIBIME2_COMMIT" }
+          if ((git -C libIME2 rev-parse HEAD) -ne $env:LIBIME2_COMMIT) { throw "libIME2 checkout is not $env:LIBIME2_COMMIT" }
+          Write-Host "PIME $head, libIME2 $lib"
+
+      - name: Test the identity checker
+        working-directory: tli/windows/pime-fork
+        run: python -X utf8 -m unittest -v test_check_identity
+
+      - name: Apply TLI's patches
+        shell: pwsh
+        run: ./tli/windows/pime-fork/apply-patches.ps1 -PimeDir ./pime
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 21.x   # as phase 1; used by no step below, kept until the toolchain is pinned
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc
+
+      - name: Run Rust tests
+        working-directory: pime/PIMELauncher
+        run: cargo test --verbose
+
+      # PIME's build.bat, with its engines and installer left out.
+      - name: Build the text service for x86, x64 and ARM64, and the launcher
+        working-directory: pime
+        env:
+          Rust_COMPILER: ${{ env.CARGO_HOME }}\\bin\\rustc.exe
+        shell: cmd
+        run: |
+          cmake . -Bbuild -G "Visual Studio 18 2026" -A Win32 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || exit /b 1
+          cmake --build build --config Release || exit /b 1
+          cmake . -Bbuild64 -G "Visual Studio 18 2026" -A x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || exit /b 1
+          cmake --build build64 --config Release --target PIMETextService || exit /b 1
+          cmake . -Bbuild_arm64 -G "Visual Studio 18 2026" -A ARM64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || exit /b 1
+          cmake --build build_arm64 --config Release --target PIMETextService || exit /b 1
+
+      - name: Find the outputs, under their new names
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $wanted = @(
+            'build\PIMELauncher\TliLauncher.exe',
+            'build\PIMETextService\Release\TliTextService.dll',
+            'build64\PIMETextService\Release\TliTextService.dll',
+            'build_arm64\PIMETextService\Release\TliTextService.dll',
+            'build_arm64\PIMETextService\Release\TliTextService_arm64.dll'
+          )
+          $missing = $wanted | Where-Object { -not (Test-Path -LiteralPath $_) }
+          if ($missing) {
+            Write-Host "Built files, to see where the outputs went:"
+            Get-ChildItem build, build64, build_arm64 -Recurse -Include *.exe, *.dll | ForEach-Object { Write-Host "  $($_.FullName)" }
+            throw "Missing: $($missing -join ', ')"
+          }
+          # No program may carry PIME's own name. (Folders do: CMake names its build folders after the
+          # targets, and only files are installed.)
+          $old = Get-ChildItem build, build64, build_arm64 -Recurse -File -Include 'PIMELauncher*.exe', 'PIMETextService*.dll'
+          if ($old) { throw "Built under PIME's names: $($old.FullName -join ', ')" }
+
+      - name: Check the launcher's CRT dependencies (PIME's check)
+        working-directory: pime
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -find "VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe" |
+            Select-Object -First 1
+          if (-not $dumpbin) { throw "dumpbin.exe not found" }
+          $deps = & $dumpbin /nologo /dependents build\PIMELauncher\TliLauncher.exe | Out-String
+          Write-Host $deps
+          if ($deps -match 'VCRUNTIME140|MSVCP140') { throw "TliLauncher.exe still imports the dynamic MSVC CRT" }
+
+      - name: Check that nothing is shared with PIME
+        working-directory: pime
+        run: >
+          python -X utf8 ../tli/windows/pime-fork/check_identity.py
+          --dll build/PIMETextService/Release/TliTextService.dll
+          --dll build64/PIMETextService/Release/TliTextService.dll
+          --forwarder build_arm64/PIMETextService/Release/TliTextService.dll
+          --dll build_arm64/PIMETextService/Release/TliTextService_arm64.dll
+          --launcher build/PIMELauncher/TliLauncher.exe
+          --summary "$env:GITHUB_STEP_SUMMARY"
+
+      # ---- Phase 3: TLI, Node 24 and the installer ----------------------------------------------
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      # An official Node.js 24 build for 64-bit Windows, pinned by version and hash (plan section 3).
+      - name: Download Node.js
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "node-$env:NODE_VERSION-win-x64.zip"
+          Invoke-WebRequest "https://nodejs.org/dist/$env:NODE_VERSION/node-$env:NODE_VERSION-win-x64.zip" -OutFile $zip
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:NODE_ZIP_SHA256) { throw "Node.js zip is $hash, not $env:NODE_ZIP_SHA256" }
+          Expand-Archive -LiteralPath $zip -DestinationPath $env:RUNNER_TEMP
+          $dir = Join-Path $env:RUNNER_TEMP "node-$env:NODE_VERSION-win-x64"
+          & (Join-Path $dir 'node.exe') -p "process.version + ' ' + process.arch"
+          "NODE_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build TLI's input method folder
+        working-directory: tli
+        shell: pwsh
+        run: ./windows/build.ps1
+
+      # Check 1: TLI's own checks, on the Node.js the installer ships.
+      - name: Check TLI on the shipped Node.js
+        working-directory: tli
+        shell: pwsh
+        run: |
+          & (Join-Path $env:NODE_DIR 'node.exe') tests/check_windows_ime.cjs
+          if ($LASTEXITCODE) { throw "check_windows_ime failed ($LASTEXITCODE)" }
+
+      - name: List the launcher's Rust crates
+        working-directory: pime/PIMELauncher
+        shell: pwsh
+        run: |
+          $meta = cargo metadata --format-version 1 --locked | ConvertFrom-Json
+          $lines = @('Rust crates in TliLauncher.exe and its build, from Cargo.lock (name, version, licence):', '')
+          $lines += $meta.packages | Sort-Object name, version | ForEach-Object { '{0} {1}  {2}' -f $_.name, $_.version, $_.license }
+          $lines | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'rust-crates.txt') -Encoding utf8
+
+      - name: Install NSIS
+        uses: repolevedavaj/install-nsis@v1.2.0
+        with:
+          nsis-version: 3.08
+
+      - name: Assemble the installer's files
+        shell: pwsh
+        run: >
+          ./tli/windows/pime-fork/installer/assemble-installer.ps1
+          -PimeDir ./pime -TliDist ./tli/windows/dist/tli -NodeDir $env:NODE_DIR
+          -RustCrates (Join-Path $env:RUNNER_TEMP 'rust-crates.txt')
+          -Version (Get-Content tli/windows/pime/tli/ime.json -Raw | ConvertFrom-Json).version
+          -TliCommit $env:GITHUB_SHA -Out (Join-Path $env:RUNNER_TEMP 'stage')
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content tli/windows/pime/tli/ime.json -Raw | ConvertFrom-Json).version
+          $out = Join-Path $env:RUNNER_TEMP "TLI-Windows-$version-setup.exe"
+          & 'C:\Program Files (x86)\NSIS\Bin\makensis.exe' /V3 "/DSTAGE=$env:RUNNER_TEMP\stage" "/DVERSION=$version" `
+            "/DPIME_INSTALLER=$((Resolve-Path pime/installer).Path)" "/DOUTFILE=$out" tli/windows/pime-fork/installer/tli-installer.nsi
+          if ($LASTEXITCODE) { throw "makensis failed ($LASTEXITCODE)" }
+          "INSTALLER=$out" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $item = Get-Item -LiteralPath $out
+          "### Installer (unsigned)`n`n``$($item.Name)``: $('{0:N0}' -f $item.Length) bytes, SHA-256 ``$((Get-FileHash $out -Algorithm SHA256).Hash.ToLower())``" |
+            Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      # Check 3: a silent install puts TLI in place, and nothing else.
+      - name: Record the machine before installing
+        shell: pwsh
+        run: ./tli/windows/pime-fork/installer/check-install.ps1 -Step before -State (Join-Path $env:RUNNER_TEMP 'before.json')
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath $env:INSTALLER -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode) { throw "The installer failed ($($process.ExitCode))" }
+
+      - name: Check the installed state
+        shell: pwsh
+        run: ./tli/windows/pime-fork/installer/check-install.ps1 -Step installed -State (Join-Path $env:RUNNER_TEMP 'before.json')
+
+      # Check 4: type through the installed launcher's pipe, as the text service does.
+      - name: Type through the installed launcher
+        shell: pwsh
+        run: |
+          & (Join-Path $env:NODE_DIR 'node.exe') tli/windows/pime-fork/installer/check-typing.cjs 90
+          if ($LASTEXITCODE) {
+            Get-Process TliLauncher, node -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, Path -AutoSize | Out-String | Write-Host
+            throw "Typing through the launcher failed ($LASTEXITCODE)"
+          }
+
+      # Check 5: a silent uninstall takes everything away again, but the learned words.
+      - name: Uninstall silently
+        shell: pwsh
+        run: |
+          $folder = Join-Path ${env:ProgramFiles(x86)} 'TangliengimIME'
+          Start-Process -FilePath (Join-Path $folder 'Uninstall.exe') -ArgumentList '/S' -Wait
+          # The uninstaller runs from a copy of itself, so wait for its work to show.
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\TangliengimIME'
+          $deadline = (Get-Date).AddSeconds(120)
+          while ((Test-Path $key) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          Start-Sleep -Seconds 3
+
+      - name: Check the uninstalled state
+        shell: pwsh
+        run: ./tli/windows/pime-fork/installer/check-install.ps1 -Step removed -State (Join-Path $env:RUNNER_TEMP 'before.json')
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TLI-Windows-installer-unsigned
+          path: ${{ env.INSTALLER }}
+          if-no-files-found: ignore
+          retention-days: 14
