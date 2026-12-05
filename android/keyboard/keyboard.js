@@ -52,6 +52,9 @@
   const EMOJI = [..."😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🤩🥳😏😒😞😔😟😕🙁😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰😥😓🤗🤔🤭🤫🤥😶😐😑😬🙄😯😦😧😮😲🥱😴🤤😪😵🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿👻💀👽🤖💩😺😸😹😻😼😽🙀😿😾👍👎👌🤌🤏🤞🤟🤘🤙👈👉👆👇👋🤚🖐✋🖖👏🙌👐🤲🙏💪🫶💖💗💓💞💕💘💝💔🧡💛💚💙💜🖤🤍🤎💯💢💥💫💦💨🔥⭐🌟✨🎉🎊🎁🎂🍰🍜🍚🍵🍺🍻🥂☕🌸🌺🌻🌹🍀🌈☀🌙⛅🌧⚡❄🐶🐱🐭🐹🐰🦊🐻🐼🐯🦁🐮🐷🐸🐵🐔🐧🐦🦆🦉🐴🦄🐝🦋🐢🐍🐙🐠🐬🐳"];
   let layer = "tli";
   let shifted = false;
+  // Until the app says what the field is (startField), it is treated as private.
+  let passwordField = Boolean(window.TliHost);
+  let learningAllowed = !passwordField;
 
   // In candidates a tone sits above its Hangul in the lower form (ꞈ ˎ ˏ ˍ), as on the website.
   // A tone key shows its mark alone, with no Hangul to sit above, so it uses the upper form (ˆ ˋ ˊ ˉ).
@@ -125,6 +128,8 @@
     candidateContainer: candidates,
     // Autocorrect assumes this keyboard's neighbouring keys.
     typoLayout: "touch",
+    privateField: () => passwordField,
+    canLearn: () => learningAllowed,
     host: {
       setComposing: (text, cursor) => {
         if (host.setComposingAt && text) host.setComposingAt(text, cursor);
@@ -144,6 +149,8 @@
 
   // The app moved on (new field, cursor moved away): drop the buffer without touching its text.
   function reset() {
+    cancelPending();
+    stopRepeat();
     session.reset();
     setShift(false);
   }
@@ -545,7 +552,19 @@
     return true;
   }
 
+  // A new field: whether it is a password, whether its words may be learned, and whether it
+  // takes only a PIN, which opens on the symbol keys.
+  function startField(password, learn, pin) {
+    passwordField = password;
+    learningAllowed = learn && !password;
+    document.body.classList.toggle("password-field", password);
+    reset();
+    layer = pin ? "symbols" : "tli";
+    render();
+    return true;
+  }
+
   window.TliKeyboard = {
-    reset, resetLearned, commitBuffer: () => session.commitBuffer(), moveCursor: session.moveCursor,
+    startField, reset, resetLearned, commitBuffer: () => session.commitBuffer(), moveCursor: session.moveCursor,
   };
 })();

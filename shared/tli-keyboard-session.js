@@ -12,6 +12,9 @@
 //   textBeforeCursor()           optional: the app's text before the composition
 //   revertLastCommit(commit, shown)   optional: put composing text back where a commit went
 //
+// privateField() is true in a password field: keys go to the app as typed, nothing is
+// learned, and nothing typed is kept. canLearn() says whether a picked word may be learned.
+//
 // Keys, layers and drawing belong to each host.
 const TangliengimKeyboardSession = (() => {
   "use strict";
@@ -30,6 +33,8 @@ const TangliengimKeyboardSession = (() => {
     host,
     typoLayout = "physical",
     candidateLimit = 24,
+    privateField = () => false,
+    canLearn = () => true,
   }) {
     let controller = null;
     let lastSent = "";
@@ -117,13 +122,15 @@ const TangliengimKeyboardSession = (() => {
     }
 
     function send(text) {
-      sent = (sent + text).slice(-CONTEXT_LENGTH);
-      lastCommit = text;
+      if (!privateField()) {
+        sent = (sent + text).slice(-CONTEXT_LENGTH);
+        lastCommit = text;
+      }
       host.commit(text);
     }
 
     function startComposition() {
-      if (buffer.value) return;
+      if (privateField() || buffer.value) return;
       const known = host.textBeforeCursor?.();
       preceding = typeof known === "string" ? known : sent;
       controller.typoLayout = host.fieldCorrects() ? typoLayout : null;
@@ -179,7 +186,7 @@ const TangliengimKeyboardSession = (() => {
     function sync() {
       const shown = composing();
       host.synced?.(Boolean(buffer.value));
-      const key = `${shown.text}\u0000${shown.cursor}`;
+      const key = shown.text ? `${shown.text}\u0000${shown.cursor}` : "";
       if (key === lastSent) return;
       lastSent = key;
       host.setComposing(shown.text, shown.cursor);
@@ -311,6 +318,7 @@ const TangliengimKeyboardSession = (() => {
 
     // What the app got or lost without this session sending it.
     function noteTyped(text) {
+      if (privateField()) return;
       sent = (sent + text).slice(-CONTEXT_LENGTH);
     }
     function noteDeleted() {
@@ -447,6 +455,7 @@ const TangliengimKeyboardSession = (() => {
 
     // The app moved on (new field, cursor moved away): drop the buffer without touching its text.
     function reset() {
+      lastCommit = "";
       autocorrection = null;
       lastSent = "";
       sent = "";
@@ -458,7 +467,8 @@ const TangliengimKeyboardSession = (() => {
     controller = core.createTextImeController({
       control: buffer,
       candidateContainer,
-      enabled: () => true,
+      enabled: () => !privateField(),
+      canLearn: () => canLearn() && !privateField(),
       onUpdate: sync,
       // The IME calls this while it is still being constructed, so it passes itself.
       onCandidatesChanged: source => {

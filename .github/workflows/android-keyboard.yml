@@ -1,13 +1,6 @@
 name: Build Android Keyboard
 
-# Builds the TLI keyboard APK with the current dictionary and engine, signed
-# with the release key from the repository's Actions secrets, and attaches it
-# to the run.
-#
-# Release: on main, when android/published-version.txt names a version that
-# matches versionName in android/app/build.gradle and has no release yet, the
-# APK is published as release android-v<version>, asset TLI-Keyboard.apk. The
-# /ime/ page's download link points at the latest release's TLI-Keyboard.apk.
+# Build without signing credentials. Only a new main release enters the signing environment.
 on:
   workflow_dispatch:
   push:
@@ -26,7 +19,7 @@ on:
       - ".github/workflows/android-keyboard.yml"
 
 permissions:
-  contents: write # creating the release on main
+  contents: read
 
 concurrency:
   group: android-keyboard-${{ github.ref }}
@@ -35,6 +28,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -51,51 +47,75 @@ jobs:
       # from data/hokkien_hanri_dict.tsv and not kept in git.
       - name: Build dictionary data
         run: python -X utf8 tools/build_dictionary_json.py
-      - name: Restore the release key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.TLI_KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::The TLI_KEYSTORE_BASE64 secret is missing; the APK cannot be signed."
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-      # The runner image includes the Android SDK (ANDROID_HOME).
-      - name: Build signed APK
-        env:
-          TLI_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
-          TLI_KEYSTORE_PASSWORD: ${{ secrets.TLI_KEYSTORE_PASSWORD }}
-          TLI_KEY_ALIAS: tli-keyboard
-        run: gradle -p android assembleRelease --no-daemon
-      - name: Name the APK
-        run: |
-          rm -f "$RUNNER_TEMP/release.jks"
-          version=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' android/app/build.gradle)
-          mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk "dist/TLI-Keyboard-$version.apk"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build test APK
+        if: github.ref != 'refs/heads/main'
+        run: gradle -p android assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main'
         with:
-          name: TLI-Keyboard-${{ env.VERSION }}
-          path: dist/*.apk
-          retention-days: 30
-      - name: Publish the release
+          name: test-keyboard
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build unsigned release APK
         if: github.ref == 'refs/heads/main'
+        run: gradle -p android assembleRelease --no-daemon
+      - name: Check release version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          published=$(tr -d '[:space:]' < android/published-version.txt)
-          if [ "$published" != "$VERSION" ]; then
-            echo "published-version.txt is $published, build is $VERSION: not releasing."
-            exit 0
+          version=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/heads/main && "$(cat android/published-version.txt)" == "$version" ]]; then
+            if ! gh release view "android-v$version" >/dev/null 2>&1; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
-          tag="android-v$VERSION"
-          if gh release view "$tag" > /dev/null 2>&1; then
-            echo "$tag is already released."
-            exit 0
-          fi
-          cp "dist/TLI-Keyboard-$VERSION.apk" dist/TLI-Keyboard.apk
-          gh release create "$tag" dist/TLI-Keyboard.apk \
-            --target "$GITHUB_SHA" --latest \
-            --title "TLI Keyboard for Android $VERSION (test build)" \
-            --notes "Android keyboard $VERSION. Built from $GITHUB_SHA with the current dictionary."
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.publish == 'true'
+        with:
+          name: unsigned-keyboard
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment: android-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: unsigned-keyboard
+          path: dist
+      # The release key's secrets. Kept as android-release environment secrets, only this job
+      # can read them; as repository secrets, which they still are, any job could.
+      - name: Sign and verify the APK
+        env:
+          RELEASE_KEY: ${{ secrets.TLI_KEYSTORE_BASE64 }}
+          RELEASE_PASSWORD: ${{ secrets.TLI_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          : "${RELEASE_KEY:?The TLI_KEYSTORE_BASE64 secret is missing}"
+          : "${RELEASE_PASSWORD:?The TLI_KEYSTORE_PASSWORD secret is missing}"
+          umask 077
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$RELEASE_KEY" | base64 --decode > "$key"
+          signer=$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -1)
+          "$signer" sign --ks "$key" --ks-key-alias tli-keyboard --ks-pass env:RELEASE_PASSWORD \
+            --out dist/TLI-Keyboard.apk dist/app-release-unsigned.apk
+          "$signer" verify --verbose dist/TLI-Keyboard.apk
+      - name: Publish signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "android-v$VERSION" dist/TLI-Keyboard.apk --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --title "TLI Keyboard for Android $VERSION (test build)" \
+            --notes "Built from $GITHUB_SHA."
