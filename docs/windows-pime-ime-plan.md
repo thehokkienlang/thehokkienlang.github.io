@@ -205,6 +205,7 @@ table (`typoLayout: "physical"`).
 | `'` | Type ’ into the composition | Start one with ’ |
 | 1–9 after a syllable | A hidden tone, as on the web | The digit goes to the app |
 | Space | Convert to the **first** candidate, then type a space (as Android and the Pad). With a typed tone: keep the text as typed, with its marks | A space |
+| Punctuation (`?` `,` `.` `!` and the rest) | As Space: convert to the first candidate, then type the punctuation, in one commit (Haru, 2026-12-05). The Android keyboard's punctuation keys still keep the text as typed | The punctuation |
 | Enter | Take the **highlighted** candidate (the first, unless moved) and end the composition, with no line break | Enter |
 | ↑ ↓ Tab Shift+Tab | Move the highlight | Passed to the app |
 | ← → Home End | Move inside the composition; the menu follows | Passed to the app |

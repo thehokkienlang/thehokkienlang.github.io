@@ -122,7 +122,8 @@ free of browser APIs: `tests/check_engine_headless.cjs` runs it with no `window`
   adapter must follow it. `displayReading` (the sandhi the typed run is written in) is the latest.
 - **Typing:** physical keyboard, as the web IME; tone digits 1 2 4 5; typo layout `physical`;
   candidates numbered 1 to 9 (the numbers are labels, digits still type tones); a TLI font for the
-  window (`windows/fonts/`).
+  window (`windows/fonts/`). Punctuation converts like Space (`session.punctuate`), where the
+  Android keyboard's punctuation keys keep the text as typed (`insertAfterComposition`).
 - **Learning:** the same local file as the Pad (`tools/candidate_preferences.py`), through
   `windows/pime/tli/preference-store.js`; both use one lock protocol.
 - **Checks:** `tests/check_windows_ime.cjs` (release gate: "Windows input method"),

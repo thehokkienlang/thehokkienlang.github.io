@@ -303,10 +303,20 @@ const TangliengimKeyboardSession = (() => {
       controller.insertText(input);
     }
 
-    // Text that ends the composition as typed, such as a comma: both reach the app.
+    // Text that ends the composition as typed, such as a pasted clip: both reach the app.
     function insertAfterComposition(text) {
       commitBuffer();
       send(text);
+    }
+
+    // Punctuation typed after a word, such as ? or a comma, finishes it as Space does: first
+    // converted to the menu's first candidate (a typed tone keeps it as typed), then the
+    // punctuation, both in one commit. Windows uses this; the Android keyboard's punctuation
+    // keys still keep the text as typed (insertAfterComposition).
+    function punctuate(text) {
+      const corrected = convertFirst();
+      if (!commitBuffer(null, text)) send(text);
+      else if (corrected) autocorrection = { ...corrected, commit: lastCommit };
     }
 
     // What the app got or lost without this session sending it.
@@ -491,6 +501,7 @@ const TangliengimKeyboardSession = (() => {
       moveHighlight,
       noteDeleted,
       noteTyped,
+      punctuate,
       reset,
       send,
       space,

@@ -259,7 +259,7 @@ function createTextService({
     switch (action.type) {
       case 'type': session.type(action.text); break;
       case 'apostrophe': session.typeApostrophe(); break;
-      case 'punctuation': session.insertAfterComposition(action.text); break;
+      case 'punctuation': session.punctuate(action.text); break;
       case 'space': session.space(); break;
       case 'accept': session.acceptHighlighted(); break;
       case 'backspace': session.backspace(); break;
