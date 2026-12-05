@@ -1,0 +1,634 @@
+diff --git a/src/CandidateWindow.cpp b/src/CandidateWindow.cpp
+index b0a5d4e..85ae29d 100644
+--- a/src/CandidateWindow.cpp
++++ b/src/CandidateWindow.cpp
+@@ -24,14 +24,287 @@
+ 
+ #include <algorithm>
+ #include <cassert>
++#include <climits>
++#include <cmath>
+ 
+ #include <tchar.h>
+ #include <windows.h>
++#include <dwmapi.h>
++
++#pragma comment(lib, "dwmapi.lib")
++#pragma comment(lib, "advapi32.lib")
+ 
+ using namespace std;
+ 
+ namespace Ime {
+ 
++// TLI: the candidate window is drawn to look like the web IME's menu (shared/web-ime-menu.css in
++// the Tangliengim repository): a light or dark panel following Windows' app theme, a filled accent
++// row for the choice, bold numbers, the written form at 1.2x and its reading in grey, with each
++// tone mark a fixed small gap above the Hangul it belongs to. Windows 11 rounds the corners and
++// draws the shadow. Sizes are the web's at a 16 px font and scale with the font PIME gives.
++namespace {
++
++// What each candidate string is made of. TLI's rows are "<written>  <reading>" (two spaces), or
++// a Hangul spelling alone (windows/pime/tli/index.js in the Tangliengim repository).
++enum Role { ROLE_NUMBER, ROLE_WRITTEN, ROLE_READING, ROLE_HANGUL, ROLE_MARK, ROLE_COUNT };
++
++const struct { double px; int weight; } kRoleFont[ROLE_COUNT] = {
++    { 16, 800 },   // number
++    { 19.2, 800 }, // written form
++    { 16, 700 },   // reading
++    { 20, 800 },   // Hangul alone
++    { 16, 700 },   // tone mark
++};
++
++COLORREF hexColor(unsigned v) {
++    return RGB((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff);
++}
++
++bool isToneMark(wchar_t c) {
++    return c == 0x02C6 || c == 0x02CB || c == 0x02CA || c == 0x02C9; // TLI's four upper tone marks
++}
++
++bool isHangul(wchar_t c) {
++    return (c >= 0x1100 && c <= 0x11FF) || (c >= 0x3130 && c <= 0x318F) || (c >= 0xA960 && c <= 0xA97F)
++        || (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0xD7B0 && c <= 0xD7FF);
++}
++
++// Continues the syllable before it: a medial or final jamo, the second half of a surrogate pair,
++// or a combining mark. A syllable is drawn in one piece so that the font can still shape it.
++bool continuesSyllable(wchar_t c) {
++    return (c >= 0x1160 && c <= 0x11FF) || (c >= 0xD7B0 && c <= 0xD7FF) || (c >= 0xDC00 && c <= 0xDFFF)
++        || (c >= 0x0300 && c <= 0x036F);
++}
++
++struct Syllable {
++    std::wstring text;
++    wchar_t mark; // the tone mark written after it, or 0
++};
++
++// Each syllable with the tone mark that follows it, if any (a mark is written after its syllable).
++std::vector<Syllable> splitMarks(const std::wstring& text) {
++    std::vector<Syllable> out;
++    for (wchar_t c : text) {
++        if (!out.empty() && !out.back().mark && isToneMark(c))
++            out.back().mark = c;
++        else if (!out.empty() && !out.back().mark && continuesSyllable(c))
++            out.back().text += c;
++        else
++            out.push_back({ std::wstring(1, c), 0 });
++    }
++    return out;
++}
++
++struct Part {
++    Role role;
++    std::wstring text;
++};
++
++std::vector<Part> splitItem(const std::wstring& item) {
++    std::vector<Part> parts;
++    size_t gap = item.find(L"  ");
++    if (gap != std::wstring::npos) {
++        parts.push_back({ ROLE_WRITTEN, item.substr(0, gap) });
++        size_t reading = item.find_first_not_of(L' ', gap);
++        if (reading != std::wstring::npos)
++            parts.push_back({ ROLE_READING, item.substr(reading) });
++        return parts;
++    }
++    bool hangul = std::any_of(item.begin(), item.end(), [](wchar_t c) { return isHangul(c) || isToneMark(c); });
++    parts.push_back({ hangul ? ROLE_HANGUL : ROLE_WRITTEN, item });
++    return parts;
++}
++
++SIZE textSize(HDC dc, HFONT font, const std::wstring& text) {
++    SIZE size = { 0, 0 };
++    HGDIOBJ old = ::SelectObject(dc, font);
++    ::GetTextExtentPoint32W(dc, text.c_str(), static_cast<int>(text.length()), &size);
++    ::SelectObject(dc, old);
++    return size;
++}
++
++// Where a character's ink is, relative to the point ExtTextOutW draws it at.
++struct Ink {
++    int top, bottom, left, width;
++    bool known;
++};
++
++Ink inkOf(HDC dc, HFONT font, wchar_t c) {
++    HGDIOBJ old = ::SelectObject(dc, font);
++    TEXTMETRICW tm = {};
++    ::GetTextMetricsW(dc, &tm);
++    GLYPHMETRICS gm = {};
++    const MAT2 identity = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } };
++    DWORD result = ::GetGlyphOutlineW(dc, c, GGO_METRICS, &gm, 0, nullptr, &identity);
++    ::SelectObject(dc, old);
++    if (result == GDI_ERROR)
++        return { tm.tmInternalLeading, tm.tmAscent, 0, 0, false };
++    int top = tm.tmAscent - gm.gmptGlyphOrigin.y;
++    return { top, top + static_cast<int>(gm.gmBlackBoxY), gm.gmptGlyphOrigin.x, static_cast<int>(gm.gmBlackBoxX), true };
++}
++
++void drawText(HDC dc, HFONT font, int x, int y, const std::wstring& text, COLORREF color) {
++    HGDIOBJ old = ::SelectObject(dc, font);
++    ::SetTextColor(dc, color);
++    ::ExtTextOutW(dc, x, y, 0, nullptr, text.c_str(), static_cast<UINT>(text.length()), nullptr);
++    ::SelectObject(dc, old);
++}
++
++void fillRect(HDC dc, int left, int top, int right, int bottom, COLORREF color) {
++    RECT rc = { left, top, right, bottom };
++    HBRUSH brush = ::CreateSolidBrush(color);
++    ::FillRect(dc, &rc, brush);
++    ::DeleteObject(brush);
++}
++
++// A filled rectangle with smooth (anti-aliased) round corners, straight into a 32-bit top-down
++// DIB, which GDI's RoundRect cannot do.
++void fillRoundRect(DWORD* bits, int width, int height, const RECT& rect, int radius, COLORREF color) {
++    ::GdiFlush();
++    const float r = static_cast<float>((std::max)(1, radius));
++    const int cr = GetRValue(color), cg = GetGValue(color), cb = GetBValue(color);
++    for (int y = (std::max)(0L, rect.top); y < (std::min)(static_cast<LONG>(height), rect.bottom); ++y) {
++        for (int x = (std::max)(0L, rect.left); x < (std::min)(static_cast<LONG>(width), rect.right); ++x) {
++            float px = x + 0.5f, py = y + 0.5f;
++            float cx = (std::min)((std::max)(px, rect.left + r), rect.right - r);
++            float cy = (std::min)((std::max)(py, rect.top + r), rect.bottom - r);
++            float d = std::sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
++            float a = (std::min)(1.0f, (std::max)(0.0f, r - d + 0.5f));
++            if (a <= 0.0f)
++                continue;
++            DWORD& p = bits[y * width + x];
++            int pr = (p >> 16) & 0xff, pg = (p >> 8) & 0xff, pb = p & 0xff;
++            pr = static_cast<int>(pr + (cr - pr) * a + 0.5f);
++            pg = static_cast<int>(pg + (cg - pg) * a + 0.5f);
++            pb = static_cast<int>(pb + (cb - pb) * a + 0.5f);
++            p = (pr << 16) | (pg << 8) | pb;
++        }
++    }
++}
++
++} // namespace
++
++CandidateWindow::Colors CandidateWindow::currentColors() {
++    HIGHCONTRASTW hc = { sizeof(hc) };
++    if (::SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0) && (hc.dwFlags & HCF_HIGHCONTRASTON)) {
++        COLORREF text = ::GetSysColor(COLOR_WINDOWTEXT);
++        return { ::GetSysColor(COLOR_WINDOW), text, text, ::GetSysColor(COLOR_HIGHLIGHT),
++                 ::GetSysColor(COLOR_HIGHLIGHTTEXT), text, text };
++    }
++    DWORD light = 1, size = sizeof(light);
++    if (::RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
++            L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &size) != ERROR_SUCCESS)
++        light = 1;
++    if (light) // background, border, text, chosen row, its text, numbers, reading
++        return { hexColor(0xffffff), hexColor(0xaebdce), hexColor(0x19272a), hexColor(0x3875d6),
++                 hexColor(0xffffff), hexColor(0x0a7180), hexColor(0x667386) };
++    return { hexColor(0x172225), hexColor(0x3a4c51), hexColor(0xe3ecee), hexColor(0x1f6f9a),
++             hexColor(0xffffff), hexColor(0x4cc0cc), hexColor(0x9db0b5) };
++}
++
++int CandidateWindow::px(double webPx) const {
++    return static_cast<int>(std::lround(webPx * scale_));
++}
++
++void CandidateWindow::deleteFonts() {
++    for (HFONT& font : fonts_) {
++        if (font)
++            ::DeleteObject(font);
++        font = nullptr;
++    }
++}
++
++void CandidateWindow::updateFonts() {
++    LOGFONTW base = {};
++    if (!font_ || !::GetObjectW(font_, sizeof(base), &base))
++        ::GetObjectW(::GetStockObject(DEFAULT_GUI_FONT), sizeof(base), &base);
++    if (fonts_[0] && base.lfHeight == fontBase_.lfHeight && ::lstrcmpW(base.lfFaceName, fontBase_.lfFaceName) == 0)
++        return;
++    deleteFonts();
++    fontBase_ = base;
++    int size = base.lfHeight < 0 ? -base.lfHeight : base.lfHeight;
++    scale_ = (size > 0 ? size : 16) / 16.0;
++    for (int role = 0; role < ROLE_COUNT; ++role) {
++        LOGFONTW lf = base;
++        lf.lfHeight = -px(kRoleFont[role].px);
++        lf.lfWeight = kRoleFont[role].weight;
++        lf.lfQuality = DEFAULT_QUALITY; // ClearType where the user has it on
++        fonts_[role] = ::CreateFontIndirectW(&lf);
++    }
++}
++
++// Windows 11: round corners and a border in the panel's colour. Earlier Windows ignore both.
++void CandidateWindow::updateFrame() {
++    if (frameSet_ && frameBorder_ == colors_.border)
++        return;
++    const DWORD DWMWA_WINDOW_CORNER_PREFERENCE_ = 33, DWMWCP_ROUND_ = 2, DWMWA_BORDER_COLOR_ = 34;
++    DWORD corner = DWMWCP_ROUND_;
++    ::DwmSetWindowAttribute(hwnd_, DWMWA_WINDOW_CORNER_PREFERENCE_, &corner, sizeof(corner));
++    COLORREF border = colors_.border;
++    ::DwmSetWindowAttribute(hwnd_, DWMWA_BORDER_COLOR_, &border, sizeof(border));
++    frameSet_ = true;
++    frameBorder_ = border;
++}
++
++int CandidateWindow::itemWidth(HDC dc, int i) {
++    int width = 0;
++    if (static_cast<size_t>(i) < selKeys_.size())
++        width += textSize(dc, fonts_[ROLE_NUMBER], std::wstring(1, selKeys_[i])).cx + px(7);
++    std::vector<Part> parts = splitItem(items_.at(i));
++    for (size_t k = 0; k < parts.size(); ++k) {
++        if (k)
++            width += px(7);
++        if (parts[k].role == ROLE_READING || parts[k].role == ROLE_HANGUL) {
++            for (const Syllable& s : splitMarks(parts[k].text))
++                width += textSize(dc, fonts_[parts[k].role], s.text).cx;
++        }
++        else {
++            width += textSize(dc, fonts_[parts[k].role], parts[k].text).cx;
++        }
++    }
++    return width;
++}
++
++// Draws a reading or a Hangul spelling with its tone marks above, and returns where it ends.
++// The marks sit one small gap above the ink of the reading's tallest syllable, measured from the
++// glyphs themselves, so they never float far above the Hangul at any size.
++int CandidateWindow::drawMarked(HDC dc, int role, int x, int y, const std::wstring& text, COLORREF color) {
++    HFONT font = fonts_[role], markFont = fonts_[ROLE_MARK];
++    std::vector<Syllable> syllables = splitMarks(text);
++    std::wstring plain;
++    for (const Syllable& s : syllables)
++        plain += s.text;
++    int top = INT_MAX;
++    for (const Syllable& s : syllables) {
++        if (s.text[0] >= 0xD800 && s.text[0] <= 0xDFFF)
++            continue;
++        Ink ink = inkOf(dc, font, s.text[0]);
++        if (ink.known && ink.bottom > ink.top)
++            top = (std::min)(top, ink.top);
++    }
++    if (top == INT_MAX)
++        top = inkOf(dc, font, static_cast<wchar_t>(0xAC00)).top;
++    const int gap = (std::max)(1, px(1));
++    const int ty = y + (rowHeight_ - textSize(dc, font, plain).cy) / 2 + px(1); // a little low: the marks sit above
++    for (const Syllable& s : syllables) {
++        int width = textSize(dc, font, s.text).cx;
++        drawText(dc, font, x, ty, s.text, color);
++        if (s.mark) {
++            Ink mark = inkOf(dc, markFont, s.mark);
++            if (!mark.known) {
++                mark.left = 0;
++                mark.width = textSize(dc, markFont, std::wstring(1, s.mark)).cx;
++            }
++            int mx = x + (width - mark.width) / 2 - mark.left;
++            int my = ty + top - gap - mark.bottom;
++            drawText(dc, markFont, mx, my, std::wstring(1, s.mark), color);
++        }
++        x += width;
++    }
++    return x;
++}
++
+ CandidateWindow::CandidateWindow(TextService* service, EditSession* session):
+     ImeWindow(service),
+     shown_(false),
+@@ -54,11 +327,27 @@ CandidateWindow::CandidateWindow(TextService* service, EditSession* session):
+         colSpacing_ = 8;
+     }
+ 
++    for (HFONT& font : fonts_)
++        font = nullptr;
++    fontBase_ = {};
++    scale_ = 1.0;
++    pad_ = 4;
++    rowGap_ = 1;
++    colGap_ = 4;
++    rowHeight_ = 38;
++    cellWidth_ = 0;
++    paintBits_ = nullptr;
++    paintWidth_ = paintHeight_ = 0;
++    frameSet_ = false;
++    frameBorder_ = 0;
++    colors_ = currentColors();
++
+     HWND parent = service->compositionWindow(session);
+     create(parent, WS_POPUP|WS_CLIPCHILDREN, WS_EX_TOOLWINDOW|WS_EX_TOPMOST);
+ }
+ 
+ CandidateWindow::~CandidateWindow(void) {
++    deleteFonts();
+ }
+ 
+ // ITfUIElement
+@@ -189,119 +478,80 @@ LRESULT CandidateWindow::wndProc(UINT msg, WPARAM wp , LPARAM lp) {
+ }
+ 
+ void CandidateWindow::onPaint(WPARAM wp, LPARAM lp) {
+-    // TODO: check isImmersive_, and draw the window differently
+-    // in Windows 8 app immersive mode to follow windows 8 UX guidelines
+     PAINTSTRUCT ps;
+     BeginPaint(hwnd_, &ps);
+-    HDC hDC = ps.hdc;
+-    HFONT oldFont;
+     RECT rc;
+-
+-    oldFont = (HFONT)SelectObject(hDC, font_);
+-
+-    GetClientRect(hwnd_,&rc);
+-    SetTextColor(hDC, GetSysColor(COLOR_WINDOWTEXT));
+-    SetBkColor(hDC, GetSysColor(COLOR_WINDOW));
+-
+-    // paint window background and border
+-    // draw a flat black border in Windows 8 app immersive mode
+-    // draw a 3d border in desktop mode
+-    if(isImmersive()) {
+-        HPEN pen = ::CreatePen(PS_SOLID, 3, RGB(0, 0, 0));
+-        HGDIOBJ oldPen = ::SelectObject(hDC, pen);
+-        ::Rectangle(hDC, rc.left, rc.top, rc.right, rc.bottom);
+-        ::SelectObject(hDC, oldPen);
+-        ::DeleteObject(pen);
+-    }
+-    else {
+-        // draw a 3d border in desktop mode
+-        ::FillSolidRect(ps.hdc, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, GetSysColor(COLOR_WINDOW));
+-        ::Draw3DBorder(hDC, &rc, GetSysColor(COLOR_3DFACE), 0);
+-    }
+-
+-    // paint items
+-    int col = 0;
+-    int x = margin_, y = margin_;
+-    for(int i = 0, n = items_.size(); i < n; ++i) {
+-        paintItem(hDC, i, x, y);
+-        ++col; // go to next column
+-        if(col >= candPerRow_) {
+-            col = 0;
+-            x = margin_;
+-            y += itemHeight_ + rowSpacing_;
+-        }
+-        else {
+-            x += colSpacing_ + selKeyWidth_ + textWidth_;
++    GetClientRect(hwnd_, &rc);
++    const int width = rc.right - rc.left, height = rc.bottom - rc.top;
++    if (width > 0 && height > 0) {
++        updateFonts();
++        colors_ = currentColors();
++        updateFrame();
++
++        // Draw off screen, then copy, so that moving the choice does not flicker.
++        BITMAPINFO bi = {};
++        bi.bmiHeader.biSize = sizeof(bi.bmiHeader);
++        bi.bmiHeader.biWidth = width;
++        bi.bmiHeader.biHeight = -height; // top-down
++        bi.bmiHeader.biPlanes = 1;
++        bi.bmiHeader.biBitCount = 32;
++        bi.bmiHeader.biCompression = BI_RGB;
++        void* bits = nullptr;
++        HDC hDC = ::CreateCompatibleDC(ps.hdc);
++        HBITMAP bitmap = ::CreateDIBSection(ps.hdc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
++        if (hDC && bitmap) {
++            HGDIOBJ oldBitmap = ::SelectObject(hDC, bitmap);
++            ::SetBkMode(hDC, TRANSPARENT);
++            fillRect(hDC, 0, 0, width, height, colors_.border);
++            fillRect(hDC, 1, 1, width - 1, height - 1, colors_.background);
++            paintBits_ = static_cast<DWORD*>(bits);
++            paintWidth_ = width;
++            paintHeight_ = height;
++            for (int i = 0, n = items_.size(); i < n; ++i) {
++                RECT cell;
++                itemRect(i, cell);
++                paintItem(hDC, i, cell.left, cell.top);
++            }
++            paintBits_ = nullptr;
++            ::GdiFlush();
++            ::BitBlt(ps.hdc, 0, 0, width, height, hDC, 0, 0, SRCCOPY);
++            ::SelectObject(hDC, oldBitmap);
+         }
++        if (bitmap)
++            ::DeleteObject(bitmap);
++        if (hDC)
++            ::DeleteDC(hDC);
+     }
+-    SelectObject(hDC, oldFont);
+     EndPaint(hwnd_, &ps);
+ }
+ 
+ void CandidateWindow::recalculateSize() {
+-    if(items_.empty()) {
+-        resize(margin_ * 2, margin_ * 2);
+-    }
+-
+-    HDC hDC = ::GetWindowDC(hwnd());
+-    int height = 0;
+-    int width = 0;
+-    selKeyWidth_ = 0;
+-    textWidth_ = 0;
+-    itemHeight_ = 0;
+-
+-    HGDIOBJ oldFont = ::SelectObject(hDC, font_);
+-    vector<wstring>::const_iterator it;
+-    for(int i = 0, n = items_.size(); i < n; ++i) {
+-        SIZE selKeySize = { 0 };
+-        int lineHeight = 0;
+-        // the selection key string
+-        if (!selKeys_.empty()) {
+-            wchar_t selKey[] = L"?. ";
+-            selKey[0] = (static_cast<size_t>(i) < selKeys_.size()) ? selKeys_[i] : L' ';
+-            ::GetTextExtentPoint32W(hDC, selKey, 3, &selKeySize);
+-            if(selKeySize.cx > selKeyWidth_)
+-                selKeyWidth_ = selKeySize.cx;
+-        }
+-
+-        // the candidate string
+-        SIZE candidateSize;
+-        wstring& item = items_.at(i);
+-        ::GetTextExtentPoint32W(hDC, item.c_str(), item.length(), &candidateSize);
+-        if(candidateSize.cx > textWidth_)
+-            textWidth_ = candidateSize.cx;
+-        int itemHeight = max(candidateSize.cy, selKeySize.cy);
+-        if(itemHeight > itemHeight_)
+-            itemHeight_ = itemHeight;
+-    }
+-    ::SelectObject(hDC, oldFont);
+-    ::ReleaseDC(hwnd(), hDC);
+-
+     if(items_.empty()) {
+         resize(0, 0);
+         return;
+     }
+-    int safeCandPerRow = candPerRow_ > 0 ? candPerRow_ : 1;
++    updateFonts();
++    HDC hDC = ::GetWindowDC(hwnd());
++    int widest = 0;
++    for(int i = 0, n = items_.size(); i < n; ++i)
++        widest = (std::max)(widest, itemWidth(hDC, i));
++    int tallest = 0;
++    for (int role = 0; role < ROLE_COUNT; ++role)
++        tallest = (std::max)(tallest, static_cast<int>(textSize(hDC, fonts_[role], L"Ag").cy));
++    ::ReleaseDC(hwnd(), hDC);
+ 
+-    if(items_.size() <= (size_t)safeCandPerRow) {
+-        width = items_.size() * (selKeyWidth_ + textWidth_);
+-        if (items_.size() > 1) {
+-            width += colSpacing_ * (items_.size() - 1);
+-        }
+-        width += margin_ * 2;
+-        height = itemHeight_ + margin_ * 2;
+-    }
+-    else {
+-        width = safeCandPerRow * (selKeyWidth_ + textWidth_);
+-        if (safeCandPerRow > 1) {
+-            width += colSpacing_ * (safeCandPerRow - 1);
+-        }
+-        width += margin_ * 2;
+-        int rowCount = items_.size() / safeCandPerRow;
+-        if(items_.size() % safeCandPerRow)
+-            ++rowCount;
+-        height = itemHeight_ * rowCount + rowSpacing_ * (rowCount - 1) + margin_ * 2;
+-    }
++    pad_ = px(4);
++    rowGap_ = px(1);
++    colGap_ = px(4);
++    rowHeight_ = (std::max)(px(38), tallest + px(4));
++    const int count = items_.size();
++    const int cols = (std::min)(count, (std::max)(1, candPerRow_));
++    const int rows = (count + cols - 1) / cols;
++    cellWidth_ = widest + px(20);
++    if (cols == 1)
++        cellWidth_ = (std::max)(cellWidth_, px(250) - 2 * pad_);
++    int width = cols * cellWidth_ + (cols - 1) * colGap_ + 2 * pad_ + 2;
++    int height = rows * rowHeight_ + (rows - 1) * rowGap_ + 2 * pad_ + 2;
+     resize(width, height);
+ }
+ 
+@@ -375,32 +625,33 @@ void CandidateWindow::setUseCursor(bool use) {
+ }
+ 
+ void CandidateWindow::paintItem(HDC hDC, int i,  int x, int y) {
+-    RECT textRect = {x, y, 0, y + itemHeight_};
+-    if (!selKeys_.empty() && selKeyWidth_ > 0) {
+-        wchar_t selKey[] = L"?. ";
+-        selKey[0] = (static_cast<size_t>(i) < selKeys_.size()) ? selKeys_[i] : L' ';
+-        textRect.right = textRect.left + selKeyWidth_;
+-        // FIXME: make the color of strings configurable.
+-        COLORREF selKeyColor = RGB(0, 0, 255);
+-        COLORREF oldColor = ::SetTextColor(hDC, selKeyColor);
+-        // paint the selection key
+-        ::ExtTextOut(hDC, textRect.left, textRect.top, ETO_OPAQUE, &textRect, selKey, 3, NULL);
+-        ::SetTextColor(hDC, oldColor); // restore text color
+-        textRect.left += selKeyWidth_;
++    const bool chosen = useCursor_ && i == currentSel_;
++    if (chosen && paintBits_) {
++        RECT cell = { x, y, x + cellWidth_, y + rowHeight_ };
++        fillRoundRect(paintBits_, paintWidth_, paintHeight_, cell, px(4), colors_.chosen);
+     }
+-
+-    // paint the candidate string
+-    wstring& item = items_.at(i);
+-    textRect.right = textRect.left + textWidth_;
+-    // paint the candidate string
+-    ::ExtTextOut(hDC, textRect.left, textRect.top, ETO_OPAQUE, &textRect, item.c_str(), item.length(), NULL);
+-
+-    if(useCursor_ && i == currentSel_) { // invert the selected item
+-        int left = textRect.left; // - selKeyWidth_;
+-        int top = textRect.top;
+-        int width = textRect.right - left;
+-        int height = itemHeight_;
+-        ::BitBlt(hDC, left, top, width, itemHeight_, hDC, left, top, NOTSRCCOPY);
++    int cx = x + px(10);
++    if (static_cast<size_t>(i) < selKeys_.size()) {
++        std::wstring key(1, selKeys_[i]);
++        SIZE size = textSize(hDC, fonts_[ROLE_NUMBER], key);
++        drawText(hDC, fonts_[ROLE_NUMBER], cx, y + (rowHeight_ - size.cy) / 2, key,
++                 chosen ? colors_.chosenText : colors_.number);
++        cx += size.cx + px(7);
++    }
++    std::vector<Part> parts = splitItem(items_.at(i));
++    for (size_t k = 0; k < parts.size(); ++k) {
++        const Part& part = parts[k];
++        if (k)
++            cx += px(7);
++        COLORREF color = chosen ? colors_.chosenText : (part.role == ROLE_READING ? colors_.reading : colors_.text);
++        if (part.role == ROLE_READING || part.role == ROLE_HANGUL) {
++            cx = drawMarked(hDC, part.role, cx, y, part.text, color);
++        }
++        else {
++            SIZE size = textSize(hDC, fonts_[part.role], part.text);
++            drawText(hDC, fonts_[part.role], cx, y + (rowHeight_ - size.cy) / 2, part.text, color);
++            cx += size.cx;
++        }
+     }
+ }
+ 
+@@ -408,11 +659,10 @@ void CandidateWindow::itemRect(int i, RECT& rect) {
+     const int candPerRow = (std::max)(1, candPerRow_);
+     int row = i / candPerRow;
+     int col = i % candPerRow;
+-    rect.left = margin_ + col * (selKeyWidth_ + textWidth_ + colSpacing_);
+-    rect.top = margin_ + row * (itemHeight_ + rowSpacing_);
+-    rect.right = rect.left + (selKeyWidth_ + textWidth_);
+-    rect.bottom = rect.top + itemHeight_;
++    rect.left = 1 + pad_ + col * (cellWidth_ + colGap_);
++    rect.top = 1 + pad_ + row * (rowHeight_ + rowGap_);
++    rect.right = rect.left + cellWidth_;
++    rect.bottom = rect.top + rowHeight_;
+ }
+ 
+-
+ } // namespace Ime
+diff --git a/src/CandidateWindow.h b/src/CandidateWindow.h
+index 2ea3635..362dd88 100644
+--- a/src/CandidateWindow.h
++++ b/src/CandidateWindow.h
+@@ -106,6 +106,18 @@ protected:
+     void paintItem(HDC hDC, int i, int x, int y);
+     void itemRect(int i, RECT& rect);
+ 
++    // TLI: the web-like look (CandidateWindow.cpp)
++    struct Colors {
++        COLORREF background, border, text, chosen, chosenText, number, reading;
++    };
++    static Colors currentColors();
++    int px(double webPx) const;
++    void updateFonts();
++    void deleteFonts();
++    void updateFrame();
++    int itemWidth(HDC dc, int i);
++    int drawMarked(HDC dc, int role, int x, int y, const std::wstring& text, COLORREF color);
++
+ protected: // COM object should not be deleted directly. calling Release() instead.
+     ~CandidateWindow(void);
+ 
+@@ -123,6 +135,22 @@ private:
+     int currentSel_;
+     bool hasResult_;
+     bool useCursor_;
++
++    // TLI: the web-like look
++    HFONT fonts_[5]; // number, written form, reading, Hangul alone, tone mark
++    LOGFONTW fontBase_;
++    double scale_;
++    int pad_;
++    int rowGap_;
++    int colGap_;
++    int rowHeight_;
++    int cellWidth_;
++    Colors colors_;
++    DWORD* paintBits_;
++    int paintWidth_;
++    int paintHeight_;
++    bool frameSet_;
++    COLORREF frameBorder_;
+ };
+ 
+ }
+diff --git a/src/Window.cpp b/src/Window.cpp
+index 40cbf5f..456bc56 100644
+--- a/src/Window.cpp
++++ b/src/Window.cpp
+@@ -90,7 +90,7 @@ bool Window::registerClass(HINSTANCE hinstance) {
+ 
+     WNDCLASSEX wc;
+     wc.cbSize         = sizeof(WNDCLASSEX);
+-    wc.style          = CS_IME; // FIXME: is this needed?
++    wc.style          = CS_IME | CS_DROPSHADOW; // TLI: a shadow, as Windows gives menus
+     wc.lpfnWndProc    = (WNDPROC)Window::_wndProc;
+     wc.cbClsExtra     = 0;
+     wc.cbWndExtra     = 0;

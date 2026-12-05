@@ -33,13 +33,15 @@ const CURSOR_KEYS = new Map([[VK.LEFT, 'ArrowLeft'], [VK.RIGHT, 'ArrowRight'],
   [VK.HOME, 'Home'], [VK.END, 'End']]);
 
 const PAGE_SIZE = 9;
-// The candidate window shows only as many rows as there are selection keys, and writes
-// "<key>. " before each. These number the rows, as the web menu does. They are labels only:
-// the keys are handled here, where digits still type tones.
+// The candidate window shows only as many rows as there are selection keys, and numbers each
+// row with its key, as the web menu does. They are labels only: the keys are handled here,
+// where digits still type tones.
 const SELECTION_KEYS = '123456789'.slice(0, PAGE_SIZE);
-// As the web menu (shared/web-ime-menu.css): one choice per row, the highlighted one marked,
-// and choices 1.2rem high, about 19 px, which is 14 points at 100% scaling.
-const CANDIDATE_UI = Object.freeze({ candFontSize: 14, candPerRow: 1, candUseCursor: true });
+// As the web menu (shared/web-ime-menu.css): one choice per row, the highlighted one marked.
+// TLI's build of the window (windows/pime-fork, libIME2 patch 0002) draws it in the menu's look,
+// sized from the web's 16 px base: 12 points at 100% scaling. It splits each row on the two
+// spaces `label` puts between the written form and its reading.
+const CANDIDATE_UI = Object.freeze({ candFontSize: 12, candPerRow: 1, candUseCursor: true });
 
 // The window draws with a single GDI font, so the TLI Windows font holds Taiwanese Hanri,
 // Hangul that joins old-style syllables, and the tone marks (plan P3, D12).

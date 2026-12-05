@@ -1,13 +1,14 @@
 # TLI's own PIME build
 
 What `docs/windows-installer-plan.md` (phases 2 and 3) builds the Windows installer from: PIME
-2.0.0-beta6 with **our names and IDs**, so that it can sit beside a real PIME. It changes
-nothing about how PIME behaves.
+2.0.0-beta6 with **our names and IDs**, so that it can sit beside a real PIME, and with **the
+web menu's look** for the candidate window. It changes nothing else about how PIME behaves.
 
 ```
 identity.json        the new names and GUIDs, and what a build must and must not contain
 patches/PIME/        patches to PIME's text service and launcher
-patches/libIME2/     patches to the library under it (a submodule of PIME)
+patches/libIME2/     patches to the library under it (a submodule of PIME): 0001 names and
+                     IDs, 0002 the candidate window's look
 apply-patches.ps1    applies them to a checkout; stops at the first that does not apply
 check_identity.py    scans built files for PIME's identifiers, and for ours
 test_check_identity.py   tests of that scan, on made-up files
@@ -49,6 +50,15 @@ Left as PIME has it, on purpose: Windows' own GUIDs (the input mode icon, the ca
 categories); the `PIME_MSG|` line prefix between the launcher and the Node backend (`nime`
 prints it; nothing outside the two processes sees it); the names of the Rust crate and source
 files; and every copyright notice. The registry keys and installer are phase 3's.
+
+## The candidate window's look
+
+`patches/libIME2/0002-web-like-candidate-window.patch` redraws libIME2's candidate window to
+match the web menu (`shared/web-ime-menu.css`): light or dark from Windows' app theme, a filled
+round-cornered row for the choice, bold numbers, the written form and its grey reading split on
+the two spaces TLI's adapter puts between them, and tone marks placed from the glyphs' ink just
+above the Hangul. Windows 11 rounds the corners; the window class gains a drop shadow. Details
+are in `docs/windows-pime-ime-plan.md`, 9.4, P4.
 
 ## Checking
 

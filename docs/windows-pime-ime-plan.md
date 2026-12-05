@@ -553,6 +553,29 @@ that the candidate list shows Taiwanese Hanri and readable Hangul.
   candidate window, and that sandboxed apps (Start search, Settings) can read a
   per-user font.
 
+#### P4. The candidate window looks dated
+
+**Built for 0.02 (2026-12-05), not yet confirmed live.** Haru found PIME's
+window old-fashioned beside the web menu: pure blue `1.` labels, a 3D border,
+and the choice shown by inverting its text. TLI's own build of PIME (installer
+plan) now redraws it, in libIME2 patch
+`windows/pime-fork/patches/libIME2/0002-web-like-candidate-window.patch`:
+
+- the web menu's colours, light or dark from Windows' app theme
+  (`AppsUseLightTheme`), and the system colours under high contrast;
+- 4 px panel padding, rows at least 38 px with 10 px side padding, and a filled
+  accent row with smooth round corners for the choice;
+- bold blue-green numbers without the dot, the written form at 1.2 times and
+  its reading in grey, split on the two spaces `label` writes between them;
+- each tone mark centred over its syllable and 1 px above the ink of the
+  reading's tallest syllable (2 px at 150%), measured from the glyphs with
+  `GetGlyphOutlineW`, so the marks never float far above the Hangul;
+- Windows 11's rounded corners and border colour (DWM), and a drop shadow.
+
+Sizes are the web's at a 16 px base and scale with `candFontSize`, now 12
+points. The look was agreed from an off-screen GDI preview. Still to check
+live: light and dark, 100% and 150% scaling, and old-style syllables.
+
 ## 10. Checks
 
 ### 10.1 Automatic (release gate)
@@ -629,7 +652,8 @@ Later, outside this plan:
 - Upstream `customizeUI` options for the candidate window's colours (text,
   background, border, numbers, highlight), padding, and a second colour for
   the part of a row after a separator, so the window can match the web menu
-  fully (5.3). Public, so it waits for Haru's go-ahead.
+  fully (5.3). TLI's own build now draws this look itself (9.4, P4); offering
+  it upstream is public, so it waits for Haru's go-ahead.
 - The Pad's Lomari input mode.
 - Splitting `TextImeController` into state and view (4.2).
 - A settings tool (PIME's `configTool`) for options such as the candidate
