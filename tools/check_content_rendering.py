@@ -82,6 +82,30 @@ def check_scaling(page, origin, screenshot):
     page.screenshot(path=str(screenshot), full_page=True)
 
 
+def check_story_sandhi(page, url):
+    page.goto(url, wait_until="domcontentloaded")
+    paragraph = page.locator('p.indent-2em').first
+    readings = [paragraph.locator('.tli-ruby').filter(has=page.get_by_text(base, exact=True)).first.locator('.tli-rt')
+                for base in ('講', '佮', '北風')]
+    menu = page.locator('.site-header .site-language-dropdown')
+
+    def choose(mode):
+        if menu.get_attribute('open') is None:
+            menu.locator('summary').click()
+        menu.locator(f'[data-sandhi-choice="{mode}"]').click()
+
+    def shown():
+        return [reading.inner_text() for reading in readings]
+
+    assert shown() == ['겅ˆ', '갛ˆ', '박ˆ헝ˆ'], url
+    choose('singapore')
+    assert shown() == ['겅ˊ', '갛ˆ', '박ˆ헝ˆ'], url
+    page.reload(wait_until="domcontentloaded")
+    assert shown() == ['겅ˊ', '갛ˆ', '박ˆ헝ˆ'], url
+    choose('taipei')
+    assert shown() == ['겅ˆ', '갛ˆ', '박ˆ헝ˆ'], url
+
+
 def main():
     from playwright.sync_api import sync_playwright
 
@@ -173,6 +197,9 @@ def main():
                         if not args.diagnose:
                             assert colon_positions and all(colon_positions), f"Wrapped footnote colon: {engine_name}/{width}/{language}"
                         footnotes.screenshot(path=str(args.output / f"{engine_name}-{width}-{language}-egg-footnotes.png"))
+                    if not args.diagnose:
+                        for prefix in ('', '/zh-hant', '/zh-hans'):
+                            check_story_sandhi(page, args.url.rstrip('/') + prefix + '/read/stories/the-north-wind-and-the-sun/')
                     context.close()
                 context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True)
                 context.route("https://**/*", lambda route: route.abort())

@@ -1,15 +1,15 @@
 (function (root) {
   'use strict';
-  // Shows song lyrics and song titles with the reader's sandhi (docs/sandhi-toggle-plan.md).
+  // Shows song lyrics, story paragraphs and titles with the reader's sandhi (docs/sandhi-toggle-plan.md).
   //
-  // Song pages are baked with Taipei sandhi marks. Singapore differs in one step only (open
+  // These pages are baked with Taipei sandhi marks. Singapore differs in one step only (open
   // 2 -> 4 where Taipei has 2 -> 1), so its marks are derived from the Taipei ones: an open
   // syllable marked tone 1 that is joined to the next syllable becomes tone 4. Nothing stored
   // changes; the page only swaps the marks it shows (ˆ -> ˊ, ꞈ -> ˏ, Lomari â -> á).
   //
   // "Joined" follows how the pages are written:
   //   - inside one reading (삔아ˆ재), the next syllable follows directly;
-  //   - at the end of a lyric reading, the converter writes "-" (겅ˆ-). A reading with no "-"
+  //   - at the end of a lyric or story reading, the converter writes "-" (겅ˆ-). A reading with no "-"
   //     ends its sandhi group (敢逽 갈ˆ나ˆ, or 開 퀴ˆ before a neutral-tone ’됴);
   //   - a tone-only ruby (꽈 with ꞈ) and title readings carry no "-", so the next character
   //     on the line decides: a syllable directly after it joins, a space or punctuation doesn't;
@@ -201,7 +201,8 @@
   // survives that.
   const document = root.document;
   const VARIES = 'tli-sandhi-varies';
-  const LINES = '.lyric-line, .title-reading, .song-entry-title';
+  const TITLES = '.title-reading, .song-entry-title';
+  const LINES = `.lyric-line, .content-stories .imported-content p.indent-2em, ${TITLES}`;
   const LOMARI = '.lyric-lomari, .song-entry-lomari, .home-songbook small';
   // Text in another dialect (a Teochew song's lyrics and title) keeps the marks it is written with.
   const FIXED = '[data-sandhi-fixed]';
@@ -285,7 +286,7 @@
     const singaporeNow = mode() === 'singapore';
     scope.querySelectorAll?.(LINES).forEach(line => {
       if (line.closest(FIXED)) return;
-      const title = !line.matches('.lyric-line');
+      const title = line.matches(TITLES);
       line.querySelectorAll('ruby > rt:not([data-sandhi-kind]):not([data-sandhi-done])').forEach(rt => {
         const ruby = rt.parentElement;
         const base = [...ruby.childNodes].filter(child => child.nodeName !== 'RT' && child.nodeName !== 'RP')
@@ -293,7 +294,7 @@
         const taipei = rt.textContent;
         if (!/[ˆꞈ]/u.test(taipei)) return;
         const toneOnly = !/[가-힣ᄀ-ᅟꥠ-꥿]/u.test(taipei);
-        // A lyric reading says where it joins with "-"; a title or tone-only one goes by what follows.
+        // A lyric or story reading uses "-"; a title or tone-only reading looks at the next syllable.
         const joinedAfter = (title || toneOnly) && startsSyllable(nextCharacter(ruby, line));
         const singapore = singaporeReading(taipei, {joinedAfter, base});
         if (singapore === taipei) return;
