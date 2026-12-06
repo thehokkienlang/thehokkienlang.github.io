@@ -783,6 +783,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 二十箍	〃	띠잡커1	二十元	〃	twenty dollars		lexical	U+4E8C_U+5341_U+7B8D_00
 而且	〃	띠챨2	〃	〃	moreover; and also		lexical	U+800C_U+4E14_00
 人	〃	띤4	〃	〃	person; people (literary)		lexical	U+4EBA_01
+認	认	띤5	認	认	to acknowledge; to identify		lexical	U+8A8D_00
 人間	人间	띤간1	〃	人间	human world		lexical	U+4EBA_U+9593_00
 人格	〃	띤겧	〃	〃	person; people		lexical	U+4EBA_U+683C_00
 人願	人愿	띤꽌5	人的心願; 願望	人的心愿; 愿望	a person's wishes; human aspirations		lexical	U+4EBA_U+9858_00
@@ -791,6 +792,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 人民	〃	띤삔4	〃	〃	people		lexical	U+4EBA_U+6C11_00
 人生	〃	띤솅1	〃	〃	life		lexical	U+4EBA_U+751F_00
 人選	人选	띤솬2	人選	人选	candidate; person of choice		lexical	U+4EBA_U+9078_00
+認輸	认输	띤수1			to concede; to accept defeat		lexical	U+8A8D_U+8F38_00
 人事	〃	띤수5	〃	〃	human affairs; personnel		lexical	U+4EBA_U+4E8B_00
 人士	〃	띤수5	〃	〃	personage; people		lexical	U+4EBA_U+58EB_00
 人參	人参	띤심1	〃	人参	ginseng		lexical	U+4EBA_U+53C3_00
@@ -821,6 +823,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 難過	难过	란궤	〃	难过	sad; difficult to bear		lexical	U+96E3_U+904E_01
 難忘	难忘	란뻥5	〃	难忘	difficult; disaster; forget		lexical	U+96E3_U+5FD8_00
 難免	难免	란뼨2	〃	难免	unavoidable; inevitably		lexical	U+96E3_U+514D_00
+力	力	랃1	力	力	strength		lexical	U+529B_00
 攬	揽	람2	抱	抱	to hug		lexical	U+652C_00
 南	〃	람4	〃	〃	south		lexical	U+5357_00
 淋	〃	람4	〃	〃	drench; pour		lexical	U+6DCB_00
@@ -1356,6 +1359,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 蜜	〃	삗1	〃	〃	honey		lexical	U+871C_00
 覕	〃	삫	躲藏	〃	hide; conceal		lexical	U+8995_00
 覕相揣	〃	삫1쇼5췌5	捉迷藏	〃	hide-and-seek		lexical	U+8995_U+76F8_U+63E3_00
+捒	捒	삭	掉	掉	to indicate removal		lexical	U+6352_00
 散步	〃	산2버5	〃	〃	take a walk		lexical	U+6563_U+6B65_00
 山盟海誓	〃	산5뼹해1세	〃	〃	love promise		lexical	U+5C71_U+76DF_U+6D77_U+8A93_00
 散食	〃	산2쟣1	貧窮	贫穷	poor		lexical	U+6563_U+98DF_00
@@ -2273,6 +2277,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 指	〃	지2	〃	〃	finger; point		lexical	U+6307_00
 志	〃	지	〃	〃	will; ambition		lexical	U+5FD7_00
 誌	志	지	〃	志	record; journal		lexical	U+8A8C_00
+之間	之间	지5간1	之間	之间	in between; among		lexical	U+4E4B_U+9593_00
 指點	指点	지1댬2	〃	指点	point out; give guidance		lexical	U+6307_U+9EDE_00
 姊妹	〃	지1뭬5	〃	〃	sisters		lexical	U+59CA_U+59B9_00
 只不過	只不过	지1붇1고	〃	只不过	pass; exceed		lexical	U+53EA_U+4E0D_U+904E_00

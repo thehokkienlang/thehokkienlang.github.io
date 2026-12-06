@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "cb87fcfc76d23f1b2449e45bb20239820b3d5c41336cfae1421a579860863fef",
+    "sourceSha256": "c64e5704f6b55ebdf94e70a5d7053c017e0f597b65f04f192765f5e11ecc87d2",
     "categorySourceSha256": "c12d85d87365aba5bb3b36019d4fea0d14773dcd38ac7956d8e8e788271bf13c",
-    "entryCount": 6158
+    "entryCount": 6168
   },
   "jsonSections": {
-    "entries": "c80eefa8b5495c62c8bb2880bc894040b60a1f19d58bf8260109de0c42a34d5a",
-    "entryIdentity": "2ea9f414887ae7ae386474bdf2dea96aa6e71e4b5e7600da2830b8d2d3e00c9e",
-    "indexes": "40baced9ae2f913ea6842619b610b3e729dfbf0e86a3ba545046ee07bc8dac80",
+    "entries": "bf3b4d44eb00dff3af3c6ea0751964242dcdc0918fadc090f481d341ec91e230",
+    "entryIdentity": "e60e50298bb40508124eaac4629ce72632ad35f266e20a83362433a4c084f4b8",
+    "indexes": "289c1ee06e16f50fc76976e7bc7b4ea4ca85a593e41316290e7a6b7111fc816e",
     "categories": "7fd5b43386d71c0b8f5c4f8955bf187e8a0655544aec5e03d5515116d9b1f38b",
     "runtime": "e4a75d595c7913c117ebf337c8cfbb7bcbaa5ca9d0c20f927927b678709d3434",
-    "counts": "f91d298aa4478543ea5a55c75cf850bb213e8116b71a4e30f324f5e8515d6327",
+    "counts": "3b736fe0fbe8b28c8431ccafa1adf1e43b68d2c47f56b6f68aba37e41bdc4231",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "bf0d956f93b638a2f6a03ebdc8c0d5837ae43a7bec3b8139c231e024506f284f",
-    "staticRanking": "9bb14e7634dd79265c318deec2fb9c11921a33ec77c1c4dd92f9874e4e934cb4"
+    "lookupMetadata": "71c27546b785942d9008f7646056d411307fdbc5087c805c339f81630fc246a1",
+    "staticRanking": "89c16f68aca14df5ca9a5165d395f151a956203569b0dea02241fe4ec0a6ce63"
   },
   "candidateOrder": [
     [
@@ -4726,6 +4726,15 @@
       ]
     ],
     [
+      "띤",
+      [
+        "U+8A8D_00",
+        "U+8A8D_00-sandhi",
+        "U+4EBA_01",
+        "U+4EBA_01-sandhi"
+      ]
+    ],
+    [
       "띤간",
       [
         "U+4EBA_U+9593_00",
@@ -4786,6 +4795,8 @@
       [
         "U+4EBA_U+58EB_00",
         "U+4EBA_U+58EB_00-sandhi",
+        "U+8A8D_U+8F38_00",
+        "U+8A8D_U+8F38_00-sandhi",
         "U+4EBA_U+4E8B_00",
         "U+4EBA_U+4E8B_00-sandhi"
       ]
@@ -4976,6 +4987,13 @@
       [
         "U+96E3_U+514D_00",
         "U+96E3_U+514D_00-sandhi"
+      ]
+    ],
+    [
+      "랃",
+      [
+        "U+529B_00",
+        "U+529B_00-sandhi"
       ]
     ],
     [
@@ -8266,6 +8284,13 @@
       [
         "U+8995_U+76F8_U+63E3_00",
         "U+8995_U+76F8_U+63E3_00-sandhi"
+      ]
+    ],
+    [
+      "삭",
+      [
+        "U+6352_00",
+        "U+6352_00-sandhi"
       ]
     ],
     [
@@ -13709,6 +13734,13 @@
       ]
     ],
     [
+      "지간",
+      [
+        "U+4E4B_U+9593_00",
+        "U+4E4B_U+9593_00-sandhi"
+      ]
+    ],
+    [
       "지댬",
       [
         "U+6307_U+9EDE_00",
@@ -18743,13 +18775,6 @@
       [
         "U+786C_01",
         "U+786C_01-sandhi"
-      ]
-    ],
-    [
-      "띤",
-      [
-        "U+4EBA_01",
-        "U+4EBA_01-sandhi"
       ]
     ],
     [
@@ -29517,6 +29542,26 @@
       ]
     ],
     [
+      "띤",
+      [
+        [
+          "U+8A8D_00",
+          "認",
+          "띤5"
+        ],
+        [
+          "U+4EBA_01",
+          "人",
+          "띤4"
+        ],
+        [
+          "fallback",
+          "띤",
+          "띤"
+        ]
+      ]
+    ],
+    [
       "띤간",
       [
         [
@@ -29648,6 +29693,11 @@
           "U+4EBA_U+58EB_00",
           "人士",
           "띤수5"
+        ],
+        [
+          "U+8A8D_U+8F38_00",
+          "認輸",
+          "띤수1"
         ],
         [
           "U+4EBA_U+4E8B_00",
@@ -30078,6 +30128,21 @@
           "fallback",
           "란뼨",
           "란뼨"
+        ]
+      ]
+    ],
+    [
+      "랃",
+      [
+        [
+          "U+529B_00",
+          "力",
+          "랃1"
+        ],
+        [
+          "fallback",
+          "랃",
+          "랃"
         ]
       ]
     ],
@@ -37418,6 +37483,21 @@
           "fallback",
           "삫쇼췌",
           "삫쇼췌"
+        ]
+      ]
+    ],
+    [
+      "삭",
+      [
+        [
+          "U+6352_00",
+          "捒",
+          "삭"
+        ],
+        [
+          "fallback",
+          "삭",
+          "삭"
         ]
       ]
     ],
@@ -49882,6 +49962,21 @@
       ]
     ],
     [
+      "지간",
+      [
+        [
+          "U+4E4B_U+9593_00",
+          "之間",
+          "지5간1"
+        ],
+        [
+          "fallback",
+          "지간",
+          "지간"
+        ]
+      ]
+    ],
+    [
       "지댬",
       [
         [
@@ -61233,21 +61328,6 @@
           "fallback",
           "ᅙᅵ",
           "ᅙᅵ"
-        ]
-      ]
-    ],
-    [
-      "띤",
-      [
-        [
-          "U+4EBA_01",
-          "人",
-          "띤4"
-        ],
-        [
-          "fallback",
-          "띤",
-          "띤"
         ]
       ]
     ],
