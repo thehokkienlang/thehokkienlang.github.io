@@ -553,13 +553,19 @@ def story_cards(story_records, language, home_only=True):
         cover = settings.get('cover') or {}
         heading, _ = story_presentation(record, settings)
         heading = heading.replace(' class="hanri-title"', '')
-        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language), quote=True)}">'
+        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language) or localized(settings.get("subtitles", {}), language) or record.get("title", ""), quote=True)}">'
                  if cover.get('src') else '')
         note = localized(home.get("note") or settings.get("description", {}), language)
+        # A translated title that only repeats the Hanri title (《卵》 under 卵) is left out.
+        # Without a home card, a story is named by its page title, as the old /read/ list did.
+        subtitle = localized(home["title"], language) if "title" in home else record.get("title", "")
+        bare = lambda value: re.sub(r'[\s《》〈〉]', '', value)
+        hanri = bare(re.sub(r'<rt\b.*?</rt>|<rp\b.*?</rp>|<[^>]+>', '', heading, flags=re.S))
+        subtitle = '' if not subtitle or bare(subtitle) in (hanri, simplified_headword(hanri)) else f' <span>{html.escape(subtitle)}</span>'
         cards.append(
             f'<a class="home-literature-work" href="{html.escape(destination, quote=True)}">' + image +
             f'<span class="home-work-kind">{html.escape(localized(home.get("kind", {}), language))}</span>' +
-            f'<h3>{heading} <span>{html.escape(localized(home.get("title", settings.get("subtitles", {})), language))}</span></h3>' +
+            f'<h3><span class="home-work-title">{heading}</span>{subtitle}</h3>' +
             f'<p>{html.escape(note)}</p></a>')
     return cards
 

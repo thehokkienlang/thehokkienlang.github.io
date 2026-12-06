@@ -550,7 +550,7 @@ body[data-site-section="home"] .home-feature h2::before { display: none; }
 .home-literature-work h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: calc(var(--tli-ruby-block-space) + 0.1em) 0 4px; font-size: 23px; line-height: 1.45; }
 .home-literature-work h3 ruby { ruby-position: over; }
 .home-literature-work h3 rt { color: var(--ink); font-family: "TLI Western Punctuation", "Tangliengim Hangul", "Noto Sans KR", sans-serif; font-size: 38%; }
-.home-literature-work h3 > span:not(.tli-ruby) { color: var(--muted); font-size: 14px; font-weight: 500; }
+.home-literature-work h3 > span:not(.tli-ruby):not(.home-work-title) { color: var(--muted); font-size: 14px; font-weight: 500; }
 .home-literature-work p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 /* /read/ lists its stories with the home page's cards. */
 .read-story-grid, .home-literature-grid.read-story-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); gap: 36px; margin: 20px 0 48px; padding-top: 28px; border-top: 2px solid var(--ink); }

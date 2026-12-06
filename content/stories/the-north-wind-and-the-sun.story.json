@@ -12,7 +12,11 @@
   },
   "cover": {
     "src": "/assets/content/stories/the-north-wind-and-the-sun.png",
-    "alt": ""
+    "alt": {
+      "en": "A sun above swirling wind",
+      "zh-Hant": "太陽與北風",
+      "zh-Hans": "太阳与北风"
+    }
   },
   "recording": "https://www.youtube.com/watch?v=ufzmwW0w2Y0",
   "home": {

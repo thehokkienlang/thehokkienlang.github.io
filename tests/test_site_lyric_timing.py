@@ -17,6 +17,7 @@ from lyric_timing import blank_timing, decorate_lyrics, reconcile_timing, song_l
 from check_lyric_timings import main as check_lyric_timings, timing_problems
 from website_editor_service import WebsiteEditorError, WebsiteEditorService
 from node_runtime import node_environment
+from story_presentations import assemble_story
 
 
 def song():
@@ -224,7 +225,10 @@ class LyricTimingTests(unittest.TestCase):
     def test_every_sidecar_validates_or_safely_omits_synchronization(self):
         for path in sorted((ROOT/'data/lyric-timings').glob('*.json')):
             with self.subTest(song=path.stem):
-                source = json.loads((ROOT/f'content/songs/{path.stem}.json').read_text(encoding='utf-8'))
+                song = ROOT/f'content/songs/{path.stem}.json'
+                # A story's timing file belongs to its English page, with the shared story text in place.
+                source = (json.loads(song.read_text(encoding='utf-8')) if song.is_file() else
+                          assemble_story(json.loads((ROOT/f'content/stories/{path.stem}.json').read_text(encoding='utf-8')), ROOT))
                 data = json.loads(path.read_text(encoding='utf-8'))
                 try:
                     validate_timing(source, data)
