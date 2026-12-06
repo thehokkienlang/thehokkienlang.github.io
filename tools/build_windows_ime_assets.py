@@ -1,15 +1,21 @@
 """Rebuild the Windows input method's checked-in assets, on a Windows 11 machine.
 
-    python -X utf8 tools/build_windows_ime_assets.py
+    python -X utf8 tools/build_windows_ime_assets.py [--icons-only]
 
 windows-font-coverage.json lists the Hanri that base Windows 11 fonts can draw. It depends
 on Windows, not on the dictionary, so a Hanri added to the dictionary later is still checked
-against it (docs/windows-pime-ime-plan.md, S8). The icons are 閩 for TLI mode and A for
-English. Needs fontTools (requirements-dev.txt) and Pillow.
+against it (docs/windows-pime-ime-plan.md, S8).
+
+The icons are 당 for TLI mode and A for English, drawn as Windows' own Korean keyboard draws
+its 한 and A: the letter alone in Malgun Gothic, black for a light taskbar and white for a dark
+one ("-on-dark", which TLI's build of PIME picks on a dark taskbar: pime-fork patch 0004).
+Each size is drawn at that size, so the small ones stay sharp. Needs fontTools
+(requirements-dev.txt) and Pillow.
 """
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from fontTools.ttLib import TTCollection, TTFont
@@ -66,23 +72,39 @@ def write_coverage() -> None:
     print(f"windows-font-coverage.json: {len(ranges)} ranges")
 
 
-def write_icon(name: str, text: str, font_file: str, background: str) -> None:
-    size = 256
+ICON_COLOURS = {"": "#1b1b1b", "-on-dark": "#ffffff"}
+
+
+def text_icon(text: str, font_file: str, size: int, colour: str, ink: float) -> Image.Image:
+    """The letter alone, as large as fits `ink` of the height, centred on whole pixels."""
+    best = None
+    for px in range(4, size * 2):
+        font = ImageFont.truetype(str(FONTS / font_file), px)
+        left, top, right, bottom = font.getbbox(text)
+        if bottom - top <= round(size * ink) and right - left <= size:
+            best = (font, (left, top, right, bottom))
+    font, (left, top, right, bottom) = best
     image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((0, 0, size - 1, size - 1), radius=48, fill=background)
-    font = ImageFont.truetype(str(FONTS / font_file), 200)
-    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
-    draw.text(((size - right - left) / 2, (size - bottom - top) / 2), text, font=font, fill="white")
-    image.save(OUTPUT / name, sizes=[(edge, edge) for edge in ICON_SIZES])
-    print(name)
+    position = (round((size - (right - left)) / 2) - left, round((size - (bottom - top)) / 2) - top)
+    ImageDraw.Draw(image).text(position, text, font=font, fill=colour)
+    return image
+
+
+def write_icon(name: str, text: str, font_file: str, ink: float) -> None:
+    for suffix, colour in ICON_COLOURS.items():
+        images = [text_icon(text, font_file, size, colour, ink) for size in ICON_SIZES]
+        largest = images[-1]
+        file = f"{name}{suffix}.ico"
+        largest.save(OUTPUT / file, sizes=[(size, size) for size in ICON_SIZES], append_images=images[:-1])
+        print(file)
 
 
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    write_coverage()
-    write_icon("icon.ico", "閩", "msjhbd.ttc", "#9b2226")
-    write_icon("mode-latin.ico", "A", "segoeuib.ttf", "#4a4a4a")
+    if "--icons-only" not in sys.argv[1:]:
+        write_coverage()
+    write_icon("icon", "당", "malgun.ttf", 0.78)
+    write_icon("mode-latin", "A", "malgun.ttf", 0.70)
 
 
 if __name__ == "__main__":

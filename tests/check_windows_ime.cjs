@@ -150,10 +150,12 @@ class Pime {
     return eaten;
   }
 
+  // Returns whether the app was kept from seeing the release.
   release(event) {
     let eaten = this.send('filterKeyUp', event).return;
     if (eaten) eaten = this.send('filterKeyUp', event).return;
-    if (eaten) this.send('onKeyUp', event, true);
+    if (eaten) eaten = this.send('onKeyUp', event, true).return;
+    return Boolean(eaten);
   }
 
   tapShift({ held = 80, then = null } = {}) {
@@ -163,6 +165,21 @@ class Pime {
     if (then) this.key(then, { shift: true });
     clock += held;
     this.release(this.event('Shift'));
+  }
+
+  // Alt as TSF reports it: VK_MENU, with Right Alt the extended key. AltGr is Ctrl with Right Alt.
+  tapAlt({ right = true, held = 80, then = null, ctrl = false } = {}) {
+    clock += 100;
+    const alt = () => {
+      const event = this.event('Alt', { alt: true, ctrl });
+      event.keyStates[right ? 0xA5 : 0xA4] = 0x80;
+      return { ...event, isExtended: right };
+    };
+    this.send('filterKeyDown', alt());
+    if (then) this.key(then, { alt: true, ctrl });
+    clock += held;
+    const up = this.event('Alt', { ctrl });
+    return this.release({ ...up, isExtended: right });
   }
 
   appKey(name, event) {
@@ -267,6 +284,11 @@ function checkActivation(pime) {
   for (const tag of [profile.locale, profile.fallbackLocale]) assert.doesNotMatch(tag, /^ko/i, 'never Korean');
   assert.ok(fs.existsSync(path.join(tli, `${profile.moduleName}.js`)));
   assert.ok(fs.existsSync(path.join(tli, profile.icon)));
+  // TLI's build of PIME swaps each icon for its "-on-dark" sibling on a dark taskbar (pime-fork
+  // patch 0004), so every icon the adapter names has one.
+  for (const icon of [profile.icon, 'mode-latin.ico']) {
+    assert.ok(fs.existsSync(path.join(tli, icon.replace(/\.ico$/, '-on-dark.ico'))), `${icon} has a dark-taskbar variant`);
+  }
 }
 
 // The spike's exit case, and the same Space and apostrophe expectations as Android and the Pad.
@@ -312,6 +334,14 @@ function checkSpaceAndEnter(pime) {
   assert.equal(pime.text, '去食飯\n');
   assert.equal(pime.key('Space'), false);
   assert.equal(pime.text, '去食飯\n ');
+  // With a typed tone, Space keeps the text as typed but Enter still takes the highlighted
+  // candidate (Haru, 2026-12-06: Enter on 박ˆ헝ˆ gave Hangul, not 北風).
+  pime.restart();
+  pime.type('qkr1gjd1');
+  assert.equal(pime.shown, '박ˆ헝ˆ');
+  assert.match(pime.candidates[0], /^北風  /);
+  pime.key('Enter');
+  assert.deepEqual(pime.commits, ['北風']);
   assert.deepEqual(learned(pime), {}, 'Enter without a move teaches nothing');
   return typedCases;
 }
@@ -662,6 +692,25 @@ function checkModes(pime) {
   assert.deepEqual([pime.commits, pime.composing], [['킈쟣븡'], false]);
   assert.equal(pime.key('a'), false);
   pime.tapShift();
+
+  // Right Alt, tapped alone, switches as Shift does, and the app never sees it released, so a
+  // tap does not open its menu. Left Alt, AltGr (Ctrl with Right Alt) and Right Alt held or used
+  // with another key are the app's.
+  pime.restart();
+  assert.equal(pime.tapAlt(), true, 'the app does not see Right Alt released');
+  assert.deepEqual(icons(), ['mode-latin.ico', 'mode-latin.ico']);
+  assert.equal(pime.key('z'), false);
+  pime.tapAlt();
+  assert.deepEqual(icons(), ['icon.ico', 'icon.ico']);
+  pime.type(KHI_CHIAH_PNG);
+  assert.equal(pime.tapAlt(), true);
+  assert.deepEqual([pime.commits, pime.composing, icons()[0]], [['킈쟣븡'], false, 'mode-latin.ico']);
+  pime.tapAlt();
+  for (const tap of [{ right: false }, { ctrl: true }, { held: 900 }, { then: 'F5' }]) {
+    pime.restart();
+    assert.equal(pime.tapAlt(tap), false, `not a switch: ${JSON.stringify(tap)}`);
+    assert.deepEqual(icons(), ['icon.ico', 'icon.ico'], JSON.stringify(tap));
+  }
 
   // Shift used with a letter, or held, is not a tap.
   pime.restart();

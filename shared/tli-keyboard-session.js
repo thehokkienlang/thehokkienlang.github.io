@@ -355,8 +355,12 @@ const TangliengimKeyboardSession = (() => {
       if (!list.length) return commitBuffer();
       const item = list[highlightedIndex(list)];
       const chosen = controller.candidateSelectionExplicit;
-      if (!chosen && item.index === 0 && !item.written) return enter();
-      const tones = tonesAfterPick(item.candidate, typedTones());
+      const typed = typedTones();
+      // Enter takes the highlighted candidate even after a typed tone, which Space keeps as
+      // typed (Haru, 2026-12-06: Enter on 박ˆ헝ˆ gave Hangul, not 北風). Untouched, it teaches
+      // nothing.
+      if (!chosen && item.index === 0 && !item.written && !typed.size) return enter();
+      const tones = tonesAfterPick(item.candidate, typed);
       controller.applyCandidate(item.candidate, chosen);
       return commitBuffer(replacementFor(item), "", tones);
     }

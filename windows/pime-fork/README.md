@@ -7,6 +7,7 @@ web menu's look** for the candidate window. It changes nothing else about how PI
 ```
 identity.json        the new names and GUIDs, and what a build must and must not contain
 patches/PIME/        patches to PIME's text service and launcher
+                     (0004: on a dark taskbar, each icon's white "-on-dark" variant)
 patches/libIME2/     patches to the library under it (a submodule of PIME): 0001 names and
                      IDs, 0002 the candidate window's look
 apply-patches.ps1    applies them to a checkout; stops at the first that does not apply

@@ -206,14 +206,14 @@ table (`typoLayout: "physical"`).
 | 1–9 after a syllable | A hidden tone, as on the web | The digit goes to the app |
 | Space | Convert to the **first** candidate, then type a space (as Android and the Pad). With a typed tone: keep the text as typed, with its marks | A space |
 | Punctuation (`?` `,` `.` `!` and the rest) | As Space: convert to the first candidate, then type the punctuation, in one commit (Haru, 2026-12-05). The Android keyboard's punctuation keys still keep the text as typed | The punctuation |
-| Enter | Take the **highlighted** candidate (the first, unless moved) and end the composition, with no line break | Enter |
+| Enter | Take the **highlighted** candidate (the first, unless moved) and end the composition, with no line break. Unlike Space, also after a typed tone: `박ˆ헝ˆ` gives 北風 (Haru, 2026-12-06) | Enter |
 | ↑ ↓ Tab Shift+Tab | Move the highlight | Passed to the app |
 | ← → Home End | Move inside the composition; the menu follows | Passed to the app |
 | Backspace | Delete in the composition | Passed to the app |
 | Esc | Close the menu; a second Esc cancels the composition | Passed to the app |
 | PageUp PageDown | Page the menu | Passed to the app |
 | Ctrl, Alt and Win shortcuts | Commit the composition as typed (no conversion), then pass the key on | Passed to the app |
-| Shift, tapped alone | Switch between TLI and English (letters go to the app as typed) | Same |
+| Shift or Right Alt, tapped alone | Switch between TLI and English (letters go to the app as typed). Right Alt as on Windows' Korean keyboard (Haru, 2026-12-06); the app never sees it released, so a tap doesn't open its menu. Left Alt, and AltGr (Ctrl with Right Alt), stay the app's | Same |
 | Caps Lock | Letters go to the app as Latin capitals while it is on | Same |
 
 - **Numbered rows, no number keys.** The candidate window numbers its rows 1–9
@@ -272,7 +272,7 @@ upstream with the other PIME changes (section 11).
   with a canvas. The Windows backend has no canvas, so S8 measures which
   dictionary Hanri a default Windows 11 install can't draw. The result is
   kept either as a list or as a check of installed fonts at first activation.
-- **Mode.** A language-bar button shows 閩 or A and switches mode on a click.
+- **Mode.** A language-bar button shows 당 or A (閩 until 0.04) and switches mode on a click.
 
 ### 5.4 Taking back an autocorrection
 

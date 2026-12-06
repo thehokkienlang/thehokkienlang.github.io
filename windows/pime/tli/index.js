@@ -64,7 +64,7 @@ function tliFontInstalled(env = process.env) {
 const MODE_COMMAND = 1;
 const MODE_ICON_ID = 'windows-mode-icon'; // PIME's name for the taskbar's input-mode icon
 const MODE_BUTTON_ID = 'switch-mode';
-const SHIFT_TAP_MS = 500; // longer is Shift held for something else, such as a Shift-click
+const SHIFT_TAP_MS = 500; // longer is Shift or Right Alt held for something else, such as a Shift-click
 const REPEATED_ASK_MS = 20; // quicker than any keyboard repeats
 
 // The Hanri in each range come from base Windows 11 fonts (tools/build_windows_font_coverage.py).
@@ -142,7 +142,8 @@ function createTextService({
       appComposing: false, // whether the app holds a composition of ours
       menuShown: false, // whether the candidate window may be up
       echoExpected: false, // our last reply ends the composition, which PIME will report
-      shiftDownAt: null, // set while Shift has been pressed alone
+      shiftDownAt: null, // set while Shift or Right Alt has been pressed alone
+      switchKey: null, // which of the two: 'shift' or 'rightAlt'
       noted: null, // the last key noted as the app's
     };
     const control = createNode();
@@ -315,7 +316,7 @@ function createTextService({
     const ids = client.env.isWindows8Above === false ? [MODE_BUTTON_ID] : [MODE_ICON_ID, MODE_BUTTON_ID];
     if (!adding) return { changeButton: ids.map(id => ({ id, icon })) };
     return {
-      addButton: ids.map(id => ({ id, icon, commandId: MODE_COMMAND, tooltip: '東寧音 TLI ⇄ English (Shift)' })),
+      addButton: ids.map(id => ({ id, icon, commandId: MODE_COMMAND, tooltip: '東寧音 TLI ⇄ English (Shift or Right Alt)' })),
     };
   }
 
@@ -324,8 +325,18 @@ function createTextService({
     return client.buttonsAdded ? modeButtons(client, false) : {};
   }
 
+  // Shift or Right Alt, tapped alone, switches between TLI and English (Haru, 2026-12-06: Right
+  // Alt as on Windows' Korean keyboard). TSF reports Alt as VK_MENU; Right Alt is its extended key.
+  // Left Alt is the app's: tapped, it opens the menu.
   const isShift = keyCode => keyCode === VK.SHIFT || keyCode === 0xA0 || keyCode === 0xA1;
-  const shiftTapped = client => client.shiftDownAt !== null && now() - client.shiftDownAt <= SHIFT_TAP_MS;
+  const isRightAlt = ({ keyCode, isExtended, keyStates = [] }) =>
+    keyCode === 0xA5 || (keyCode === VK.MENU && (isExtended === true || Boolean(keyStates[0xA5] & 0x80)));
+  const switchKeyOf = request => (isShift(request.keyCode) ? 'shift' : isRightAlt(request) ? 'rightAlt' : null);
+  // Other modifiers held with it make a shortcut, or AltGr (which Windows sends as Ctrl with
+  // Right Alt), not a switch.
+  const OTHERS = { shift: [VK.CONTROL, VK.MENU, VK.LWIN, VK.RWIN], rightAlt: [VK.CONTROL, VK.SHIFT, VK.LWIN, VK.RWIN] };
+  const switchTapped = (client, key) =>
+    key !== null && client.switchKey === key && client.shiftDownAt !== null && now() - client.shiftDownAt <= SHIFT_TAP_MS;
 
   const HANDLERS = {
     onActivate(client) {
@@ -345,11 +356,15 @@ function createTextService({
       return { removeButton: [MODE_ICON_ID, MODE_BUTTON_ID] };
     },
     filterKeyDown(client, request) {
-      const { keyCode, keyStates = [] } = request;
-      if (isShift(keyCode)) {
-        const alone = ![VK.CONTROL, VK.MENU, VK.LWIN, VK.RWIN].some(code => keyStates[code] & 0x80);
+      const { keyStates = [] } = request;
+      const key = switchKeyOf(request);
+      if (key) {
+        const alone = !OTHERS[key].some(code => keyStates[code] & 0x80);
         if (!alone) client.shiftDownAt = null;
-        else if (client.shiftDownAt === null) client.shiftDownAt = now();
+        else if (client.shiftDownAt === null || client.switchKey !== key) {
+          client.shiftDownAt = now(); // a key repeat keeps the first press's time
+          client.switchKey = key;
+        }
         return { return: false };
       }
       client.shiftDownAt = null;
@@ -367,22 +382,25 @@ function createTextService({
       const eaten = perform(client, action);
       return { return: eaten, ...textReply(client) };
     },
-    filterKeyUp(client, { keyCode }) {
+    filterKeyUp(client, request) {
       client.noted = null;
-      if (!isShift(keyCode) || !shiftTapped(client)) {
-        if (isShift(keyCode)) client.shiftDownAt = null;
+      const key = switchKeyOf(request);
+      if (!switchTapped(client, key)) {
+        if (key) client.shiftDownAt = null;
         return { return: false };
       }
-      // Finishing a composition needs a key reply, so ask for onKeyUp.
-      if (composing(client)) return { return: true };
+      // Finishing a composition needs a key reply, so ask for onKeyUp. So does Right Alt: the
+      // app must not see it released, or a tap opens its menu (Word shows its key tips).
+      if (composing(client) || key === 'rightAlt') return { return: true };
       client.shiftDownAt = null;
       return { return: false, ...toggleMode(client) };
     },
-    onKeyUp(client, { keyCode }) {
-      if (!isShift(keyCode) || client.shiftDownAt === null) return { return: false };
+    onKeyUp(client, request) {
+      const key = switchKeyOf(request);
+      if (!key || client.switchKey !== key || client.shiftDownAt === null) return { return: false };
       client.shiftDownAt = null;
       client.session.commitBuffer();
-      return { return: false, ...textReply(client), ...toggleMode(client) };
+      return { return: key === 'rightAlt', ...textReply(client), ...toggleMode(client) };
     },
     onCommand(client, { id }) {
       // A reply to a command cannot change text. A composition left open is finished by the
