@@ -192,8 +192,19 @@
     state.titleField.control.id='title';
     $('order').value=source.order||0;$('recording').value=source.recording||'';$('coverSrc').value=source.cover?.src||'';
     $('coverAlt').value=typeof source.cover?.alt==='string'?source.cover.alt:'';$('homeEnabled').checked=!!source.home;
-    localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;
+    localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;timingButton();
     $('pagePreview').srcdoc=previewDocument('<p class="field-help">Preparing preview…</p>');$('saveState').textContent=state.slug?'Saved locally':'New story';$('previewState').textContent='Preparing…';scheduleTitle();schedulePagePreview(80);
+  }
+  // A saved story with a YouTube recording is timed paragraph by paragraph in the Lyric timing editor.
+  function timingFile() {
+    const source=state.draft?.source,languages=state.draft?.languages||{};
+    if(!state.slug||!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(source?.recording||''))return '';
+    return languages.en?.enabled!==false?`content/stories/${state.slug}.json`:`content/zh-hant/stories/${state.slug}.json`;
+  }
+  function timingButton() { $('timeParagraphs').hidden=!timingFile(); }
+  function openTiming() {
+    if(state.dirty)return notice('Save the story before timing its paragraphs.',true);
+    window.open('/website-editor/lyric-timing.html?file='+encodeURIComponent(timingFile()),'_blank','noopener');
   }
   async function openStory(slug) {
     if(state.busy||state.dirty&&!confirm('Discard the unsaved draft and open this story?'))return;
@@ -238,7 +249,7 @@
   document.querySelectorAll('[data-language]').forEach(tab=>tab.addEventListener('click',()=>{state.language=tab.dataset.language;renderLanguages();}));
   $('storyFilter').addEventListener('input',renderStoryList);$('newStory').addEventListener('click',newStory);
   $('addParagraph').addEventListener('click',()=>addBlock('tli'));$('addBreak').addEventListener('click',()=>addBlock('break'));
-  $('preview').addEventListener('click',()=>renderPage());$('previewLanguage').addEventListener('change',()=>{displayPreview();if(!state.previews)schedulePagePreview(0);});$('save').addEventListener('click',save);$('publish').addEventListener('click',publish);
+  $('preview').addEventListener('click',()=>renderPage());$('previewLanguage').addEventListener('change',()=>{displayPreview();if(!state.previews)schedulePagePreview(0);});$('save').addEventListener('click',save);$('publish').addEventListener('click',publish);$('timeParagraphs').addEventListener('click',openTiming);
   window.addEventListener('beforeunload',event=>{if(state.dirty){event.preventDefault();event.returnValue='';}});
   async function init() {
     busy(true);

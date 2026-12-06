@@ -128,6 +128,21 @@ class WebsiteEditorService(StoryEditorMixin):
             raise WebsiteEditorError(f"{path.name} must contain one JSON object.")
         return raw, record
 
+    def _story_search_text(self, record, path):
+        """A story is found by its Hokkien title and that title's Hangul reading, as well as its page title."""
+        parts = [record.get('originalTitle', '')]
+        source_path = self.content / 'stories' / f"{record.get('id', path.stem)}.story.json"
+        try:
+            source = json.loads(source_path.read_text(encoding='utf-8'))
+            parts += [source.get('titleText', ''), *(source.get('subtitles') or {}).values()]
+        except (OSError, ValueError):
+            pass
+        # The page heading is the TLI title; its ruby rows hold the reading.
+        heading = re.search(r'<h2\b.*?</h2>', record.get('body', ''), re.S)
+        if heading:
+            parts.append(''.join(re.findall(r'<rt\b[^>]*>(.*?)</rt>', heading.group(0), re.S)))
+        return ' '.join(part for part in parts if isinstance(part, str))
+
     def pages(self) -> list[dict]:
         pages = []
         for path in sorted(self.content.rglob("*.json")):
@@ -142,6 +157,8 @@ class WebsiteEditorService(StoryEditorMixin):
             if record.get('type') == 'songs':
                 from song_title_readings import song_sort_reading
                 search_text += ' ' + record.get('originalTitle', '') + ' ' + song_sort_reading(record)
+            elif record.get('type') == 'stories':
+                search_text += ' ' + self._story_search_text(record, path)
             version = record.get("songVersion") if isinstance(record.get("songVersion"), dict) else {}
             version_label = str(version.get("label") or "").strip()
             display_title = record.get("title", path.stem) + (f" — {version_label}" if version_label else "")
@@ -235,9 +252,16 @@ class WebsiteEditorService(StoryEditorMixin):
                    for row in records]
         return compact, {row["entry_id"]: row for row in records}
 
+    def _timed_record(self, record):
+        """A story page's record with its shared text in place of the marker, as the build sees it."""
+        if record.get('type') == 'stories':
+            from story_presentations import assemble_story
+            return assemble_story(record, self.repo)
+        return record
+
     def lyric_timing(self, relative):
         opened = self.page(relative)
-        record = opened['page']
+        record = self._timed_record(opened['page'])
         try:
             video, lines = song_lines(record)
             path = timing_path(self.repo, record)
@@ -287,7 +311,7 @@ class WebsiteEditorService(StoryEditorMixin):
             if conflict and overwrite_revision != opened['revision']:
                 return {'ok': False, 'conflict': True, 'revision': opened['revision'], 'error': 'Some of the same timings changed on disk. Overwrite those conflicting changes with your draft?'}
             data = {**data, 'cues': merged, 'status': data['status'] if data['status'] != base.get('status') else current['status']}
-        record = self.page(relative)['page']
+        record = self._timed_record(self.page(relative)['page'])
         try:
             clean = validate_timing(record, data)
         except ValueError as error:

@@ -242,6 +242,70 @@ can't happen without them.
 Pre-release builds are 0.01, 0.02 and so on (D10), and are given only to named
 testers.
 
+### Phase 1 result (2026-12-02): done
+
+Branch `windows-installer-phase1` holds one file,
+`.github/workflows/windows-pime-build.yml`. It checks out PIME at the pinned
+commit `1911328aac38cc117961a1945fa578316a77f4ff` (v2.0.0-beta6) and confirms
+that libIME2 is `70d41ec0a901df1b4f470683d801ff84e50a8016`. It then runs PIME's
+own steps, unsigned and unpublished: the Rust tests, `build.bat`, the launcher's
+CRT check and NSIS. The run
+[46871916321](https://github.com/thehokkienlang/thehokkienlang.github.io/actions/runs/46871916321)
+passed in 9 minutes.
+
+- **The build reproduces PIME.** The unsigned x86 and x64 DLLs are each 12,064
+  bytes smaller than the signed ones installed on Haru's machine, which fits the
+  signature being the only difference. The launcher is 13,080 bytes smaller. The
+  installer is 48,671,742 bytes, against the official 48,674,896. Bytes were
+  not compared beyond size.
+- **Toolchain to pin for phase 2** (what this run used): image
+  `win25-vs2026 20261123.321.1`; Visual Studio Enterprise 2026 18.12.12412.261;
+  CMake 4.5.0; Rust 1.100.1; Node 21.7.3 (for PIME's web input methods only);
+  NSIS 3.08. The workflow takes Rust from `stable` and the image from
+  `windows-2025`, so phase 2 must pin both before a release.
+- **Outputs (unsigned, SHA-256):** launcher `e37e4066…1f40`, x86 DLL
+  `0aece3e6…0f0c`, x64 DLL `c835c598…0384`, ARM64 forwarder `74aefe42…db4d`,
+  ARM64 DLL `b50a9bf7…a886`, installer `a3bb3733…5683`. The workflow's job
+  summary has the full values.
+- **Not done:** the branch isn't merged into the line that holds the Windows
+  work, and the 49.7 MB build artifact expires after 14 days.
+
+### Phase 2 result (2026-12-02): done
+
+Branch `windows-installer-phase2`, built on phase 1's, holds
+`windows/pime-fork/` and the workflow `windows-tli-host-build.yml`:
+
+- four patches (three to PIME, one to libIME2; 15 files, about 55 changed
+  lines) for everything in section 4's table;
+- `identity.json`, with the three new GUIDs **fixed for good**:
+  CLSID `{17ACC4BA-F160-4831-A5F3-BE6C217CF595}`, display attribute
+  `{823566AE-9A22-4418-8E3A-B7564B9415B7}`, candidate window
+  `{201B88C8-E9C5-42CD-A862-58F95366E76C}`;
+- `apply-patches.ps1`, which stops at the first patch that doesn't fit;
+- `check_identity.py` and its 9 tests.
+
+Run
+[46881323655](https://github.com/thehokkienlang/thehokkienlang.github.io/actions/runs/46881323655)
+passed: the patched sources compile, the launcher's Rust tests pass, the three
+text services and the launcher are built under their new names, and the identity
+check passes on all five files (x86, x64, ARM64 and its forwarder, and the
+launcher). The five output sizes are the same as the unchanged build's.
+
+- **The check earned its place.** On the first real build it found one launcher
+  string the patch had missed (the `/quit` help line), and it wrongly asked the
+  ARM64 forwarder, a 3 KB stub, to carry a full identity. Both were fixed; the
+  forwarder now has its own rule. It also found that the compiler builds the
+  candidate window GUID from separate constants, so it is no single block of
+  bytes, and the check now accepts that. Tried on the official beta6 files from
+  Haru's PC, it rejects them.
+- **Still mentioning PIME**, listed for a person to read and not failing:
+  the original copyright line, a registry hive name in the DLL, log lines that say
+  "PIME root", the `PIME_MSG|` prefix, and lowercase Rust crate paths.
+- **Not tested:** nothing built here has been run. Whether a patched DLL
+  and launcher find each other over the new pipe is for phase 3's checks 3 and 4.
+- **Not done:** the branch isn't merged with the Windows work in `main`, and no
+  toolchain is pinned yet (phase 3).
+
 ## 11. Keeping it up
 
 The cost of this route is that updates are now our job.

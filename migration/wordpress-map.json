@@ -634,15 +634,15 @@
     },
     {
       "sourceId": 11547,
-      "sourceUrl": "https://thehokkienlang.github.io/read/stories/north-wind-and-the-sun/",
-      "route": "/read/stories/north-wind-and-the-sun/",
-      "file": "content/stories/north-wind-and-the-sun.json"
+      "sourceUrl": "https://thehokkienlang.github.io/read/stories/the-north-wind-and-the-sun/",
+      "route": "/read/stories/the-north-wind-and-the-sun/",
+      "file": "content/stories/the-north-wind-and-the-sun.json"
     },
     {
       "sourceId": 11548,
-      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/north-wind-and-the-sun/",
-      "route": "/zh-hant/read/stories/north-wind-and-the-sun/",
-      "file": "content/zh-hant/stories/north-wind-and-the-sun.json"
+      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/the-north-wind-and-the-sun/",
+      "route": "/zh-hant/read/stories/the-north-wind-and-the-sun/",
+      "file": "content/zh-hant/stories/the-north-wind-and-the-sun.json"
     }
   ],
   "deferred": {

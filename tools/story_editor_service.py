@@ -198,9 +198,15 @@ class StoryEditorMixin:
         if type(source.get('order', 0)) is not int:
             raise ValueError('Story order must be a whole number.')
         recording = source.get('recording') or ''
-        if not isinstance(recording, str) or (recording and not recording.startswith('https://w.soundcloud.com/player/')):
-            raise ValueError('Use a SoundCloud player URL, or leave recording empty.')
-        if recording:
+        if not isinstance(recording, str):
+            raise ValueError('Use a YouTube link or a SoundCloud player URL, or leave recording empty.')
+        if recording and not recording.startswith('https://w.soundcloud.com/player/'):
+            # A YouTube recording is embedded as on song pages, so its paragraphs can be timed.
+            video = self._youtube_id(recording)
+            if not video:
+                raise ValueError('Use a YouTube link or a SoundCloud player URL, or leave recording empty.')
+            source['recording'] = f'https://www.youtube.com/watch?v={video}'
+        elif recording:
             from urllib.parse import urlsplit
             if urlsplit(recording).netloc != 'w.soundcloud.com' or any(c in recording for c in '\r\n\0'):
                 raise ValueError('Use a SoundCloud player URL.')
@@ -261,10 +267,22 @@ class StoryEditorMixin:
             header = header[:image.start()] + header[image.end():]
         from story_presentations import SoundCloudPlayer, shared_soundcloud
         recording = source.get('recording') or ''
-        players = SoundCloudPlayer(header).players
+        video = '' if recording.startswith('https://w.soundcloud.com/') else self._youtube_id(recording) if recording else ''
+        youtube = re.compile(r'<figure class="wp-block-embed[^"]*is-provider-youtube.*?</figure>\n*', re.S)
+        if video:
+            # The same embed as a song page, which the lyric timing player connects to.
+            header = re.sub(r'<iframe\b[^>]*src=["\']https://w\.soundcloud\.com/player/.*?</iframe>\n*', '', header, flags=re.S)
+            embed = self._youtube_embed(video) + '\n\n'
+            header = youtube.sub(lambda _: embed, header, count=1) if youtube.search(header) else header + embed
+            players, recording = [], ''
+        else:
+            header = youtube.sub('', header)
+            players = SoundCloudPlayer(header).players
         if len(players) > 1:
             raise ValueError('A story may have at most one recording player.')
-        if recording and players:
+        if video:
+            pass
+        elif recording and players:
             header = shared_soundcloud(header, recording)
         elif recording:
             header += ('<div class="embed-soundcloud"><iframe loading="lazy" title="Story recording" '

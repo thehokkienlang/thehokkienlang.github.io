@@ -10,9 +10,28 @@
     "en": "Aesop's fable The North Wind and the Sun in Hokkien, written in Tangliengim (TLI).",
     "zh-Hant": "伊索寓言《北風與太陽》的閩南語版本，以東寧音書寫。"
   },
-  "cover": null,
-  "recording": "",
-  "home": null,
+  "cover": {
+    "src": "/assets/content/stories/the-north-wind-and-the-sun.png",
+    "alt": ""
+  },
+  "recording": "https://www.youtube.com/watch?v=ufzmwW0w2Y0",
+  "home": {
+    "kind": {
+      "en": "Fable",
+      "zh-Hant": "寓言",
+      "zh-Hans": "寓言"
+    },
+    "title": {
+      "en": "The North Wind and the Sun",
+      "zh-Hant": "《北風佮日頭》",
+      "zh-Hans": "《北风佮日头》"
+    },
+    "note": {
+      "en": "Aesop's fable of the wind and the sun, retold in Hokkien.",
+      "zh-Hant": "以閩南語重述的伊索寓言。",
+      "zh-Hans": "以闽南语重述的伊索寓言。"
+    }
+  },
   "order": 1,
   "allowRetype": true,
   "blocks": [
@@ -35,17 +54,17 @@
     {
       "id": "block-4",
       "kind": "tli",
-      "text": "北風 講了 就現煞拚命 大力 가風 直直咧對이搧, 다빟ˆ이ˉ 가風 搧徦愈強, 咧行路’에 人 就緊’에 搝이彼領大衫 到絚絚絚, 가規身軀 包徦嚴嚴嚴."
+      "text": "北風 講了 就現煞拚命 大力가風 直直咧對이搧, 다빟1이5 가風 搧徦[有우5]愈強, 咧行路’에 人 就緊’에 搝이彼領大衫 到絚絚絚, 가規身軀 包徦嚴嚴嚴."
     },
     {
       "id": "block-5",
       "kind": "tli",
-      "text": "搧徦規半日, 北風 誠實是無法度, 歸氣 煞煞’킈."
+      "text": "搧徦規半日, 北風 誠實是無法度, [規氣귀5키] 煞煞’킈."
     },
     {
       "id": "block-6",
       "kind": "tli",
-      "text": "過’짇에 偌久, 日頭 躊躇 一下後, 就出來’렇. 이ˉ 曝徦燒熱熱, 咧行路’에 人現煞褪捒’킈 이ˉ’에 彼領大衫."
+      "text": "[過궤]’짇에 偌久, 日頭 [躊躇듀두4]’짇에 後, 就出來’렇. 이5 曝徦燒[熱뗻1][熱뗻1], 咧行路’에 人 現煞褪捒’킈 이5’에 彼領大衫."
     },
     {
       "id": "block-7",

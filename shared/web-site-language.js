@@ -5,7 +5,7 @@
     : ["zh-Hant", "zh-Hans"].includes(requested) ? requested : "en";
   const simplified = language === "zh-Hans";
   const messages = {
-    "Follow lyrics": ["提詞", "提词"],
+    "Follow lyrics": ["提詞", "提词"], "Follow along": ["導讀", "导读"],
     "Play": ["播放", "播放"], "Pause": ["暫停", "暂停"], "Play (space)": ["播放（空白鍵）", "播放（空格键）"],
     "Pause (space)": ["暫停（空白鍵）", "暂停（空格键）"],
     "Original version": ["原版", "原版"],

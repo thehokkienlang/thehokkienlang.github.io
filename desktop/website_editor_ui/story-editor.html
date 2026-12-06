@@ -39,7 +39,7 @@
             <div id="localizedSettings" class="localized-settings wide"></div>
             <label>Cover image path<input id="coverSrc" placeholder="/assets/content/…"></label>
             <label>Cover alt text<input id="coverAlt"></label>
-            <label class="wide">SoundCloud player URL <small>Optional; use https://w.soundcloud.com/player/…</small><input id="recording" type="url"></label>
+            <label class="wide">Recording <small>Optional; a YouTube link (time its paragraphs in Lyric timing) or a SoundCloud player URL</small><input id="recording" type="url"></label>
           </div>
           <label class="check-label"><input id="homeEnabled" type="checkbox">Show a home-page card</label>
           <div id="homeSettings" class="settings-grid" hidden></div>
@@ -58,7 +58,7 @@
           <div id="languageFields" role="tabpanel" aria-labelledby="tab-en"></div>
         </div></details>
       </form>
-      <div class="story-actions"><button id="save" class="primary" type="button">Save locally</button><button id="publish" type="button">Publish to GitHub</button><span id="saveState" role="status"></span></div>
+      <div class="story-actions"><button id="save" class="primary" type="button">Save locally</button><button id="publish" type="button">Publish to GitHub</button><button id="timeParagraphs" type="button" hidden>Time paragraphs</button><span id="saveState" role="status"></span></div>
       <section id="publishProgress" class="story-panel" hidden><strong id="publishStatus"></strong><pre id="publishLog"></pre></section>
     </section>
     <section class="story-preview-panel" aria-label="Story preview">

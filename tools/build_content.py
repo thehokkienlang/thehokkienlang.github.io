@@ -538,6 +538,32 @@ def home_launch(language, listen=""):
     )
 
 
+def story_cards(story_records, language, home_only=True):
+    """Story cards with icon, kind, title and short note, as on the home page; /read/ lists every story this way."""
+    cards, seen = [], set()
+    for record, settings in sorted(story_records, key=lambda pair: (pair[1].get('order', 0), pair[0]['route'])):
+        slug = story_slug(record)
+        if slug in seen or home_only and not settings.get('home'):
+            continue
+        destination = language_url(record['route'], language)
+        if destination is None:
+            continue
+        seen.add(slug)
+        home = settings.get('home') or {}
+        cover = settings.get('cover') or {}
+        heading, _ = story_presentation(record, settings)
+        heading = heading.replace(' class="hanri-title"', '')
+        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language), quote=True)}">'
+                 if cover.get('src') else '')
+        note = localized(home.get("note") or settings.get("description", {}), language)
+        cards.append(
+            f'<a class="home-literature-work" href="{html.escape(destination, quote=True)}">' + image +
+            f'<span class="home-work-kind">{html.escape(localized(home.get("kind", {}), language))}</span>' +
+            f'<h3>{heading} <span>{html.escape(localized(home.get("title", settings.get("subtitles", {})), language))}</span></h3>' +
+            f'<p>{html.escape(note)}</p></a>')
+    return cards
+
+
 def home_showcase(language, song_records=(), story_records=None):
     labels = {
         "en": {
@@ -612,26 +638,7 @@ def home_showcase(language, song_records=(), story_records=None):
             record = json.loads((root / row['file']).read_text(encoding='utf-8'))
             if record.get('type') == 'stories':
                 story_records.append((record, story_settings(root, story_slug(record))))
-    cards, seen = [], set()
-    for record, settings in sorted(story_records, key=lambda pair: (pair[1].get('order', 0), pair[0]['route'])):
-        slug = story_slug(record)
-        if slug in seen or not settings.get('home'):
-            continue
-        destination = language_url(record['route'], language)
-        if destination is None:
-            continue
-        seen.add(slug)
-        home = settings['home']
-        cover = settings.get('cover') or {}
-        heading, _ = story_presentation(record, settings)
-        heading = heading.replace(' class="hanri-title"', '')
-        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language), quote=True)}">'
-                 if cover.get('src') else '')
-        cards.append(
-            f'<a class="home-literature-work" href="{html.escape(destination, quote=True)}">' + image +
-            f'<span class="home-work-kind">{html.escape(localized(home.get("kind", {}), language))}</span>' +
-            f'<h3>{heading} <span>{html.escape(localized(home.get("title", settings.get("subtitles", {})), language))}</span></h3>' +
-            f'<p>{html.escape(localized(home.get("note", {}), language))}</p></a>')
+    cards = story_cards(story_records, language)
     literature = '<div class="home-literature-grid">' + ''.join(cards) + '</div>'
     eligible_songs = [record for record in song_records if base_route(record["route"]) != "/songs/月下煮茶/"]
     song_links = [
@@ -915,7 +922,8 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     songs_section = content_type == "songs" or base_route(route) == "/songs/"
     values["IMESCRIPTS"] = (IME_SCRIPTS if needs_ime else "") + (SONG_SEARCH_SCRIPTS if songs_section else "")
     values["SUBHEADER"] = songs_subheader(root, route, language) if songs_section else ""
-    values["LYRICSCRIPTS"] = LYRIC_SCRIPTS if content_type == "songs" else ""
+    # A story needs them only when it has a timed recording.
+    values["LYRICSCRIPTS"] = LYRIC_SCRIPTS if content_type == "songs" or 'id="lyric-timing-data"' in body else ""
     # A song page's accent bar under the title takes its sound's colour, as its row on /songs/ does.
     values["MAINATTRS"] = ""
     values["HEADINGATTRS"] = ""
@@ -1043,6 +1051,9 @@ def build_content(root: Path, output: Path):
             body = PresentationHTML(record).render(remove_leading_language_switcher(body))
         if record['type'] == 'songs' and route not in versions_by_route:
             body = song_meta_html(root, str(record.get("singer", "")).strip(), route) + decorate_lyrics(root, record, body)
+        if record['type'] == 'stories':
+            # A story with a YouTube recording and a timing file highlights each paragraph as it is read.
+            body = decorate_lyrics(root, record, body)
         if base_route(route) == "/":
             body = curate_home_body(body, record["language"], [item for item in published_records if item["type"] == "songs"],
                                     listen_button(root, record["language"], "學生", "학솅1"), story_data)
@@ -1234,7 +1245,7 @@ def build_content(root: Path, output: Path):
                          key=lambda item: (settings_by_slug[story_slug(item)].get('order', 0), item['route']))
         literature = [{**item, "route": language_url(item["route"], language), "title": text("Tale of the Lychee Mirror", language)} for item in published_records if item["type"] == "literature"]
         sections[prefix + "/learn/"] = (text("Learn Tangliengim", language), learn_index(guides, language))
-        sections[prefix + "/read/"] = (text("Read in Hokkien", language), (f'<h2>{text("Literature", language)}</h2>' + listing(literature) if literature else "") + f'<h2>{text("Stories", language)}</h2>' + listing(stories))
+        sections[prefix + "/read/"] = (text("Read in Hokkien", language), (f'<h2>{text("Literature", language)}</h2>' + listing(literature) if literature else "") + f'<h2>{text("Stories", language)}</h2>' + '<div class="home-literature-grid read-story-grid">' + ''.join(story_cards([(item, settings_by_slug[story_slug(item)]) for item in stories], language, home_only=False)) + '</div>')
         sections[prefix + "/songs/"] = (text("Songs", language), song_index(language))
         sections[prefix + "/search/"] = (text("Search", language), search_page(language))
     for route, (title, body) in sections.items():

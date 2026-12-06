@@ -164,8 +164,9 @@ def story_presentation(record, settings):
     heading, body = song_title({**record, 'title': title, 'body': authored_body})
     subtitle = localized(settings.get('subtitles', {}), record['language'])
     source = settings.get('recording') or ''
-    if source:
+    # A YouTube recording is embedded in each language record, as on song pages.
+    if source.startswith('https://w.soundcloud.com/'):
         body = shared_soundcloud(body, source)
-    elif SoundCloudPlayer(body).players:
+    elif not source and SoundCloudPlayer(body).players:
         raise ValueError('This story has a player but no shared recording setting')
     return heading, (f'<h2 class="story-subtitle">{html.escape(subtitle)}</h2>' if subtitle else '') + body

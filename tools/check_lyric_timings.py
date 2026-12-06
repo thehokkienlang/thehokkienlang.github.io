@@ -44,12 +44,20 @@ def timing_problems(root=ROOT):
     for path in sorted((root / 'content' / 'songs').glob('*.json')):
         record = json.loads(path.read_text(encoding='utf-8'))
         songs[record.get('id')] = (path.relative_to(root).as_posix(), record)
+    # A story's timing file serves every language page; its paragraphs are shared, so any one checks it.
+    from story_presentations import assemble_story
+    for path in [*sorted((root / 'content' / 'stories').glob('*.json')),
+                 *sorted((root / 'content' / 'zh-hant' / 'stories').glob('*.json'))]:
+        if path.name.endswith('.story.json'):
+            continue
+        record = json.loads(path.read_text(encoding='utf-8'))
+        songs.setdefault(record.get('id'), (path.relative_to(root).as_posix(), assemble_story(record, root)))
     problems = []
     for path in sorted((root / 'data' / 'lyric-timings').glob('*.json')):
         sidecar = path.relative_to(root).as_posix()
         # The build looks a timing file up by the song's ID.
         if path.stem not in songs:
-            problems.append(f'{sidecar}: no song page has the ID "{path.stem}".')
+            problems.append(f'{sidecar}: no song or story page has the ID "{path.stem}".')
             continue
         page, record = songs[path.stem]
         data = line = None

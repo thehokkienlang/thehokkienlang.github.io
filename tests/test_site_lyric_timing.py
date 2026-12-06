@@ -25,6 +25,14 @@ def song():
             'body':'<h2>Title</h2><iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe>' + line + '\n' + line + '<p>Not lyrics</p>'}
 
 
+def decorate_lyrics_with_blank_timing(record):
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        path = timing_path(root, record); path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(blank_timing(record)), encoding='utf-8')
+        return decorate_lyrics(root, record, record['body'])
+
+
 class LyricTimingTests(unittest.TestCase):
     def test_lomari_is_not_labelled_as_main_with_unclosed_nested_span(self):
         record = song()
@@ -125,6 +133,19 @@ class LyricTimingTests(unittest.TestCase):
             self.assertIn('id="lyric-timing-data"', rendered)
             self.assertIn('<ruby>字<rt>지ˆ</rt></ruby>', rendered)
             self.assertEqual(record, original)
+
+    def test_story_paragraphs_are_timed_and_labelled_for_reading(self):
+        paragraph = '<p class="indent-2em"><ruby>字<rt>지ˆ</rt></ruby>一</p>'
+        record = {'id': 'story-test', 'type': 'stories', 'title': 'Story', 'route': '/stories/test/',
+                  'body': '<figure class="wp-block-embed is-provider-youtube"><iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe></figure>'
+                          '<p>Note, not timed</p>' + paragraph + '\n' + paragraph.replace('一', '二')}
+        lines = song_lines(record)[1]
+        self.assertEqual([line['label'] for line in lines], ['字一', '字二'])
+        rendered = decorate_lyrics_with_blank_timing(record)
+        self.assertEqual(rendered.count('data-lyric-id='), 2)
+        self.assertIn('>Follow along<', rendered)
+        self.assertNotIn('Follow lyrics', rendered)
+        self.assertIn('>Follow lyrics<', decorate_lyrics_with_blank_timing(song()))
 
     def test_stale_timing_does_not_block_page_publication(self):
         record = song()
@@ -241,7 +262,7 @@ class LyricTimingTests(unittest.TestCase):
             sidecar.write_text('{', encoding='utf-8')
             self.assertEqual(len(timing_problems(root)), 1)
             sidecar.rename(sidecar.with_name('song-gone.json'))
-            self.assertIn('no song page has the ID "song-gone"', timing_problems(root)[0])
+            self.assertIn('no song or story page has the ID "song-gone"', timing_problems(root)[0])
 
 
 if __name__ == '__main__': unittest.main()

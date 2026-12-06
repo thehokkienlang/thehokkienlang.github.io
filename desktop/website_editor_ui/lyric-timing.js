@@ -151,6 +151,12 @@
     try {
       const result = await request('pages', {});
       songs = result.pages.filter(page => page.type === 'songs');
+      // A story with a YouTube recording is timed paragraph by paragraph; its languages share one timing file.
+      const stories = new Map();
+      for (const page of result.pages.filter(page => page.type === 'stories')) {
+        if (!stories.has(page.id) || page.language === 'en') stories.set(page.id, {...page, title: page.title + ' (story)'});
+      }
+      songs.push(...stories.values());
       songs.sort((a, b) => a.title.localeCompare(b.title));
       filterSongs();
     } catch (error) { tell('Could not load the song list: ' + error.message, true); }

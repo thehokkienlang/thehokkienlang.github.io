@@ -10,10 +10,19 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 
+STORY_PARAGRAPH_CLASS = 'indent-2em'
+
+
 class LyricParser(HTMLParser):
-    def __init__(self, body):
+    """Timed lines: a song's lyric paragraphs (with Lomari), or a story's text paragraphs.
+
+    A story paragraph (<p class="indent-2em">, tools/story_source.py) has no Lomari line, so in
+    story mode each such paragraph is one line and its label is the text outside the readings.
+    """
+    def __init__(self, body, *, story=False):
         super().__init__(convert_charrefs=True)
         self.body = body
+        self.story = story
         self.offsets = [0]
         for match in re.finditer('\n', body):
             self.offsets.append(match.end())
@@ -37,8 +46,11 @@ class LyricParser(HTMLParser):
         # A column marked data-no-lyric-timing (a translation, say) is not part of the recording.
         if tag == 'div' and (self.skip_depth or 'data-no-lyric-timing' in attrs):
             self.skip_depth += 1
-        if tag == 'p' and not self.skip_depth:
-            self.current = {'start': self.source_offset(), 'text': [], 'label': [], 'lomari': False, 'main': None, 'foundMain': False}
+        if tag == 'p' and self.story and STORY_PARAGRAPH_CLASS not in (attrs.get('class') or '').split():
+            self.current = None
+            self.stack = []
+        elif tag == 'p' and not self.skip_depth:
+            self.current ={'start': self.source_offset(), 'text': [], 'label': [], 'lomari': False, 'main': None, 'foundMain': False}
             self.stack = []
         if self.current is None or tag in ('br', 'img', 'hr', 'wbr', 'input', 'source', 'meta', 'link'):
             return
@@ -63,7 +75,7 @@ class LyricParser(HTMLParser):
             return
         if tag == 'p':
             end = self.source_offset() + len('</p>')
-            if self.current['lomari'] and self.current['label']:
+            if (self.current['lomari'] or self.story) and self.current['label']:
                 fingerprint = hashlib.sha256(' '.join(''.join(self.current['text']).split()).encode()).hexdigest()
                 self.lines.append({'id': f'line-{len(self.lines) + 1:03d}', 'fingerprint': fingerprint,
                                    'label': ' '.join(''.join(self.current['label']).split()),
@@ -80,16 +92,23 @@ class LyricParser(HTMLParser):
     def handle_data(self, data):
         if self.current is not None:
             self.current['text'].append(data)
-            if self.current['main'] is not None and not self.current['lomari'] and not {'rt', 'rp'} & set(self.stack):
+            in_line = self.story or (self.current['main'] is not None and not self.current['lomari'])
+            if in_line and not {'rt', 'rp'} & set(self.stack):
                 self.current['label'].append(data)
 
 
 def song_lines(record):
-    if record.get('type') != 'songs':
-        raise ValueError('Lyric timing is available for song pages only.')
-    parsed = LyricParser(record.get('body', ''))
+    """The YouTube video and timed lines of a song page, or of a story page (one line per paragraph).
+
+    A story record must already contain its shared text (story_presentations.assemble_story).
+    """
+    kind = record.get('type')
+    if kind not in ('songs', 'stories'):
+        raise ValueError('Lyric timing is available for song and story pages only.')
+    parsed = LyricParser(record.get('body', ''), story=kind == 'stories')
     if len(parsed.videos) != 1 or not parsed.lines:
-        raise ValueError('A timed song needs exactly one YouTube video and lyric paragraphs with Lomari.')
+        raise ValueError('A timed story needs exactly one YouTube video and story paragraphs.' if kind == 'stories'
+                         else 'A timed song needs exactly one YouTube video and lyric paragraphs with Lomari.')
     return parsed.videos[0], parsed.lines
 
 
@@ -182,7 +201,7 @@ def decorate_lyrics(root, record, body):
     except ValueError as error:
         warnings.warn(f'{path.name}: synchronized lyrics omitted: {error}', stacklevel=2)
         return body
-    parsed = LyricParser(body)
+    parsed = LyricParser(body, story=record.get('type') == 'stories')
     _, original = song_lines(record)
     if len(parsed.lines) != len(original):
         raise ValueError('Song presentation changed the lyric line count.')
@@ -191,8 +210,10 @@ def decorate_lyrics(root, record, body):
         # Add an attribute rather than a wrapper so paragraph/ruby layout is unchanged.
         body = body[:pos] + body[pos:].replace('<p', f'<p data-lyric-id="{line["id"]}"', 1)
     payload = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
+    # A story is read aloud, not sung, so its switch does not mention lyrics.
+    follow = 'Follow along' if record.get('type') == 'stories' else 'Follow lyrics'
     return ('<div class="lyric-sync-controls" hidden><button type="button" class="lyric-play-toggle" data-lyric-toggle aria-label="Play" title="Play (space)">'
             '<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
             '<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><label><input type="checkbox" role="switch" data-follow-lyrics> '
-            '<span data-site-text="Follow lyrics">Follow lyrics</span></label><span data-lyric-status role="status"></span></div>' + body +
+            f'<span data-site-text="{follow}">{follow}</span></label><span data-lyric-status role="status"></span></div>' + body +
             f'<script type="application/json" id="lyric-timing-data">{payload}</script>')
