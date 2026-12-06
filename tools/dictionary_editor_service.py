@@ -23,7 +23,8 @@ from simplified_lookup import contains_hanri, simplified_headword
 from typed_sandhi import typed_sandhi_to_taipei
 from sort_dictionary_tsv import sort_tsv
 from validate_dictionary_tsv import validate
-from dictionary_ranking import lookup_key, reading_groups, headword_entries, load_priority, rank_entries
+from dictionary_ranking import (lookup_key, reading_groups, headword_default_target, headword_entries,
+                                load_priority, rank_entries)
 
 MAIN = "hokkien_hanri_dict.tsv"
 REGISTRY = "dictionary_entry_id_registry.tsv"
@@ -491,6 +492,11 @@ class DictionaryEditorService:
                     for row in priorities:
                         if row['entry_id'] in retired_ids:
                             continue
+                        headword = headword_default_target(row['lookup_key'])
+                        if headword is not None and len({r['entry_id'] for r in records.values()
+                                                         if lookup_key(r['hanri']) == headword
+                                                         and r['entry_id'] not in retired_ids}) < 2:
+                            continue  # A default reading means nothing once one reading remains.
                         if row['lookup_key'] in positions:
                             row['rank'] = str(positions[row['lookup_key']][row['entry_id']])
                         kept.append(row)

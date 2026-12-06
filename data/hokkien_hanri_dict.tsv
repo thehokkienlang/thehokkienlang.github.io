@@ -308,6 +308,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 幾个	几个	귀1에4	幾個	几个	how many; a few		lexical	U+5E7E_U+4E2A_00
 規个	规个	귀5에4	整個	整个	whole; entire		lexical	U+898F_U+4E2A_00
 揆一	〃	귀읻	〃	〃	Frederick Coyett, last Dutch governor of Formosa		lexical	U+63C6_U+4E00_00
+規氣	规气	귀5키			might as well; simply; just		lexical	U+898F_U+6C23_00
 關	关	귈1	〃	关	close		lexical	U+95DC_01
 救	〃	규	〃	〃	save; rescue		lexical	U+6551_00
 求	〃	규4	〃	〃	seek; request		lexical	U+6C42_00
@@ -367,6 +368,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 𠢕	𠢕	ᄁᅷ4	厲害; 能	厉害; 能	capable; well		lexical	U+20895_00
 𠢕早	𠢕早	ᄁᅷ자2	早安	早安	good morning		lexical	U+20895_U+65E9_00
 夯枷	〃	꺄게4	戴枷	〃	carry; lift; cangue; shackle		lexical	U+592F_U+67B7_00
+嚴	严	꺔4	嚴	严	rigid; strict; tight		lexical	U+56B4_00
 攑	〃	꺟1	舉; 拿	举; 拿	lift; grab		lexical	U+6511_00
 攑頭	攑头	꺟ᄐᅷ4	抬頭	抬头	lift up one’s head		lexical	U+6511_U+982D_00
 五	〃	꺼5	〃	〃	five		lexical	U+4E94_00
@@ -414,6 +416,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 月娘	〃	뀋뉴4	月亮	〃	moon		lexical	U+6708_U+5A18_00
 月餅	月饼	뀋뱔2	〃	月饼	mooncake		lexical	U+6708_U+9905_00
 月圓	月圆	뀋일4	〃	月圆	full moon		lexical	U+6708_U+5713_00
+搝	搝	뀨2	拉	拉	to pull		lexical	U+641D_01
 銀	银	끤4	〃	银	silver; money		lexical	U+9280_01
 疑	〃	끼4	〃	〃	doubt; suspect		lexical	U+7591_00
 義	义	끼5	〃	义	meaning; righteousness		lexical	U+7FA9_00
@@ -433,6 +436,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 奈	〃	내5	〃	〃	how; endure		lexical	U+5948_00
 荔鏡記	荔镜记	내곙2기	〃	荔镜记	record; remember		lexical	U+8354_U+93E1_U+8A18_00
 奈何	〃	내호4	〃	〃	what to do; how		lexical	U+5948_U+4F55_00
+領	领	냐2	領	领	classifier for clothes		lexical	U+9818_00
 娘	〃	냐4	〃	〃	mother; woman		lexical	U+5A18_00
 爾	尔	냐5	而已	〃	only (in 爾爾)		lexical	U+723E_00
 爾爾	尔尔	냐냐5	而已	〃	only; merely; that is all		lexical	U+723E_U+723E_00
@@ -710,6 +714,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 墜落	坠落	뒤롷1	〃	坠落	fall; drop		lexical	U+589C_U+843D_00
 對面	对面	뒤2삔5	〃	对面	opposite side		lexical	U+5C0D_U+9762_00
 對歲	对岁	뒤2훼	滿週歲	满周岁	a child's one full year		lexical	U+5C0D_U+6B72_00
+躊躇	踌躇	듀두4	猶豫	犹豫	to hesitate		lexical	U+8E8A_U+8E87_00
 稻草	〃	듀ᄎᅷ2	〃	〃	straw		lexical	U+7A3B_U+8349_00
 稻草人	〃	듀ᄎᅷ1랑4	〃	〃	scarecrow		lexical	U+7A3B_U+8349_U+4EBA_00
 張	张	듈1	〃	张	open; surname		lexical	U+5F35_00
@@ -757,6 +762,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 滴滴	〃	딯1딯	〃	〃	drops; drip by drip		lexical	U+6EF4_U+6EF4_00
 然	〃	뗸4	〃	〃	so; thus		lexical	U+7136_00
 然後	然后	뗸ᄋᅷ5	〃	然后	then; afterwards		lexical	U+7136_U+5F8C_00
+熱	热	뗻1	熱	热	hot		lexical	U+71B1_01
 熱戀	热恋	뗻롼4	〃	热恋	hot		lexical	U+71B1_U+6200_00
 熱情	热情	뗻졩4	〃	热情	passion; enthusiasm		lexical	U+71B1_U+60C5_00
 偌	〃	똬5	多少; 多麼	多少; 多么	how much; how many		lexical	U+504C_00
@@ -1041,6 +1047,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 腹肚	〃	박1더2	〃	〃	belly		lexical	U+8179_U+809A_00
 腹內	腹内	박1래5	〃	腹内	inside the belly		lexical	U+8179_U+5167_00
 北陰酆都	北阴酆都	박1임5헝5더1	北陰酆都大帝; 道教冥界主宰	北阴酆都大帝; 道教冥界主宰	Fengdu Emperor; Taoist ruler of the underworld		lexical	U+5317_U+9670_U+9146_U+90FD_00
+北風	北风	박1헝1	北風	北风	north wind		lexical	U+5317_U+98A8_00
 班	〃	반1	〃	〃	class; shift		lexical	U+73ED_00
 辦公伙	办公伙	반겅5훼2	扮家家酒	〃	playing house		lexical	U+8FA6_U+516C_U+4F19_00
 班機	班机	반5기1	〃	班机	flight		lexical	U+73ED_U+6A5F_00
@@ -1477,6 +1484,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 熟似	〃	셱새5	認識	认识	know; be acquainted with		lexical	U+719F_U+4F3C_00
 碩士	硕士	셱수5	〃	硕士	large; master's degree; scholar; specialist		lexical	U+78A9_U+58EB_00
 適合	适合	셱1합1	適合	适合	compatible; fit		lexical	U+9069_U+5408_00
+搧	搧	셴	搧	搧	to fan, to air out		lexical	U+6427_00
 蟮	〃	셴5	僅用於複詞的字（如蟮蟲），不單獨成詞	仅用于复词的字（如蟮虫），不单独成词	bound character (used in 蟮蟲); not a standalone word		lexical	U+87EE_00
 𤺪	〃	셴5	疲倦; 厭倦	疲倦; 厌倦	tired; weary; bored; fed up		lexical	U+24EAA_00
 仙女	〃	셴5릐2	〃	〃	immortal; fairy; woman; female		lexical	U+4ED9_U+5973_00
@@ -1720,6 +1728,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 安	〃	안1	〃	〃	peace; safe		lexical	U+5B89_00
 按	〃	안2	從; 如何	从; 如何	from; how (as in 按怎)		lexical	U+6309_00
 晏	〃	안	〃	〃	late		lexical	U+664F_00
+絚	絚	안4	緊	紧	tight		lexical	U+7D5A_00
 按呢	〃	안1네1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_00
 按呢	〃	안1니1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_01
 安寧	安宁	안5롕4	〃	安宁	peaceful; tranquil		lexical	U+5B89_U+5BE7_00
@@ -2047,6 +2056,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 在	〃	재5	〃	〃	exist; at		lexical	U+5728_00
 再見	再见	재2곈	〃	再见	see		lexical	U+518D_U+898B_00
 載具	载具	재2구5	〃	载具	vehicle; vessel (that carries something)		lexical	U+8F09_U+5177_00
+才調	才调	재ᄃᆤ5	本領	本领	talent		lexical	U+624D_U+8ABF_00
 栽培	〃	재5붸4	〃	〃	plant; cultivate; foster		lexical	U+683D_U+57F9_00
 在世	〃	재세	〃	〃	to be in this world		lexical	U+5728_U+4E16_00
 在室	〃	재셱	處女; 處男	处女; 处男	virgin		lexical	U+5728_U+5BA4_00
@@ -2633,6 +2643,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 開花	开花	퀴5훼1	〃	开花	open		lexical	U+958B_U+82B1_00
 開火	开火	퀴5훼2	開火; 開燈	开火; 开灯	light up the fire; turn on the light		lexical	U+958B_U+706B_00
 快活	〃	퀼2왛1	〃	〃	happy; carefree		lexical	U+5FEB_U+6D3B_00
+搝	搝	큐2	拉	拉	to pull		lexical	U+641D_00
 囥	〃	킁	藏; 收起	〃	hide; store away		lexical	U+56E5_00
 去	〃	킈	〃	〃	go		lexical	U+53BB_00
 起	〃	키2	〃	〃	rise; start; build		lexical	U+8D77_00
@@ -2738,6 +2749,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 槌槌	〃	튀튀4	笨笨	〃	stupid; foolish		lexical	U+69CC_U+69CC_00
 抽	〃	튜1	〃	〃	draw out; pull		lexical	U+62BD_00
 湯	汤	틍1	〃	汤	soup; hot water		lexical	U+6E6F_00
+褪	褪	틍	脫	脱	to remove clothing		lexical	U+892A_00
 糖	〃	틍4	〃	〃	sugar		lexical	U+7CD6_00
 糖甘蜜甜	〃	틍감5삗딜1	甜如蜜	〃	sweet as sugar and honey		lexical	U+7CD6_U+7518_U+871C_U+751C_00
 湯匙	汤匙	틍5시4	〃	汤匙	spoon		lexical	U+6E6F_U+5319_00
@@ -2916,6 +2928,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 向前行	〃	형2졘걀4	〃	〃	to strive; to move forward		lexical	U+5411_U+524D_U+884C_00
 雄雄	〃	형형4	突然	〃	suddenly		lexical	U+96C4_U+96C4_00
 獻	献	혠	〃	献	offer; present		lexical	U+737B_00
+現	现	혠5	現	现	now; appear		lexical	U+73FE_00
 現代	现代	혠대5	〃	现代	present era		lexical	U+73FE_U+4EE3_00
 現身	现身	혠신1	〃	现身	body		lexical	U+73FE_U+8EAB_00
 現實	现实	혠싣1	〃	现实	real; solid		lexical	U+73FE_U+5BE6_00

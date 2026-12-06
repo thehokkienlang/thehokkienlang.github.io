@@ -193,6 +193,16 @@ label, and `rank` is a positive one-based absolute slot in the complete group.
 Unspecified sources fill remaining slots in deterministic canonical order.
 Filtering does not reinterpret these full-group slots.
 
+A Hanri `lookup_key` applies only when the whole remaining Hanri run equals it:
+a pin for `光` chooses 光's reading when 光 stands alone, not in `光了`. To set
+a headword's **default reading wherever it is its own word**, write the key as
+`*headword*` with rank 1, for example `*講*	講	U+8B1B_01	1` (講 reads 겅,
+not 강, in 講, 講了, 講看 …). The entry must be one of that headword's readings,
+the headword must have at least two, and each headword has at most one default.
+A plain contextual pin for the exact run still wins over the default. Both the
+Python engine and `shared/web-ime-core.js` apply it during Hanri segmentation;
+reading menus (typing 겅 or 강) are unaffected.
+
 Shared `tools/dictionary_ranking.py` validates eligibility, ID/label integrity,
 duplicate context/ID relationships, conflicting slots and out-of-range ranks.
 Source identities precede their own generated variants; anonymous/toneless

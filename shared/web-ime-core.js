@@ -1408,6 +1408,11 @@ const TangliengimEngine = (() => {
         if (choices.some(item => item.first.staticRanks?.[key] !== undefined)) {
           const first = rankEntries(choices.map(item => item.first), key, true)[0];
           best = choices.find(item => item.first === first);
+        } else if (best.first) {
+          // A headword default (*講*) picks among this same word's readings, wherever the word falls.
+          const defaultKey = `*${rankingLookupKey(best.first.hanri)}*`;
+          best = choices.find(item => compareScore(item.score, best.score) === 0 &&
+            item.first.hanri === best.first.hanri && item.first.staticRanks?.[defaultKey] !== undefined) || best;
         }
         if (unmatched.score[0] < best.score[0]) best = unmatched;
         memo.set(position, best);

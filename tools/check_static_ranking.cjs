@@ -46,6 +46,11 @@ const ids = items => Array.from(items,e=>e.id);
 assert.deepEqual(ids(core.rankEntries(examples.map(e=>({...e,staticRanks:e.id==='C'?{x:1}:{}})),'x')),['C','A','B','D']);
 assert.deepEqual(ids(core.rankEntries(examples.map(e=>({...e,staticRanks:e.id==='D'?{x:2}:{}})),'x')),['A','D','B','C']);
 assert.deepEqual(ids(core.rankEntries([...examples].reverse(),'y')),['A','B','C','D']);
+// A headword default (*講*, data/dictionary_priority.tsv) reaches 講 inside any Hanri run.
+const gongDefault = data.entries.find(e => e.hanri === '講' && e.staticRanks?.['*講*'] === 1);
+if (gongDefault) for (const text of ['講','講了','講看','講底人']) {
+  assert.equal(index.findHanriEntry(text)?.id, gongDefault.id, `Headword default not applied: ${text}`);
+}
 const beforeFlag = process.argv.indexOf('--before');
 if (beforeFlag !== -1) {
   const dir = process.argv[beforeFlag+1];

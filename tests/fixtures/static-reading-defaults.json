@@ -3764,9 +3764,9 @@
     },
     {
       "key": "嚴",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+56B4_00",
+      "hanri": "嚴",
+      "reading": "꺔4"
     },
     {
       "key": "囂俳",
@@ -11108,9 +11108,9 @@
     },
     {
       "key": "現",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+73FE_00",
+      "hanri": "現",
+      "reading": "혠5"
     },
     {
       "key": "現代",
@@ -15140,9 +15140,9 @@
     },
     {
       "key": "講",
-      "id": "U+8B1B_00",
+      "id": "U+8B1B_01",
       "hanri": "講",
-      "reading": "강2"
+      "reading": "겅2"
     },
     {
       "key": "講法",
