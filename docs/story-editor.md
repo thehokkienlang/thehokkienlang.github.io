@@ -62,6 +62,20 @@ language pages cannot be removed by this editor.
 source paths and pushes using existing Git credentials. Its commit message is
 `Publish story: <title>`, preserving the visible title.
 
+Typed paragraphs take readings from the dictionary for words without a reading
+of their own. A dictionary edit can therefore change how they render without
+any change to the story. The Story Editor then opens the story with a notice;
+**Save locally** writes the updated HTML. Or run:
+
+```powershell
+python -X utf8 tools/story_source.py --refresh
+```
+
+It re-renders only typed paragraphs and refuses, changing nothing, if
+preserved HTML paragraphs were edited by hand. The Dictionary Editor's
+**Publish** runs the same refresh and commits the updated stories with the
+entries.
+
 The release gate checks shared HTML against its source byte-for-byte, marker
 counts and footnotes. For a deliberate, reviewed hand edit outside the editor,
 re-import the HTML explicitly:

@@ -416,8 +416,18 @@ class SiteLanguageTests(unittest.TestCase):
                     self.assertEqual(links, [])
             manifest = json.loads((output / "content-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["languages"], list(LANGUAGES))
-            self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hant"]), 7)
-            self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hans"]), 7)
+            # Six translated pages, plus each Traditional story and the Simplified page derived from it.
+            traditional_stories = [page["route"] for page in manifest["pages"]
+                                   if page["route"].startswith("/zh-hant/read/stories/")]
+            self.assertIn("/zh-hant/read/stories/the-egg/", traditional_stories)
+            self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hant"]),
+                             6 + len(traditional_stories))
+            self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hans"]),
+                             6 + len(traditional_stories))
+            for route in traditional_stories:
+                derived = next(page for page in manifest["pages"]
+                               if page["route"] == route.replace("/zh-hant/", "/zh-hans/", 1))
+                self.assertEqual(derived["derivedFrom"]["route"], route)
             derived = next(page for page in manifest['pages'] if page['route'] == '/zh-hans/read/stories/the-egg/')
             self.assertEqual(derived['derivedFrom']['route'], '/zh-hant/read/stories/the-egg/')
             for prefix, subtitle in (('', 'The Egg'), ('zh-hant/', '蛋'), ('zh-hans/', '蛋')):

@@ -299,6 +299,10 @@ class DictionaryPublisher:
                 for command, capture_flag, label in baseline_checks:
                     self.progress('Preparing ' + label + ' snapshot')
                     check(*command, capture_flag)
+                if (staging / 'tools/story_source.py').is_file():
+                    # Typed story paragraphs take their readings from the dictionary (docs/story-editor.md).
+                    self.progress('Updating stories that use the saved entries')
+                    check(str(interpreter), '-X', 'utf8', 'tools/story_source.py', '--refresh')
                 self.progress('Building the updated dictionary and IME')
                 if (staging / 'tools/build_redirect_log.py').is_file():
                     check(str(interpreter), '-X', 'utf8', 'tools/build_redirect_log.py')
@@ -311,7 +315,9 @@ class DictionaryPublisher:
             fixtures = [name for name in (*DATA_BASELINES, READING_DEFAULTS) if (staging / name).exists()]
             if (staging / 'docs/dictionary-redirects.md').is_file():
                 fixtures.append('docs/dictionary-redirects.md')
-            git(staging, "add", "--", *paths, *fixtures)
+            stories = [line[3:] for line in git(staging, "status", "--porcelain", "--", "content/stories").stdout.splitlines()
+                       if line[3:].endswith(".story.html")]
+            git(staging, "add", "--", *paths, *fixtures, *stories)
             changed = bool(git(staging, "diff", "--cached", "--name-only").stdout.strip())
             if changed:
                 git(staging, "commit", "-m", "Update dictionary entries with Tangliengim Dictionary Editor")
@@ -328,10 +334,12 @@ class DictionaryPublisher:
                     git(staging, "push", "origin", "HEAD:main")
                 git(repo, "fetch", "origin", "main")
                 # Preserve data in a recoverable stash while fast-forwarding the checkout.
-                dirty_data = git(repo, "status", "--porcelain", "--", *paths).stdout.strip()
+                # A refreshed story file would block the fast-forward if it also has local edits.
+                backup = [*paths, *stories]
+                dirty_data = git(repo, "status", "--porcelain", "--", *backup).stdout.strip()
                 stash_id = None
                 if dirty_data:
-                    git(repo, "stash", "push", "--include-untracked", "-m", "Tangliengim editor pre-publish backup", "--", *paths)
+                    git(repo, "stash", "push", "--include-untracked", "-m", "Tangliengim editor pre-publish backup", "--", *backup)
                     stash_id = git(repo, "rev-parse", "refs/stash").stdout.strip()
                 try:
                     git(repo, "merge", "--ff-only", "origin/main")

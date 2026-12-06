@@ -130,6 +130,61 @@ def reference_numbers(story):
     return set(numbers)
 
 
+def stale_typed_paragraphs(source, stored, converter=None):
+    """Positions of typed (TLI) paragraphs whose stored HTML differs from their current rendering.
+
+    A typed paragraph takes its readings from the dictionary, so a dictionary edit can change how it
+    renders without any change to the story. Anything else that differs is a hand edit to the shared
+    HTML, which raises ValueError: refreshing would silently discard it.
+    """
+    if render_story_source(source, converter) == stored:
+        return []
+    hand_edit = ValueError('HTML differs from its editor source; edit the .story.json source or re-import the HTML')
+    try:
+        current = import_story_html(stored)
+    except ValueError as error:
+        raise hand_edit from error
+    blocks = source['blocks']
+    if len(current['blocks']) != len(blocks) or current['trailing'] != source.get('trailing', '\n'):
+        raise hand_edit
+    stale = []
+    for index, (block, old) in enumerate(zip(blocks, current['blocks'])):
+        if old['before'] != block.get('before', '\n\n' if index else ''):
+            raise hand_edit
+        old_html = old['html'] if old['kind'] == 'html' else BREAKS[old['style']]
+        if render_story_block(block, converter) == old_html:
+            continue
+        if block.get('kind') != 'tli' or old['kind'] != 'html':
+            raise hand_edit
+        stale.append(index)
+    return stale
+
+
+def refresh_story_html(root: Path, slugs=None, converter=None):
+    """Re-render shared HTML whose typed paragraphs changed with the dictionary; {slug: paragraphs}.
+
+    Raises ValueError, writing nothing, when any story's HTML was edited by hand.
+    """
+    pending, refreshed = {}, {}
+    for source_path in sorted((root / 'content/stories').glob('*.story.json')):
+        slug = source_path.name.removesuffix('.story.json')
+        if slugs and slug not in slugs:
+            continue
+        html_path = source_path.with_suffix('.html')
+        source = json.loads(source_path.read_text(encoding='utf-8'))
+        stored = html_path.read_bytes().decode('utf-8') if html_path.is_file() else None
+        try:
+            stale = stale_typed_paragraphs(source, stored, converter) if stored is not None else None
+        except ValueError as error:
+            raise ValueError(f'{html_path.name}: {error}') from error
+        if stale != []:
+            pending[html_path] = render_story_source(source, converter).encode('utf-8')
+            refreshed[slug] = len(stale) if stale else 0
+    for path, raw in pending.items():
+        path.write_bytes(raw)
+    return refreshed
+
+
 def check_story_sources(root: Path):
     problems = []
     for path in sorted((root / 'content/stories').glob('*.story.html')):
@@ -137,9 +192,12 @@ def check_story_sources(root: Path):
         try:
             if not source.is_file():
                 raise ValueError('missing editor source; re-import the story HTML')
-            rendered = render_story_source(json.loads(source.read_text(encoding='utf-8'))).encode('utf-8')
-            if rendered != path.read_bytes():
-                raise ValueError('HTML differs from its editor source; edit the .story.json source or re-import the HTML')
+            stored = path.read_bytes().decode('utf-8')
+            stale = stale_typed_paragraphs(json.loads(source.read_text(encoding='utf-8')), stored)
+            if stale:
+                raise ValueError(f'{len(stale)} typed paragraph(s) render differently with the current dictionary; '
+                                 'run "python -X utf8 tools/story_source.py --refresh", '
+                                 'or open and save the story in the Story Editor')
         except (ValueError, OSError, TypeError) as error:
             problems.append(f'{path.name}: {error}')
     for source in sorted((root / 'content/stories').glob('*.story.json')):
@@ -173,6 +231,17 @@ def check_story_sources(root: Path):
 
 if __name__ == '__main__':
     import sys
-    problems = check_story_sources(Path(__file__).resolve().parents[1])
+    root = Path(__file__).resolve().parents[1]
+    if sys.argv[1:2] == ['--refresh']:
+        try:
+            refreshed = refresh_story_html(root, set(sys.argv[2:]) or None)
+        except ValueError as error:
+            print(f'No story HTML was refreshed. {error}')
+            sys.exit(1)
+        for slug, count in refreshed.items():
+            print(f'Refreshed {slug}.story.html ({count} typed paragraph(s) changed with the dictionary).')
+        print('OK: every story HTML is up to date.' if not refreshed else 'Review the story diff before committing.')
+        sys.exit(0)
+    problems = check_story_sources(root)
     print('\n'.join(problems) if problems else 'OK: every story source matches its shared HTML byte-for-byte.')
     sys.exit(bool(problems))

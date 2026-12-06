@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "北風 佮日頭",
+  "titleText": "北風 佮日頭",
+  "subtitles": {
+    "en": "The North Wind and the Sun",
+    "zh-Hant": "北風與太陽"
+  },
+  "description": {
+    "en": "Aesop's fable The North Wind and the Sun in Hokkien, written in Tangliengim (TLI).",
+    "zh-Hant": "伊索寓言《北風與太陽》的閩南語版本，以東寧音書寫。"
+  },
+  "cover": null,
+  "recording": "",
+  "home": null,
+  "order": 1,
+  "allowRetype": true,
+  "blocks": [
+    {
+      "id": "block-1",
+      "kind": "tli",
+      "text": "有一擺, 北風 佮日頭 佇彼兜 [相爭슐ˉ질ˆ], 講看是底人 較有[才調재ᄃᆤˉ], 較有本事. [爭질ˉ]來[爭질ˉ]去 呠[爭질ˉ]𣍐出[一个짇에]輸贏.",
+      "initial": true
+    },
+    {
+      "id": "block-2",
+      "kind": "tli",
+      "text": "就佇這站時, 有一个人 行’궤래, 이身軀頂 穿[一領짇냐ˆ]大衫."
+    },
+    {
+      "id": "block-3",
+      "kind": "tli",
+      "text": "[北박][風헝1] 佮日頭 就定好, 講底人 先有法度 叫彼个行路’에 人’에 大衫 [褪틍]’롷래, 就算是底人 較有才調, 較有本事."
+    },
+    {
+      "id": "block-4",
+      "kind": "tli",
+      "text": "北風 講了 就現煞拚命 大力 가風 直直咧對이搧, 다빟ˆ이ˉ 가風 搧徦愈強, 咧行路’에 人 就緊’에 搝이彼領大衫 到絚絚絚, 가規身軀 包徦嚴嚴嚴."
+    },
+    {
+      "id": "block-5",
+      "kind": "tli",
+      "text": "搧徦規半日, 北風 誠實是無法度, 歸氣 煞煞’킈."
+    },
+    {
+      "id": "block-6",
+      "kind": "tli",
+      "text": "過’짇에 偌久, 日頭 躊躇 一下後, 就出來’렇. 이ˉ 曝徦燒熱熱, 咧行路’에 人現煞褪捒’킈 이ˉ’에 彼領大衫."
+    },
+    {
+      "id": "block-7",
+      "kind": "tli",
+      "text": "彼个時陣, 北風 嘛간ˉ나ˉ會使認輸, 講佇인兩个之間, 猶곻是日頭 較有才調, 較有本事."
+    }
+  ],
+  "lockedHtmlIds": []
+}

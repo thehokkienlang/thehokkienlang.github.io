@@ -57,7 +57,9 @@
     return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base href="/">'+
       '<link rel="stylesheet" href="/preview-assets/site.css"><link rel="stylesheet" href="/shared/web-title-reading.css">'+
       '<style>body{margin:0;padding:20px}.content-shell{padding:0;max-width:100%}</style></head><body class="content-stories">'+
-      '<main class="content-shell content-stories">'+(title?'<h1 class="title-reading">'+title+'</h1>':'')+'<article class="imported-content">'+body+'</article></main></body></html>';
+      '<main class="content-shell content-stories">'+(title?'<h1 class="title-reading">'+title+'</h1>':'')+'<article class="imported-content">'+body+'</article></main>'+
+      // The site's own script draws readings as the published page does, removing the "-" sandhi join marks.
+      '<script src="/shared/web-ime-core.js"><\/script><script src="/preview-assets/site.js"><\/script></body></html>';
   }
   function syncSettings() {
     const source=state.draft.source;
@@ -196,7 +198,7 @@
   async function openStory(slug) {
     if(state.busy||state.dirty&&!confirm('Discard the unsaved draft and open this story?'))return;
     const generation=++state.generation;
-    try{const result=await request('story-editor-story',{slug});if(generation===state.generation){loadDraft(result);notice('');}}
+    try{const result=await request('story-editor-story',{slug});if(generation===state.generation){loadDraft(result);notice(result.refreshNotice||'');if(result.refreshNotice)markDirty();}}
     catch(error){notice(error.message,true);}
   }
   function newStory() {

@@ -8,7 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from story_source import check_story_sources, import_story_html, render_story_block, render_story_source
+from story_source import (check_story_sources, import_story_html, refresh_story_html, render_story_block,
+                          render_story_source, stale_typed_paragraphs)
 
 
 class StorySourceTests(unittest.TestCase):
@@ -55,6 +56,33 @@ class StorySourceTests(unittest.TestCase):
             path.with_suffix('.json').write_text(json.dumps(source),encoding='utf-8')
             path.write_text('<p class="indent-2em">Hand edit</p>',encoding='utf-8')
             self.assertIn('edit the .story.json source or re-import',check_story_sources(root)[0])
+            with self.assertRaisesRegex(ValueError, 're-import'):
+                refresh_story_html(root)
+            self.assertEqual(path.read_text(encoding='utf-8'), '<p class="indent-2em">Hand edit</p>')
+
+    def test_typed_paragraphs_refresh_after_a_dictionary_change(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root/'content/stories/example.story.html'
+            path.parent.mkdir(parents=True)
+            source = {'version':1, 'blocks':[
+                {'id':'kept', 'kind':'html', 'html':'<p class="indent-2em">Kept</p>'},
+                {'id':'typed', 'kind':'tli', 'text':'릐호'}]}
+            path.with_suffix('.json').write_text(json.dumps(source), encoding='utf-8')
+            current = render_story_source(source)
+            # As stored before the dictionary gave the typed paragraph its present readings.
+            stale = current.replace(render_story_block(source['blocks'][1]), '<p class="indent-2em">\n릐호\n</p>')
+            path.write_text(stale, encoding='utf-8', newline='')
+            self.assertEqual(stale_typed_paragraphs(source, stale), [1])
+            self.assertIn('story_source.py --refresh', check_story_sources(root)[0])
+            self.assertEqual(refresh_story_html(root), {'example': 1})
+            self.assertEqual(path.read_text(encoding='utf-8'), current)
+            self.assertEqual(check_story_sources(root), [])
+            self.assertEqual(refresh_story_html(root), {})
+            # A preserved HTML paragraph is never rewritten by a refresh.
+            path.write_text(stale.replace('Kept', 'Hand edit'), encoding='utf-8', newline='')
+            with self.assertRaises(ValueError):
+                stale_typed_paragraphs(source, path.read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

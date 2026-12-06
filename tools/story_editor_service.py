@@ -16,7 +16,7 @@ from song_title_readings import song_title
 from story_presentations import (STORY_MARKER_RE, assemble_story, localized, simplified_story,
                                  story_presentation, story_slug, visible_story_title)
 from story_source import (import_story_html, reference_numbers, render_story_block,
-                          render_story_source, superscript, validate_slug)
+                          render_story_source, stale_typed_paragraphs, superscript, validate_slug)
 
 LANGUAGES = ('en', 'zh-Hant')
 PREFIX = {'en': '', 'zh-Hant': '/zh-hant'}
@@ -147,9 +147,15 @@ class StoryEditorMixin:
                    for language in LANGUAGES if paths[language].is_file()}
         if not records:
             raise ValueError('The story has no language records.')
-        if render_story_source(source, self._tone_marker()).encode('utf-8') != paths['html'].read_bytes():
-            raise ValueError('Shared story HTML differs from its source. Re-import the reviewed HTML before editing.')
-        return {'ok': True, 'slug': slug, 'draft': {'slug': slug, 'source': source,
+        try:
+            stale = stale_typed_paragraphs(source, paths['html'].read_bytes().decode('utf-8'), self._tone_marker())
+        except ValueError:
+            raise ValueError('Shared story HTML was edited outside the editor. Review that edit, then re-import '
+                             'the HTML (docs/story-editor.md) before editing.') from None
+        # Typed paragraphs take readings from the dictionary; after a dictionary edit, saving updates them.
+        refresh = (f'{len(stale)} typed paragraph(s) now read differently because the dictionary changed. '
+                   'Check the preview, then Save locally to update the story.') if stale else ''
+        return {'ok': True, 'slug': slug, 'refreshNotice': refresh, 'draft': {'slug': slug, 'source': source,
                 'languages': {language: language_draft(record) for language, record in records.items()}},
                 'editorModels': self._story_editor_models(source),
                 'fingerprints': self._story_fingerprints(paths)}
