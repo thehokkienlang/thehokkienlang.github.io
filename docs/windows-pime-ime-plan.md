@@ -213,7 +213,7 @@ table (`typoLayout: "physical"`).
 | Esc | Close the menu; a second Esc cancels the composition | Passed to the app |
 | PageUp PageDown | Page the menu | Passed to the app |
 | Ctrl, Alt and Win shortcuts | Commit the composition as typed (no conversion), then pass the key on | Passed to the app |
-| Shift or Right Alt, tapped alone | Switch between TLI and English (letters go to the app as typed). Right Alt as on Windows' Korean keyboard (Haru, 2026-12-06); the app never sees it released, so a tap doesn't open its menu. Left Alt, and AltGr (Ctrl with Right Alt), stay the app's | Same |
+| Shift or Right Alt, tapped alone | Switch between TLI and English (letters go to the app as typed). Right Alt as on Windows' Korean keyboard (Haru, 2026-12-06); Right Alt is TLI's key: the app sees neither its press nor its release, so a tap doesn't open the app's menu (Word's key tips), and held or used with another key it does nothing. Left Alt, and AltGr (Ctrl with Right Alt), stay the app's | Same |
 | Caps Lock | Letters go to the app as Latin capitals while it is on | Same |
 
 - **Numbered rows, no number keys.** The candidate window numbers its rows 1–9

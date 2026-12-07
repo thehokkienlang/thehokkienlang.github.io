@@ -144,6 +144,7 @@ function createTextService({
       echoExpected: false, // our last reply ends the composition, which PIME will report
       shiftDownAt: null, // set while Shift or Right Alt has been pressed alone
       switchKey: null, // which of the two: 'shift' or 'rightAlt'
+      rightAltDown: false, // Right Alt is held and was kept from the app
       noted: null, // the last key noted as the app's
     };
     const control = createNode();
@@ -327,7 +328,9 @@ function createTextService({
 
   // Shift or Right Alt, tapped alone, switches between TLI and English (Haru, 2026-12-06: Right
   // Alt as on Windows' Korean keyboard). TSF reports Alt as VK_MENU; Right Alt is its extended key.
-  // Left Alt is the app's: tapped, it opens the menu.
+  // Left Alt is the app's: tapped, it opens the menu. Right Alt is TLI's, as on the Korean
+  // keyboard: the app sees neither its press nor its release, or a tap would open the app's menu
+  // (Word shows its key tips). AltGr (Ctrl with Right Alt) stays the app's.
   const isShift = keyCode => keyCode === VK.SHIFT || keyCode === 0xA0 || keyCode === 0xA1;
   const isRightAlt = ({ keyCode, isExtended, keyStates = [] }) =>
     keyCode === 0xA5 || (keyCode === VK.MENU && (isExtended === true || Boolean(keyStates[0xA5] & 0x80)));
@@ -351,6 +354,7 @@ function createTextService({
       client.committed = '';
       client.appComposing = false;
       client.menuShown = false;
+      client.rightAltDown = false;
       if (!client.buttonsAdded) return {};
       client.buttonsAdded = false;
       return { removeButton: [MODE_ICON_ID, MODE_BUTTON_ID] };
@@ -365,6 +369,10 @@ function createTextService({
           client.shiftDownAt = now(); // a key repeat keeps the first press's time
           client.switchKey = key;
         }
+        if (key === 'rightAlt' && !(keyStates[VK.CONTROL] & 0x80)) {
+          client.rightAltDown = true;
+          return { return: true };
+        }
         return { return: false };
       }
       client.shiftDownAt = null;
@@ -375,6 +383,7 @@ function createTextService({
       return { return: Boolean(action) };
     },
     onKeyDown(client, request) {
+      if (switchKeyOf(request) === 'rightAlt') return { return: client.rightAltDown };
       const action = decide(client, request);
       if (!action) return { return: false };
       // Read the Pad's choices as a new composition starts.
@@ -385,18 +394,25 @@ function createTextService({
     filterKeyUp(client, request) {
       client.noted = null;
       const key = switchKeyOf(request);
+      if (key === 'rightAlt' && client.rightAltDown) return { return: true };
       if (!switchTapped(client, key)) {
         if (key) client.shiftDownAt = null;
         return { return: false };
       }
-      // Finishing a composition needs a key reply, so ask for onKeyUp. So does Right Alt: the
-      // app must not see it released, or a tap opens its menu (Word shows its key tips).
-      if (composing(client) || key === 'rightAlt') return { return: true };
+      // Finishing a composition needs a key reply, so ask for onKeyUp.
+      if (composing(client)) return { return: true };
       client.shiftDownAt = null;
       return { return: false, ...toggleMode(client) };
     },
     onKeyUp(client, request) {
       const key = switchKeyOf(request);
+      if (key === 'rightAlt' && client.rightAltDown) {
+        client.rightAltDown = false;
+        if (!switchTapped(client, key)) {
+          client.shiftDownAt = null;
+          return { return: true };
+        }
+      }
       if (!key || client.switchKey !== key || client.shiftDownAt === null) return { return: false };
       client.shiftDownAt = null;
       client.session.commitBuffer();

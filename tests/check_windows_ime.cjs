@@ -168,6 +168,7 @@ class Pime {
   }
 
   // Alt as TSF reports it: VK_MENU, with Right Alt the extended key. AltGr is Ctrl with Right Alt.
+  // Returns whether the app was kept from seeing both the press and the release.
   tapAlt({ right = true, held = 80, then = null, ctrl = false } = {}) {
     clock += 100;
     const alt = () => {
@@ -175,11 +176,15 @@ class Pime {
       event.keyStates[right ? 0xA5 : 0xA4] = 0x80;
       return { ...event, isExtended: right };
     };
-    this.send('filterKeyDown', alt());
+    let down = this.send('filterKeyDown', alt()).return;
+    if (down) down = this.send('filterKeyDown', alt()).return;
+    if (down) down = this.send('onKeyDown', alt(), true).return;
     if (then) this.key(then, { alt: true, ctrl });
     clock += held;
     const up = this.event('Alt', { ctrl });
-    return this.release({ ...up, isExtended: right });
+    const released = this.release({ ...up, isExtended: right });
+    assert.equal(Boolean(down), released, 'the app sees both halves of an Alt press or neither');
+    return released;
   }
 
   appKey(name, event) {
@@ -693,11 +698,11 @@ function checkModes(pime) {
   assert.equal(pime.key('a'), false);
   pime.tapShift();
 
-  // Right Alt, tapped alone, switches as Shift does, and the app never sees it released, so a
-  // tap does not open its menu. Left Alt, AltGr (Ctrl with Right Alt) and Right Alt held or used
-  // with another key are the app's.
+  // Right Alt, tapped alone, switches as Shift does. It is TLI's key, as on the Korean keyboard:
+  // the app never sees it, so a tap does not open the app's menu. Held, or used with another
+  // key, it does nothing. Left Alt and AltGr (Ctrl with Right Alt) are the app's.
   pime.restart();
-  assert.equal(pime.tapAlt(), true, 'the app does not see Right Alt released');
+  assert.equal(pime.tapAlt(), true, 'the app does not see Right Alt');
   assert.deepEqual(icons(), ['mode-latin.ico', 'mode-latin.ico']);
   assert.equal(pime.key('z'), false);
   pime.tapAlt();
@@ -708,7 +713,8 @@ function checkModes(pime) {
   pime.tapAlt();
   for (const tap of [{ right: false }, { ctrl: true }, { held: 900 }, { then: 'F5' }]) {
     pime.restart();
-    assert.equal(pime.tapAlt(tap), false, `not a switch: ${JSON.stringify(tap)}`);
+    const tlis = !tap.ctrl && tap.right !== false;
+    assert.equal(pime.tapAlt(tap), tlis, `whose key: ${JSON.stringify(tap)}`);
     assert.deepEqual(icons(), ['icon.ico', 'icon.ico'], JSON.stringify(tap));
   }
 
