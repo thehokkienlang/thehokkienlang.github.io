@@ -1,10 +1,12 @@
 """Lossless shared story sources and rendering for the build and local editor."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
 
+from assign_dictionary_entry_ids import _atomic_write
 from check_stored_sandhi_tones import non_final_open_tone4
 
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
@@ -133,13 +135,14 @@ def reference_numbers(story):
 def stale_typed_paragraphs(source, stored, converter=None):
     """Positions of typed (TLI) paragraphs whose stored HTML differs from their current rendering.
 
-    A typed paragraph takes its readings from the dictionary, so a dictionary edit can change how it
-    renders without any change to the story. Anything else that differs is a hand edit to the shared
-    HTML, which raises ValueError: refreshing would silently discard it.
+    A dictionary edit can change the rendering of a typed paragraph. Only accept
+    a stale rendering whose hash matches the last HTML written by the editor or refresh.
     """
     if render_story_source(source, converter) == stored:
         return []
     hand_edit = ValueError('HTML differs from its editor source; edit the .story.json source or re-import the HTML')
+    if source.get('renderedHtmlSha256') != hashlib.sha256(stored.encode('utf-8')).hexdigest():
+        raise hand_edit
     try:
         current = import_story_html(stored)
     except ValueError as error:
@@ -165,23 +168,42 @@ def refresh_story_html(root: Path, slugs=None, converter=None):
 
     Raises ValueError, writing nothing, when any story's HTML was edited by hand.
     """
-    pending, refreshed = {}, {}
+    pending, before, refreshed = {}, {}, {}
     for source_path in sorted((root / 'content/stories').glob('*.story.json')):
         slug = source_path.name.removesuffix('.story.json')
         if slugs and slug not in slugs:
             continue
         html_path = source_path.with_suffix('.html')
-        source = json.loads(source_path.read_text(encoding='utf-8'))
-        stored = html_path.read_bytes().decode('utf-8') if html_path.is_file() else None
+        source_bytes = source_path.read_bytes()
+        source = json.loads(source_bytes)
+        stored = html_path.read_bytes() if html_path.is_file() else None
         try:
-            stale = stale_typed_paragraphs(source, stored, converter) if stored is not None else None
+            stale = stale_typed_paragraphs(source, stored.decode('utf-8'), converter) if stored is not None else None
         except ValueError as error:
             raise ValueError(f'{html_path.name}: {error}') from error
         if stale != []:
-            pending[html_path] = render_story_source(source, converter).encode('utf-8')
+            html_bytes = render_story_source(source, converter).encode('utf-8')
+            source['renderedHtmlSha256'] = hashlib.sha256(html_bytes).hexdigest()
+            before[html_path] = stored
+            before[source_path] = source_bytes
+            pending[html_path] = html_bytes
+            pending[source_path] = (json.dumps(source, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
             refreshed[slug] = len(stale) if stale else 0
-    for path, raw in pending.items():
-        path.write_bytes(raw)
+    for path, raw in before.items():
+        if (path.read_bytes() if path.exists() else None) != raw:
+            raise ValueError(f'{path.name} changed during refresh. Review the edits and try again.')
+    written = []
+    try:
+        for path, raw in pending.items():
+            _atomic_write(path, raw)
+            written.append(path)
+    except OSError:
+        for path in reversed(written):
+            if before[path] is None:
+                path.unlink(missing_ok=True)
+            else:
+                _atomic_write(path, before[path])
+        raise
     return refreshed
 
 

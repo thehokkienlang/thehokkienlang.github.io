@@ -6,10 +6,9 @@ lower-case ASCII letters, digits and single hyphens.
 
 The title and paragraphs use the Song Editor's compact typing interface:
 readable Hanri and Hangul, an editable reading row directly above the text,
-tone marks drawn over Hangul and the shared TLI IME with word candidates. It
-deliberately omits song-only Lomari and timing controls. Authors do not need to
-read or write HTML or bracket notation. Source notation is handled behind the
-fields.
+tone marks drawn over Hangul and the shared TLI IME with word candidates.
+Authors work directly in these fields. The editor handles the HTML and source
+notation behind them.
 
 Every paragraph is visible and editable in one continuous manuscript; there is
 no technical HTML/TLI paragraph choice in the interface. Select a word and
@@ -71,10 +70,16 @@ any change to the story. The Story Editor then opens the story with a notice;
 python -X utf8 tools/story_source.py --refresh
 ```
 
-It re-renders only typed paragraphs and refuses, changing nothing, if
-preserved HTML paragraphs were edited by hand. The Dictionary Editor's
-**Publish** runs the same refresh and commits the updated stories with the
-entries.
+The refresh verifies the last generated HTML before replacing any typed
+paragraphs. If the saved HTML has been edited by hand, review the edit before
+re-importing it. For an older typed story, save it with the dictionary version
+that matches its HTML to record the first fingerprint. The Dictionary Editor's
+**Publish** runs the same refresh and validates paragraph timings before pushing.
+
+For a story with a YouTube recording, **Time paragraphs** opens the timing
+editor. **Publish story** includes its saved timing file. Ruby reading changes
+keep the existing timings. Review the cues after changing the paragraph text,
+paragraph order or recording.
 
 The release gate checks shared HTML against its source byte-for-byte, marker
 counts and footnotes. For a deliberate, reviewed hand edit outside the editor,
@@ -87,4 +92,4 @@ python -X utf8 tools/check_release.py --changed --quiet
 
 Review the resulting source diff before saving. Re-importing retains every
 paragraph and its surrounding whitespace and leaves language records untouched.
-Sentence timing, self-hosted audio, uploads and 荔鏡記 remain outside this editor.
+Self-hosted audio, uploads and 荔鏡記 remain outside this editor.

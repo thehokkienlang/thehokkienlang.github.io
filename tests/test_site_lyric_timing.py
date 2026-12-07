@@ -14,10 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from lyric_timing import blank_timing, decorate_lyrics, reconcile_timing, song_lines, timing_path, validate_timing
-from check_lyric_timings import main as check_lyric_timings, timing_problems
+from check_lyric_timings import main as check_lyric_timings, timing_problems, timing_records
 from website_editor_service import WebsiteEditorError, WebsiteEditorService
 from node_runtime import node_environment
-from story_presentations import assemble_story
 
 
 def song():
@@ -223,12 +222,10 @@ class LyricTimingTests(unittest.TestCase):
                     self.assertTrue(all(cue['start'] is not None and cue['end'] is not None for cue in data['cues']))
 
     def test_every_sidecar_validates_or_safely_omits_synchronization(self):
+        records = timing_records(ROOT)
         for path in sorted((ROOT/'data/lyric-timings').glob('*.json')):
             with self.subTest(song=path.stem):
-                song = ROOT/f'content/songs/{path.stem}.json'
-                # A story's timing file belongs to its English page, with the shared story text in place.
-                source = (json.loads(song.read_text(encoding='utf-8')) if song.is_file() else
-                          assemble_story(json.loads((ROOT/f'content/stories/{path.stem}.json').read_text(encoding='utf-8')), ROOT))
+                _, source = records[path.stem]
                 data = json.loads(path.read_text(encoding='utf-8'))
                 try:
                     validate_timing(source, data)
@@ -236,6 +233,33 @@ class LyricTimingTests(unittest.TestCase):
                     with self.assertWarnsRegex(UserWarning, 'synchronized lyrics omitted'):
                         rendered = decorate_lyrics(ROOT, source, source['body'])
                     self.assertEqual(rendered, source['body'])
+
+    def test_traditional_only_story_timing_survives_ruby_changes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            page = root / 'content/zh-hant/stories/test-story.json'
+            html = root / 'content/stories/test-story.story.html'
+            page.parent.mkdir(parents=True)
+            html.parent.mkdir(parents=True)
+            record = {'id': 'test-story', 'type': 'stories', 'route': '/zh-hant/read/stories/test-story/',
+                      'body': '<iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe><!-- story:test-story -->'}
+            page.write_text(json.dumps(record), encoding='utf-8')
+            paragraph = '<p class="indent-2em"><ruby>字<rt>지ˆ</rt></ruby></p>'
+            html.write_text(paragraph, encoding='utf-8')
+            relative, source = timing_records(root)['test-story']
+            self.assertEqual(relative, page.relative_to(root).as_posix())
+            data = blank_timing(source)
+            data['cues'][0].update(start=1, end=2)
+            legacy = copy.deepcopy(data)
+            legacy['cues'][0]['fingerprint'] = song_lines(source)[1][0]['legacyFingerprint']
+            self.assertEqual(validate_timing(source, legacy), data)
+            sidecar = timing_path(root, record)
+            sidecar.parent.mkdir(parents=True)
+            sidecar.write_text(json.dumps(data), encoding='utf-8')
+            html.write_text(paragraph.replace('지ˆ', '지ˉ'), encoding='utf-8')
+            self.assertEqual(timing_problems(root), [])
+            html.write_text(paragraph.replace('字', '話'), encoding='utf-8')
+            self.assertIn('first mismatched line: line-001', timing_problems(root)[0])
 
     def test_release_check_fails_on_timing_the_build_would_drop(self):
         record = song()

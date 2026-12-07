@@ -12,6 +12,7 @@ import re
 import tempfile
 
 from content_harmonisation import SourceHTML
+from lyric_timing import timing_path
 from song_title_readings import song_title
 from story_presentations import (STORY_MARKER_RE, assemble_story, localized, simplified_story,
                                  story_presentation, story_slug, visible_story_title)
@@ -399,8 +400,13 @@ class StoryEditorMixin:
             if isinstance(record, dict) and isinstance(record.get('sourceId'), int):
                 used_ids.append(record['sourceId'])
         identity = max(used_ids, default=9999) + 1
-        outputs = {paths['source']:self._json_bytes(rendered['draft']['source']),
-                   paths['html']:rendered['storyHtml'].encode('utf-8')}
+        html_bytes = rendered['storyHtml'].encode('utf-8')
+        source = rendered['draft']['source']
+        if any(block['kind'] == 'tli' for block in source['blocks']):
+            source['renderedHtmlSha256'] = hashlib.sha256(html_bytes).hexdigest()
+        else:
+            source.pop('renderedHtmlSha256', None)
+        outputs = {paths['source']:self._json_bytes(source), paths['html']:html_bytes}
         for language in LANGUAGES:
             path = paths[language]
             if language not in rendered['records']:
@@ -460,6 +466,7 @@ class StoryEditorMixin:
                 from pathlib import Path
                 Path(temporary).unlink(missing_ok=True)
         loaded = self.story_editor_story(requested_slug)
+        timing = timing_path(self.repo, {'id': requested_slug})
         return {**loaded, 'changedPaths':[p.relative_to(self.repo).as_posix() for p in changed],
-                'publishPaths':[p.relative_to(self.repo).as_posix() for p in outputs],
+                'publishPaths':[p.relative_to(self.repo).as_posix() for p in (*outputs, timing)],
                 'title':rendered['title'], 'message':f'Saved {rendered["title"]} locally. Nothing was pushed yet.'}

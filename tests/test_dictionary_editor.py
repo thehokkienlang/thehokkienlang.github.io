@@ -770,6 +770,22 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(len(self.service.snapshot()["entries"]), 2)
         self.assertEqual(git(self.repo, "rev-parse", "origin/main").stdout, before)
 
+    def test_story_timing_check_blocks_dictionary_publish_after_refresh(self):
+        (self.repo / 'tools/story_source.py').write_text(
+            "from pathlib import Path\nPath('refreshed-story').touch()\n", encoding='utf-8')
+        (self.repo / 'tools/check_lyric_timings.py').write_text(
+            "from pathlib import Path\nassert Path('refreshed-story').exists()\n"
+            "raise SystemExit('first mismatched line: line-001')\n", encoding='utf-8')
+        git(self.repo, 'add', 'tools')
+        git(self.repo, 'commit', '-m', 'Add story timing gate')
+        git(self.repo, 'push', 'origin', 'main')
+        self.service.save([dict(hanri='新', reading='신1')])
+        before = git(self.repo, 'rev-parse', 'origin/main').stdout
+        with self.assertRaisesRegex(EditorError, 'first mismatched line: line-001'):
+            DictionaryPublisher(self.service).publish()
+        self.assertEqual(git(self.repo, 'rev-parse', 'origin/main').stdout, before)
+        self.assertEqual(len(self.service.snapshot()['entries']), 2)
+
     def test_unpublished_commits_are_not_pushed_as_a_side_effect(self):
         (self.repo / "README.md").write_text("local commit\n")
         git(self.repo, "add", "README.md")

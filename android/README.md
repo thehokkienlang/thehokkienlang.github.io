@@ -37,10 +37,9 @@ logged to the console instead of being typed.
 
 ## Release signing
 
-Use the GitHub Actions environment `android-release`. Restrict its deployment branches
-to `main` and add a required reviewer for release approval. The release job signs with
-the secrets `TLI_KEYSTORE_BASE64` and `TLI_KEYSTORE_PASSWORD`. They are still
-repository-wide secrets, which every workflow job can read. To limit them to the release
-job, add the same two secrets, with the same names and values, to the environment, then
-remove the repository-wide ones; the workflow needs no change. Keep the original signing
-key so existing installations can update.
+Non-`main` branches build debug APKs. A new `main` release is signed in the GitHub Actions
+environment `android-release`. Restrict that environment to `main` and require a reviewer.
+Store `TLI_KEYSTORE_BASE64` and `TLI_KEYSTORE_PASSWORD` only in that environment.
+If repository-wide copies exist, add the same credentials to the environment before
+removing the repository-wide copies. Keep the original signing key so existing
+installations can update.

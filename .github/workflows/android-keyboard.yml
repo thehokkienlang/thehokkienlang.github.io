@@ -93,16 +93,15 @@ jobs:
         with:
           name: unsigned-keyboard
           path: dist
-      # The release key's secrets. Kept as android-release environment secrets, only this job
-      # can read them; as repository secrets, which they still are, any job could.
+      # Keep these credentials in the android-release environment only.
       - name: Sign and verify the APK
         env:
           RELEASE_KEY: ${{ secrets.TLI_KEYSTORE_BASE64 }}
           RELEASE_PASSWORD: ${{ secrets.TLI_KEYSTORE_PASSWORD }}
         run: |
           set -eu
-          : "${RELEASE_KEY:?The TLI_KEYSTORE_BASE64 secret is missing}"
-          : "${RELEASE_PASSWORD:?The TLI_KEYSTORE_PASSWORD secret is missing}"
+          : "${RELEASE_KEY:?Configure TLI_KEYSTORE_BASE64 in the android-release environment}"
+          : "${RELEASE_PASSWORD:?Configure TLI_KEYSTORE_PASSWORD in the android-release environment}"
           umask 077
           key="$RUNNER_TEMP/release.jks"
           trap 'rm -f "$key"' EXIT

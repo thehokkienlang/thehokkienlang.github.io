@@ -1,5 +1,6 @@
 """Shared story markup is lossless, validated and independent of language notes."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -68,21 +69,41 @@ class StorySourceTests(unittest.TestCase):
             source = {'version':1, 'blocks':[
                 {'id':'kept', 'kind':'html', 'html':'<p class="indent-2em">Kept</p>'},
                 {'id':'typed', 'kind':'tli', 'text':'릐호'}]}
-            path.with_suffix('.json').write_text(json.dumps(source), encoding='utf-8')
+            source_path = path.with_suffix('.json')
             current = render_story_source(source)
             # As stored before the dictionary gave the typed paragraph its present readings.
             stale = current.replace(render_story_block(source['blocks'][1]), '<p class="indent-2em">\n릐호\n</p>')
+            source['renderedHtmlSha256'] = hashlib.sha256(stale.encode('utf-8')).hexdigest()
+            source_path.write_text(json.dumps(source), encoding='utf-8')
             path.write_text(stale, encoding='utf-8', newline='')
             self.assertEqual(stale_typed_paragraphs(source, stale), [1])
             self.assertIn('story_source.py --refresh', check_story_sources(root)[0])
             self.assertEqual(refresh_story_html(root), {'example': 1})
             self.assertEqual(path.read_text(encoding='utf-8'), current)
+            self.assertEqual(json.loads(source_path.read_bytes())['renderedHtmlSha256'],
+                             hashlib.sha256(path.read_bytes()).hexdigest())
             self.assertEqual(check_story_sources(root), [])
             self.assertEqual(refresh_story_html(root), {})
             # A preserved HTML paragraph is never rewritten by a refresh.
             path.write_text(stale.replace('Kept', 'Hand edit'), encoding='utf-8', newline='')
             with self.assertRaises(ValueError):
                 stale_typed_paragraphs(source, path.read_text(encoding='utf-8'))
+
+    def test_refresh_leaves_a_hand_edit_in_a_typed_paragraph(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / 'content/stories/example.story.html'
+            path.parent.mkdir(parents=True)
+            source = {'version': 1, 'blocks': [{'kind': 'tli', 'text': '릐호'}]}
+            generated = render_story_source(source)
+            hand_edit = generated.replace('</p>', 'Manual correction</p>')
+            path.write_bytes(hand_edit.encode('utf-8'))
+            for fingerprint in ({}, {'renderedHtmlSha256': hashlib.sha256(generated.encode('utf-8')).hexdigest()}):
+                with self.subTest(fingerprint=fingerprint):
+                    path.with_suffix('.json').write_text(json.dumps({**source, **fingerprint}), encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, 're-import'):
+                        refresh_story_html(root)
+                    self.assertEqual(path.read_bytes(), hand_edit.encode('utf-8'))
 
 
 if __name__ == '__main__':

@@ -303,6 +303,9 @@ class DictionaryPublisher:
                     # Typed story paragraphs take their readings from the dictionary (docs/story-editor.md).
                     self.progress('Updating stories that use the saved entries')
                     check(str(interpreter), '-X', 'utf8', 'tools/story_source.py', '--refresh')
+                if (staging / 'tools/check_lyric_timings.py').is_file():
+                    self.progress('Checking song and story timings')
+                    check(str(interpreter), '-X', 'utf8', 'tools/check_lyric_timings.py')
                 self.progress('Building the updated dictionary and IME')
                 if (staging / 'tools/build_redirect_log.py').is_file():
                     check(str(interpreter), '-X', 'utf8', 'tools/build_redirect_log.py')
@@ -315,8 +318,9 @@ class DictionaryPublisher:
             fixtures = [name for name in (*DATA_BASELINES, READING_DEFAULTS) if (staging / name).exists()]
             if (staging / 'docs/dictionary-redirects.md').is_file():
                 fixtures.append('docs/dictionary-redirects.md')
-            stories = [line[3:] for line in git(staging, "status", "--porcelain", "--", "content/stories").stdout.splitlines()
-                       if line[3:].endswith(".story.html")]
+            story_status = git(staging, "status", "--porcelain", "-z", "--untracked-files=all",
+                               "--", "content/stories").stdout
+            stories = [line[3:] for line in story_status.split("\0") if line.endswith((".story.html", ".story.json"))]
             git(staging, "add", "--", *paths, *fixtures, *stories)
             changed = bool(git(staging, "diff", "--cached", "--name-only").stdout.strip())
             if changed:
@@ -329,17 +333,18 @@ class DictionaryPublisher:
                     raise EditorError("The local branch changed during publishing. Retry Publish.", code="stale")
                 if git(repo, "diff", "--cached", "--name-only").stdout.strip():
                     raise EditorError("Changes were staged during publishing. Unstage them before retrying.")
+                if stories and git(repo, "status", "--porcelain", "--", *stories).stdout.strip():
+                    raise EditorError("A story that needs refreshing has local edits. Review and save the story before retrying.",
+                                      code="stale")
                 if changed:
                     self.progress("Publishing validated dictionary entries")
                     git(staging, "push", "origin", "HEAD:main")
                 git(repo, "fetch", "origin", "main")
                 # Preserve data in a recoverable stash while fast-forwarding the checkout.
-                # A refreshed story file would block the fast-forward if it also has local edits.
-                backup = [*paths, *stories]
-                dirty_data = git(repo, "status", "--porcelain", "--", *backup).stdout.strip()
+                dirty_data = git(repo, "status", "--porcelain", "--", *paths).stdout.strip()
                 stash_id = None
                 if dirty_data:
-                    git(repo, "stash", "push", "--include-untracked", "-m", "Tangliengim editor pre-publish backup", "--", *backup)
+                    git(repo, "stash", "push", "--include-untracked", "-m", "Tangliengim editor pre-publish backup", "--", *paths)
                     stash_id = git(repo, "rev-parse", "refs/stash").stdout.strip()
                 try:
                     git(repo, "merge", "--ff-only", "origin/main")

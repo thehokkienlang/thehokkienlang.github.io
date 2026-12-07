@@ -50,7 +50,7 @@ class LyricParser(HTMLParser):
             self.current = None
             self.stack = []
         elif tag == 'p' and not self.skip_depth:
-            self.current ={'start': self.source_offset(), 'text': [], 'label': [], 'lomari': False, 'main': None, 'foundMain': False}
+            self.current = {'start': self.source_offset(), 'text': [], 'label': [], 'lomari': False, 'main': None, 'foundMain': False}
             self.stack = []
         if self.current is None or tag in ('br', 'img', 'hr', 'wbr', 'input', 'source', 'meta', 'link'):
             return
@@ -76,11 +76,16 @@ class LyricParser(HTMLParser):
         if tag == 'p':
             end = self.source_offset() + len('</p>')
             if (self.current['lomari'] or self.story) and self.current['label']:
-                fingerprint = hashlib.sha256(' '.join(''.join(self.current['text']).split()).encode()).hexdigest()
-                self.lines.append({'id': f'line-{len(self.lines) + 1:03d}', 'fingerprint': fingerprint,
-                                   'label': ' '.join(''.join(self.current['label']).split()),
-                                   'html': self.body[self.current['start']:end],
-                                   'startOffset': self.current['start'], 'endOffset': end})
+                label = ' '.join(''.join(self.current['label']).split())
+                full_text = ' '.join(''.join(self.current['text']).split())
+                # A dictionary refresh can change a story's ruby without changing its base text.
+                fingerprint = hashlib.sha256((label if self.story else full_text).encode()).hexdigest()
+                line = {'id': f'line-{len(self.lines) + 1:03d}', 'fingerprint': fingerprint, 'label': label,
+                        'html': self.body[self.current['start']:end],
+                        'startOffset': self.current['start'], 'endOffset': end}
+                if self.story:
+                    line['legacyFingerprint'] = hashlib.sha256(full_text.encode()).hexdigest()
+                self.lines.append(line)
             self.current = None
             self.stack = []
             return
@@ -119,10 +124,20 @@ def timing_path(root, record):
     return root / 'data' / 'lyric-timings' / (identity + '.json')
 
 
-def blank_timing(record):
-    video, lines = song_lines(record)
+def _timing_template(record, video, lines):
     return {'schemaVersion': 1, 'songId': record['id'], 'videoId': video, 'status': 'draft',
             'cues': [{'id': line['id'], 'fingerprint': line['fingerprint'], 'start': None, 'end': None} for line in lines]}
+
+
+def blank_timing(record):
+    return _timing_template(record, *song_lines(record))
+
+
+def cue_matches_line(cue, line):
+    if not isinstance(cue, dict) or cue.get('id') != line['id']:
+        return False
+    fingerprint = cue.get('fingerprint')
+    return isinstance(fingerprint, str) and fingerprint in (line['fingerprint'], line.get('legacyFingerprint'))
 
 
 def reconcile_timing(record, data):
@@ -160,7 +175,8 @@ def reconcile_timing(record, data):
 
 
 def validate_timing(record, data):
-    expected = blank_timing(record)
+    video, lines = song_lines(record)
+    expected = _timing_template(record, video, lines)
     if not isinstance(data, dict) or any(data.get(key) != expected[key] for key in ('schemaVersion', 'songId', 'videoId')):
         raise ValueError('The timing file does not match this song/video.')
     if data.get('status') not in ('draft', 'reviewed'):
@@ -170,8 +186,8 @@ def validate_timing(record, data):
         raise ValueError('The lyric line count changed. Reload and review the timing assignments.')
     previous_end, complete = 0, True
     clean = {**expected, 'status': data['status'], 'cues': []}
-    for cue, line in zip(cues, expected['cues']):
-        if not isinstance(cue, dict) or any(cue.get(key) != line[key] for key in ('id', 'fingerprint')):
+    for cue, line, expected_cue in zip(cues, lines, expected['cues']):
+        if not cue_matches_line(cue, line):
             raise ValueError('A lyric line changed. Reload and review its timing before saving.')
         start, end = cue.get('start'), cue.get('end')
         values = [value for value in (start, end) if value is not None]
@@ -185,7 +201,7 @@ def validate_timing(record, data):
             raise ValueError(f'{cue["id"]}: times must increase, with end after start and no overlapping sentences.')
         if values:
             previous_end = values[-1]
-        clean['cues'].append({**line, 'start': start, 'end': end})
+        clean['cues'].append({**expected_cue, 'start': start, 'end': end})
     if data['status'] == 'reviewed' and not complete:
         raise ValueError('Time every lyric line before marking the song reviewed.')
     return clean
