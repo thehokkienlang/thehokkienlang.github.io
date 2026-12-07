@@ -34,3 +34,12 @@ gradle -p android assembleDebug     # APK in android/app/build/outputs/apk/debug
 To work on the keyboard page in a desktop browser, copy `keyboard/` into `_site/`
 after a site build and open `/keyboard/index.html` on the local server; output is
 logged to the console instead of being typed.
+
+## Release signing
+
+Non-`main` branches build debug APKs. A new `main` release is signed in the GitHub Actions
+environment `android-release`. Restrict that environment to `main` and require a reviewer.
+Store `TLI_KEYSTORE_BASE64` and `TLI_KEYSTORE_PASSWORD` only in that environment.
+If repository-wide copies exist, add the same credentials to the environment before
+removing the repository-wide copies. Keep the original signing key so existing
+installations can update.
