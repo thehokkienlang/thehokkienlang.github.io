@@ -93,7 +93,8 @@ As the web IME (plan 5.1). Candidates are numbered, but the numbers are not keys
 tones. Choose with ↑ ↓, Tab or PageUp and PageDown, then Enter. PIME's candidate window
 cannot be clicked. Space converts to the first candidate. Tap Shift or Right Alt to switch between TLI
 (당) and English (A); the taskbar shows them black or white to match it, as Windows' Korean
-keyboard shows 한. Ctrl+Z in the app undoes a conversion.
+keyboard shows 한. The keyboard list (Win+Space) shows the colour for the theme Windows had
+when TLI was installed: Windows recolours only its own input methods there. Ctrl+Z in the app undoes a conversion.
 
 **Known problem, set aside:** in Windows 11 Notepad, text not yet committed shows as boxes,
 while committed words are fine. Other apps are reported to work. The cause is not

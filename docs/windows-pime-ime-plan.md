@@ -273,6 +273,13 @@ upstream with the other PIME changes (section 11).
   dictionary Hanri a default Windows 11 install can't draw. The result is
   kept either as a list or as a check of installed fonts at first activation.
 - **Mode.** A language-bar button shows 당 or A (閩 until 0.04) and switches mode on a click.
+  The letters are drawn as Windows draws its Korean keyboard's 한 in the keyboard list (Haru,
+  2026-12-07): Malgun Gothic regular, by Windows' own text renderer, at the size where 한 fills
+  19 of 20 pixels (`tools/build_windows_ime_assets.py`). Black or white: the taskbar picks by
+  the theme (pime-fork patch 0004). The keyboard list and Settings › Apps show the icon as
+  registered, so the installer registers the white one when Windows is dark at install time;
+  a theme change reaches them at the next install. Windows recolours only its own input
+  methods' letters there (its own icons are black 한 on white, yet the list shows white).
 
 ### 5.4 Taking back an autocorrection
 

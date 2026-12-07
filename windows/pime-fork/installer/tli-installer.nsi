@@ -32,6 +32,9 @@ Unicode true
 !define FONT_VALUE "TLI Windows (TrueType)"
 !define LAUNCHER "TliLauncher.exe"
 !define DLL "TliTextService.dll"
+; TLI's language profile as the text service registers it: its CLSID (pime-fork/identity.json),
+; Chinese (Traditional, Taiwan), and the profile GUID in windows/pime/tli/ime.json.
+!define PROFILE_KEY "Software\Microsoft\CTF\TIP\{17ACC4BA-F160-4831-A5F3-BE6C217CF595}\LanguageProfile\0x00000404\{FA4C9BCA-F101-45E9-A7CE-1A2B9A2FC55E}"
 
 Name "${PRODUCT}"
 OutFile "${OUTFILE}"
@@ -178,6 +181,30 @@ Section "${PRODUCT}"
     !insertmacro Fail "Registering the 32-bit text service failed (regsvr32 $0)."
   ${EndIf}
 
+  ; The keyboard list (Win+Space) and Settings › Apps show TLI's icon exactly as registered:
+  ; Windows draws only its own input methods' letters in the theme's colour. So with a dark
+  ; Windows theme at install time, register the white 당 (icon-on-dark.ico) instead of the black.
+  ; The taskbar icon follows the theme by itself (pime-fork patch 0004); these two follow a
+  ; theme change at the next install.
+  StrCpy $2 "$INSTDIR\node\input_methods\tli\icon.ico"
+  ClearErrors
+  ReadRegDWORD $1 HKCU "Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" "SystemUsesLightTheme"
+  ${IfNot} ${Errors}
+  ${AndIf} $1 == 0
+    StrCpy $2 "$INSTDIR\node\input_methods\tli\icon-on-dark.ico"
+    ; Only where the text service registered the profile, so no half-made profile is created.
+    ${ForEach} $3 64 32 - 32
+      SetRegView $3
+      ClearErrors
+      ReadRegStr $4 HKLM "${PROFILE_KEY}" "IconFile"
+      ${IfNot} ${Errors}
+        WriteRegStr HKLM "${PROFILE_KEY}" "IconFile" "$2"
+        DetailPrint "Dark theme: the keyboard list shows the white icon ($3-bit registry)."
+      ${EndIf}
+    ${Next}
+    SetRegView 64
+  ${EndIf}
+
   WriteRegStr HKLM "${RUN_KEY}" "TliLauncher" '"$INSTDIR\${LAUNCHER}"'
   WriteRegStr HKLM "Software\${KEY}" "" "$INSTDIR"
   WriteRegStr HKLM "Software\${KEY}" "Version" "${VERSION}"
@@ -185,7 +212,7 @@ Section "${PRODUCT}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "TheHokkienLang"
   WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://thehokkienlang.github.io/"
-  WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\node\input_methods\tli\icon.ico"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$2"
   WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'

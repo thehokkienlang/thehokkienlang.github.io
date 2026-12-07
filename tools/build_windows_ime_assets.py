@@ -6,16 +6,20 @@ windows-font-coverage.json lists the Hanri that base Windows 11 fonts can draw. 
 on Windows, not on the dictionary, so a Hanri added to the dictionary later is still checked
 against it (docs/windows-pime-ime-plan.md, S8).
 
-The icons are 당 for TLI mode and A for English, drawn as Windows' own Korean keyboard draws
-its 한 and A: the letter alone in Malgun Gothic, black for a light taskbar and white for a dark
-one ("-on-dark", which TLI's build of PIME picks on a dark taskbar: pime-fork patch 0004).
-Each size is drawn at that size, so the small ones stay sharp. Needs fontTools
+The icons are 당 for TLI mode and A for English, drawn as Windows draws its Korean keyboard's
+한 in the keyboard list: the letter alone in Malgun Gothic regular, by Windows' own text
+renderer (GDI, smooth grey edges), at the size where 한 fills 19 of 20 pixels. Each size is
+drawn at that size. Black for a light theme, white for a dark one ("-on-dark"): TLI's build of
+PIME picks it on a dark taskbar (pime-fork patch 0004), and the installer registers it for the
+keyboard list when Windows is dark at install time. Needs fontTools
 (requirements-dev.txt) and Pillow.
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import sys
+from ctypes import wintypes
 from pathlib import Path
 
 from fontTools.ttLib import TTCollection, TTFont
@@ -75,27 +79,84 @@ def write_coverage() -> None:
 ICON_COLOURS = {"": "#1b1b1b", "-on-dark": "#ffffff"}
 
 
-def text_icon(text: str, font_file: str, size: int, colour: str, ink: float) -> Image.Image:
-    """The letter alone, as large as fits `ink` of the height, centred on whole pixels."""
-    best = None
-    for px in range(4, size * 2):
-        font = ImageFont.truetype(str(FONTS / font_file), px)
-        left, top, right, bottom = font.getbbox(text)
-        if bottom - top <= round(size * ink) and right - left <= size:
-            best = (font, (left, top, right, bottom))
-    font, (left, top, right, bottom) = best
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    position = (round((size - (right - left)) / 2) - left, round((size - (bottom - top)) / 2) - top)
-    ImageDraw.Draw(image).text(position, text, font=font, fill=colour)
-    return image
+class _LOGFONTW(ctypes.Structure):
+    _fields_ = [("lfHeight", wintypes.LONG), ("lfWidth", wintypes.LONG), ("lfEscapement", wintypes.LONG),
+                ("lfOrientation", wintypes.LONG), ("lfWeight", wintypes.LONG)] +                [(name, wintypes.BYTE) for name in ("lfItalic", "lfUnderline", "lfStrikeOut", "lfCharSet",
+                "lfOutPrecision", "lfClipPrecision", "lfQuality", "lfPitchAndFamily")] +                [("lfFaceName", wintypes.WCHAR * 32)]
 
 
-def write_icon(name: str, text: str, font_file: str, ink: float) -> None:
+class _BITMAPINFOHEADER(ctypes.Structure):
+    _fields_ = [("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG),
+                ("biPlanes", wintypes.WORD), ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD),
+                ("biSizeImage", wintypes.DWORD), ("biXPelsPerMeter", wintypes.LONG),
+                ("biYPelsPerMeter", wintypes.LONG), ("biClrUsed", wintypes.DWORD), ("biClrImportant", wintypes.DWORD)]
+
+
+def _gdi():
+    gdi = ctypes.WinDLL("gdi32")
+    void = ctypes.c_void_p
+    for name, result, arguments in (
+        ("CreateCompatibleDC", void, [void]),
+        ("CreateDIBSection", void, [void, void, wintypes.UINT, ctypes.POINTER(void), void, wintypes.DWORD]),
+        ("SelectObject", void, [void, void]), ("DeleteObject", wintypes.BOOL, [void]),
+        ("DeleteDC", wintypes.BOOL, [void]), ("CreateFontIndirectW", void, [ctypes.POINTER(_LOGFONTW)]),
+        ("ExtTextOutW", wintypes.BOOL, [void, ctypes.c_int, ctypes.c_int, wintypes.UINT, void,
+                                        wintypes.LPCWSTR, wintypes.UINT, void]),
+        ("SetTextColor", wintypes.DWORD, [void, wintypes.DWORD]), ("SetBkMode", ctypes.c_int, [void, ctypes.c_int]),
+        ("GdiFlush", wintypes.BOOL, []),
+    ):
+        function = getattr(gdi, name)
+        function.restype, function.argtypes = result, arguments
+    return gdi
+
+
+def glyph_mask(text: str, px: int) -> Image.Image:
+    """`text` in Malgun Gothic regular at font height `px`, drawn by GDI with grey (not ClearType)
+    smoothing, as a white-on-black mask."""
+    gdi = _gdi()
+    size = px * 2
+    dc = gdi.CreateCompatibleDC(None)
+    header = _BITMAPINFOHEADER(ctypes.sizeof(_BITMAPINFOHEADER), size, -size, 1, 32, 0, 0, 0, 0, 0, 0)
+    bits = ctypes.c_void_p()
+    bitmap = gdi.CreateDIBSection(dc, ctypes.byref(header), 0, ctypes.byref(bits), None, 0)
+    gdi.SelectObject(dc, bitmap)
+    spec = _LOGFONTW()
+    spec.lfHeight, spec.lfWeight, spec.lfQuality, spec.lfFaceName = -px, 400, 4, "Malgun Gothic"  # ANTIALIASED_QUALITY
+    font = gdi.CreateFontIndirectW(ctypes.byref(spec))
+    gdi.SelectObject(dc, font)
+    gdi.SetBkMode(dc, 1)
+    gdi.SetTextColor(dc, 0xFFFFFF)
+    gdi.ExtTextOutW(dc, px // 4, px // 4, 0, None, text, len(text), None)
+    gdi.GdiFlush()
+    raw = ctypes.string_at(bits, size * size * 4)
+    gdi.DeleteObject(font)
+    gdi.DeleteObject(bitmap)
+    gdi.DeleteDC(dc)
+    return Image.frombuffer("RGBA", (size, size), raw, "raw", "BGRA", 0, 1).convert("L")
+
+
+def text_icon(text: str, size: int, colour: str, reference: str, fill: float) -> Image.Image:
+    """`text` at the font size where `reference` fills `fill` of the square, centred on whole
+    pixels."""
+    px = 4
+    for candidate in range(4, size * 2):
+        box = glyph_mask(reference, candidate).getbbox()
+        if box and max(box[2] - box[0], box[3] - box[1]) <= round(fill * size):
+            px = candidate
+    mask = glyph_mask(text, px)
+    glyph = mask.crop(mask.getbbox())
+    alpha = Image.new("L", (size, size), 0)
+    alpha.paste(glyph, (round((size - glyph.width) / 2), round((size - glyph.height) / 2)))
+    icon = Image.new("RGBA", (size, size), colour)
+    icon.putalpha(alpha)
+    return icon
+
+
+def write_icon(name: str, text: str, reference: str, fill: float) -> None:
     for suffix, colour in ICON_COLOURS.items():
-        images = [text_icon(text, font_file, size, colour, ink) for size in ICON_SIZES]
-        largest = images[-1]
+        images = [text_icon(text, size, colour, reference, fill) for size in ICON_SIZES]
         file = f"{name}{suffix}.ico"
-        largest.save(OUTPUT / file, sizes=[(size, size) for size in ICON_SIZES], append_images=images[:-1])
+        images[-1].save(OUTPUT / file, sizes=[(size, size) for size in ICON_SIZES], append_images=images[:-1])
         print(file)
 
 
@@ -103,8 +164,8 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if "--icons-only" not in sys.argv[1:]:
         write_coverage()
-    write_icon("icon", "당", "malgun.ttf", 0.78)
-    write_icon("mode-latin", "A", "malgun.ttf", 0.70)
+    write_icon("icon", "당", "한", 0.95)
+    write_icon("mode-latin", "A", "A", 0.85)
 
 
 if __name__ == "__main__":
