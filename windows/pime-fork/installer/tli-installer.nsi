@@ -101,6 +101,18 @@ BrandingText "${PRODUCT} ${VERSION}"
   Quit
 !macroend
 
+; Registers the icon file in $2 for TLI's keyboard-list entry in one registry view (32 or 64),
+; only where the text service registered the profile, so no half-made profile is created.
+!macro ListIcon VIEW
+  SetRegView ${VIEW}
+  ClearErrors
+  ReadRegStr $4 HKLM "${PROFILE_KEY}" "IconFile"
+  ${IfNot} ${Errors}
+    WriteRegStr HKLM "${PROFILE_KEY}" "IconFile" "$2"
+    DetailPrint "Dark theme: the keyboard list shows the white icon (${VIEW}-bit registry)."
+  ${EndIf}
+!macroend
+
 ; ---- Checks before anything is changed ----------------------------------------------------------
 
 Function .onInit
@@ -193,15 +205,8 @@ Section "${PRODUCT}"
   ${AndIf} $1 == 0
     StrCpy $2 "$INSTDIR\node\input_methods\tli\icon-on-dark.ico"
     ; Only where the text service registered the profile, so no half-made profile is created.
-    ${ForEach} $3 64 32 - 32
-      SetRegView $3
-      ClearErrors
-      ReadRegStr $4 HKLM "${PROFILE_KEY}" "IconFile"
-      ${IfNot} ${Errors}
-        WriteRegStr HKLM "${PROFILE_KEY}" "IconFile" "$2"
-        DetailPrint "Dark theme: the keyboard list shows the white icon ($3-bit registry)."
-      ${EndIf}
-    ${Next}
+    !insertmacro ListIcon 64
+    !insertmacro ListIcon 32
     SetRegView 64
   ${EndIf}
 
