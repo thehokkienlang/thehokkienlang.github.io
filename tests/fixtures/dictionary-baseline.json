@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "c64e5704f6b55ebdf94e70a5d7053c017e0f597b65f04f192765f5e11ecc87d2",
+    "sourceSha256": "6ff4dc53236f7b7428c6baa8eba94b589a8762d09b8f17a96b3e5e450eed10e1",
     "categorySourceSha256": "c12d85d87365aba5bb3b36019d4fea0d14773dcd38ac7956d8e8e788271bf13c",
     "entryCount": 6168
   },
   "jsonSections": {
-    "entries": "bf3b4d44eb00dff3af3c6ea0751964242dcdc0918fadc090f481d341ec91e230",
-    "entryIdentity": "e60e50298bb40508124eaac4629ce72632ad35f266e20a83362433a4c084f4b8",
-    "indexes": "289c1ee06e16f50fc76976e7bc7b4ea4ca85a593e41316290e7a6b7111fc816e",
+    "entries": "ab4539a3cdc8f18b51489f6273cad518d5f452e0b3c3c50d8e62e53cb2f29334",
+    "entryIdentity": "fcfde5dfc139c1dce66a0e4ba9461353b9875f8819d791d1c7cfe3e7ea54b5d2",
+    "indexes": "86ab1cef276fbfc189f1a1a96ff3d6c7c7f59dacf241d758a80ea04256dd8676",
     "categories": "7fd5b43386d71c0b8f5c4f8955bf187e8a0655544aec5e03d5515116d9b1f38b",
     "runtime": "e4a75d595c7913c117ebf337c8cfbb7bcbaa5ca9d0c20f927927b678709d3434",
-    "counts": "3b736fe0fbe8b28c8431ccafa1adf1e43b68d2c47f56b6f68aba37e41bdc4231",
+    "counts": "0258bad9be2ae88f3fceb8cff86a955ad55359fc34aa8ddc05d127b19bfc6f43",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "71c27546b785942d9008f7646056d411307fdbc5087c805c339f81630fc246a1",
-    "staticRanking": "89c16f68aca14df5ca9a5165d395f151a956203569b0dea02241fe4ec0a6ce63"
+    "lookupMetadata": "c676a234c13a687e87d2cd28742b1f5ddbccf2b8bf6a926f4f83dbb424849a51",
+    "staticRanking": "2a15959a39f741095d7581b23b1e5973fe2d02275daa3d5bd85bb4833f56325e"
   },
   "candidateOrder": [
     [
@@ -57,13 +57,6 @@
       [
         "U+ACE0_U+BE44_00",
         "U+ACE0_U+BE44_00-sandhi"
-      ]
-    ],
-    [
-      "곻",
-      [
-        "U+ACFB_00",
-        "U+ACFB_00-sandhi"
       ]
     ],
     [
@@ -1447,6 +1440,13 @@
       [
         "U+9AD8_U+96C4_00",
         "U+9AD8_U+96C4_00-sandhi"
+      ]
+    ],
+    [
+      "곻",
+      [
+        "U+95A3_00",
+        "U+95A3_00-sandhi"
       ]
     ],
     [
@@ -18966,16 +18966,6 @@
       ]
     ],
     [
-      "곻",
-      [
-        [
-          "U+ACFB_00",
-          "곻",
-          "곻"
-        ]
-      ]
-    ],
-    [
       "꽈",
       [
         [
@@ -22181,6 +22171,21 @@
           "fallback",
           "고형",
           "고형"
+        ]
+      ]
+    ],
+    [
+      "곻",
+      [
+        [
+          "U+95A3_00",
+          "閣",
+          "곻"
+        ],
+        [
+          "fallback",
+          "곻",
+          "곻"
         ]
       ]
     ],

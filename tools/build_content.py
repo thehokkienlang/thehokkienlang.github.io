@@ -22,6 +22,13 @@ from image_descriptions import describe_images
 from page_meta import description as page_description, meta_tags
 
 # Header, in order: a (label, destinations) pair is a dropdown; an (href, label) pair is a link.
+# (old address, current address) for songs whose web address changed.
+SONG_REDIRECTS = (
+    ('/songs/請問릐감欲做꽈에ᄁힻ흐렌/', '/songs/請問릐감欲做꽈에ᄁힻ흐뗀/'),
+    # Orthography v3.5 writes 곻 as 閣 (docs/history/harmonisation-3.5.md).
+    ('/songs/곻愛릐一擺/', '/songs/閣愛릐一擺/'),
+    ('/songs/愛情릐比꽈想에곻較偉大/', '/songs/愛情릐比꽈想에閣較偉大/'),
+)
 NAV_GROUPS = (
     ("Learn", (("/learn/introduction/", "Introduction"), ("/learn/tone-sandhi/", "Tone sandhi"), ("/learn/spelling/", "Spelling"), ("/learn/romanisation/", "Romanisation"))),
     ("/songs/", "Songs"),
@@ -1321,18 +1328,18 @@ def build_content(root: Path, output: Path):
     target.mkdir(parents=True, exist_ok=True)
     for name in ("site.css", "site.js"):
         shutil.copy2(root / "apps/content-site" / name, target / name)
-    old_song_route = '/songs/請問릐감欲做꽈에ᄁힻ흐렌/'
-    new_song_route = '/songs/請問릐감欲做꽈에ᄁힻ흐뗀/'
-    if old_song_route in paths or new_song_route not in paths:
-        raise ValueError('Invalid song redirect routes')
-    redirect = output / old_song_route.lstrip('/') / 'index.html'
-    redirect.parent.mkdir(parents=True, exist_ok=True)
-    destination = html.escape(new_song_route, quote=True)
-    redirect.write_text('<!doctype html><meta charset="utf-8">'
-        f'<meta http-equiv="refresh" content="0; url={destination}">'
-        f'<link rel="canonical" href="{destination}">'
-        f'<script>location.replace({json.dumps(new_song_route, ensure_ascii=True)} + location.search + location.hash)</script>'
-        f'<a href="{destination}">Continue to the song</a>', encoding='utf-8')
-    paths.add(old_song_route)
+    # Old song addresses keep working: each one forwards to the song's current address.
+    for old_song_route, new_song_route in SONG_REDIRECTS:
+        if old_song_route in paths or new_song_route not in paths:
+            raise ValueError('Invalid song redirect routes')
+        redirect = output / old_song_route.lstrip('/') / 'index.html'
+        redirect.parent.mkdir(parents=True, exist_ok=True)
+        destination = html.escape(new_song_route, quote=True)
+        redirect.write_text('<!doctype html><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0; url={destination}">'
+            f'<link rel="canonical" href="{destination}">'
+            f'<script>location.replace({json.dumps(new_song_route, ensure_ascii=True)} + location.search + location.hash)</script>'
+            f'<a href="{destination}">Continue to the song</a>', encoding='utf-8')
+        paths.add(old_song_route)
     (output / "content-manifest.json").write_text(json.dumps({"language": "en", "languages": languages, "routes": sorted(paths), "pages": [{**{key: item[key] for key in ("title", "route", "language", "type", "sourceId", "sourceUrl", "orthography")}, **({'derivedFrom': item['derivedFrom']} if 'derivedFrom' in item else {})} for item in published_records], "deferred": manifest["deferred"]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return sorted(paths)

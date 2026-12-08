@@ -11,6 +11,7 @@ from content_harmonisation import apply_edits, atoms_for, digest
 from dictionary_editor_service import read_table
 from harmonise_content_v33 import now_edits, propose, restore
 from story_presentations import assemble_story
+from build_content import SONG_REDIRECTS
 
 
 def plain_ruby(text):
@@ -43,7 +44,9 @@ class V33Tests(unittest.TestCase):
         for file, entry in ledger["records"].items():
             with self.subTest(file=file):
                 current = assemble_story(json.loads((ROOT / file).read_text(encoding="utf-8")), ROOT)
-                self.assertEqual(current["route"], entry["route"])
+                # A later, reviewed address change (v3.5: 곻 → 閣) must leave a redirect from this one.
+                if current["route"] != entry["route"]:
+                    self.assertIn((entry["route"], current["route"]), SONG_REDIRECTS)
                 # A page still exactly as audited can be reversed. One changed since (re-authored in
                 # the Song Editor, or given newer page markup) cannot, so it is checked for what the
                 # audit protects instead: every Hanri the audit wrote is still there. All pages must

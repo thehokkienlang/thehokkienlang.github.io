@@ -204,7 +204,7 @@ def main():
                 context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True)
                 context.route("https://**/*", lambda route: route.abort())
                 page = context.new_page()
-                for route in ("/songs/곻愛릐一擺/", "/read/stories/the-egg/"):
+                for route in ("/songs/閣愛릐一擺/", "/read/stories/the-egg/"):
                     page.goto(args.url.rstrip("/") + route, wait_until="domcontentloaded")
                     page.wait_for_selector(".tli-ruby")
                     page.evaluate("document.fonts.ready")

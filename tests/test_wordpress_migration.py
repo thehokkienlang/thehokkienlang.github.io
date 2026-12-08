@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_content import build_content, nasal_font_text, song_script_heading
+from build_content import SONG_REDIRECTS, build_content, nasal_font_text, song_script_heading
 from import_wordpress import ImportedHTML, PAGES
 from import_wordpress_final import approved_song_routes
 from site_languages import CHINESE_PAGES, LANGUAGES
@@ -119,10 +119,10 @@ class MigrationTests(unittest.TestCase):
         manifest = json.loads((ROOT / "migration/wordpress-map.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
             routes = build_content(ROOT, Path(directory))
-            # Each Traditional story derives a Simplified page; one more route is the
-            # redirect from song 6204's former address.
+            # Each Traditional story derives a Simplified page; the remaining routes are
+            # redirects from songs' former addresses (build_content.SONG_REDIRECTS).
             simplified_stories = sum(row["route"].startswith("/zh-hant/read/stories/") for row in manifest["records"])
-            self.assertEqual(len(routes), len(manifest["records"]) - 2 + 4 * len(LANGUAGES) + simplified_stories + 1)
+            self.assertEqual(len(routes), len(manifest["records"]) - 2 + 4 * len(LANGUAGES) + simplified_stories + len(SONG_REDIRECTS))
             self.assertEqual(set(manifest["languages"]), set(LANGUAGES))
             self.assertTrue({spec[0] for spec in CHINESE_PAGES}.issubset({item["sourceId"] for item in manifest["records"]}))
             self.assertIn("/zh-hant/read/stories/the-egg/", routes)

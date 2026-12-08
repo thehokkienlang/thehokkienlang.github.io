@@ -4,7 +4,6 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 가ˉ야ˆ		가5야1	咖椰醬	咖椰酱	kaya		hangul_override	U+AC00_U+C57C_00
 가ˉ야ˉ또디ˆ		가5야5또디1	咖椰麵包	咖椰面包	kaya bread; kaya roti		hangul_override	U+AC00_U+C57C_U+B610_U+B514_00
 고ˉ비ˆ		고5비1	咖啡	〃	coffee		hangul_override	U+ACE0_U+BE44_00
-곻		곻	再	〃	again		hangul_override	U+ACFB_00
 꽈ˋ		꽈2	我	〃	I; me		hangul_override	U+AF48_00
 ’꽈		’꽈	我	〃	me		hangul_override	U+2019_U+AF48_00
 꽌ˋ		꽌2	我; 我的; 我們	我; 我的; 我们	I; my; we (exclusive of listener)		hangul_override	U+AF4C_00
@@ -232,6 +231,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 告辭	告辞	고2시4	〃	告辞	bid farewell		lexical	U+544A_U+8FAD_00
 高鐵	高铁	고5팋	〃	高铁	high-speed rail		lexical	U+9AD8_U+9435_00
 高雄	〃	고5형4	〃	〃	Kaohsiung		lexical	U+9AD8_U+96C4_00
+閣	阁	곻	再	〃	again		lexical	U+95A3_00
 歌	〃	과1	〃	〃	song		lexical	U+6B4C_00
 寡	〃	과2	〃	〃	few; little		lexical	U+5BE1_00
 掛	挂	과	掛	挂	to hang; to worry about		lexical	U+639B_00

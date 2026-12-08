@@ -1,0 +1,787 @@
+{
+  "project": "Orthography v3.5 Hanri assignment (곻 → 閣)",
+  "date": "2026-12-08",
+  "spellings": {
+    "곻": "閣"
+  },
+  "scope": "Songs and stories in mixed writing; URLs, readings, neutral domains and pure-Hangul texts preserved",
+  "changes": [
+    {
+      "base": "곻",
+      "hanri": "閣",
+      "count": 58
+    }
+  ],
+  "records": {
+    "content/songs/song-11187.json": {
+      "file": "content/songs/song-11187.json",
+      "route": "/songs/爸囝情深/",
+      "beforeSha256": "1087ea883abe3109440f59aaea7865e622a23201c36ec275477d79fa5ead4bfa",
+      "afterSha256": "84284cf156101300c05c7b0c87a997bfbc4f6b8a6255238dc75def1f30351131",
+      "edits": [
+        {
+          "start": 1883,
+          "end": 1907,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 2132,
+          "end": 2156,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 4522,
+          "end": 4546,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 4771,
+          "end": 4795,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "爸囝 情深",
+      "titleAfter": "爸囝 情深"
+    },
+    "content/songs/song-11143.json": {
+      "file": "content/songs/song-11143.json",
+      "route": "/songs/門/",
+      "beforeSha256": "8e21e8730d1f8e3b1da531a6f337cf3b822ebd111372a6a28d326644100329af",
+      "afterSha256": "9cf51eb73527bc0e730c2cd7f40a18c047667fd90137f181a5a7ab63b42c9576",
+      "edits": [
+        {
+          "start": 7488,
+          "end": 7512,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "門",
+      "titleAfter": "門"
+    },
+    "content/songs/song-8567.json": {
+      "file": "content/songs/song-8567.json",
+      "route": "/songs/雨水꽈問릐/",
+      "beforeSha256": "20072541a27ccc3ad3f96f1c5eda5763baca59e1fc8a49859adb856e7ff238ad",
+      "afterSha256": "fbf1929e8bf658bc2ffdc284d290908443bcbc278e57202254b9146d1c845bcd",
+      "edits": [
+        {
+          "start": 926,
+          "end": 950,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "雨水 꽈ˋ 問’릐",
+      "titleAfter": "雨水 꽈ˋ 問’릐"
+    },
+    "content/songs/song-6384.json": {
+      "file": "content/songs/song-6384.json",
+      "route": "/songs/足芳足芳/",
+      "beforeSha256": "af62743f5484926d4f0cf4ef38d8ec87c01988ffa02b4a74c08b993cd075bcc6",
+      "afterSha256": "2a08c79716d8c43bb0ef953dfcdd5730f80c5c16bce48d1e22c325b526e979d0",
+      "edits": [
+        {
+          "start": 3024,
+          "end": 3048,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 5591,
+          "end": 5615,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 7086,
+          "end": 7110,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 7139,
+          "end": 7163,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 7903,
+          "end": 7927,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 8167,
+          "end": 8191,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "足芳 足芳",
+      "titleAfter": "足芳 足芳"
+    },
+    "content/songs/song-6247.json": {
+      "file": "content/songs/song-6247.json",
+      "route": "/songs/無眠/",
+      "beforeSha256": "452f65f70be177a3ed0a5d12d531feb608e04e86e9ab46d20966231a6de551c4",
+      "afterSha256": "cadafc457df1fa036ea272da28515ccdc508eb011075d43a0c63dd4d29371d39",
+      "edits": [
+        {
+          "start": 3293,
+          "end": 3317,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 7741,
+          "end": 7765,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 11830,
+          "end": 11854,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "無眠",
+      "titleAfter": "無眠"
+    },
+    "content/songs/song-5887.json": {
+      "file": "content/songs/song-5887.json",
+      "route": "/songs/再會랗心愛에無緣에人/",
+      "beforeSha256": "a83acc51069a5484e775fc9d8dd18c10faa79b34431a2750a39fdfb4a23b433c",
+      "afterSha256": "bbef195ae19878d94aa5f6469c218f7856c285136d0445a0e1feb8e7cfc314f9",
+      "edits": [
+        {
+          "start": 1633,
+          "end": 1657,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "再會’랗 心愛’에 無緣’에 人",
+      "titleAfter": "再會’랗 心愛’에 無緣’에 人"
+    },
+    "content/songs/song-5865.json": {
+      "file": "content/songs/song-5865.json",
+      "route": "/songs/有影뽀/",
+      "beforeSha256": "39c18d64947e3d4766a405a0476c4bc88bad0bf7b67376e5a04b1395a379f0a6",
+      "afterSha256": "fa602966262af7059aae36e264c0c9dd1d67d61b4556559980fab976070fcfb4",
+      "edits": [
+        {
+          "start": 4223,
+          "end": 4247,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 8000,
+          "end": 8024,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 11841,
+          "end": 11865,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "有影’뽀ˊ",
+      "titleAfter": "有影’뽀ˊ"
+    },
+    "content/songs/song-5672.json": {
+      "file": "content/songs/song-5672.json",
+      "route": "/songs/金包銀/",
+      "beforeSha256": "312b611175b2f1992e6c17c3fca6bbe3560e395f173339b554c01da3d7bbac78",
+      "afterSha256": "804f8c37b657e58405147309b4273de9a03455957f6e41389f340b5a9e030b8a",
+      "edits": [
+        {
+          "start": 1158,
+          "end": 1182,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 6058,
+          "end": 6082,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "金 包銀",
+      "titleAfter": "金 包銀"
+    },
+    "content/songs/song-5458.json": {
+      "file": "content/songs/song-5458.json",
+      "route": "/songs/愛情릐比꽈想에곻較偉大/",
+      "beforeSha256": "052831547e4cb330ac0cce6626f41ff9e0a9852ca64ff96e6a1a811a6cc0e0da",
+      "afterSha256": "80bd13df13c2b94649a7a10c08b5a90dd7e3848f45ece15226b16741d47068d6",
+      "edits": [
+        {
+          "start": 6464,
+          "end": 6488,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 9767,
+          "end": 9791,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "愛情릐ˋ 比꽈ˋ想’에 곻ˆ較偉大",
+      "titleAfter": "愛情릐ˋ 比꽈ˋ想’에 閣較偉大"
+    },
+    "content/songs/song-5437.json": {
+      "file": "content/songs/song-5437.json",
+      "route": "/songs/情難忘/",
+      "beforeSha256": "df42974a19d263af782f5551f63e78c40e5b7cada78c6a8298588d35ada10702",
+      "afterSha256": "04ef741369639356d4b8c2a9e1b1042983ab009971d3cdbf74eb3f8095c9e1f4",
+      "edits": [
+        {
+          "start": 1093,
+          "end": 1117,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 4576,
+          "end": 4600,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "情 難忘",
+      "titleAfter": "情 難忘"
+    },
+    "content/songs/song-5375.json": {
+      "file": "content/songs/song-5375.json",
+      "route": "/songs/꽈問天/",
+      "beforeSha256": "063b47e93dc9b2036f1492c49923a0b15c7dd8e098f90da2c6ecc05a013c20e2",
+      "afterSha256": "61e6b4505c852e3ad267153f44c739b0dd4d5eb13598bea6b547468543b4c991",
+      "edits": [
+        {
+          "start": 1608,
+          "end": 1632,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 3506,
+          "end": 3530,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 6348,
+          "end": 6372,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 8246,
+          "end": 8270,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 10980,
+          "end": 11004,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "꽈ˋ 問天",
+      "titleAfter": "꽈ˋ 問天"
+    },
+    "content/songs/song-5160.json": {
+      "file": "content/songs/song-5160.json",
+      "route": "/songs/애요애요애애요/",
+      "beforeSha256": "29eb694ced88f6d1c3d6612033f70e7f87ffbecf3a271402d1515b9bbd7b3f75",
+      "afterSha256": "b9be60b732039ee88f80a222f967bdbb4f577aff5cfe62e67289f2aa56507116",
+      "edits": [
+        {
+          "start": 10833,
+          "end": 10857,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "애ˉ요ˉ 애ˉ요ˉ 애ˉ애ˉ요ˉ",
+      "titleAfter": "애ˉ요ˉ 애ˉ요ˉ 애ˉ애ˉ요ˉ"
+    },
+    "content/songs/song-4649.json": {
+      "file": "content/songs/song-4649.json",
+      "route": "/songs/小雨/",
+      "beforeSha256": "d2991ffb8c94169c5404accfc2b7879a796eb18e955ddde05e02a2958933dc1e",
+      "afterSha256": "c0891a015f11a1f526ce24f7b59f67adfaf8734164c432f10745be85c32cc138",
+      "edits": [
+        {
+          "start": 1972,
+          "end": 1996,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 6201,
+          "end": 6225,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "小雨",
+      "titleAfter": "小雨"
+    },
+    "content/songs/song-4274.json": {
+      "file": "content/songs/song-4274.json",
+      "route": "/songs/傷心地獄芳花引魂/",
+      "beforeSha256": "6b790a31a956a3c7c3470c905261ec3ec437347bdaa7806548e50a9a362ac109",
+      "afterSha256": "fe2a5bc6be563ea7d63e05663460411ca7eb4e5067226d79175896750cc42c05",
+      "edits": [
+        {
+          "start": 13279,
+          "end": 13303,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "傷心地獄 芳花 引魂",
+      "titleAfter": "傷心地獄 芳花 引魂"
+    },
+    "content/songs/song-4025.json": {
+      "file": "content/songs/song-4025.json",
+      "route": "/songs/浪溜嗹/",
+      "beforeSha256": "6d05e79e0f46550c7547fa47c3d46a764ba40e7896fe00aff1d68c1b50d416d8",
+      "afterSha256": "392c90837191dc7f8a1683736df6cd3000d7a10ef0a5d28a1a09eabc5f784d38",
+      "edits": [
+        {
+          "start": 2392,
+          "end": 2416,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 2550,
+          "end": 2574,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 8747,
+          "end": 8771,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 8905,
+          "end": 8929,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 10991,
+          "end": 11015,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 11149,
+          "end": 11173,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 12426,
+          "end": 12450,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 14258,
+          "end": 14282,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 14416,
+          "end": 14440,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "浪溜嗹",
+      "titleAfter": "浪溜嗹"
+    },
+    "content/songs/song-1848.json": {
+      "file": "content/songs/song-1848.json",
+      "route": "/songs/寫一條歌寫릐꽈爾爾/",
+      "beforeSha256": "071c12933f7d2f4b288547bd9360a9ed3154c83d2887e19850aeb79312e2e60b",
+      "afterSha256": "7cb00f0d88130ff98880476a81fc5ad8075247434e371a3ce5d6fd1c7b47a984",
+      "edits": [
+        {
+          "start": 2256,
+          "end": 2280,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 6451,
+          "end": 6475,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 7868,
+          "end": 7892,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 11200,
+          "end": 11224,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 12617,
+          "end": 12641,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 14097,
+          "end": 14121,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 15514,
+          "end": 15538,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "寫一條歌 寫릐ˆ꽈ˋ 爾爾",
+      "titleAfter": "寫一條歌 寫릐ˆ꽈ˋ 爾爾"
+    },
+    "content/songs/song-655.json": {
+      "file": "content/songs/song-655.json",
+      "route": "/songs/酒後에心聲/",
+      "beforeSha256": "2819be9129c749baddf4807d892ff5745ba8ca016368a86871c3249726ab9ece",
+      "afterSha256": "98b01277f87acd622e25327cf601a44b67d1f17c6caaf73eacbcbed359522a44",
+      "edits": [
+        {
+          "start": 3362,
+          "end": 3386,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 7642,
+          "end": 7666,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "酒後’에 心聲",
+      "titleAfter": "酒後’에 心聲"
+    },
+    "content/songs/song-486.json": {
+      "file": "content/songs/song-486.json",
+      "route": "/songs/阿媽에話/",
+      "beforeSha256": "e98098691aad290465cc5c325878857754ec01bd92fb347b52e86fc12d769122",
+      "afterSha256": "54310a5407ab851382b5f387e4fa3ea864ad94305befebc0bc902a60f07fdd23",
+      "edits": [
+        {
+          "start": 8936,
+          "end": 8960,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 9502,
+          "end": 9526,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 13506,
+          "end": 13530,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 14072,
+          "end": 14096,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "阿媽’에 話",
+      "titleAfter": "阿媽’에 話"
+    },
+    "content/songs/song-248.json": {
+      "file": "content/songs/song-248.json",
+      "route": "/songs/敢傻敢衝/",
+      "beforeSha256": "d71f86df3b40f0f0ffc73440b0bd2845c81ad7878aa3d72eee3b1975fe1b5e87",
+      "afterSha256": "f881184f718a51f30d0758cfb55e322d32ac57dadb2c2bdc79332a54620ecb6c",
+      "edits": [
+        {
+          "start": 6433,
+          "end": 6457,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        },
+        {
+          "start": 9858,
+          "end": 9882,
+          "before": "<ruby>곻<rt>ꞈ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">閣<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">곻ˆ-</rt></ruby>",
+          "base": "곻",
+          "hanri": "閣",
+          "reading": "곻ˆ",
+          "rule": "v3.5"
+        }
+      ],
+      "titleBefore": "敢傻敢衝",
+      "titleAfter": "敢傻敢衝"
+    }
+  }
+}

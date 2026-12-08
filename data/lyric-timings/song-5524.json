@@ -6,7 +6,7 @@
   "cues": [
     {
       "id": "line-001",
-      "fingerprint": "bd058bd223d2ebd363d5d4d313464bbafedaba333686de526d6da2fd9f60bd5c",
+      "fingerprint": "5c0d2f8fd7556b07c4510971051b58c3512b361ab476bf0d84cc87d8ee1675c5",
       "start": 24.121,
       "end": 30.357
     },
@@ -54,7 +54,7 @@
     },
     {
       "id": "line-009",
-      "fingerprint": "a6708ebf64b83657a36319d53ac76dcdd34ff24a8d5d694cd434bbf14a99705f",
+      "fingerprint": "d88f0951717ab2010a7fa80e72a5e895e1cc41887c4508dad71e243a9690c709",
       "start": 65.414,
       "end": 68.915
     },
@@ -156,7 +156,7 @@
     },
     {
       "id": "line-026",
-      "fingerprint": "81bfb9988acdd74acfade0c4218513e09122481dda64201e4da47706986bf205",
+      "fingerprint": "ba01d9300f9d0f7a45eb95b243ebe9ae5dc6878f9d3a98832a2416556e06377a",
       "start": 124.617,
       "end": 127.66
     },
@@ -246,7 +246,7 @@
     },
     {
       "id": "line-041",
-      "fingerprint": "fb1a282a69a88755c76e8b6fc28f1f570466b78b6566a65ba0a9a4ce335aa298",
+      "fingerprint": "3d2656e12d1e2a66358e313060786caad7d7f2a742308704d893e721cb5dc455",
       "start": 208.293,
       "end": 209.9
     },

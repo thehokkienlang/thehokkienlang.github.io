@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-08",
+  "decision": "Author-confirmed Hanri spellings from Orthography v3.5 section 4.3.1 (No. 20)",
+  "beforeFiles": {
+    "hokkien_hanri_dict.tsv": "c64e5704f6b55ebdf94e70a5d7053c017e0f597b65f04f192765f5e11ecc87d2",
+    "dictionary_entry_id_registry.tsv": "6a1af30551392f662c551255fde3d6c7bc55def5fdf9b75a925858d8f0691be7",
+    "dictionary_priority.tsv": "2f0491fca19865939a0e60d6570675b05b3970612f21ab4d699ead8f1d06a627",
+    "dictionary_categories.tsv": "20302f3469c7f9331050619a37102140a07c407af2dc1981c72c79fa9125445c",
+    "dictionary_redirects.tsv": "816f9bdbee928aa9f92b16877e9090b332039c7c45cda593c900540533b1a7e7",
+    "dictionary_defunct.tsv": "94cde86245ebaee4a63eb610f899412bfa56d210637f59b3322f0d7feb87fe23"
+  },
+  "afterFiles": {
+    "hokkien_hanri_dict.tsv": "6ff4dc53236f7b7428c6baa8eba94b589a8762d09b8f17a96b3e5e450eed10e1",
+    "dictionary_entry_id_registry.tsv": "d5e65b11e6ffd47014834fe4e1556d4067db93854fa94d67f8e65706ebd99b46",
+    "dictionary_priority.tsv": "2f0491fca19865939a0e60d6570675b05b3970612f21ab4d699ead8f1d06a627",
+    "dictionary_categories.tsv": "c12d85d87365aba5bb3b36019d4fea0d14773dcd38ac7956d8e8e788271bf13c",
+    "dictionary_redirects.tsv": "816f9bdbee928aa9f92b16877e9090b332039c7c45cda593c900540533b1a7e7",
+    "dictionary_defunct.tsv": "e6c4617992cabdfb1c0c6fe7acfc2a8d601ce58600ad78825c9664ceb607da7b"
+  },
+  "saved": [
+    {
+      "hanri": "閣",
+      "simplified": "阁",
+      "reading": "곻",
+      "mandarin_trad": "再",
+      "mandarin_simp": "〃",
+      "english": "again",
+      "corrected": "",
+      "entry_type": "lexical",
+      "entry_id": "U+95A3_00"
+    }
+  ],
+  "retiredIds": [
+    "U+ACFB_00"
+  ],
+  "skipped": [],
+  "changedIds": [
+    "U+95A3_00",
+    "U+ACFB_00"
+  ]
+}
