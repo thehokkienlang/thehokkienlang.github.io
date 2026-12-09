@@ -68,7 +68,7 @@ class StoryPresentationTests(unittest.TestCase):
         before = json.dumps(self.traditional, ensure_ascii=False)
         derived = simplified_story(self.traditional)
         self.assertEqual(json.dumps(self.traditional, ensure_ascii=False), before)
-        self.assertEqual(derived['route'], '/zh-hans/read/stories/the-egg/')
+        self.assertEqual(derived['route'], '/zh-hans/stories/the-egg/')
         self.assertEqual(derived['sourceSha256'], self.traditional['sourceSha256'])
         self.assertEqual(soundcloud_source(derived['body']), soundcloud_source(self.traditional['body']))
 

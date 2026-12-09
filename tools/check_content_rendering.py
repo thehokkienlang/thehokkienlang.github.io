@@ -155,7 +155,7 @@ def main():
                                 assert readings.count() > 0, f"Missing homepage reading: {language}/{prefix}"
                         student.locator("xpath=ancestor::ul[1]").screenshot(
                             path=str(args.output / f"{engine_name}-{width}-{language}-student.png"))
-                    for language, story in (("en", "/read/stories/the-egg/"), ("zh-hant", "/zh-hant/read/stories/the-egg/"), ("zh-hans", "/zh-hans/read/stories/the-egg/")):
+                    for language, story in (("en", "/stories/the-egg/"), ("zh-hant", "/zh-hant/stories/the-egg/"), ("zh-hans", "/zh-hans/stories/the-egg/")):
                         page.goto(args.url.rstrip("/") + story, wait_until="domcontentloaded")
                         title = page.locator('h1.title-reading')
                         title.locator('.tli-rt').wait_for()
@@ -199,12 +199,12 @@ def main():
                         footnotes.screenshot(path=str(args.output / f"{engine_name}-{width}-{language}-egg-footnotes.png"))
                     if not args.diagnose:
                         for prefix in ('', '/zh-hant', '/zh-hans'):
-                            check_story_sandhi(page, args.url.rstrip('/') + prefix + '/read/stories/the-north-wind-and-the-sun/')
+                            check_story_sandhi(page, args.url.rstrip('/') + prefix + '/stories/the-north-wind-and-the-sun/')
                     context.close()
                 context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True)
                 context.route("https://**/*", lambda route: route.abort())
                 page = context.new_page()
-                for route in ("/songs/閣愛릐一擺/", "/read/stories/the-egg/"):
+                for route in ("/songs/閣愛릐一擺/", "/stories/the-egg/"):
                     page.goto(args.url.rstrip("/") + route, wait_until="domcontentloaded")
                     page.wait_for_selector(".tli-ruby")
                     page.evaluate("document.fonts.ready")

@@ -241,7 +241,7 @@ class LyricTimingTests(unittest.TestCase):
             html = root / 'content/stories/test-story.story.html'
             page.parent.mkdir(parents=True)
             html.parent.mkdir(parents=True)
-            record = {'id': 'test-story', 'type': 'stories', 'route': '/zh-hant/read/stories/test-story/',
+            record = {'id': 'test-story', 'type': 'stories', 'route': '/zh-hant/stories/test-story/',
                       'body': '<iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe><!-- story:test-story -->'}
             page.write_text(json.dumps(record), encoding='utf-8')
             paragraph = '<p class="indent-2em"><ruby>字<rt>지ˆ</rt></ruby></p>'

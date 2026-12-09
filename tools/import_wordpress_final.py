@@ -66,7 +66,7 @@ def main():
     existing_ids = {item["sourceId"] for item in manifest["records"]}
     titles_by_source = {source_key(row["old_url"]): row.get("display_title", "") for row in chosen}
     new_specs = [(post, "songs", f'song-{post["ID"]}', route, titles_by_source.get(source_key(old_url)) or route[7:-1]) for post, route, old_url in songs]
-    new_specs.append((by_id[865], "stories", "the-egg", "/read/stories/the-egg/", "The Egg"))
+    new_specs.append((by_id[865], "stories", "the-egg", "/stories/the-egg/", "The Egg"))
     duplicates = existing_ids & {post["ID"] for post, *_ in new_specs}
     if duplicates:
         raise ValueError(f"These sources are already imported; refusing to overwrite them: {sorted(duplicates)}")

@@ -13,7 +13,7 @@ from dictionary_editor_service import read_table
 
 
 def record(body):
-    return {"type": "stories", "route": "/read/stories/the-egg/", "body": body}
+    return {"type": "stories", "route": "/stories/the-egg/", "body": body}
 
 
 class PatchTests(unittest.TestCase):

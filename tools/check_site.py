@@ -92,21 +92,21 @@ def main():
         assert content["language"] == "en"
         assert set(content["languages"]) == {"en", "zh-Hant", "zh-Hans"}
         for prefix in ("/zh-hant", "/zh-hans"):
-            for path in ("/", "/about/", "/learn/", "/learn/introduction/", "/learn/spelling/", "/learn/tone-sandhi/", "/learn/romanisation/", "/read/", "/songs/", "/search/"):
+            for path in ("/", "/about/", "/learn/", "/learn/introduction/", "/learn/spelling/", "/learn/tone-sandhi/", "/learn/romanisation/", "/stories/", "/songs/", "/search/"):
                 assert prefix + path in content["routes"], f"Missing Chinese page: {prefix + path}"
-        assert "/zh-hant/read/stories/the-egg/" in content["routes"]
-        assert "/zh-hans/read/stories/the-egg/" in content["routes"]
-        simplified_egg = next(page for page in content['pages'] if page['route'] == '/zh-hans/read/stories/the-egg/')
-        assert simplified_egg['derivedFrom']['route'] == '/zh-hant/read/stories/the-egg/'
+        assert "/zh-hant/stories/the-egg/" in content["routes"]
+        assert "/zh-hans/stories/the-egg/" in content["routes"]
+        simplified_egg = next(page for page in content['pages'] if page['route'] == '/zh-hans/stories/the-egg/')
+        assert simplified_egg['derivedFrom']['route'] == '/zh-hant/stories/the-egg/'
         deferred_ids = set(content["deferred"]["theEgg"])
         assert not deferred_ids.intersection(page["sourceId"] for page in content["pages"])
         imported_songs = {page["route"] for page in content["pages"] if page["type"] == "songs"}
         if content["deferred"]["songs"] == 0:
             choices = json.loads((ROOT / "migration/song-urls.json").read_text(encoding="utf-8"))
             assert imported_songs == {row["new_url"] for row in choices}
-            assert "/read/stories/the-egg/" in content["routes"]
+            assert "/stories/the-egg/" in content["routes"]
         assert not (SITE / "migration").exists(), "Migration sources and URL form must remain local"
-        simplified_egg_html = local_file("/zh-hans/read/stories/the-egg/").read_text(encoding="utf-8")
+        simplified_egg_html = local_file("/zh-hans/stories/the-egg/").read_text(encoding="utf-8")
         assert "原著" in simplified_egg_html and "原着" not in simplified_egg_html
     else:
         assert 'url=/ime/' in root_html and 'window.location.replace("/ime/")' in root_html

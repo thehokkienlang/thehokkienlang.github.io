@@ -71,7 +71,7 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertIn(language_url("/ime/", language), links)
             self.assertIn(language_url("/dictionary/", language), links)
             self.assertIn(language_url("/songs/", language), links)
-            self.assertIn(language_url("/read/", language), links)
+            self.assertIn(language_url("/stories/", language), links)
 
     def test_home_showcase_curates_three_destinations_in_each_language(self):
         for language in LANGUAGES:
@@ -79,7 +79,7 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual(body.count('class="home-feature '), 3)
             self.assertIn(language_url("/learn/tone-sandhi/", language), body)
             self.assertNotIn("lychee-mirror", body)
-            self.assertIn("/read/stories/the-egg/", body)
+            self.assertIn("/stories/the-egg/", body)
             self.assertIn(language_url("/songs/", language), body)
             self.assertNotIn("hokkienlang.wordpress.com", body)
 
@@ -116,7 +116,7 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual(language_for_route(route), language)
             self.assertEqual(base_route(route), "/learn/spelling/")
             self.assertEqual(language_url(route, "zh-Hant"), "/zh-hant/learn/spelling/")
-        self.assertEqual(language_url("/read/stories/the-egg/", "zh-Hans"), "/zh-hans/read/stories/the-egg/")
+        self.assertEqual(language_url("/stories/the-egg/", "zh-Hans"), "/zh-hans/stories/the-egg/")
         self.assertEqual(language_url("/search/", "zh-Hans"), "/zh-hans/search/")
         self.assertEqual(language_url("/ime/", "zh-Hans"), "/ime/?lang=zh-Hans")
         self.assertEqual(language_url("/songs/example/", "zh-Hant"), "/songs/example/?lang=zh-Hant")
@@ -155,11 +155,11 @@ class SiteLanguageTests(unittest.TestCase):
                 header = navigation_links("/learn/spelling/", language=language, variants=False)
                 self.assertRegex(header, rf'class="tli-search-input"[^>]*placeholder="{prompt}"')
         self.assertIn('>學習</summary>', nav)
-        # Songs and Read are links of their own between Learn and Tools; there is no Explore menu.
+        # Songs and Stories are links of their own between Learn and Tools; there is no Explore menu.
         self.assertNotIn('>探索</summary>', nav)
         self.assertLess(nav.index('>學習</summary>'), nav.index('href="/zh-hant/songs/">歌曲</a>'))
-        self.assertLess(nav.index('href="/zh-hant/songs/">歌曲</a>'), nav.index('href="/zh-hant/read/">閱讀</a>'))
-        self.assertLess(nav.index('href="/zh-hant/read/">閱讀</a>'), nav.index('>工具</summary>'))
+        self.assertLess(nav.index('href="/zh-hant/songs/">歌曲</a>'), nav.index('href="/zh-hant/stories/">故事</a>'))
+        self.assertLess(nav.index('href="/zh-hant/stories/">故事</a>'), nav.index('>工具</summary>'))
         self.assertNotIn('>主頁</a>', nav)
         self.assertIn('>閩南語輸入法</a>', nav)
         self.assertLess(nav.index('href="/ime/?lang=zh-Hant">閩南語輸入法</a>'), nav.index('href="/dictionary/?lang=zh-Hant"'))
@@ -168,11 +168,11 @@ class SiteLanguageTests(unittest.TestCase):
         self.assertIn('href="/ime/">Type Hokkien (IME)</a>', english_nav)
         self.assertIn('data-language-choice="en"', nav)
         self.assertIn('href="/zh-hans/learn/spelling/"', nav)
-        egg = navigation_links("/zh-hant/read/stories/the-egg/", variants=False)
+        egg = navigation_links("/zh-hant/stories/the-egg/", variants=False)
         self.assertIn('data-language-choice="zh-Hans"', egg)
-        self.assertIn('href="/zh-hans/read/stories/the-egg/"', egg)
-        self.assertIn('href="/zh-hans/read/">阅读</a>', navigation_links("/zh-hans/", variants=False))
-        self.assertIn('href="/zh-hant/read/" aria-current="page">閱讀</a>', egg)
+        self.assertIn('href="/zh-hans/stories/the-egg/"', egg)
+        self.assertIn('href="/zh-hans/stories/">故事</a>', navigation_links("/zh-hans/", variants=False))
+        self.assertIn('href="/zh-hant/stories/" aria-current="page">故事</a>', egg)
 
     def test_header_has_the_sandhi_setting_in_each_language_and_every_page_loads_its_script(self):
         from build_content import SANDHI_NAV_LABELS
@@ -418,8 +418,8 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual(manifest["languages"], list(LANGUAGES))
             # Six translated pages, plus each Traditional story and the Simplified page derived from it.
             traditional_stories = [page["route"] for page in manifest["pages"]
-                                   if page["route"].startswith("/zh-hant/read/stories/")]
-            self.assertIn("/zh-hant/read/stories/the-egg/", traditional_stories)
+                                   if page["route"].startswith("/zh-hant/stories/")]
+            self.assertIn("/zh-hant/stories/the-egg/", traditional_stories)
             self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hant"]),
                              6 + len(traditional_stories))
             self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hans"]),
@@ -428,20 +428,27 @@ class SiteLanguageTests(unittest.TestCase):
                 derived = next(page for page in manifest["pages"]
                                if page["route"] == route.replace("/zh-hant/", "/zh-hans/", 1))
                 self.assertEqual(derived["derivedFrom"]["route"], route)
-            derived = next(page for page in manifest['pages'] if page['route'] == '/zh-hans/read/stories/the-egg/')
-            self.assertEqual(derived['derivedFrom']['route'], '/zh-hant/read/stories/the-egg/')
+            derived = next(page for page in manifest['pages'] if page['route'] == '/zh-hans/stories/the-egg/')
+            self.assertEqual(derived['derivedFrom']['route'], '/zh-hant/stories/the-egg/')
             for prefix, subtitle in (('', 'The Egg'), ('zh-hant/', '蛋'), ('zh-hans/', '蛋')):
-                story = (output / prefix / 'read/stories/the-egg/index.html').read_text(encoding='utf-8')
+                story = (output / prefix / 'stories/the-egg/index.html').read_text(encoding='utf-8')
                 self.assertIn('<ruby class="hanri-title">卵<rt>능ˉ</rt></ruby>', story)
                 self.assertIn(f'<h2 class="story-subtitle">{subtitle}</h2>', story)
                 self.assertIn('2352652016', story)
                 self.assertNotIn('2325470030', story)
-                self.assertIn('href="/zh-hans/read/stories/the-egg/"', story)
-                self.assertIn('href="/zh-hant/read/stories/the-egg/"', story)
-            simplified_story = (output / 'zh-hans/read/stories/the-egg/index.html').read_text(encoding='utf-8')
+                self.assertIn('href="/zh-hans/stories/the-egg/"', story)
+                self.assertIn('href="/zh-hant/stories/the-egg/"', story)
+            simplified_story = (output / 'zh-hans/stories/the-egg/index.html').read_text(encoding='utf-8')
             self.assertIn('荷属福尔摩沙', simplified_story)
             self.assertNotIn('荷屬福爾摩沙', simplified_story)
-            self.assertIn('href="/zh-hans/read/stories/the-egg/"', (output / 'zh-hans/read/index.html').read_text(encoding='utf-8'))
+            self.assertIn('href="/zh-hans/stories/the-egg/"', (output / 'zh-hans/stories/index.html').read_text(encoding='utf-8'))
+            for prefix in ("", "/zh-hant", "/zh-hans"):
+                for suffix in ("", "the-egg/", "the-north-wind-and-the-sun/"):
+                    legacy = prefix + "/read/" + ("stories/" + suffix if suffix else "")
+                    canonical = prefix + "/stories/" + suffix
+                    redirect = (output / legacy.lstrip("/") / "index.html").read_text(encoding="utf-8")
+                    self.assertIn(f'<link rel="canonical" href="{canonical}">', redirect)
+                    self.assertIn(f'location.replace("{canonical}" + location.search + location.hash)', redirect)
             introduction = (output / "learn/introduction/index.html").read_text(encoding="utf-8")
             self.assertIn("Introduction to Tangliengim (TLI)", introduction)
             article = introduction.split('<article class="imported-content">', 1)[1].split("</article>", 1)[0]

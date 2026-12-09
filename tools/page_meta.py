@@ -29,7 +29,7 @@ INDEX_DESCRIPTIONS = {
         "zh-Hant": "附東寧音諺文讀音與羅馬字歌詞的閩南語歌曲。",
         "zh-Hans": "附东宁音谚文读音与罗马字歌词的闽南语歌曲。",
     },
-    "/read/": {
+    "/stories/": {
         "en": "Hokkien stories and literature with Tangliengim (TLI) readings.",
         "zh-Hant": "附東寧音讀音的閩南語故事與文學。",
         "zh-Hans": "附东宁音读音的闽南语故事与文学。",

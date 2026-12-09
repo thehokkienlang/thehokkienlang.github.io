@@ -20,7 +20,7 @@ def plain_ruby(text):
 
 
 def record(body):
-    return {"type": "stories", "route": "/read/stories/the-egg/", "body": body}
+    return {"type": "stories", "route": "/stories/the-egg/", "body": body}
 
 
 class V33Tests(unittest.TestCase):
