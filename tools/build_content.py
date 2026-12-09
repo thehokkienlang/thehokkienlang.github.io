@@ -30,7 +30,15 @@ SONG_REDIRECTS = (
     ('/songs/愛情릐比꽈想에곻較偉大/', '/songs/愛情릐比꽈想에閣較偉大/'),
 )
 # Stories published under /read/stories/ before the section moved to /stories/.
-LEGACY_STORY_SLUGS = ("the-egg", "the-north-wind-and-the-sun")
+STORY_REDIRECTS = tuple(
+    (prefix + old_route, prefix + new_route)
+    for prefix in PREFIXES.values()
+    for old_route, new_route in (
+        ("/read/", "/stories/"),
+        ("/read/stories/the-egg/", "/stories/the-egg/"),
+        ("/read/stories/the-north-wind-and-the-sun/", "/stories/the-north-wind-and-the-sun/"),
+    )
+)
 
 # Header, in order: a (label, destinations) pair is a dropdown; an (href, label) pair is a link.
 NAV_GROUPS = (
@@ -1008,15 +1016,9 @@ def build_content(root: Path, output: Path):
         if not song_version(item) or item["route"] == song_version(item).get("groupRoute")
     ]
     languages = manifest.get("languages", ["en"])
-    published_routes = {item["route"] for item in published_records}
-    story_redirects = {}
-    for language in languages:
-        prefix = PREFIXES[language]
-        story_redirects[prefix + "/read/"] = prefix + "/stories/"
-        for slug in LEGACY_STORY_SLUGS:
-            destination = f"{prefix}/stories/{slug}/"
-            if destination in published_routes:
-                story_redirects[f"{prefix}/read/stories/{slug}/"] = destination
+    story_destinations = {PREFIXES[language] + "/stories/" for language in languages}
+    story_destinations.update(item["route"] for item, _ in story_data)
+    story_redirects = {old: new for old, new in STORY_REDIRECTS if new in story_destinations}
     media = json.loads((root / "migration/wordpress-media.json").read_text(encoding="utf-8"))
 
     class PresentationHTML(ImportedHTML):
