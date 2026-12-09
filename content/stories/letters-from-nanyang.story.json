@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "title": "南洋’에 來信",
+  "titleText": "南洋에 來信",
+  "subtitles": {
+    "en": "Letters from Nanyang",
+    "zh-Hant": "南洋的來信",
+    "zh-Hans": "南洋的来信"
+  },
+  "description": {
+    "en": "A newcomer's letter home after landing at Telok Ayer, Singapore, in Hokkien, written in Tangliengim (TLI).",
+    "zh-Hant": "初到新加坡直落亞逸的新客寫給爹娘的閩南語家書，以東寧音書寫。",
+    "zh-Hans": "初到新加坡直落亚逸的新客写给爹娘的闽南语家书，以东宁音书写。"
+  },
+  "cover": null,
+  "recording": "https://www.youtube.com/watch?v=Y1aqcNUHnMc",
+  "home": null,
+  "order": 2,
+  "allowRetype": true,
+  "blocks": [
+    {
+      "id": "3ec6b1b0-81dc-4bb0-a90c-f964c2fbe30d",
+      "kind": "tli",
+      "text": "親愛’에 爹娘,"
+    },
+    {
+      "id": "6280007f-ea8e-4e11-bd5a-c1d9baa67556",
+      "kind": "tli",
+      "text": "꽈 佇兩日前 終於到達南洋, 船碇 泊佇大伯公廟街. 當꾼 邁出第一步 跨上’ᄅᆤ 塗地 時, 周邊 真鬧熱, 人 真㩼."
+    },
+    {
+      "id": "3fec6dd0-843b-4f46-8c56-6d615135b479",
+      "kind": "tli",
+      "text": "在제進前, 꽈 從未見過印度人 佮馬來人, 因此 特別緊張, 萬一 無法 佮인 交通 欲怎樣’렣?"
+    },
+    {
+      "id": "7d8d1c8f-d2fb-43a3-82cd-6a8016bed3d1",
+      "kind": "tli",
+      "text": "姨母’에 表兄’에 囡仔 阿坤 來到碼頭 來接’꽈. 來到南洋 以來, 以拖牛車 為工作, 將水 載到碼頭 送出海’에 船, 이 𤆬著꽈 佮一寡新客, 到’ᄅᆤ 外海’에 天福宮 拜媽祖. 多謝媽祖’에 保庇, 란 平安 無事 會通到達南洋."
+    },
+    {
+      "id": "cacba9df-bead-4d81-b4d8-44262c526645",
+      "kind": "tli",
+      "text": "到’ᄅᆤ 햐 發現周圍’에 兄弟 攏咧講福建話, 畢竟離鄉背井 遮遠 來到’ᄅᆤ 生疏’에 地方, 聽著熟似’에 福建話 令꽈 感覺十分安慰. 在需要’에 時陣, 可以揣佮란 相𫝛’에 福建人 幫助."
+    },
+    {
+      "id": "e866e6fb-1791-4502-9241-64e4f6e045d6",
+      "kind": "tli",
+      "text": "쟈 倚著海岸, 看著碼頭 來往’에 每一隻船, 工人 嘛真㩼, 大家 攏無閒 咧搬貨. 看著驢公 無閒’에 作息, 꽈 也期待’됴 開工 趁錢’에 日子."
+    },
+    {
+      "id": "dadd6024-4b16-4ef2-aac3-8c6098758f7e",
+      "kind": "tli",
+      "text": "明仔早 阿坤 會𤆬꽈 轉天福宮 去揣老闆. 看是好 會通佇源順店 工作."
+    },
+    {
+      "id": "ea0da388-bab9-45a5-9114-de64f2737354",
+      "kind": "tli",
+      "text": "꽈 佇쟈 過得真好, 請阿爹 阿娘 千萬免擔心릐’에 囡仔, 希望厝內 一切 平安."
+    },
+    {
+      "id": "c1cda46d-b0aa-4f6a-84b8-e95e08af630b",
+      "kind": "tli",
+      "text": "阿大"
+    }
+  ],
+  "renderedHtmlSha256": "31d1ca6f500ebfd9278d509b31f4e3a9f761fa63383e39e25127a97bfb009c35"
+}

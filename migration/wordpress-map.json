@@ -643,6 +643,18 @@
       "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/the-north-wind-and-the-sun/",
       "route": "/zh-hant/read/stories/the-north-wind-and-the-sun/",
       "file": "content/zh-hant/stories/the-north-wind-and-the-sun.json"
+    },
+    {
+      "sourceId": 11549,
+      "sourceUrl": "https://thehokkienlang.github.io/read/stories/letters-from-nanyang/",
+      "route": "/read/stories/letters-from-nanyang/",
+      "file": "content/stories/letters-from-nanyang.json"
+    },
+    {
+      "sourceId": 11550,
+      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/letters-from-nanyang/",
+      "route": "/zh-hant/read/stories/letters-from-nanyang/",
+      "file": "content/zh-hant/stories/letters-from-nanyang.json"
     }
   ],
   "deferred": {
