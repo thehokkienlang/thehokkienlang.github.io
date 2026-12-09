@@ -35,6 +35,17 @@ class StorySourceTests(unittest.TestCase):
         self.assertNotIn('lyric-lomari', rendered)
         self.assertNotIn('gloss-link', rendered)
 
+    def test_letter_layouts_keep_the_story_paragraph_class(self):
+        plain = render_story_block({'kind':'tli', 'text':'릐호'})
+        self.assertEqual(render_story_block({'kind':'tli', 'text':'릐호', 'layout':'paragraph'}), plain)
+        self.assertTrue(plain.startswith('<p class="indent-2em">'))
+        for layout, name in [('greeting', 'letter-greeting'), ('sign-off', 'letter-sign-off')]:
+            rendered = render_story_block({'kind':'tli', 'text':'릐호', 'layout':layout})
+            self.assertTrue(rendered.startswith(f'<p class="indent-2em {name}">'), layout)
+            self.assertEqual(rendered.split('>', 1)[1], plain.split('>', 1)[1])
+        with self.assertRaisesRegex(ValueError, 'layout'):
+            render_story_block({'kind':'tli', 'text':'릐호', 'layout':'centre'})
+
     def test_invalid_taipei_digits_and_duplicate_initials_fail(self):
         with self.assertRaisesRegex(ValueError, 'Taipei'):
             render_story_block({'kind':'tli','text':'정4래5'})

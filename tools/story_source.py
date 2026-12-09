@@ -13,6 +13,9 @@ SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 BREAKS = {'plain': '<hr class="wp-block-separator has-alpha-channel-opacity">',
           'dots': '<hr class="wp-block-separator has-alpha-channel-opacity is-style-dots">'}
 FOOTNOTE = re.compile(r'\[\^([1-9][0-9]*)\]')
+# A typed paragraph's layout, for letters: the greeting starts at the margin and the sign-off sits
+# on the right. The class goes beside indent-2em, which marks every story paragraph.
+LAYOUTS = {'paragraph': '', 'greeting': 'letter-greeting', 'sign-off': 'letter-sign-off'}
 
 
 def validate_slug(slug):
@@ -72,6 +75,9 @@ def render_story_block(block, converter=None):
         raise ValueError('A TLI paragraph needs text (up to 100,000 characters).')
     if '<' in text or '>' in text:
         raise ValueError('Use a preserved HTML block for HTML markup.')
+    layout = block.get('layout', 'paragraph')
+    if layout not in LAYOUTS:
+        raise ValueError('Choose a paragraph, letter greeting or letter sign-off layout.')
     if non_final_open_tone4(text):
         raise ValueError('Stored TLI text must keep Taipei sandhi digits; report non-final open tone 4 for review.')
     if converter is None:
@@ -93,7 +99,8 @@ def render_story_block(block, converter=None):
         match = re.match(r'(\s*)((?:<span\b[^>]*>.*?</span>)|(?:<a\b[^>]*>.*?</a>)|(?:<ruby\b[^>]*>.*?</ruby>)|[^<])', converted, re.S)
         if match:
             converted = converted[:match.start(2)] + '<span class="story-initial">' + match[2] + '</span>' + converted[match.end(2):]
-    return '<p class="indent-2em">\n' + converted + '\n</p>'
+    classes = ' '.join(filter(None, ['indent-2em', LAYOUTS[layout]]))
+    return f'<p class="{classes}">\n' + converted + '\n</p>'
 
 
 def superscript(number):

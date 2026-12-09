@@ -21,7 +21,8 @@
     {
       "id": "3ec6b1b0-81dc-4bb0-a90c-f964c2fbe30d",
       "kind": "tli",
-      "text": "親愛’에 爹娘,"
+      "text": "親愛’에 爹娘,",
+      "layout": "greeting"
     },
     {
       "id": "6280007f-ea8e-4e11-bd5a-c1d9baa67556",
@@ -61,8 +62,10 @@
     {
       "id": "c1cda46d-b0aa-4f6a-84b8-e95e08af630b",
       "kind": "tli",
-      "text": "阿大"
+      "text": "阿大",
+      "layout": "sign-off"
     }
   ],
-  "renderedHtmlSha256": "31d1ca6f500ebfd9278d509b31f4e3a9f761fa63383e39e25127a97bfb009c35"
+  "renderedHtmlSha256": "f5dfe135dcfb780b2cef0320ce8ffbbd96c308f917c4eb0fd73daad216ccf183",
+  "lockedHtmlIds": []
 }

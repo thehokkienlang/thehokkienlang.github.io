@@ -139,6 +139,9 @@ body[data-site-section="learn"] .imported-content table:has(colgroup > col:first
 .imported-content .lyric-lomari { display: block; margin-top: -5px; color: gray; font-family: "TLI Western Punctuation", "TLI Noto Sans", sans-serif; font-size: 0.7em; }
 .imported-content .lyric-lomari-ink { color: inherit; }
 .imported-content .indent-2em { text-indent: 2em; }
+/* A letter in a story (tools/story_source.py, LAYOUTS): the greeting at the margin, the sign-off on the right. */
+.imported-content .indent-2em.letter-greeting { text-indent: 0; }
+.imported-content .indent-2em.letter-sign-off { text-indent: 0; text-align: right; margin-top: 1.5em; }
 .imported-content .ruby-box-white { background: #ffffff; border: 1px solid #e3e3e3; }
 .imported-content .ruby-box-lavender { background: #d6c9fe; }
 .imported-content .ruby-nudge-up { top: -0.14em; }

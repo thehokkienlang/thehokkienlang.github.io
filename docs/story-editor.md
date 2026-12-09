@@ -26,7 +26,10 @@ Text edits render the affected text, retaining surrounding markup. Opening and
 closing a paragraph without editing it preserves its source byte-for-byte.
 The editor never rebuilds an entire old paragraph from inferred citation tones.
 
-Add a paragraph or a plain/dotted section break, move items or remove them. New
+Add a paragraph or a plain/dotted section break, move items or remove them.
+A typed paragraph's **Layout** can be a letter greeting, which starts at the margin, or a
+letter sign-off, which sits on the right with space above it; ordinary paragraphs are
+indented. Letters from Nanyang uses both. New
 paragraphs start without gloss links or a Lomari line. Only
 the first paragraph may be marked as the initial. The Egg's imported paragraphs
 remain HTML internally; editing them visually does not convert them to a new

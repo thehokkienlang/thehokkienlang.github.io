@@ -159,6 +159,14 @@
       const first=blocks.findIndex(item=>item.kind!=='break');check.disabled=index!==first || block.kind==='html';
       check.addEventListener('change',()=>{block.initial=check.checked;markDirty();});label.append(check,document.createTextNode('Initial paragraph'));tools.append(label);
     }
+    if(block.kind==='tli') {
+      // A letter's greeting starts at the margin and its sign-off sits on the right (tools/story_source.py, LAYOUTS).
+      const label=node('label',undefined,'check-label'),select=node('select');
+      for(const [value,text] of [['paragraph','Paragraph'],['greeting','Letter greeting'],['sign-off','Letter sign-off']]){const option=node('option',text);option.value=value;select.append(option);}
+      select.value=block.layout||'paragraph';
+      select.addEventListener('change',()=>{if(select.value==='paragraph')delete block.layout;else block.layout=select.value;markDirty();});
+      label.append(document.createTextNode('Layout '),select);tools.append(label);
+    }
     if(block.kind==='break') {
       const label=node('label','Break style'),select=node('select');
       for(const style of ['plain','dots']){const option=node('option',style);option.value=style;select.append(option);}select.value=block.style||'plain';
