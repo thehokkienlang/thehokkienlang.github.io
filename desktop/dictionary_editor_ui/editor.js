@@ -631,10 +631,12 @@
     note.className = "compose-note muted";
     const heard = pageParams.get("heard");
     // The Story Editor sends the citation reading; `heard` is the story's sandhi form, if it differed.
+    // The Story Editor sends context=story, the Song Editor context=song.
+    const place = pageParams.get("context") === "song" ? "song" : "story";
     note.textContent = heard
-      ? `Citation tone. Sandhi in story: ${pretty(window.TangliengimHangulIme.normalizeReadingToneKey(heard))}`
+      ? `Citation tone. Sandhi in ${place}: ${pretty(window.TangliengimHangulIme.normalizeReadingToneKey(heard))}`
         + (pageParams.has("ambiguous") ? " (tone 3: citation 4 or 5; check it)." : ".")
-      : pageParams.has("exact") ? "Dictionary tone, as typed in the story." : "As heard in the story.";
+      : pageParams.has("exact") ? `Dictionary tone, as typed in the ${place}.` : `As heard in the ${place}.`;
     $("reading").closest(".input-wrap").after(note);
     fill();
     const hanri = (pageParams.get("hanri") || "").normalize("NFC");

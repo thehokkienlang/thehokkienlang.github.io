@@ -35,6 +35,7 @@ JAVASCRIPT_FILES = (
     "desktop/website_editor_ui/song-editor.js",
     "desktop/website_editor_ui/story-editor.js",
     "desktop/website_editor_ui/story-tli-field.js",
+    "desktop/website_editor_ui/dictionary-word-prompt.js",
     "desktop/website_editor_ui/vendor/pinyin-pro.js",
     "desktop/website_editor_ui/lyric-timing.js",
     "desktop/website_editor_ui/lyric-companion.js",

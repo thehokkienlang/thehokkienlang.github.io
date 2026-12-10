@@ -64,13 +64,14 @@ table before saving. Maximum: 500 entries per batch. A validation failure saves
 none of that batch. Exact duplicates are skipped, never deleted from existing
 source data. No translation is automatically invented.
 
-**Compose mode** (`/editor/?embedded=1&compose=1&hanri=…&reading=…`) is the
-Story Editor's "Add to dictionary" window. It shows only the entry form, with
+**Compose mode** (`/editor/?embedded=1&compose=1&context=…&hanri=…&reading=…`)
+is the Story and Song Editors' "Add to dictionary" window; `context` is
+`story` or `song` and only changes the note's wording. It shows only the entry form, with
 the Hanri and reading prefilled, the reading kept as typed, and both Mandarin
 rows in the main form. When the Story Editor has turned a sandhi reading back
 into its citation reading, it also sends `heard` (and `ambiguous` for a sandhi
 tone 3), and the note under the reading says so. Saving works exactly as in the full editor; afterwards
-the window tells the Story Editor (same origin only) and closes.
+the window tells the editor that opened it (same origin only) and closes.
 
 ## Publishing
 

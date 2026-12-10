@@ -55,4 +55,10 @@ for(const [kind,unit] of [['open','신'],['checked','식']]) for(const [sandhi,c
 assert.deepEqual(field.citationReadingFromStory('궤ˋ신ˉ',core),{reading:'궤2신1',changed:true,ambiguous:false});
 assert.deepEqual(field.citationReadingFromStory('궤ˋ신',core),{reading:'궤2신5',changed:true,ambiguous:true});
 assert.equal(field.citationReadingFromStory('궤ˋ신ˊ',core).changed,false,'open tone 4 is never a sandhi tone');
+// The Story and Song Editors share these helpers (desktop/website_editor_ui/dictionary-word-prompt.js).
+const prompt=require('../desktop/website_editor_ui/dictionary-word-prompt.js');
+assert.equal(field.citationReadingFromStory,prompt.citationReadingFromContext);
+assert.equal(field.dictionaryHasReading,prompt.dictionaryHasReading);
+assert.deepEqual(prompt.citationReadingFromContext('폑ˆ',core),{reading:'폑',changed:true,ambiguous:false},'checked final: sandhi 1 is citation 3');
+assert.deepEqual(prompt.sandhiToCitationTone('식','1',core),{tone:'3',ambiguous:false});
 console.log('OK: story TLI fields round-trip source and edit readings without showing markup.');

@@ -9,10 +9,12 @@
   <link rel="stylesheet" href="/shared/web-ime-menu.css">
   <link rel="stylesheet" href="song-editor.css">
   <link rel="stylesheet" href="/shared/web-title-reading.css">
+  <link rel="stylesheet" href="dictionary-word-prompt.css">
   <script src="/shared/web-hangul-ime.js" defer></script>
   <script src="/shared/web-ime-core.js" defer></script>
   <script src="/shared/web-phonetic-output.js" defer></script>
   <script src="/website-editor/vendor/pinyin-pro.js" defer></script>
+  <script src="dictionary-word-prompt.js" defer></script>
   <script src="song-editor.js" defer></script>
 </head>
 <body>
@@ -69,7 +71,7 @@
         <div class="lyrics-heading"><div><h2>Lyrics</h2><span id="lineCount"></span></div></div>
         <div id="lyricRows" class="lyric-rows"></div>
       </form>
-      <div class="song-actions"><button id="addLine" type="button">Add line</button><button id="previewSong" type="button">Refresh preview</button><button id="saveSong" type="button" class="primary">Save locally</button><button id="publishSong" type="button">Publish to GitHub</button><span id="songState"></span></div>
+      <div class="song-actions"><button id="addLine" type="button">Add line</button><button id="previewSong" type="button">Refresh preview</button><button id="saveSong" type="button" class="primary">Save locally</button><button id="publishSong" type="button">Publish to GitHub</button><span id="songState"></span><span id="dictionaryPending" hidden></span></div>
       <section id="publishProgress" class="publish-progress" hidden><strong id="publishStatus"></strong><pre id="publishLog"></pre></section>
     </section>
     <section class="song-preview-panel" aria-label="Song preview">

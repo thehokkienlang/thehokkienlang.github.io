@@ -68,21 +68,8 @@
     return {span:segment.span,reading:before.slice(segment.start,start)+after.slice(start,newEnd)+before.slice(oldEnd,segment.end),
       caret:segment.start+(start-segment.start)+(newEnd-start)};
   }
-  // A reading's comparison key: tone marks become digits, and a plain tone 3 may be written or left out.
-  function readingKey(value) {
-    const ime=root.TangliengimHangulIme,text=String(value||'');
-    return (ime?ime.normalizeReadingToneKey(text):text.normalize('NFC')).replace(/[\s\-‐‑]/gu,'').replace(/3/g,'');
-  }
-  const activeLexical=(entry,hanri)=>entry&&entry.hanri===hanri&&entry.active!==false&&!entry.defunct&&
-    (entry.entryType??entry.entry_type??'lexical')==='lexical';
-  // True when an active word entry spells `hanri` with `reading`, as its citation reading or its
-  // listed Taipei-sandhi form. Only Hanri words are checked: a Hangul-only word counts as present.
-  function dictionaryHasReading(entries,hanri,reading,kind='hanri') {
-    if(kind!=='hanri'||!hanri||!reading)return true;
-    const key=readingKey(reading);if(!key)return true;
-    return (entries||[]).some(entry=>activeLexical(entry,hanri)&&
-      [entry.reading,entry.citationReading,...(entry.readingAliases||[])].some(value=>value&&readingKey(value)===key));
-  }
+  // The dictionary helpers are shared with the Song Editor (dictionary-word-prompt.js).
+  const wordPrompt=root.TangliengimDictionaryWordPrompt||(typeof require==='function'?require('./dictionary-word-prompt.js'):null);
   // Whether the word ending at `end` is in sandhi position, by the site renderer's rule
   // (applyExternalSandhi in shared/web-phonetic-output.js): a syllable, a Hanri word, a Latin word or a
   // joining hyphen follows directly. A space, other punctuation, an apostrophe or the end keeps citation.
@@ -93,43 +80,6 @@
     if(char==='-')return true;
     if(char==='—'||char==='…')return value[end+1]!==char;
     return /[\p{Unified_Ideograph}〇ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힣ힰ-퟿A-Za-z0-9]/u.test(char);
-  }
-  // Taipei sandhi read backwards (shared/tli-sandhi.json, sandhiToCitation), from the core's one copy
-  // of the forward table. Open sandhi tone 3 comes from citation 4 or 5; as in the desktop IME it
-  // defaults to 5, the tone on the 1→5→3→2→1 cycle (a tone that is itself some tone's sandhi).
-  function sandhiToCitationTone(unit,tone,core) {
-    const tables=core.TAIPEI_SANDHI,table=core.isCheckedFinalUnit(unit)?tables.checked:tables.open;
-    const sources=Object.keys(table).filter(citation=>table[citation]===tone);
-    return {tone:sources.find(citation=>Object.values(table).includes(citation))||sources[0]||null,ambiguous:sources.length>1};
-  }
-  // A dictionary reading from a story reading heard in sandhi position. Only the word's last syllable
-  // differs: inside a word, the dictionary already spells syllables as they sound. Tones are digits;
-  // a plain tone 3 is left unmarked, as in the TSV.
-  function citationReadingFromStory(reading,core) {
-    const ime=root.TangliengimHangulIme,text=String(reading||'');
-    const source=ime?ime.normalizeReadingToneKey(text):text;
-    let final=null;
-    for(let index=0;index<source.length;) {
-      const unit=core.readingUnitAt(source,index);
-      if(!unit){index+=String.fromCodePoint(source.codePointAt(index)).length;continue;}
-      if(unit.canCarryTone)final=unit;
-      index=unit.end+(/[1-5]/.test(source[unit.end]||'')?1:0);
-    }
-    if(!final)return {reading:source,changed:false,ambiguous:false};
-    const digit=/[1-5]/.test(source[final.end]||'')?source[final.end]:'';
-    const citation=sandhiToCitationTone(final.text,digit||'3',core);
-    if(!citation.tone)return {reading:source,changed:false,ambiguous:false};
-    return {reading:source.slice(0,final.end)+(citation.tone==='3'?'':citation.tone)+source.slice(final.end+digit.length),
-      changed:true,ambiguous:citation.ambiguous};
-  }
-  // The citation readings the dictionary already gives a headword, for the "not in the dictionary" prompt.
-  function dictionaryReadings(entries,hanri) {
-    const seen=new Set(),result=[];
-    for(const entry of entries||[]) {
-      if(!activeLexical(entry,hanri)||entry.autoSandhi)continue;
-      const key=readingKey(entry.reading);if(seen.has(key))continue;seen.add(key);result.push(entry.reading);
-    }
-    return result;
   }
   function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},onWordApplied=()=>{},label='Paragraph text',multiline=true}) {
     const core=root.TangliengimImeCore, phonetics=root.TangliengimPhoneticOutput;
@@ -287,12 +237,18 @@
         if(revision!==selectedRevision){feedback.textContent='The paragraph changed. Select the word again before applying its details.';detail.hidden=true;return;}
         if(!reading.value){feedback.textContent='Enter a reading for the selected word.';return;}
         // If a tone-only Hangul ruby is unchanged, keep its original spelling of the mark.
-        const nextReading=displayReading(selected.reading)===reading.value?selected.reading:reading.value;
+        const typedReading=displayReading(selected.reading)===reading.value?selected.reading:reading.value;
+        const sandhiPosition=inSandhiPosition(input.value,selected.end);
+        // "Dictionary tone": the typed tone is the dictionary's. The story keeps readings as heard, so in
+        // sandhi position its last syllable is stored with its Taipei sandhi tone (shared/tli-sandhi.json).
+        const sandhied=dictionaryTone.checked&&sandhiPosition?core.citationReadingToTaipeiSandhi(typedReading):typedReading;
+        // A plain tone 3 gains a digit there (붸 → 붸2); a reading typed with marks keeps marks.
+        const nextReading=/[1-5]/.test(typedReading)?sandhied:displayReading(sandhied);
         remember({...selected,reading:nextReading});
         if(hint&&hint.value!==original.hint)metadata.hints[selected.id]=hint.value;
         if(link)metadata.links[linkId]={href:href.value,title:gloss.value};
         detail.hidden=true;notify();
-        onWordApplied({base:selected.base,reading:nextReading,kind:selected.kind,sandhiPosition:inSandhiPosition(input.value,selected.end),dictionaryTone:dictionaryTone.checked});
+        onWordApplied({base:selected.base,reading:typedReading,kind:selected.kind,sandhiPosition,dictionaryTone:dictionaryTone.checked});
       });
       const close=element('button',null,'Close word details');close.type='button';close.onclick=()=>detail.hidden=true;detail.append(close);reading.focus();
     }
@@ -311,7 +267,8 @@
         controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();wrap.remove();}};
   }
   const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading,
-    readingKey,dictionaryHasReading,dictionaryReadings,inSandhiPosition,citationReadingFromStory};
+    readingKey:wordPrompt?.readingKey,dictionaryHasReading:wordPrompt?.dictionaryHasReading,dictionaryReadings:wordPrompt?.dictionaryReadings,
+    inSandhiPosition,citationReadingFromStory:wordPrompt?.citationReadingFromContext};
   root.StoryTliField=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

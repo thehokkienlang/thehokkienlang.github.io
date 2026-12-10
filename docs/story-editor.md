@@ -37,11 +37,15 @@ sandhi tone 3 may come from citation tone 4 or 5; 5 is filled in and the window
 asks you to check it. Syllables inside the word stay as heard, as the
 dictionary spells them.
 To add the reading exactly as typed instead, tick **Dictionary tone** under the
-word's reading before **Apply word details**. It is unchecked by default.
+word's reading before **Apply word details**. It is unchecked by default. The
+typed tone is then the dictionary's, and the story still keeps what is heard:
+in sandhi position the word's last syllable is stored with its Taipei sandhi
+tone (for example citation 2 is stored as 1, and a plain 3 as 2).
 Saving uses the Dictionary Editor's own save, validation and checks. Once the
 dictionary is rebuilt, new typing and the IME menu offer the new word; readings
 already in the story are never changed. The entry is published only from the
-Dictionary Editor's **Publish updates**. While saved entries are unpublished, a
+Dictionary Editor's **Publish updates**. The Song Editor offers the same prompt
+(`dictionary-word-prompt.js`). While saved entries are unpublished, a
 reminder appears beside **Publish to GitHub**, which still commits only the
 story's files.
 

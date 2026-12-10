@@ -16,6 +16,20 @@ sounds, not by its year), one or two **moods**, an optional **dialect**
 its original's sound, moods and dialect and keeps only its own singer. These
 values are written to the song file itself, which the website reads.
 
+**Words missing from the dictionary.** After you edit Hanri readings in a
+lyric's or the title's reading row and leave the row, the editor checks each
+edited word. For a word whose reading the dictionary lacks, a prompt offers
+**Add to dictionary**; several words from one row are asked one after another.
+**Not now** is remembered until the editor is reloaded. A lyric's reading row
+shows the readings as stored, which the site turns into sandhi when it builds
+the page, so the typed reading is offered as it is. The title is stored as
+heard, so a title word followed by another word is offered with its citation
+tone, as in the Story Editor. The prompt and the compose window are shared
+with the Story Editor (`dictionary-word-prompt.js`; see `docs/story-editor.md`).
+The song edit is kept whatever you answer. The entry is published only from
+the Dictionary Editor; while saved entries are unpublished, a reminder appears
+beside **Publish to GitHub**.
+
 **Save locally** updates the song JSON, canonical song URL list,
 and content manifest without committing. **Publish to GitHub** saves first,
 runs the complete website validation, commits only the song's canonical source

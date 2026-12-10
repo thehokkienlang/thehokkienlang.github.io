@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const token = document.querySelector('meta[name="editor-token"]').content;
   const state = {snapshot:null, draft:null, slug:'', fingerprints:{}, dirty:false, language:'en',
-    entries:[], index:null, knownWords:new Set(), declinedWords:new Set(), missingWord:null, savedDictionaryEntries:0, titleField:null, blockFields:new Map(), editorModels:new Map(), previews:null, busy:false, generation:0, titleGeneration:0};
+    entries:[], index:null, titleField:null, blockFields:new Map(), editorModels:new Map(), previews:null, busy:false, generation:0, titleGeneration:0};
   const languages = [['en','English'],['zh-Hant','繁體中文']];
   const clone = value => JSON.parse(JSON.stringify(value));
   function node(tag, text, className) {
@@ -251,105 +251,27 @@
       }
     }catch(error){notice(error.message,true);$('publishStatus').textContent=error.message;}finally{busy(false);}
   }
-  // A Hanri word applied with a reading the dictionary lacks may be added through the Dictionary Editor.
-  // The story edit is already applied; nothing here changes it.
-  const wordKey=(hanri,reading)=>hanri+'\u0000'+window.StoryTliField.readingKey(reading);
+  // A Hanri word applied with a reading the dictionary lacks may be added through the Dictionary Editor
+  // (dictionary-word-prompt.js, shared with the Song Editor). The story edit is already applied.
+  // Missing until the editor server is restarted after an update; the story editor still works without it.
+  const wordPrompt=window.TangliengimDictionaryWordPrompt?.createWordPrompt({getEntries:()=>state.entries,
+    onDictionaryReloaded:reloadDictionary,notice,context:'story',pendingHost:$('dictionaryPending')})||null;
   function askToAddWord({base,reading,kind,sandhiPosition=false,dictionaryTone=false}) {
-    const fieldApi=window.StoryTliField,key=wordKey(base,reading);
-    if(kind!=='hanri'||!reading||state.knownWords.has(key)||state.declinedWords.has(key))return;
+    if(!wordPrompt||kind!=='hanri'||!reading)return;
     // In sandhi position the last syllable was heard with its sandhi tone, so the entry takes its citation
     // tone, unless "Dictionary tone" was ticked under the word's reading: then it is used exactly as typed.
-    const citation=sandhiPosition&&!dictionaryTone?fieldApi.citationReadingFromStory(reading,window.TangliengimImeCore):{reading,changed:false,ambiguous:false};
-    if(fieldApi.dictionaryHasReading(state.entries,base,reading,kind)||
-      citation.changed&&fieldApi.dictionaryHasReading(state.entries,base,citation.reading,kind))return;
-    if($('missingWordDialog').open||$('dictionaryEntryDialog').open)return;
-    state.missingWord={hanri:base,typed:reading,reading:citation.reading,changed:citation.changed,ambiguous:citation.ambiguous,
-      exact:sandhiPosition&&dictionaryTone};
-    $('missingWordHanri').textContent=base;$('missingWordReading').textContent=fieldApi.displayReading(citation.reading);
-    const others=fieldApi.dictionaryReadings(state.entries,base);
-    $('missingWordOthers').replaceChildren(...(others.length?[node('li','Has: '+others.map(fieldApi.displayReading).join(', '))]:[]));
-    $('missingWordOthers').hidden=!others.length;
-    $('missingWordCitation').textContent=citation.changed?
-      `Sandhi in story: ${fieldApi.displayReading(reading)}`+(citation.ambiguous?' (tone 3: citation 4 or 5)':''):'';
-    $('missingWordCitation').hidden=!citation.changed;
-    $('missingWordDialog').returnValue='';$('missingWordDialog').showModal();
+    const citation=sandhiPosition&&!dictionaryTone?
+      window.TangliengimDictionaryWordPrompt.citationReadingFromContext(reading,window.TangliengimImeCore):{reading,ambiguous:false};
+    wordPrompt.ask({hanri:base,reading,citation:citation.reading,exact:sandhiPosition&&dictionaryTone,ambiguous:citation.ambiguous});
   }
-  $('missingWordDialog').addEventListener('close',()=>{
-    const word=state.missingWord;state.missingWord=null;if(!word)return;
-    if($('missingWordDialog').returnValue!=='add'){state.declinedWords.add(wordKey(word.hanri,word.typed));return;}
-    openDictionaryEntry({hanri:word.hanri,reading:word.reading,heard:word.typed,adjusted:word.changed,exact:word.exact,ambiguous:word.ambiguous});
-  });
-  function openDictionaryEntry({hanri,reading,heard,adjusted,exact,ambiguous}) {
-    state.composingWord={hanri,heard};
-    const query=new URLSearchParams({embedded:'1',compose:'1',hanri,reading});
-    if(adjusted){query.set('heard',heard);if(ambiguous)query.set('ambiguous','1');}
-    if(exact)query.set('exact','1');
-    $('dictionaryEntryFrame').src='/editor/?'+query.toString();$('dictionaryEntryDialog').showModal();
-  }
-  function closeDictionaryEntry() {
-    const compose=$('dictionaryEntryFrame').contentWindow?.tangliengimCompose;
-    if(compose&&!compose.mayDiscard())return;
-    $('dictionaryEntryDialog').close();
-  }
-  $('dictionaryEntryClose').addEventListener('click',closeDictionaryEntry);
-  $('dictionaryEntryDialog').addEventListener('cancel',event=>{event.preventDefault();closeDictionaryEntry();});
-  async function dictionaryRequest(action,payload={}) {
-    const response=await fetch('/desktop-api/editor/'+action,{method:'POST',cache:'no-store',
-      headers:{'Content-Type':'application/json','X-Tangliengim-Editor':token},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});
-    const result=await response.json();
-    if(!response.ok||!result.ok)throw new Error(result.error||`HTTP ${response.status}`);
-    return result;
-  }
-  window.addEventListener('message',event=>{
-    const frame=$('dictionaryEntryFrame');
-    if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='dictionary-entry-saved')return;
-    const {hanri,reading,entryIds,job}=event.data;
-    // The entry exists from now on, even while the dictionary JSON is being rebuilt.
-    state.knownWords.add(wordKey(hanri,reading));
-    if(state.composingWord?.hanri===hanri&&state.composingWord.heard)state.knownWords.add(wordKey(hanri,state.composingWord.heard));
-    state.savedDictionaryEntries+=entryIds?.length||0;
-    $('dictionaryEntryDialog').close();
-    notice(`Saved ${hanri} ${window.StoryTliField.displayReading(reading)} to the dictionary. The IME menu updates once the dictionary is rebuilt.`);
-    updateDictionaryPending();
-    if(job)watchDictionaryJob(job);
-  });
-  async function watchDictionaryJob(identity) {
-    try {
-      while(true) {
-        await new Promise(resolve=>setTimeout(resolve,1200));
-        const job=await dictionaryRequest('job',{id:identity});
-        if(job.status==='done'){await reloadDictionary();return;}
-        if(job.status==='failed'){notice(job.message,true);return;}
-      }
-    }catch(error){notice('The dictionary refresh could not be followed: '+error.message,true);}
-  }
-  let dictionaryReload=null;
   // New typing and the IME menu use the rebuilt dictionary. Readings already in the story never change.
-  function reloadDictionary() {
-    dictionaryReload??=(async()=>{
-      try {
-        const response=await fetch('/public/data/hokkien-hanri-dict.json',{cache:'no-store'});
-        if(!response.ok)throw new Error('The TLI dictionary could not load.');
-        const dictionary=await response.json();
-        state.entries=dictionary.entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);
-        for(const editor of [state.titleField,...state.blockFields.values()])editor?.setDictionary(state.entries,state.index);
-        updateDictionaryPending();
-      }catch(error){notice(error.message,true);}
-      finally{dictionaryReload=null;}
-    })();
-    return dictionaryReload;
+  async function reloadDictionary() {
+    const response=await fetch('/public/data/hokkien-hanri-dict.json',{cache:'no-store'});
+    if(!response.ok)throw new Error('The TLI dictionary could not load.');
+    const dictionary=await response.json();
+    state.entries=dictionary.entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);
+    for(const editor of [state.titleField,...state.blockFields.values()])editor?.setDictionary(state.entries,state.index);
   }
-  async function updateDictionaryPending() {
-    try {
-      const result=await dictionaryRequest('pending');
-      const count=state.savedDictionaryEntries;
-      $('dictionaryPendingText').textContent=count?`${count} dictionary entr${count===1?'y is':'ies are'} saved locally but not published.`:
-        'Dictionary entries are saved locally but not published.';
-      $('dictionaryPending').hidden=!result.tsvPending;
-    }catch{ /* The reminder is optional; the Dictionary Editor still shows the pending state. */ }
-  }
-  const dictionaryChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('tangliengim-dictionary-updates'):null;
-  dictionaryChannel?.addEventListener('message',event=>{if(event.data?.type==='dictionary-updated')reloadDictionary();});
   $('storyForm').addEventListener('submit',event=>event.preventDefault());
   for(const id of ['slug','order','recording','coverSrc','coverAlt'])$(id).addEventListener('input',markDirty);
   $('homeEnabled').addEventListener('change',()=>{if(!$('homeEnabled').checked)state.draft.source.home=null;localizedFields();markDirty();});
@@ -371,7 +293,7 @@
       state.entries=entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);busy(false);
       if(!story)newStory();
       else if(generation===state.generation){loadDraft(story);notice(story.refreshNotice||'');if(story.refreshNotice)markDirty();}
-      updateDictionaryPending();
+      if(wordPrompt)wordPrompt.updatePending();else notice('Restart Tangliengim Editors to load the “Add to dictionary” prompt.',true);
     }catch(error){notice(error.message,true);}finally{busy(false);}
   }
   init();
