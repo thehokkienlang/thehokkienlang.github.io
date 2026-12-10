@@ -2822,9 +2822,9 @@
     },
     {
       "key": "千萬萬",
-      "id": "U+5343_00",
-      "hanri": "千",
-      "reading": "쳰1"
+      "id": "U+5343_U+842C_00",
+      "hanri": "千萬",
+      "reading": "쳰5빤5"
     },
     {
       "key": "千金",
@@ -15350,9 +15350,9 @@
     },
     {
       "key": "貨",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8CA8_00",
+      "hanri": "貨",
+      "reading": "훼"
     },
     {
       "key": "貪",

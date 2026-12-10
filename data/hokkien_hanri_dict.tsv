@@ -937,6 +937,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 冷	〃	롕2	〃	〃	cold		lexical	U+51B7_00
 寧	宁	롕4	〃	宁	peaceful; rather		lexical	U+5BE7_00
 龍	龙	롕4	〃	龙	dragon		lexical	U+9F8D_01
+令	令	롕5	令	令	to make; to cause		lexical	U+4EE4_00
 另外	〃	롕꽈5	〃	〃	besides; in addition; other		lexical	U+53E6_U+5916_00
 冷淡	〃	롕1담5	〃	〃	cold; indifferent		lexical	U+51B7_U+6DE1_00
 能力	〃	롕롁1	〃	〃	ability; capability		lexical	U+80FD_U+529B_00
@@ -967,6 +968,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 戀愛	恋爱	롼애	〃	恋爱	to be in love		lexical	U+6200_U+611B_00
 戀情	恋情	롼졩4	〃	恋情	romance; love affair		lexical	U+6200_U+60C5_00
 亂紛紛	乱纷纷	롼훈훈5	〃	乱纷纷	chaotic; random		lexical	U+4E82_U+7D1B_U+7D1B_00
+驢	驴	루4	驢	驴	donkey		lexical	U+9A62_00
 旅途	〃	루1더4	〃	〃	travel; road; journey		lexical	U+65C5_U+9014_00
 女兒	女儿	루1띠4	〃	女儿	child; son		lexical	U+5973_U+5152_00
 旅客	〃	루1켛	〃	〃	traveller; customer		lexical	U+65C5_U+5BA2_00
@@ -991,6 +993,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 理由	〃	리1유4	〃	〃	reason; manage		lexical	U+7406_U+7531_00
 離開	离开	리퀴1	〃	离开	open		lexical	U+96E2_U+958B_00
 厲害	厉害	리해5	厲害	厉害	terrific		lexical	U+53B2_U+5BB3_00
+離鄉背井	离乡背井	리형5붸곙2	離鄉背井	离乡背井	having left one's hometown to live in another place		lexical	U+96E2_U+9109_U+80CC_U+4E95_00
 玲瑯	〃	린5렁1	叮噹; 明亮	叮当; 明亮	tinkling; delicate; gem sound; bright		lexical	U+73B2_U+746F_00
 飲	饮	림1	〃	饮	drink		lexical	U+98F2_00
 林	〃	림4	〃	〃	forest; surname		lexical	U+6797_00
@@ -1210,6 +1213,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 屏東	屏东	빈덩1	〃	屏东	Pingtung		lexical	U+5C4F_U+6771_00
 貧惰	贫惰	빈돨5	懶惰	懒惰	poor; lazy		lexical	U+8CA7_U+60F0_00
 筆	笔	빋	〃	笔	pen; brush		lexical	U+7B46_00
+畢竟	毕竟	빋1곙	畢竟	毕竟	after all		lexical	U+7562_U+7ADF_00
 必巡	〃	빋1순4	裂縫	裂缝	crack		lexical	U+5FC5_U+5DE1_00
 邊	边	빌1	〃	边	side; edge		lexical	U+908A_00
 變	变	빌	〃	变	change; become; turn into (colloquial reading)		lexical	U+8B8A_01
@@ -1298,6 +1302,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 無影	无影	뽀얄2	不是真的	不是真的	not real; not legitimate		lexical	U+7121_U+5F71_00
 無要緊	無要紧	뽀ᄋᆤ2긴2	不要緊	不要紧	not important; not urgent		lexical	U+7121_U+8981_U+7DCA_00
 無緣	无缘	뽀옌4	無緣	无缘	lack of affinity; lack of destiny		lexical	U+7121_U+7DE3_00
+無閒	无闲	뽀옝4	沒空; 忙	没空; 忙	busy		lexical	U+7121_U+9592_00
 無插	无插	뽀찹	不理睬	不理睬	don't care		lexical	U+7121_U+63D2_00
 無彩工	无彩工	뽀채1강1	沒意思	没意思	pointless; meaningless		lexical	U+7121_U+5F69_U+5DE5_00
 無法	无法	뽀홛	沒法	没法	it can't be helped; there's no way		lexical	U+7121_U+6CD5_00
@@ -1561,6 +1566,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 燒肉粽	烧肉粽	쇼5빻1장	熱粽子	热粽子	hot rice dumpling		lexical	U+71D2_U+8089_U+7CBD_00
 小妹	〃	쇼1뻬5	〃	〃	younger sister		lexical	U+5C0F_U+59B9_01
 相送	〃	쇼5상	〃	〃	see off		lexical	U+76F8_U+9001_00
+相𫝛	相𫝛	쇼5샹4	一樣	一样	same; identical		lexical	U+76F8_U+2B75B_00
 燒燒	烧烧	쇼5쇼1	熱	热	hot; warm		lexical	U+71D2_U+71D2_00
 小心	〃	쇼1심1	〃	〃	careful		lexical	U+5C0F_U+5FC3_00
 小學	小学	쇼1옿1	〃	小学	primary school; elementary school		lexical	U+5C0F_U+5B78_00
@@ -2277,6 +2283,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 酒量	〃	쥬1령5	〃	〃	drinking capacity		lexical	U+9152_U+91CF_00
 周邊	周边	쥬5빌1	周邊	周边	around; surroundings		lexical	U+5468_U+908A_00
 酒仙	〃	쥬1셴1	〃	〃	alcohol; wine		lexical	U+9152_U+4ED9_00
+周圍	周围	쥬5위4	周圍	周围	around; surrounding area		lexical	U+5468_U+570D_00
 州府	〃	쥬5후2	〃	〃	state capital; prefectural seat		lexical	U+5DDE_U+5E9C_00
 上	〃	쥴5	〃	〃	up; above; on		lexical	U+4E0A_01
 漳浦	〃	쥴5퍼2	〃	〃	Zhangpu		lexical	U+6F33_U+6D66_00
@@ -2435,6 +2442,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 叉	〃	체1	〃	〃	fork; cross		lexical	U+53C9_00
 星	〃	첼1	〃	〃	star		lexical	U+661F_00
 青	〃	첼1	〃	〃	green		lexical	U+9752_00
+生疏	生疏	첼5서1	不熟	不熟	unfamiliar		lexical	U+751F_U+758F_00
 青色	〃	첼5셱	〃	〃	green colour		lexical	U+9752_U+8272_00
 生生	〃	첼5첼1	〃	〃	alive; raw		lexical	U+751F_U+751F_00
 青袍	〃	첼5ᄑᅷ	〃	〃	a green/blue Chinese long shirt		lexical	U+9752_U+888D_00
@@ -2446,6 +2454,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 千	〃	쳰1	〃	〃	thousand		lexical	U+5343_00
 千金	〃	쳰5김1	〃	〃	worth a lot of gold; daughter		lexical	U+5343_U+91D1_00
 千百	〃	쳰5밯	〃	〃	hundreds and thousands		lexical	U+5343_U+767E_00
+千萬	千万	쳰5빤5	千萬	千万	absolutely; must		lexical	U+5343_U+842C_00
 千山萬水	千山万水	쳰5산5빤쉬2	〃	千山万水	long journey; countless mountains and rivers		lexical	U+5343_U+5C71_U+842C_U+6C34_00
 千千萬萬	千千万万	쳰5쳰5빤빤5	〃	千千万万	thousand; ten thousand		lexical	U+5343_U+5343_U+842C_U+842C_00
 千錯萬錯	千错万错	쳰5초2빤초	〃	千错万错	entirely wrong; full of mistakes		lexical	U+5343_U+932F_U+842C_U+932F_00
@@ -2751,6 +2760,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 天然	〃	톈5뗸4	〃	〃	natural		lexical	U+5929_U+7136_00
 天上	〃	톈5셩5	〃	〃	in the sky; heaven		lexical	U+5929_U+4E0A_00
 顛踱	颠踱	톈5톻1	吊兒郎當; 不正經	吊儿郎当; 不正经	to mess around		lexical	U+985B_U+8E31_00
+天福宮	天福宫	톈5헉1곙1	天福宮	天福宫	Thian Hock Keng, a temple worshipping Mazu in Singapore		lexical	U+5929_U+798F_U+5BAE_00
 天份	〃	톈5훈5	〃	〃	sky; day		lexical	U+5929_U+4EFD_00
 徹底	彻底	톋1데2	徹底	彻底	thorough		lexical	U+5FB9_U+5E95_00
 亭	〃	톙4	〃	〃	pavilion		lexical	U+4EAD_00
@@ -3061,6 +3071,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 花	〃	훼1	〃	〃	flower		lexical	U+82B1_00
 火	〃	훼2	〃	〃	fire		lexical	U+706B_00
 歲	岁	훼	〃	岁	year; age		lexical	U+6B72_00
+貨	货	훼	貨	货	goods		lexical	U+8CA8_00
 回	〃	훼4	〃	〃	return		lexical	U+56DE_00
 火著	火着	훼1돟1	著火	〃	on fire		lexical	U+706B_U+8457_00
 回禮	回礼	훼레2	〃	回礼	return a courtesy		lexical	U+56DE_U+79AE_00

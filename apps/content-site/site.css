@@ -56,6 +56,8 @@
 @font-face { font-family: "TLI Hanri SC"; src: local("Noto Sans SC"), local("Noto Sans CJK SC"); unicode-range: U+3A7C; }
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tangliengim-content-hanri-v2.woff2") format("woff2"); font-display: swap; unicode-range: U+20895, U+23350, U+24EAA, U+2C9B0; }
 @font-face { font-family: "TLI Extended Hanri"; src: url("/assets/fonts/tangliengim-content-hanri-v2.woff2") format("woff2"); font-display: swap; unicode-range: U+2693E; }
+/* 𫝛 (相𫝛) is only in the Plangothic part of the menu font. */
+@font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-menu-hanri-v1.woff2") format("woff2"); font-display: swap; unicode-range: U+2B75B; }
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-tc.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+3701, U+216B8, U+28468, U+8FCC, U+5649; }
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-sc.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+4180, U+4B55, U+6455; }
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-tc-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+3701, U+216B8, U+28468, U+8FCC, U+5649; }
