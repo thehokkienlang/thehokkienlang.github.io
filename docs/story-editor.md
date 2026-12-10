@@ -19,6 +19,25 @@ preview stays beside the form and updates after typing pauses.
 New words use the reading you type or choose from the IME. Stored readings keep
 Taipei sandhi digits; the reader's Singapore preference never enters the source.
 
+**Words missing from the dictionary.** After **Apply word details** on a Hanri
+word, the editor checks the dictionary for that headword with that reading,
+either as its citation reading or as its listed Taipei-sandhi form. Tone marks
+and digits count as the same tone, and a plain tone 3 may be written or left
+out. If no active word entry matches, a popup offers **Add to dictionary** and
+lists the readings the headword already has. The story edit is applied
+whatever the answer. **Not now** is remembered for that word and reading until
+the editor is reloaded. Hangul-only words are not offered.
+
+**Add to dictionary** opens the Dictionary Editor's compose window inside the
+Story Editor, with the Hanri and the reading filled in. The reading is the one
+heard in the story; if sandhi changed it, enter the citation reading instead.
+Saving uses the Dictionary Editor's own save, validation and checks. Once the
+dictionary is rebuilt, new typing and the IME menu offer the new word; readings
+already in the story are never changed. The entry is published only from the
+Dictionary Editor's **Publish updates**. While saved entries are unpublished, a
+reminder appears beside **Publish to GitHub**, which still commits only the
+story's files.
+
 Existing paragraphs, including The Egg, stay backed by their original HTML.
 Unchanged words keep their original ruby, gloss links, hints, wrapping spans,
 entities and whitespace. A reading edit changes that word's reading in place.

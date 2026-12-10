@@ -109,6 +109,21 @@ textarea:disabled { background:#f2f5f5; color:#52636a; }
 .story-actions span { font-size:.85rem; }
 #publishLog { max-height:280px; overflow:auto; white-space:pre-wrap; }
 [hidden] { display:none !important; }
+.dictionary-pending { color:#70521c; }
+.dictionary-pending a { color:#226c5d; }
+.story-dialog { padding:22px; border:1px solid #c4d4da; border-radius:8px; color:#152c32; }
+.story-dialog::backdrop { background:rgba(20,35,43,.3); }
+.story-dialog h2 { margin:0 0 10px; font-size:1.1rem; line-height:1.5; }
+.dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.dialog-heading h2 { margin:0; }
+.dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+.missing-word-dialog { width:min(460px,calc(100vw - 36px)); }
+.missing-word-dialog p { margin:0; color:#59676e; font-size:.9rem; }
+.missing-word-hanri,.missing-word-reading { color:#075d56; font-size:1.25rem; }
+.missing-word-others { margin:12px 0 0; padding:10px 12px 10px 28px; border-left:3px solid var(--teal,#0f766e); background:#eef8f5; font-size:.9rem; }
+.dictionary-entry-dialog { width:min(520px,calc(100vw - 36px)); height:min(780px,calc(100dvh - 36px)); padding:16px; overflow:hidden; }
+.dictionary-entry-dialog[open] { display:flex; flex-direction:column; }
+.dictionary-entry-dialog iframe { flex:1; width:100%; min-height:0; border:1px solid #dce2e6; border-radius:6px; }
 button { font-size:.9rem; }
 @media(max-width:1180px) { .story-editor-shell { grid-template-columns:1fr; } .story-form-panel { border-right:0; border-bottom:1px solid var(--line); } .story-preview-panel>.panel-bar,#pagePreview { position:static; } #pagePreview { height:650px; } }
 @media(max-width:850px) { .story-browser { align-items:stretch; flex-wrap:wrap; padding:10px 14px; } .story-browser-heading { width:100%; } .story-filter { width:100%; } .story-list { width:100%; } .story-form-panel { padding:14px; } .settings-grid,.localized-settings { grid-template-columns:1fr; } .wide { grid-column:auto; } .story-panel { padding:16px; } .story-collapsible { padding:0; } .cms-header { flex-wrap:wrap; gap:12px; } .story-actions { margin:18px -14px -14px; padding:14px; } }

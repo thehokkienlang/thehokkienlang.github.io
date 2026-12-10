@@ -58,7 +58,7 @@
           <div id="languageFields" role="tabpanel" aria-labelledby="tab-en"></div>
         </div></details>
       </form>
-      <div class="story-actions"><button id="save" class="primary" type="button">Save locally</button><button id="publish" type="button">Publish to GitHub</button><button id="timeParagraphs" type="button" hidden>Time paragraphs</button><span id="saveState" role="status"></span></div>
+      <div class="story-actions"><button id="save" class="primary" type="button">Save locally</button><button id="publish" type="button">Publish to GitHub</button><button id="timeParagraphs" type="button" hidden>Time paragraphs</button><span id="saveState" role="status"></span><span id="dictionaryPending" class="dictionary-pending" hidden><span id="dictionaryPendingText"></span> <a href="/editor/" target="_blank" rel="noopener">Open the Dictionary Editor.</a></span></div>
       <section id="publishProgress" class="story-panel" hidden><strong id="publishStatus"></strong><pre id="publishLog"></pre></section>
     </section>
     <section class="story-preview-panel" aria-label="Story preview">
@@ -66,5 +66,17 @@
       <iframe id="pagePreview" title="Story page preview" sandbox="allow-scripts allow-presentation"></iframe>
     </section>
   </main>
+  <dialog id="missingWordDialog" class="story-dialog missing-word-dialog" aria-labelledby="missingWordTitle">
+    <form method="dialog">
+      <h2 id="missingWordTitle"><span id="missingWordHanri" class="missing-word-hanri"></span> <span id="missingWordReading" class="missing-word-reading"></span> is not in the dictionary. Add it?</h2>
+      <p>This word with this reading is not in the dictionary.</p>
+      <ul id="missingWordOthers" class="missing-word-others" hidden></ul>
+      <div class="dialog-actions"><button id="missingWordLater" value="later" type="submit">Not now</button><button id="missingWordAdd" value="add" class="primary" type="submit" autofocus>Add to dictionary</button></div>
+    </form>
+  </dialog>
+  <dialog id="dictionaryEntryDialog" class="story-dialog dictionary-entry-dialog" aria-labelledby="dictionaryEntryTitle">
+    <div class="dialog-heading"><h2 id="dictionaryEntryTitle">Add to dictionary</h2><button id="dictionaryEntryClose" type="button">Close</button></div>
+    <iframe id="dictionaryEntryFrame" title="New dictionary entry"></iframe>
+  </dialog>
 </body>
 </html>

@@ -68,7 +68,31 @@
     return {span:segment.span,reading:before.slice(segment.start,start)+after.slice(start,newEnd)+before.slice(oldEnd,segment.end),
       caret:segment.start+(start-segment.start)+(newEnd-start)};
   }
-  function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},label='Paragraph text',multiline=true}) {
+  // A reading's comparison key: tone marks become digits, and a plain tone 3 may be written or left out.
+  function readingKey(value) {
+    const ime=root.TangliengimHangulIme,text=String(value||'');
+    return (ime?ime.normalizeReadingToneKey(text):text.normalize('NFC')).replace(/[\s\-‐‑]/gu,'').replace(/3/g,'');
+  }
+  const activeLexical=(entry,hanri)=>entry&&entry.hanri===hanri&&entry.active!==false&&!entry.defunct&&
+    (entry.entryType??entry.entry_type??'lexical')==='lexical';
+  // True when an active word entry spells `hanri` with `reading`, as its citation reading or its
+  // listed Taipei-sandhi form. Only Hanri words are checked: a Hangul-only word counts as present.
+  function dictionaryHasReading(entries,hanri,reading,kind='hanri') {
+    if(kind!=='hanri'||!hanri||!reading)return true;
+    const key=readingKey(reading);if(!key)return true;
+    return (entries||[]).some(entry=>activeLexical(entry,hanri)&&
+      [entry.reading,entry.citationReading,...(entry.readingAliases||[])].some(value=>value&&readingKey(value)===key));
+  }
+  // The citation readings the dictionary already gives a headword, for the "not in the dictionary" prompt.
+  function dictionaryReadings(entries,hanri) {
+    const seen=new Set(),result=[];
+    for(const entry of entries||[]) {
+      if(!activeLexical(entry,hanri)||entry.autoSandhi)continue;
+      const key=readingKey(entry.reading);if(seen.has(key))continue;seen.add(key);result.push(entry.reading);
+    }
+    return result;
+  }
+  function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},onWordApplied=()=>{},label='Paragraph text',multiline=true}) {
     const core=root.TangliengimImeCore, phonetics=root.TangliengimPhoneticOutput;
     const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
     const wrap=element('div','story-tli-field');parent.append(wrap);
@@ -202,6 +226,7 @@
         if(hint&&hint.value!==original.hint)metadata.hints[selected.id]=hint.value;
         if(link)metadata.links[linkId]={href:href.value,title:gloss.value};
         detail.hidden=true;notify();
+        onWordApplied({base:selected.base,reading:nextReading,kind:selected.kind});
       });
       const close=element('button',null,'Close word details');close.type='button';close.onclick=()=>detail.hidden=true;detail.append(close);reading.focus();
     }
@@ -213,11 +238,14 @@
     return {control:input,readingControl:ruby,controller,
       source:()=>serializeSource(input.value,annotations()),
       visual:()=>({text:input.value,annotations:annotations().map(({id,start,end,base,reading,kind})=>({id,start,end,base,reading,kind})),...metadata}),
+      // New typing and the IME menu use the new dictionary. Remembered readings are kept as they are.
+      setDictionary(nextEntries,nextIndex){if(disposed)return;entries=nextEntries;index=nextIndex;controller.setEntries(nextEntries,nextIndex);refresh();},
       destroy(){disposed=true;observer.disconnect();root.removeEventListener('resize',popup.schedule);
         input.removeEventListener('scroll',popup.schedule);input.removeEventListener('click',popup.schedule);
         controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();wrap.remove();}};
   }
-  const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading};
+  const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading,
+    readingKey,dictionaryHasReading,dictionaryReadings};
   root.StoryTliField=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

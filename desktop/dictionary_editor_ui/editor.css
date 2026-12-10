@@ -118,3 +118,8 @@ dialog::backdrop { background:rgba(20,35,43,.3); }
 html.embedded .editor-header,html.embedded>body>footer { display:none; }
 html.embedded body { height:100dvh; }
 html.embedded .editor-layout { max-width:none; }
+/* Compose mode: the Story Editor's "Add to dictionary" window shows only the entry form. */
+html.compose .entries,html.compose #newButton,html.compose #retireButton,html.compose #restoreButton { display:none!important; }
+html.compose .editor-layout { grid-template-columns:1fr; }
+html.compose .entry-detail { border-left:0; }
+html.compose .compose-note { margin:0 0 4px; font-size:13px; }

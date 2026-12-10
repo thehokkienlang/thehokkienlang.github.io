@@ -64,6 +64,12 @@ table before saving. Maximum: 500 entries per batch. A validation failure saves
 none of that batch. Exact duplicates are skipped, never deleted from existing
 source data. No translation is automatically invented.
 
+**Compose mode** (`/editor/?embedded=1&compose=1&hanri=…&reading=…`) is the
+Story Editor's "Add to dictionary" window. It shows only the entry form, with
+the Hanri and reading prefilled, the reading kept as typed, and both Mandarin
+rows in the main form. Saving works exactly as in the full editor; afterwards
+the window tells the Story Editor (same origin only) and closes.
+
 ## Publishing
 
 **Publish updates** fetches `origin/main` and uses the local HEAD as the common

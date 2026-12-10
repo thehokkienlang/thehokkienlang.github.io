@@ -19,4 +19,23 @@ assert.equal(field.sourcePresentation('[^1] 릐호',core).text,'[^1] 릐호');
 assert.deepEqual(field.applyToneToReading('능ˉ',1,'2',core),{value:'능ˋ',caret:2});
 assert.deepEqual(field.applyToneToReading('능ˉ',2,'3',core),{value:'능',caret:1});
 assert.deepEqual(field.applyToneToReading('릐 호',3,'4',core),{value:'릐 호ˊ',caret:4});
+// Whether an applied word already has a dictionary entry (the Story Editor's "Add to dictionary" prompt).
+const words=[
+  {hanri:'過身',reading:'궤2신1',entryType:'lexical',active:true},
+  {hanri:'過身',reading:'궤2신5',entryType:'lexical',active:true,autoSandhi:true,citationReading:'궤2신1'},
+  {hanri:'𡚸',reading:'뽀3',entryType:'lexical',active:true},
+  {hanri:'舊詞',reading:'구5수1',entryType:'lexical',active:false},
+  {hanri:'舊詞',reading:'구5수2',entryType:'lexical',defunct:true},
+  {hanri:'改身',reading:'궤2신4',entryType:'lexical',active:true},
+];
+assert.equal(field.dictionaryHasReading(words,'過身','궤2신1'),true,'citation reading');
+assert.equal(field.dictionaryHasReading(words,'過身','궤2신5'),true,'listed sandhi form');
+assert.equal(field.dictionaryHasReading(words,'過身','궤ˋ신ˉ'),true,'tone marks against digits');
+assert.equal(field.dictionaryHasReading(words,'𡚸','뽀'),true,'plain tone 3 without a digit');
+assert.equal(field.dictionaryHasReading(words,'𡚸','뽀ˋ'),false,'a different tone');
+assert.equal(field.dictionaryHasReading(words,'舊詞','구ˉ수ˆ'),false,'an inactive entry is ignored');
+assert.equal(field.dictionaryHasReading(words,'舊詞','구ˉ수ˋ'),false,'a defunct entry is ignored');
+assert.equal(field.dictionaryHasReading(words,'過身','궤ˋ신ˊ'),false,'another headword with this reading does not count');
+assert.equal(field.dictionaryHasReading(words,'릐호','릐ˋ호','hangul'),true,'a Hangul-only word is never offered');
+assert.deepEqual(field.dictionaryReadings(words,'過身'),['궤2신1']);
 console.log('OK: story TLI fields round-trip source and edit readings without showing markup.');
