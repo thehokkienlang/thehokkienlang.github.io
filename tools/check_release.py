@@ -30,6 +30,7 @@ JAVASCRIPT_FILES = (
     "shared/web-theme.js",
     "desktop/desktop_restart.js",
     "desktop/editor_lifetime.js",
+    "desktop/editor_messages.js",
     "desktop/dictionary_editor_ui/editor.js",
     "desktop/website_editor_ui/website-editor.js",
     "desktop/website_editor_ui/song-editor.js",
@@ -181,6 +182,7 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
         "-p", "test_check_release_scope.py", stage=0)
     add("Story sources match shared HTML", *py, "tools/story_source.py", stage=0)
     add("Story TLI visual fields", "node", "tests/check_story_tli_field.cjs", stage=0)
+    add("Editor message close buttons", "node", "tests/check_editor_messages.cjs", stage=0)
     add("Lyric timings match song lyrics", *py, "tools/check_lyric_timings.py", stage=0)
     add("Dictionary TSV schema", *py, "tools/validate_dictionary_tsv.py", stage=0)
     add("Canonical source order (read-only)", *py, "tools/sort_dictionary_tsv.py", "--check", stage=0)
@@ -277,6 +279,7 @@ WEBSITE_SECTIONS = {
     "Stored readings keep Taipei sandhi digits", "Lomari follows the Hokkien text",
     "Sandhi display on song pages", "Site, migration and song-title tests",
     "Lyric timings match song lyrics", "Story sources match shared HTML", "Story TLI visual fields",
+    "Editor message close buttons",
     "Song-title reading tests", "Site tests", "Validate built Web applications",
 }
 

@@ -17,7 +17,7 @@
     </a>
     <div class="header-actions"><a class="editor-hub-link" href="/editors/" target="_top">← Editors</a><span id="publishStatus" class="publish-status" role="status" aria-live="polite" aria-busy="false"><span id="publishSpinner" class="publish-spinner" aria-hidden="true" hidden></span><span id="publishState" class="publish-state">Local dictionary</span></span><button id="restartButton" type="button" title="Restart with the latest local code">Restart</button><button id="publishButton" class="primary" type="button">Publish updates</button></div>
   </header>
-  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="notice" class="notice" role="status" aria-live="polite" data-closable-message hidden></div>
   <main class="editor-layout">
     <section class="entries" aria-label="Dictionary entries">
       <div class="entry-toolbar">
@@ -41,7 +41,7 @@
     </section>
     <section class="entry-detail" aria-labelledby="formTitle">
       <div class="detail-heading"><h2 id="formTitle">New entry</h2><span id="unsaved" class="muted" hidden>Unsaved changes</span></div>
-      <p id="saveFeedback" class="save-feedback" role="status" aria-live="polite" hidden></p>
+      <p id="saveFeedback" class="save-feedback" role="status" aria-live="polite" data-closable-message hidden></p>
       <p id="entryStatus" class="muted" hidden></p>
       <form id="entryForm">
         <label for="hanri">Hanri / headword</label>
@@ -68,13 +68,13 @@
   </main>
   <footer><span id="sourcePath"></span><span>© 2026 Zhen Dong Woo. All rights reserved.</span></footer>
   <dialog id="batchDialog" class="batch-dialog" aria-labelledby="batchTitle">
-    <div class="dialog-heading"><h2 id="batchTitle">Batch import</h2><button id="closeBatch" type="button" aria-label="Close batch import">Close</button></div>
+    <div class="dialog-heading"><h2 id="batchTitle">Batch import</h2><button id="closeBatch" class="editor-message-close" type="button" aria-label="Close batch import" title="Close batch import"></button></div>
     <label for="batchText">Paste TSV: headword, reading, English, Mandarin (Traditional)</label>
     <textarea id="batchText" rows="7" spellcheck="false" wrap="off" placeholder="Hanri&#9;Hangul reading&#9;English&#9;Mandarin"></textarea>
     <div class="dialog-actions"><button id="parseBatch" type="button">Review entries</button><button id="saveBatch" class="primary" type="button" disabled>Save batch locally</button></div>
     <p id="batchStatus" role="status"></p><div class="batch-table-wrap"><table id="batchTable" hidden><thead><tr><th>Headword</th><th>Reading</th><th>English</th><th>Mandarin</th><th></th></tr></thead><tbody id="batchRows"></tbody></table></div>
   </dialog>
-  <dialog id="conflictDialog" class="conflict-dialog" aria-labelledby="conflictTitle">
+  <dialog id="conflictDialog" class="conflict-dialog" aria-labelledby="conflictTitle" data-closable-message="dialog" data-close-label="Close and keep saved locally">
     <h2 id="conflictTitle">Resolve dictionary changes</h2><form id="conflictForm"><div id="conflicts"></div><div class="dialog-actions"><button id="cancelConflicts" type="button">Keep saved locally</button><button type="submit" class="primary">Publish selected values</button></div></form>
   </dialog>
   <script src="/shared/web-hangul-ime.js"></script>

@@ -111,6 +111,8 @@ textarea:disabled { background:#f2f5f5; color:#52636a; }
 #pagePreview { position:sticky; top:123px; width:100%; height:calc(100vh - 123px); background:#fff; border:0; }
 .story-actions { position:sticky; bottom:0; display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:22px -22px -22px; padding:14px 22px; border-top:1px solid var(--line); background:#fff; z-index:5; }
 .story-actions span { font-size:.85rem; }
+/* The sticky actions bar overlaps the top of the publish box below it, so its close (×) sits lower. */
+#publishProgress > button.editor-message-close.is-floating { top:26px; right:12px; }
 #publishLog { max-height:280px; overflow:auto; white-space:pre-wrap; }
 [hidden] { display:none !important; }
 button { font-size:.9rem; }

@@ -406,6 +406,13 @@ def _safe_repo_file(repo_root: Path, request_path: str) -> Path | None:
     return target if target.is_file() else None
 
 
+# Close (×) buttons for editor messages, added to every editor page.
+EDITOR_MESSAGE_FILES = {
+    "/desktop/editor-messages.js": ("desktop/editor_messages.js", "text/javascript; charset=utf-8"),
+    "/desktop/editor-messages.css": ("desktop/editor_messages.css", "text/css; charset=utf-8"),
+}
+
+
 class DesktopRequestHandler(BaseHTTPRequestHandler):
     server: "DesktopHttpServer"
 
@@ -488,6 +495,10 @@ class DesktopRequestHandler(BaseHTTPRequestHandler):
             script = (self.server.repo_root / "desktop/editor_lifetime.js").read_bytes()
             self._send_bytes(script, "text/javascript; charset=utf-8")
             return
+        if path in EDITOR_MESSAGE_FILES:
+            relative, content_type = EDITOR_MESSAGE_FILES[path]
+            self._send_bytes((self.server.repo_root / relative).read_bytes(), content_type)
+            return
         if path == "/desktop-api/session":
             age = None if self.server.editor_last_seen is None else time.monotonic() - self.server.editor_last_seen
             self._send_json({"ok": True, "instance": self.server.instance, "editorHeartbeatAge": age})
@@ -509,7 +520,9 @@ class DesktopRequestHandler(BaseHTTPRequestHandler):
             self.server.repo_root / 'desktop/dictionary_editor_ui',
             self.server.repo_root / 'desktop/website_editor_ui',
         ):
-            data = data.replace(b'</head>', b'<script src="/desktop/editor-lifetime.js" defer></script>\n</head>')
+            data = data.replace(b'</head>', b'<script src="/desktop/editor-lifetime.js" defer></script>\n'
+                                b'<link rel="stylesheet" href="/desktop/editor-messages.css">\n'
+                                b'<script src="/desktop/editor-messages.js" defer></script>\n</head>')
         if target in (self.server.repo_root / 'desktop/dictionary_editor_ui/index.html',
                       self.server.repo_root / 'desktop/website_editor_ui/index.html',
                       self.server.repo_root / 'desktop/website_editor_ui/song-editor.html',

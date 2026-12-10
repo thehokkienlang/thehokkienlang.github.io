@@ -38,7 +38,13 @@ class EditorLifetimeTests(unittest.TestCase):
         try:
             for route in ('/editors/', '/editor/', '/website-editor/', '/website-editor/lyric-timing.html'):
                 with urlopen(base + route) as response:
-                    self.assertIn('/desktop/editor-lifetime.js', response.read().decode())
+                    page = response.read().decode()
+                    self.assertIn('/desktop/editor-lifetime.js', page)
+                    self.assertIn('/desktop/editor-messages.js', page)
+                    self.assertIn('/desktop/editor-messages.css', page)
+            for asset in ('/desktop/editor-messages.js', '/desktop/editor-messages.css'):
+                with urlopen(base + asset) as response:
+                    self.assertIn('editor-message-close', response.read().decode())
             with urlopen(base + '/desktop-api/session') as response:
                 self.assertIsNone(json.load(response)['editorHeartbeatAge'])
             request = Request(base + '/desktop-api/editor-heartbeat', b'{}',

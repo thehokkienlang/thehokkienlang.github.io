@@ -80,6 +80,7 @@
     let current=null,composing=null,savedEntries=0,reload=null;
 
     const ask=element('dialog','word-prompt-dialog');ask.setAttribute('aria-labelledby','wordPromptTitle');
+    ask.dataset.closableMessage='dialog';
     const askForm=element('div');
     const title=element('h2');title.id='wordPromptTitle';
     const titleHanri=element('span','word-prompt-hanri'),titleReading=element('span','word-prompt-reading');
@@ -90,8 +91,8 @@
     askForm.append(title,others,heardLine,actions);ask.append(askForm);
 
     const compose=element('dialog','word-prompt-dialog word-prompt-compose');compose.setAttribute('aria-labelledby','wordPromptComposeTitle');
-    const composeHead=element('div','word-prompt-heading'),composeTitle=element('h2',null,'Add to dictionary'),close=element('button',null,'Close');
-    composeTitle.id='wordPromptComposeTitle';close.type='button';composeHead.append(composeTitle,close);
+    const composeHead=element('div','word-prompt-heading'),composeTitle=element('h2',null,'Add to dictionary'),close=element('button','editor-message-close');
+    composeTitle.id='wordPromptComposeTitle';close.type='button';close.setAttribute('aria-label','Close');close.title='Close';composeHead.append(composeTitle,close);
     const frame=element('iframe');frame.title='New dictionary entry';compose.append(composeHead,frame);
     document.body.append(ask,compose);
 

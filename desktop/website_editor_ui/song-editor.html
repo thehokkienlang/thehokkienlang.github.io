@@ -22,7 +22,7 @@
     <div class="identity"><span class="identity-mark" aria-hidden="true">東<br><b>롕</b></span><div><span>THEHOKKIENLANG</span><h1>Song Editor</h1></div></div>
     <div class="header-status"><a class="editor-hub-link" href="/editors/">← Editors</a><a class="editor-hub-link" href="/website-editor/">Website Editor</a><span class="local-badge">Local only</span><button id="refreshSongDictionary" type="button">Refresh dictionary</button></div>
   </header>
-  <div id="songNotice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="songNotice" class="notice" role="status" aria-live="polite" data-closable-message hidden></div>
   <section class="song-browser" aria-label="Song search">
     <div class="song-browser-heading"><strong>Songs</strong><button id="newSong" type="button">New</button></div>
     <span class="song-filter-wrap"><input id="songFilter" type="search" placeholder="Find songs" autocomplete="off" spellcheck="false" aria-controls="songFilterCandidates songList" aria-autocomplete="list" aria-expanded="false"><span id="songFilterCandidates" class="hanri-candidate-menu" role="listbox" aria-label="TLI song-search candidates" hidden></span></span>
@@ -71,8 +71,8 @@
         <div class="lyrics-heading"><div><h2>Lyrics</h2><span id="lineCount"></span></div></div>
         <div id="lyricRows" class="lyric-rows"></div>
       </form>
-      <div class="song-actions"><button id="addLine" type="button">Add line</button><button id="previewSong" type="button">Refresh preview</button><button id="saveSong" type="button" class="primary">Save locally</button><button id="publishSong" type="button">Publish to GitHub</button><span id="songState"></span><span id="dictionaryPending" hidden></span></div>
-      <section id="publishProgress" class="publish-progress" hidden><strong id="publishStatus"></strong><pre id="publishLog"></pre></section>
+      <div class="song-actions"><button id="addLine" type="button">Add line</button><button id="previewSong" type="button">Refresh preview</button><button id="saveSong" type="button" class="primary">Save locally</button><button id="publishSong" type="button">Publish to GitHub</button><span id="songState"></span><span id="dictionaryPending" data-closable-message data-close-label="Close reminder" hidden></span></div>
+      <section id="publishProgress" class="publish-progress" data-closable-message="panel" data-close-label="Close publish progress" hidden><strong id="publishStatus"></strong><pre id="publishLog"></pre></section>
     </section>
     <section class="song-preview-panel" aria-label="Song preview">
       <div class="panel-bar"><strong>Generated website preview</strong><a id="openSong" class="editor-hub-link" target="_blank" rel="noopener" hidden>Open built page</a></div>
