@@ -42,13 +42,13 @@
     },
     {
       "id": "line-007",
-      "fingerprint": "92dc1cd0b14847264e3b7551197a7bdd0bb670699da4f05f5e47166cee83bd4e",
+      "fingerprint": "f0ecd872dcd950d01cee9d307b102e05a362a55e6387a499fd370bbc628ba72a",
       "start": 86.72,
       "end": 101.956
     },
     {
       "id": "line-008",
-      "fingerprint": "d6a4b13bcdadd975a29520b073aeb0e738e814b1e6808ece119921338ca3c251",
+      "fingerprint": "1aaaf8d4696f3af10ff3a7c70771a717f0e41fb3c69e23d6a3296382b7616617",
       "start": 102.056,
       "end": 112.22
     },
@@ -56,13 +56,13 @@
       "id": "line-009",
       "fingerprint": "924659a87b44c3ec7b56968690754b7f7a1d0660218d68482d281ed42ce4be28",
       "start": 112.32,
-      "end": 122.1
+      "end": 121.2
     },
     {
       "id": "line-010",
       "fingerprint": "2e42d46808e40d48ae11a13587487323809776a49857a296a571e2cf1d967392",
-      "start": 122.2,
-      "end": null
+      "start": 121.3,
+      "end": 124.0
     }
   ]
 }

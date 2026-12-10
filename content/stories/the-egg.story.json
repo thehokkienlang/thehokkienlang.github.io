@@ -15,9 +15,9 @@
   "order": 0,
   "home": {
     "kind": {
-      "en": "Short story",
-      "zh-Hant": "短篇小說",
-      "zh-Hans": "短篇小说"
+      "en": "Story",
+      "zh-Hant": "小說",
+      "zh-Hans": "小说"
     },
     "title": {
       "en": "The Egg",
@@ -82,7 +82,7 @@
       "id": "block-8",
       "before": "",
       "kind": "html",
-      "html": "<p class=\"indent-2em\">\n“<a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E5%BD%BC%E9%99%A3#Chinese\" title=\"hît-jūn\"><ruby title=\"hît\">彼<rt>힏ˆ</rt></ruby><ruby>陣<rt>준ˉ</rt></ruby></a> <ruby>有<rt>우-</rt></ruby><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E4%B8%80#Chinese\" title=\"jit\"><ruby>一<rt>짇</rt></ruby></a><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%87%BA#Chinese\" title=\"tái\"><ruby>台<rt>대ˊ</rt></ruby></a>……<a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E4%B8%80#Chinese\" title=\"jit\"><ruby>一<rt>짇</rt></ruby></a><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%87%BA#Chinese\" title=\"tai\"><ruby>台<rt>대</rt></ruby></a><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%B2%A8%E8%BB%8A#Chinese\" title=\"huè-chiâ\"><ruby>貨車<rt>훼ˋ챠ˆ</rt></ruby></a> <ruby>咧<rt>렣ˆ-</rt></ruby><a class=\"gloss-link\" href=\"https://en.wiktionary.org/wiki/%E6%8B%8D%E9%81%A8#Chinese\" title=\"phâh-gó\"><ruby>拍遨<rt>팧ˆ꼬ˊ</rt></ruby></a><a href=\"#_ftn1\" id=\"_ftnref1\"><strong>¹</strong></a>……”\n</p>"
+      "html": "<p class=\"indent-2em\">\n“<a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E5%BD%BC%E9%99%A3#Chinese\" title=\"hît-jūn\"><ruby title=\"hît\">彼<rt>힏ˆ</rt></ruby><ruby>陣<rt>준ˉ</rt></ruby></a> <ruby>有<rt>우-</rt></ruby><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E4%B8%80#Chinese\" title=\"jit\"><ruby>一<rt>짇</rt></ruby></a><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%87%BA#Chinese\" title=\"tái\"><ruby>台<rt>대ˊ</rt></ruby></a>……<a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E4%B8%80#Chinese\" title=\"jit\"><ruby>一<rt>짇</rt></ruby></a><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%87%BA#Chinese\" title=\"tai\"><ruby>台<rt>대</rt></ruby></a><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%B2%A8%E8%BB%8A#Chinese\" title=\"huè-chiâ\"><ruby>貨車<rt>훼ˋ챠ˆ</rt></ruby></a> <ruby>咧<rt>렣ˆ-</rt></ruby><a class=\"gloss-link\" href=\"https://en.wiktionary.org/wiki/%E6%8B%8D%E9%81%A8#Chinese\" title=\"phâh-gó\"><ruby>拍遨<rt>팧ˆ꼬ˊ</rt></ruby></a>……”\n</p>"
     },
     {
       "id": "block-9",
@@ -382,7 +382,7 @@
       "id": "block-58",
       "before": "\n\n\n\n",
       "kind": "html",
-      "html": "<p class=\"indent-2em\">\n“<ruby>릐<rt>ˎ</rt></ruby> <ruby>也<rt>야-</rt></ruby><ruby>是<rt>시-</rt></ruby><a class=\"gloss-link gloss-link-nowrap\" href=\"https://zh.wikipedia.org/wiki/%E6%8F%86%E4%B8%80\" title=\"kui-it\"><ruby>揆一<rt>귀읻</rt></ruby></a><a href=\"#_ftn2\" id=\"_ftnref2\"><strong>²</strong></a>.” <ruby>꽈<rt>ˎ</rt></ruby> <ruby>閣<rt>곻ˆ-</rt></ruby><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%A3%9C#Chinese\" title=\"pôr\"><ruby>補<rt>버ˆ-</rt></ruby></a><ruby>一句<rt>짇구</rt></ruby>.\n</p>"
+      "html": "<p class=\"indent-2em\">\n“<ruby>릐<rt>ˎ</rt></ruby> <ruby>也<rt>야-</rt></ruby><ruby>是<rt>시-</rt></ruby><a class=\"gloss-link gloss-link-nowrap\" href=\"https://zh.wikipedia.org/wiki/%E6%8F%86%E4%B8%80\" title=\"kui-it\"><ruby>揆一<rt>귀읻</rt></ruby></a><a href=\"#_ftn1\" id=\"_ftnref1\"><strong>¹</strong></a>.” <ruby>꽈<rt>ˎ</rt></ruby> <ruby>閣<rt>곻ˆ-</rt></ruby><a class=\"gloss-link gloss-link-nowrap\" href=\"https://en.wiktionary.org/wiki/%E8%A3%9C#Chinese\" title=\"pôr\"><ruby>補<rt>버ˆ-</rt></ruby></a><ruby>一句<rt>짇구</rt></ruby>.\n</p>"
     },
     {
       "id": "block-59",
@@ -546,6 +546,5 @@
     "block-70",
     "block-71",
     "block-72"
-  ],
-  "renderedHtmlSha256": "86b6b6ed1bce34293a98a738839b9a10c1b6a66c94655eefc1b398315509713c"
+  ]
 }
