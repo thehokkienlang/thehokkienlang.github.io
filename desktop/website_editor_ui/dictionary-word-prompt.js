@@ -13,13 +13,20 @@
   }
   const activeLexical=(entry,hanri)=>entry&&entry.hanri===hanri&&entry.active!==false&&!entry.defunct&&
     (entry.entryType??entry.entry_type??'lexical')==='lexical';
-  // True when an active word entry spells `hanri` with `reading`, as its citation reading or its
-  // listed Taipei-sandhi form. Only Hanri words are checked: a Hangul-only word counts as present.
-  function dictionaryHasReading(entries,hanri,reading,kind='hanri') {
+  // True when an active word entry spells `hanri` with `reading`. Only Hanri words are checked: a
+  // Hangul-only word counts as present. `form` picks which spellings count: 'citation' (the entry's
+  // own reading), 'sandhi' (its listed Taipei-sandhi form, heard only before another word) or 'any'.
+  // Every word lists its sandhi form, so a citation reading must not match one: 廟 뾰5 lists 뾰3,
+  // which is not a citation reading of 廟.
+  function dictionaryHasReading(entries,hanri,reading,kind='hanri',form='any') {
     if(kind!=='hanri'||!hanri||!reading)return true;
     const key=readingKey(reading);if(!key)return true;
-    return (entries||[]).some(entry=>activeLexical(entry,hanri)&&
-      [entry.reading,entry.citationReading,...(entry.readingAliases||[])].some(value=>value&&readingKey(value)===key));
+    return (entries||[]).some(entry=>{
+      if(!activeLexical(entry,hanri))return false;
+      const values=entry.autoSandhi?(form==='citation'?[entry.citationReading]:form==='sandhi'?[entry.reading,...(entry.readingAliases||[])]:
+        [entry.reading,entry.citationReading,...(entry.readingAliases||[])]):form==='sandhi'?[]:[entry.reading,...(entry.readingAliases||[])];
+      return values.some(value=>value&&readingKey(value)===key);
+    });
   }
   // The citation readings the dictionary already gives a headword, listed in the prompt.
   function dictionaryReadings(entries,hanri) {
@@ -102,7 +109,8 @@
         const word=queue.shift();
         if(known.has(word.key)||declined.has(word.key))continue;
         const entries=getEntries();
-        if(dictionaryHasReading(entries,word.hanri,word.reading)||dictionaryHasReading(entries,word.hanri,word.citation))continue;
+        if(dictionaryHasReading(entries,word.hanri,word.citation,'hanri','citation')||
+          (word.heard&&dictionaryHasReading(entries,word.hanri,word.reading,'hanri','sandhi')))continue;
         current=word;
         titleHanri.textContent=word.hanri;titleReading.textContent=displayReading(word.citation);
         const listed=dictionaryReadings(entries,word.hanri);
@@ -114,12 +122,13 @@
     }
     // reading: as typed. citation: the reading to offer (defaults to the typed one). exact: the typed
     // tone is already the dictionary tone. ambiguous: a sandhi tone 3 was read back to citation 5.
-    function askAbout({hanri,reading,citation=reading,exact=false,ambiguous=false}) {
+    // heard: the reading is as heard before another word, so the word's listed sandhi form also counts.
+    function askAbout({hanri,reading,citation=reading,exact=false,ambiguous=false,heard=false}) {
       if(!hanri||!reading)return;
       const key=wordKey(hanri,reading);
       if(known.has(key)||declined.has(key)||queue.some(word=>word.key===key)||current?.key===key)return;
       const changed=readingKey(citation)!==readingKey(reading);
-      queue.push({key,hanri,reading,citation,changed,exact:exact&&!changed,ambiguous:changed&&ambiguous});
+      queue.push({key,hanri,reading,citation,changed,heard,exact:exact&&!changed,ambiguous:changed&&ambiguous});
       showNext();
     }
     // The buttons drive the queue directly: Chrome can drop a dialog's close event when the

@@ -274,7 +274,8 @@
     // tone, unless "Dictionary tone" was ticked under the word's reading: then it is used exactly as typed.
     const citation=sandhiPosition&&!dictionaryTone?
       window.TangliengimDictionaryWordPrompt.citationReadingFromContext(reading,window.TangliengimImeCore):{reading,ambiguous:false};
-    wordPrompt.ask({hanri:base,reading,citation:citation.reading,exact:sandhiPosition&&dictionaryTone,ambiguous:citation.ambiguous});
+    wordPrompt.ask({hanri:base,reading,citation:citation.reading,exact:sandhiPosition&&dictionaryTone,ambiguous:citation.ambiguous,
+      heard:sandhiPosition&&!dictionaryTone});
   }
   // New typing and the IME menu use the rebuilt dictionary. Readings already in the story never change.
   async function reloadDictionary() {

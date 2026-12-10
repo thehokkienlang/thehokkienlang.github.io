@@ -379,7 +379,7 @@
       const end = span.start + span.hanri.length;
       if (controller === state.titleController && hasFollowingLyricUnit(text, end)) {
         const citation = window.TangliengimDictionaryWordPrompt.citationReadingFromContext(span.reading, window.TangliengimImeCore);
-        wordPrompt.ask({hanri: span.hanri, reading: span.reading, citation: citation.reading, ambiguous: citation.ambiguous});
+        wordPrompt.ask({hanri: span.hanri, reading: span.reading, citation: citation.reading, ambiguous: citation.ambiguous, heard: true});
       } else {
         wordPrompt.ask({hanri: span.hanri, reading: span.reading, exact: controller !== state.titleController});
       }
