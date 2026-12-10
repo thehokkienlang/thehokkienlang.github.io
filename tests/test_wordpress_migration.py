@@ -126,13 +126,12 @@ class MigrationTests(unittest.TestCase):
             story_redirects = sum("/read/" in route for route in routes)
             self.assertEqual(len(routes) - story_redirects - len(SONG_REDIRECTS),
                              len(published) + 4 * len(LANGUAGES) + simplified_stories)
-            # Letters from Nanyang is committed but not published, in any language (Haru, 2026-12-10).
+            # Letters from Nanyang is published in every language and listed with the other stories.
             for prefix in ("", "/zh-hant", "/zh-hans"):
-                self.assertNotIn(f"{prefix}/stories/letters-from-nanyang/", routes)
-                self.assertFalse((Path(directory) / prefix.lstrip("/") / "stories/letters-from-nanyang/index.html").exists())
+                self.assertIn(f"{prefix}/stories/letters-from-nanyang/", routes)
+                self.assertTrue((Path(directory) / prefix.lstrip("/") / "stories/letters-from-nanyang/index.html").exists())
                 stories_index = (Path(directory) / prefix.lstrip("/") / "stories/index.html")
-                if stories_index.exists():
-                    self.assertNotIn("letters-from-nanyang", stories_index.read_text(encoding="utf-8"))
+                self.assertIn("letters-from-nanyang", stories_index.read_text(encoding="utf-8"))
             self.assertEqual(set(manifest["languages"]), set(LANGUAGES))
             self.assertTrue({spec[0] for spec in CHINESE_PAGES}.issubset({item["sourceId"] for item in manifest["records"]}))
             self.assertIn("/zh-hant/stories/the-egg/", routes)

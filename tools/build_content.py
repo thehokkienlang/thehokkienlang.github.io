@@ -29,12 +29,10 @@ SONG_REDIRECTS = (
     ('/songs/곻愛릐一擺/', '/songs/閣愛릐一擺/'),
     ('/songs/愛情릐比꽈想에곻較偉大/', '/songs/愛情릐比꽈想에閣較偉大/'),
 )
-# Sources kept in the repository whose routes are never published, in any language. Letters from
-# Nanyang is committed but not yet published (Haru, 2026-12-10); remove it here to publish it.
+# Sources kept in the repository whose routes are never published, in any language.
 UNPUBLISHED_ROUTES = frozenset({
     "/songs/translation-notes/",
     "/read/literature/lychee-mirror/",
-    "/stories/letters-from-nanyang/",
 })
 
 # Stories published under /read/stories/ before the section moved to /stories/.
