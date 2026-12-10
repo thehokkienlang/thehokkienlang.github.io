@@ -179,9 +179,10 @@ present:
 
 ## Decisions for Haru
 
-1. **Reading to prefill.** The reading as heard in the story (proposed, with
-   the note in §3), or a best guess at the citation reading? Undoing sandhi
-   cannot always be done with certainty.
+1. **Reading to prefill.** Decided: the citation reading. When the word is
+   in sandhi position in the story, its last syllable's tone is read back
+   through `sandhiToCitation` in `shared/tli-sandhi.json`; an ambiguous
+   sandhi tone 3 is filled in as 5 and flagged for checking.
 2. **Hangul-only words.** Should a Hangul-only word with an edited tone also
    offer a Hangul override entry, or stay out of scope (proposed)?
 3. **"Not now".** Remember it for the session only (proposed), or per story

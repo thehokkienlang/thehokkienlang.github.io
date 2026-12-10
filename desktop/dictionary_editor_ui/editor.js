@@ -629,7 +629,13 @@
     after.after(document.querySelector('label[for="mandarin_simp"]'), $("mandarin_simp"));
     const note = document.createElement("p");
     note.className = "compose-note muted";
-    note.textContent = "This is the reading as it sounds in the story. If sandhi changed it, enter the citation reading.";
+    const heard = pageParams.get("heard");
+    // The Story Editor sends the citation reading; `heard` is the story's sandhi form, if it differed.
+    note.textContent = heard
+      ? `In the story another word follows, so its last syllable was heard with sandhi as ${pretty(window.TangliengimHangulIme.normalizeReadingToneKey(heard))}. `
+        + "The citation tone is filled in."
+        + (pageParams.has("ambiguous") ? " Sandhi tone 3 can come from citation tone 4 or 5; 5 is filled in, so check it." : "")
+      : "This is the reading heard in the story, where the word ends a phrase and keeps its citation tone.";
     $("reading").closest(".input-wrap").after(note);
     fill();
     const hanri = (pageParams.get("hanri") || "").normalize("NFC");

@@ -29,8 +29,13 @@ whatever the answer. **Not now** is remembered for that word and reading until
 the editor is reloaded. Hangul-only words are not offered.
 
 **Add to dictionary** opens the Dictionary Editor's compose window inside the
-Story Editor, with the Hanri and the reading filled in. The reading is the one
-heard in the story; if sandhi changed it, enter the citation reading instead.
+Story Editor, with the Hanri and the reading filled in. When another syllable,
+Hanri word or joining hyphen follows the word in the story, its last syllable
+was heard with sandhi, so the window gets the citation reading instead: tone
+5 becomes 1, 1 becomes 2, 2 becomes 3, and a checked 1 and 3 swap. A plain
+sandhi tone 3 may come from citation tone 4 or 5; 5 is filled in and the window
+asks you to check it. Syllables inside the word stay as heard, as the
+dictionary spells them.
 Saving uses the Dictionary Editor's own save, validation and checks. Once the
 dictionary is rebuilt, new typing and the IME menu offer the new word; readings
 already in the story are never changed. The entry is published only from the

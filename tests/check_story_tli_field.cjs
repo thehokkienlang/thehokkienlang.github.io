@@ -38,4 +38,21 @@ assert.equal(field.dictionaryHasReading(words,'舊詞','구ˉ수ˋ'),false,'a de
 assert.equal(field.dictionaryHasReading(words,'過身','궤ˋ신ˊ'),false,'another headword with this reading does not count');
 assert.equal(field.dictionaryHasReading(words,'릐호','릐ˋ호','hangul'),true,'a Hangul-only word is never offered');
 assert.deepEqual(field.dictionaryReadings(words,'過身'),['궤2신1']);
+// Sandhi position follows the site renderer: a directly following syllable, Hanri or hyphen.
+assert.equal(field.inSandhiPosition('過身人',2),true);
+assert.equal(field.inSandhiPosition('過身릐',2),true);
+assert.equal(field.inSandhiPosition('過身-릐',2),true);
+assert.equal(field.inSandhiPosition('過身 릐',2),false);
+assert.equal(field.inSandhiPosition('過身,',2),false);
+assert.equal(field.inSandhiPosition('親愛’에',2),false);
+assert.equal(field.inSandhiPosition('過身',2),false);
+// Reading the last syllable's sandhi backwards agrees with shared/tli-sandhi.json.
+const spec=require('../shared/tli-sandhi.json').sandhiToCitation;
+for(const [kind,unit] of [['open','신'],['checked','식']]) for(const [sandhi,citation] of Object.entries(spec[kind])) {
+  const mark=sandhi==='3'?'':sandhi;
+  assert.equal(field.citationReadingFromStory('궤2'+unit+mark,core).reading,'궤2'+unit+(citation==='3'?'':citation),`${kind} sandhi ${sandhi}`);
+}
+assert.deepEqual(field.citationReadingFromStory('궤ˋ신ˉ',core),{reading:'궤2신1',changed:true,ambiguous:false});
+assert.deepEqual(field.citationReadingFromStory('궤ˋ신',core),{reading:'궤2신5',changed:true,ambiguous:true});
+assert.equal(field.citationReadingFromStory('궤ˋ신ˊ',core).changed,false,'open tone 4 is never a sandhi tone');
 console.log('OK: story TLI fields round-trip source and edit readings without showing markup.');

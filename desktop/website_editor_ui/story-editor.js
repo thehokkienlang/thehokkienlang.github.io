@@ -254,25 +254,33 @@
   // A Hanri word applied with a reading the dictionary lacks may be added through the Dictionary Editor.
   // The story edit is already applied; nothing here changes it.
   const wordKey=(hanri,reading)=>hanri+'\u0000'+window.StoryTliField.readingKey(reading);
-  function askToAddWord({base,reading,kind}) {
+  function askToAddWord({base,reading,kind,sandhiPosition=false}) {
     const fieldApi=window.StoryTliField,key=wordKey(base,reading);
     if(kind!=='hanri'||!reading||state.knownWords.has(key)||state.declinedWords.has(key))return;
-    if(fieldApi.dictionaryHasReading(state.entries,base,reading,kind))return;
+    // In sandhi position the last syllable was heard with its sandhi tone; the entry takes its citation tone.
+    const citation=sandhiPosition?fieldApi.citationReadingFromStory(reading,window.TangliengimImeCore):{reading,changed:false,ambiguous:false};
+    if(fieldApi.dictionaryHasReading(state.entries,base,reading,kind)||
+      citation.changed&&fieldApi.dictionaryHasReading(state.entries,base,citation.reading,kind))return;
     if($('missingWordDialog').open||$('dictionaryEntryDialog').open)return;
-    state.missingWord={hanri:base,reading};
+    state.missingWord={hanri:base,reading:citation.reading,heard:citation.changed?reading:'',ambiguous:citation.ambiguous};
     $('missingWordHanri').textContent=base;$('missingWordReading').textContent=fieldApi.displayReading(reading);
     const others=fieldApi.dictionaryReadings(state.entries,base);
     $('missingWordOthers').replaceChildren(...others.map(other=>node('li',`The dictionary has ${base} ${fieldApi.displayReading(other)}`)));
     $('missingWordOthers').hidden=!others.length;
+    $('missingWordCitation').textContent=citation.changed?
+      `Another word follows it in the story, so its last syllable takes sandhi. The entry will use the citation reading ${fieldApi.displayReading(citation.reading)}.`:'';
+    $('missingWordCitation').hidden=!citation.changed;
     $('missingWordDialog').returnValue='';$('missingWordDialog').showModal();
   }
   $('missingWordDialog').addEventListener('close',()=>{
     const word=state.missingWord;state.missingWord=null;if(!word)return;
     if($('missingWordDialog').returnValue==='add')openDictionaryEntry(word);
-    else state.declinedWords.add(wordKey(word.hanri,word.reading));
+    else state.declinedWords.add(wordKey(word.hanri,word.heard||word.reading));
   });
-  function openDictionaryEntry({hanri,reading}) {
+  function openDictionaryEntry({hanri,reading,heard,ambiguous}) {
+    state.composingWord={hanri,heard};
     const query=new URLSearchParams({embedded:'1',compose:'1',hanri,reading});
+    if(heard){query.set('heard',heard);if(ambiguous)query.set('ambiguous','1');}
     $('dictionaryEntryFrame').src='/editor/?'+query.toString();$('dictionaryEntryDialog').showModal();
   }
   function closeDictionaryEntry() {
@@ -294,7 +302,9 @@
     if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='dictionary-entry-saved')return;
     const {hanri,reading,entryIds,job}=event.data;
     // The entry exists from now on, even while the dictionary JSON is being rebuilt.
-    state.knownWords.add(wordKey(hanri,reading));state.savedDictionaryEntries+=entryIds?.length||0;
+    state.knownWords.add(wordKey(hanri,reading));
+    if(state.composingWord?.hanri===hanri&&state.composingWord.heard)state.knownWords.add(wordKey(hanri,state.composingWord.heard));
+    state.savedDictionaryEntries+=entryIds?.length||0;
     $('dictionaryEntryDialog').close();
     notice(`Saved ${hanri} ${window.StoryTliField.displayReading(reading)} to the dictionary. The IME menu updates once the dictionary is rebuilt.`);
     updateDictionaryPending();

@@ -83,6 +83,45 @@
     return (entries||[]).some(entry=>activeLexical(entry,hanri)&&
       [entry.reading,entry.citationReading,...(entry.readingAliases||[])].some(value=>value&&readingKey(value)===key));
   }
+  // Whether the word ending at `end` is in sandhi position, by the site renderer's rule
+  // (applyExternalSandhi in shared/web-phonetic-output.js): a syllable, a Hanri word, a Latin word or a
+  // joining hyphen follows directly. A space, other punctuation, an apostrophe or the end keeps citation.
+  function inSandhiPosition(text,end) {
+    const value=String(text||''),code=value.codePointAt(end);
+    if(code===undefined)return false;
+    const char=String.fromCodePoint(code);
+    if(char==='-')return true;
+    if(char==='—'||char==='…')return value[end+1]!==char;
+    return /[\p{Unified_Ideograph}〇ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힣ힰ-퟿A-Za-z0-9]/u.test(char);
+  }
+  // Taipei sandhi read backwards (shared/tli-sandhi.json, sandhiToCitation), from the core's one copy
+  // of the forward table. Open sandhi tone 3 comes from citation 4 or 5; as in the desktop IME it
+  // defaults to 5, the tone on the 1→5→3→2→1 cycle (a tone that is itself some tone's sandhi).
+  function sandhiToCitationTone(unit,tone,core) {
+    const tables=core.TAIPEI_SANDHI,table=core.isCheckedFinalUnit(unit)?tables.checked:tables.open;
+    const sources=Object.keys(table).filter(citation=>table[citation]===tone);
+    return {tone:sources.find(citation=>Object.values(table).includes(citation))||sources[0]||null,ambiguous:sources.length>1};
+  }
+  // A dictionary reading from a story reading heard in sandhi position. Only the word's last syllable
+  // differs: inside a word, the dictionary already spells syllables as they sound. Tones are digits;
+  // a plain tone 3 is left unmarked, as in the TSV.
+  function citationReadingFromStory(reading,core) {
+    const ime=root.TangliengimHangulIme,text=String(reading||'');
+    const source=ime?ime.normalizeReadingToneKey(text):text;
+    let final=null;
+    for(let index=0;index<source.length;) {
+      const unit=core.readingUnitAt(source,index);
+      if(!unit){index+=String.fromCodePoint(source.codePointAt(index)).length;continue;}
+      if(unit.canCarryTone)final=unit;
+      index=unit.end+(/[1-5]/.test(source[unit.end]||'')?1:0);
+    }
+    if(!final)return {reading:source,changed:false,ambiguous:false};
+    const digit=/[1-5]/.test(source[final.end]||'')?source[final.end]:'';
+    const citation=sandhiToCitationTone(final.text,digit||'3',core);
+    if(!citation.tone)return {reading:source,changed:false,ambiguous:false};
+    return {reading:source.slice(0,final.end)+(citation.tone==='3'?'':citation.tone)+source.slice(final.end+digit.length),
+      changed:true,ambiguous:citation.ambiguous};
+  }
   // The citation readings the dictionary already gives a headword, for the "not in the dictionary" prompt.
   function dictionaryReadings(entries,hanri) {
     const seen=new Set(),result=[];
@@ -226,7 +265,7 @@
         if(hint&&hint.value!==original.hint)metadata.hints[selected.id]=hint.value;
         if(link)metadata.links[linkId]={href:href.value,title:gloss.value};
         detail.hidden=true;notify();
-        onWordApplied({base:selected.base,reading:nextReading,kind:selected.kind});
+        onWordApplied({base:selected.base,reading:nextReading,kind:selected.kind,sandhiPosition:inSandhiPosition(input.value,selected.end)});
       });
       const close=element('button',null,'Close word details');close.type='button';close.onclick=()=>detail.hidden=true;detail.append(close);reading.focus();
     }
@@ -245,7 +284,7 @@
         controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();wrap.remove();}};
   }
   const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading,
-    readingKey,dictionaryHasReading,dictionaryReadings};
+    readingKey,dictionaryHasReading,dictionaryReadings,inSandhiPosition,citationReadingFromStory};
   root.StoryTliField=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
