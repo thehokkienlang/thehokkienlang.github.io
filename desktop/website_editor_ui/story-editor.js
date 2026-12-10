@@ -67,7 +67,7 @@
     source.title=state.titleField.source();
     source.order=Number($('order').value);
     source.recording=$('recording').value;
-    source.cover=$('coverSrc').value?{...(source.cover||{}),src:$('coverSrc').value,alt:$('coverAlt').value}:null;
+    source.cover=$('coverSrc').value?{...(source.cover||{}),src:$('coverSrc').value}:null;
     if (!$('homeEnabled').checked) source.home=null;
   }
   function localizedFields() {
@@ -76,6 +76,13 @@
       field(parent,`${label} subtitle`,source.subtitles?.[language],value=>{source.subtitles??={};source.subtitles[language]=value;if(language==='zh-Hant')delete source.subtitles['zh-Hans'];});
       field(parent,`${label} description`,source.description?.[language],value=>{source.description??={};source.description[language]=value;if(language==='zh-Hant')delete source.description['zh-Hans'];},{multiline:true});
     }
+    // Cover alt text is stored per language like the subtitles. An older single string fills every language until one is edited.
+    const alt=source.cover?.alt;
+    for (const [language,label] of languages) field(parent,`${label} cover alt text`,typeof alt==='string'?alt:alt?.[language],value=>{
+      source.cover??={src:$('coverSrc').value};
+      if (!source.cover.alt||typeof source.cover.alt!=='object') { const old=typeof source.cover.alt==='string'?source.cover.alt:''; source.cover.alt=Object.fromEntries(languages.map(([code])=>[code,old])); }
+      source.cover.alt[language]=value;if(language==='zh-Hant')delete source.cover.alt['zh-Hans'];
+    });
     const home=$('homeSettings'); home.replaceChildren(); home.hidden=!$('homeEnabled').checked;
     if (!home.hidden) {
       source.home??={kind:{},title:{},note:{}};
@@ -199,7 +206,7 @@
       source:source.title||'',label:'TLI title',multiline:false,onWordApplied:askToAddWord,onUpdate:()=>{markDirty();scheduleTitle();}});
     state.titleField.control.id='title';
     $('order').value=source.order||0;$('recording').value=source.recording||'';$('coverSrc').value=source.cover?.src||'';
-    $('coverAlt').value=typeof source.cover?.alt==='string'?source.cover.alt:'';$('homeEnabled').checked=!!source.home;
+    $('homeEnabled').checked=!!source.home;
     localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;timingButton();
     $('pagePreview').srcdoc=previewDocument('<p class="field-help">Preparing preview…</p>');$('saveState').textContent=state.slug?'Saved locally':'New story';$('previewState').textContent='Preparing…';scheduleTitle();schedulePagePreview(80);
   }
@@ -286,7 +293,7 @@
     for(const editor of [state.titleField,...state.blockFields.values()])editor?.setDictionary(state.entries,state.index);
   }
   $('storyForm').addEventListener('submit',event=>event.preventDefault());
-  for(const id of ['slug','order','recording','coverSrc','coverAlt'])$(id).addEventListener('input',markDirty);
+  for(const id of ['slug','order','recording','coverSrc'])$(id).addEventListener('input',markDirty);
   $('homeEnabled').addEventListener('change',()=>{if(!$('homeEnabled').checked)state.draft.source.home=null;localizedFields();markDirty();});
   document.querySelectorAll('[data-language]').forEach(tab=>tab.addEventListener('click',()=>{state.language=tab.dataset.language;renderLanguages();}));
   $('storyFilter').addEventListener('input',renderStoryList);$('newStory').addEventListener('click',newStory);
