@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "09b5fe397d07927b8f087dfae98014faaf74772e0a1239b9ab011e886bdc8d9d",
+    "sourceSha256": "ea13c53905d09cdbae5eb16158be4473e3c5bf37b7afbe3b1a2c0ec2e3f4faff",
     "categorySourceSha256": "e6a49237e7d069d1725404c80f62554167dd6b3fafbc4d16901c3ea6837c0590",
-    "entryCount": 6228
+    "entryCount": 6230
   },
   "jsonSections": {
-    "entries": "a37edbd897cd84fff3d28b8912b5952e56ef078008643c9bf9ef06dc0ed9f89c",
-    "entryIdentity": "0487ff1540e5e918267c03d5050cba53e36fdb984be6fc0f9149b3c43684d684",
-    "indexes": "e9cd938015ba83a3fbef601c69e09d65d8032e0d55710698e61fc38dffb8efee",
+    "entries": "c2d49c3ece0cc42587486dea94a0970356668325b59feaae02ce74b2c459bc33",
+    "entryIdentity": "f761b1cf7d2f4062bbf3211429f4ef46728e8ba2fbabdf01471b34e03163e85f",
+    "indexes": "1a72a8f3487718c792cf5387836f2bcdf51542b0a9c0c4463c5e851e0bc40ebf",
     "categories": "ae5d2f5ba6ceadb2696fc84af157f9bd3972430248799326de6684622eec40c0",
     "runtime": "c5e8cf33192fd2b2d5418a1215f8e9675fce2f0bc94c25115cbd311ed80b075a",
-    "counts": "248b5e0d418dc4d4a6d6d2f516cd3afe5555b8ea39c4ad8cf1ba8f65295d3714",
+    "counts": "cb209c73605854c1a4ceb50cfbb3f7c7348464a23582317dad76cad27198b4a1",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "9515409c8a013590ac4c7fa2960a58bd76e71f62ede81ba7e64048b431c4bdd7",
-    "staticRanking": "7d177f54c1a6c5d04c36c6c25cb014f5ece7c4f56156e1e1da4b985cdb6f6b26"
+    "lookupMetadata": "c22756b0b2ec596f125202a81d6a461be76aa4c2d1b0816f4397129458b65946",
+    "staticRanking": "80850afb420cc544e53c61329292b321d8e9c333bc0a7879c5ba5c6e6faec2c4"
   },
   "candidateOrder": [
     [
@@ -6482,6 +6482,13 @@
       [
         "U+653E_U+5C4E_00",
         "U+653E_U+5C4E_00-sandhi"
+      ]
+    ],
+    [
+      "방저",
+      [
+        "U+5E6B_U+52A9_00",
+        "U+5E6B_U+52A9_00-sandhi"
       ]
     ],
     [
@@ -33683,6 +33690,21 @@
           "fallback",
           "방새",
           "방새"
+        ]
+      ]
+    ],
+    [
+      "방저",
+      [
+        [
+          "U+5E6B_U+52A9_00",
+          "幫助",
+          "방5저5"
+        ],
+        [
+          "fallback",
+          "방저",
+          "방저"
         ]
       ]
     ],
