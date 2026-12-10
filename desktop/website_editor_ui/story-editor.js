@@ -262,26 +262,41 @@
     if(fieldApi.dictionaryHasReading(state.entries,base,reading,kind)||
       citation.changed&&fieldApi.dictionaryHasReading(state.entries,base,citation.reading,kind))return;
     if($('missingWordDialog').open||$('dictionaryEntryDialog').open)return;
-    state.missingWord={hanri:base,reading:citation.reading,heard:citation.changed?reading:'',ambiguous:citation.ambiguous};
-    $('missingWordHanri').textContent=base;$('missingWordReading').textContent=fieldApi.displayReading(citation.reading);
+    state.missingWord={hanri:base,typed:reading,citation:citation.reading,changed:citation.changed,ambiguous:citation.ambiguous};
+    $('missingWordHanri').textContent=base;
     const others=fieldApi.dictionaryReadings(state.entries,base);
     $('missingWordOthers').replaceChildren(...others.map(other=>node('li',`The dictionary has ${base} ${fieldApi.displayReading(other)}`)));
     $('missingWordOthers').hidden=!others.length;
-    $('missingWordCitation').textContent=citation.changed?
-      `In the story another word follows it, so it is heard with sandhi as ${fieldApi.displayReading(reading)}. This is its citation reading`+
-      (citation.ambiguous?'; sandhi tone 3 can come from citation tone 4 or 5, and 5 is shown.':'.'):'';
-    $('missingWordCitation').hidden=!citation.changed;
+    // "Dictionary tone" is offered only when the story's sandhi gives a different reading.
+    $('missingWordExact').checked=false;$('missingWordExactLabel').hidden=!citation.changed;
+    renderMissingWord();
     $('missingWordDialog').returnValue='';$('missingWordDialog').showModal();
   }
+  // Unchecked, the entry follows the text: a sandhi tone becomes its citation tone. Checked, the
+  // entry takes exactly the reading typed in the story.
+  const missingWordReading=word=>word.changed&&!$('missingWordExact').checked?word.citation:word.typed;
+  function renderMissingWord() {
+    const word=state.missingWord;if(!word)return;
+    const fieldApi=window.StoryTliField,exact=$('missingWordExact').checked;
+    $('missingWordReading').textContent=fieldApi.displayReading(missingWordReading(word));
+    $('missingWordCitation').textContent=!word.changed?'':exact?
+      'This is the reading exactly as typed, used as the dictionary tone although another word follows it in the story.':
+      `In the story another word follows it, so it is heard with sandhi as ${fieldApi.displayReading(word.typed)}. This is its citation reading`+
+      (word.ambiguous?'; sandhi tone 3 can come from citation tone 4 or 5, and 5 is shown.':'.');
+    $('missingWordCitation').hidden=!word.changed;
+  }
+  $('missingWordExact').addEventListener('change',renderMissingWord);
   $('missingWordDialog').addEventListener('close',()=>{
     const word=state.missingWord;state.missingWord=null;if(!word)return;
-    if($('missingWordDialog').returnValue==='add')openDictionaryEntry(word);
-    else state.declinedWords.add(wordKey(word.hanri,word.heard||word.reading));
+    if($('missingWordDialog').returnValue!=='add'){state.declinedWords.add(wordKey(word.hanri,word.typed));return;}
+    const reading=missingWordReading(word),adjusted=reading!==word.typed;
+    openDictionaryEntry({hanri:word.hanri,reading,heard:word.typed,adjusted,exact:word.changed&&!adjusted,ambiguous:adjusted&&word.ambiguous});
   });
-  function openDictionaryEntry({hanri,reading,heard,ambiguous}) {
+  function openDictionaryEntry({hanri,reading,heard,adjusted,exact,ambiguous}) {
     state.composingWord={hanri,heard};
     const query=new URLSearchParams({embedded:'1',compose:'1',hanri,reading});
-    if(heard){query.set('heard',heard);if(ambiguous)query.set('ambiguous','1');}
+    if(adjusted){query.set('heard',heard);if(ambiguous)query.set('ambiguous','1');}
+    if(exact)query.set('exact','1');
     $('dictionaryEntryFrame').src='/editor/?'+query.toString();$('dictionaryEntryDialog').showModal();
   }
   function closeDictionaryEntry() {

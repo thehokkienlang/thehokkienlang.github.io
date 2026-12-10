@@ -635,7 +635,9 @@
       ? `In the story another word follows, so its last syllable was heard with sandhi as ${pretty(window.TangliengimHangulIme.normalizeReadingToneKey(heard))}. `
         + "The citation tone is filled in."
         + (pageParams.has("ambiguous") ? " Sandhi tone 3 can come from citation tone 4 or 5; 5 is filled in, so check it." : "")
-      : "This is the reading heard in the story, where the word ends a phrase and keeps its citation tone.";
+      : pageParams.has("exact")
+        ? "This is the reading exactly as typed in the story, kept as the dictionary tone although another word follows it there."
+        : "This is the reading heard in the story, where the word ends a phrase and keeps its citation tone.";
     $("reading").closest(".input-wrap").after(note);
     fill();
     const hanri = (pageParams.get("hanri") || "").normalize("NFC");

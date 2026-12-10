@@ -36,6 +36,9 @@ was heard with sandhi, so the window gets the citation reading instead: tone
 sandhi tone 3 may come from citation tone 4 or 5; 5 is filled in and the window
 asks you to check it. Syllables inside the word stay as heard, as the
 dictionary spells them.
+In that case the popup also shows a **Dictionary tone** checkbox, unchecked by
+default. Tick it to add the reading exactly as typed, without the sandhi
+adjustment.
 Saving uses the Dictionary Editor's own save, validation and checks. Once the
 dictionary is rebuilt, new typing and the IME menu offer the new word; readings
 already in the story are never changed. The entry is published only from the
