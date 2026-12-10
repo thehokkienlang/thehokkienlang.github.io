@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "a8a7f2cd3bceebad0c9a53bee98d4878bd039b703e08c181919576831c97763e",
+    "sourceSha256": "09b5fe397d07927b8f087dfae98014faaf74772e0a1239b9ab011e886bdc8d9d",
     "categorySourceSha256": "e6a49237e7d069d1725404c80f62554167dd6b3fafbc4d16901c3ea6837c0590",
-    "entryCount": 6224
+    "entryCount": 6228
   },
   "jsonSections": {
-    "entries": "48b90e8177a15f91e1ab107e8586ed030e64ff23b97d8fef32064046e1be2ba5",
-    "entryIdentity": "4930d1d99997ecd5b5e5aed18f00a02129e306554ad88ff72434b5dd8ee10cb5",
-    "indexes": "20416d026e63e4c9e34301ea34226197c9d33560af6763191aa286a3f5a9b757",
+    "entries": "a37edbd897cd84fff3d28b8912b5952e56ef078008643c9bf9ef06dc0ed9f89c",
+    "entryIdentity": "0487ff1540e5e918267c03d5050cba53e36fdb984be6fc0f9149b3c43684d684",
+    "indexes": "e9cd938015ba83a3fbef601c69e09d65d8032e0d55710698e61fc38dffb8efee",
     "categories": "ae5d2f5ba6ceadb2696fc84af157f9bd3972430248799326de6684622eec40c0",
     "runtime": "c5e8cf33192fd2b2d5418a1215f8e9675fce2f0bc94c25115cbd311ed80b075a",
-    "counts": "bd00acb67fe9b8e992112054e0734209c7e0d0389d3a31eee457fb60635ba676",
+    "counts": "248b5e0d418dc4d4a6d6d2f516cd3afe5555b8ea39c4ad8cf1ba8f65295d3714",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "bb35250ee48fedf302e6e5bea56978c5ea6991268c17ed54f6890ab2cfb5a2c3",
-    "staticRanking": "c1aced0f2ee75671d33356cec0737fc6bc45ddbddf95af79e3f266b8418e90bb"
+    "lookupMetadata": "9515409c8a013590ac4c7fa2960a58bd76e71f62ede81ba7e64048b431c4bdd7",
+    "staticRanking": "7d177f54c1a6c5d04c36c6c25cb014f5ece7c4f56156e1e1da4b985cdb6f6b26"
   },
   "candidateOrder": [
     [
@@ -512,6 +512,8 @@
     [
       "강",
       [
+        "U+516C_01",
+        "U+516C_01-sandhi",
         "U+5DE5_00",
         "U+5DE5_00-sandhi",
         "U+6E2F_00",
@@ -1084,6 +1086,13 @@
       [
         "U+5149_U+9670_00",
         "U+5149_U+9670_00-sandhi"
+      ]
+    ],
+    [
+      "겅적",
+      [
+        "U+5DE5_U+4F5C_00",
+        "U+5DE5_U+4F5C_00-sandhi"
       ]
     ],
     [
@@ -20164,6 +20173,11 @@
       "강",
       [
         [
+          "U+516C_01",
+          "公",
+          "강1"
+        ],
+        [
           "U+5DE5_00",
           "工",
           "강1"
@@ -21497,6 +21511,21 @@
           "fallback",
           "겅임",
           "겅임"
+        ]
+      ]
+    ],
+    [
+      "겅적",
+      [
+        [
+          "U+5DE5_U+4F5C_00",
+          "工作",
+          "겅5적"
+        ],
+        [
+          "fallback",
+          "겅적",
+          "겅적"
         ]
       ]
     ],
@@ -28371,7 +28400,7 @@
         [
           "U+5927_U+4F2F_U+516C_00",
           "大伯公",
-          "돠벻1겅2"
+          "돠벻1겅1"
         ],
         [
           "fallback",
