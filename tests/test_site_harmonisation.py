@@ -16,7 +16,7 @@ from tangliengim_collation import TONE_TO_DIGIT
 
 
 def record(body):
-    return {"body": body, "type": "stories", "route": "/read/stories/the-egg/"}
+    return {"body": body, "type": "stories", "route": "/stories/the-egg/"}
 
 
 def readings(value):

@@ -11,7 +11,7 @@ from content_harmonisation import apply_edits, atoms_for, digest
 from dictionary_editor_service import read_table
 from harmonise_content_v33 import now_edits, propose, restore
 from story_presentations import assemble_story
-from build_content import SONG_REDIRECTS
+from build_content import SONG_REDIRECTS, STORY_REDIRECTS
 
 
 def plain_ruby(text):
@@ -20,7 +20,7 @@ def plain_ruby(text):
 
 
 def record(body):
-    return {"type": "stories", "route": "/read/stories/the-egg/", "body": body}
+    return {"type": "stories", "route": "/stories/the-egg/", "body": body}
 
 
 class V33Tests(unittest.TestCase):
@@ -39,14 +39,14 @@ class V33Tests(unittest.TestCase):
         self.assertEqual(apply_edits(body, now_edits(body)),
                          "<p><ruby>𦤾仔<rt>달ˉ아ˆ</rt></ruby> <ruby>今仔日<rt>긴ˉ아ˆ띧ˆ</rt></ruby></p>")
 
-    def test_pages_are_reversible_and_urls_unchanged(self):
+    def test_pages_are_reversible_and_old_urls_remain_accessible(self):
         ledger = json.loads((ROOT / "docs/history/harmonisation-3.3-audit.json").read_text(encoding="utf-8"))
         for file, entry in ledger["records"].items():
             with self.subTest(file=file):
                 current = assemble_story(json.loads((ROOT / file).read_text(encoding="utf-8")), ROOT)
-                # A later, reviewed address change (v3.5: 곻 → 閣) must leave a redirect from this one.
+                # Later URL changes must preserve access from the audited URL.
                 if current["route"] != entry["route"]:
-                    self.assertIn((entry["route"], current["route"]), SONG_REDIRECTS)
+                    self.assertIn((entry["route"], current["route"]), SONG_REDIRECTS + STORY_REDIRECTS)
                 # A page still exactly as audited can be reversed. One changed since (re-authored in
                 # the Song Editor, or given newer page markup) cannot, so it is checked for what the
                 # audit protects instead: every Hanri the audit wrote is still there. All pages must

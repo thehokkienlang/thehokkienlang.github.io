@@ -81,9 +81,9 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_sitemap_lists_public_pages_but_not_the_gated_tools(self):
         sitemap = built("sitemap.xml")
-        for route in ("/", "/zh-hant/", "/learn/tone-sandhi/", "/songs/", "/ime/"):
+        for route in ("/", "/zh-hant/", "/learn/tone-sandhi/", "/songs/", "/stories/", "/stories/the-egg/", "/ime/"):
             self.assertIn(f"<loc>{page_meta.SITE}{route}</loc>", sitemap, route)
-        for route in ("/dictionary/", "/translate/", "/404/"):
+        for route in ("/dictionary/", "/translate/", "/404/", "/read/", "/read/stories/the-egg/"):
             self.assertNotIn(f"<loc>{page_meta.SITE}{route}</loc>", sitemap, route)
         self.assertIn(f"Sitemap: {page_meta.SITE}/sitemap.xml", built("robots.txt"))
 

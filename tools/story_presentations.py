@@ -9,7 +9,7 @@ from simplified_lookup import simplified_headword
 from song_title_readings import FirstHeading, phonetics, song_title
 
 STORY_MARKER_RE = re.compile(r'<!--\s*story:([a-z0-9]+(?:-[a-z0-9]+)*)\s*-->')
-STORY_ROUTE_RE = re.compile(r'/(?:zh-hant/|zh-hans/)?read/stories/([a-z0-9]+(?:-[a-z0-9]+)*)/')
+STORY_ROUTE_RE = re.compile(r'/(?:zh-hant/|zh-hans/)?(?:read/)?stories/([a-z0-9]+(?:-[a-z0-9]+)*)/')
 
 
 def story_slug(record):
@@ -143,7 +143,7 @@ def simplified_story(traditional):
     parser = SimplifiedHTML()
     parser.feed(traditional['body'])
     parser.close()
-    return {**traditional, 'language': 'zh-Hans', 'route': '/zh-hans/read/stories/' + story_slug(traditional) + '/',
+    return {**traditional, 'language': 'zh-Hans', 'route': '/zh-hans/stories/' + story_slug(traditional) + '/',
             'title': localized({'zh-Hant': traditional.get('title', '')}, 'zh-Hans'),
             'body': ''.join(parser.parts),
             'derivedFrom': {'route': traditional['route'], 'language': 'zh-Hant',

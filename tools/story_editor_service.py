@@ -342,7 +342,7 @@ class StoryEditorMixin:
             values, notes = self._story_language_body(slug, source, language, fields, title_html)
             if references != notes:
                 raise ValueError(f'{language}: footnote references and notes differ (references {sorted(references)}, notes {sorted(notes)}).')
-            route = PREFIX[language] + f'/read/stories/{slug}/'
+            route = PREFIX[language] + f'/stories/{slug}/'
             record = {'id': slug, 'type':'stories', 'language':language, 'route':route, **values}
             records[language] = record
             assembled = {**record, 'body': record['body'].replace(f'<!-- story:{slug} -->', story.rstrip())}
@@ -387,7 +387,7 @@ class StoryEditorMixin:
             draft['source']['lockedHtmlIds'] = list(old_source.get('lockedHtmlIds', []))
             draft['source']['allowRetype'] = old_source.get('allowRetype', True)
         rendered = self.render_story_draft(draft)
-        route = f'/read/stories/{requested_slug}/'
+        route = f'/stories/{requested_slug}/'
         used_ids = []
         for row in manifest.get('records', []):
             if isinstance(row.get('sourceId'), int):

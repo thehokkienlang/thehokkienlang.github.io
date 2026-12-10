@@ -473,7 +473,7 @@
     {
       "sourceUrl": "https://hokkienlang.wordpress.com/2025/01/26/the-egg/",
       "sourceId": 865,
-      "route": "/read/stories/the-egg/",
+      "route": "/stories/the-egg/",
       "file": "content/stories/the-egg.json"
     },
     {
@@ -515,7 +515,7 @@
     {
       "sourceUrl": "https://hokkienlang.wordpress.com/2025/01/26/zh-tw-the-egg/",
       "sourceId": 7647,
-      "route": "/zh-hant/read/stories/the-egg/",
+      "route": "/zh-hant/stories/the-egg/",
       "file": "content/zh-hant/stories/the-egg.json"
     },
     {
@@ -635,13 +635,13 @@
     {
       "sourceId": 11547,
       "sourceUrl": "https://thehokkienlang.github.io/read/stories/the-north-wind-and-the-sun/",
-      "route": "/read/stories/the-north-wind-and-the-sun/",
+      "route": "/stories/the-north-wind-and-the-sun/",
       "file": "content/stories/the-north-wind-and-the-sun.json"
     },
     {
       "sourceId": 11548,
       "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/the-north-wind-and-the-sun/",
-      "route": "/zh-hant/read/stories/the-north-wind-and-the-sun/",
+      "route": "/zh-hant/stories/the-north-wind-and-the-sun/",
       "file": "content/zh-hant/stories/the-north-wind-and-the-sun.json"
     },
     {

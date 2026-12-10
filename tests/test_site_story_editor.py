@@ -163,14 +163,14 @@ class StoryEditorTests(unittest.TestCase):
             output=self.repo/'_site'
             build_content(SourceOverlay(),output)
             for prefix in ('','zh-hant/','zh-hans/'):
-                page=(output/prefix/'read/stories/second-story/index.html').read_text(encoding='utf-8')
+                page=(output/prefix/'stories/second-story/index.html').read_text(encoding='utf-8')
                 self.assertNotIn('w.soundcloud.com',page)
-                read=(output/prefix/'read/index.html').read_text(encoding='utf-8')
-                self.assertIn('second-story/',read);self.assertIn('the-egg/',read)
-                self.assertIn('Second story' if not prefix else '另一个故事' if prefix=='zh-hans/' else '另一個故事',read)
+                stories=(output/prefix/'stories/index.html').read_text(encoding='utf-8')
+                self.assertIn('second-story/',stories);self.assertIn('the-egg/',stories)
+                self.assertIn('Second story' if not prefix else '另一个故事' if prefix=='zh-hans/' else '另一個故事',stories)
                 home=(output/prefix/'index.html').read_text(encoding='utf-8')
-                self.assertNotIn('href="/'+prefix+'read/stories/second-story/"',home)
-            self.assertIn('繁體中文', (output/'zh-hant/read/stories/second-story/index.html').read_text(encoding='utf-8'))
+                self.assertNotIn('href="/'+prefix+'stories/second-story/"',home)
+            self.assertIn('繁體中文', (output/'zh-hant/stories/second-story/index.html').read_text(encoding='utf-8'))
         finally:
             manifest=json.loads((ROOT/'migration/wordpress-map.json').read_text(encoding='utf-8'))
             records=[json.loads((ROOT/row['file']).read_text(encoding='utf-8')) for row in manifest['records']]

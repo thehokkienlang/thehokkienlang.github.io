@@ -119,14 +119,16 @@ class MigrationTests(unittest.TestCase):
         manifest = json.loads((ROOT / "migration/wordpress-map.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as directory:
             routes = build_content(ROOT, Path(directory))
-            # Each Traditional story derives a Simplified page; the remaining routes are
-            # redirects from songs' former addresses (build_content.SONG_REDIRECTS).
-            simplified_stories = sum(row["route"].startswith("/zh-hant/read/stories/") for row in manifest["records"])
-            self.assertEqual(len(routes), len(manifest["records"]) - 2 + 4 * len(LANGUAGES) + simplified_stories + len(SONG_REDIRECTS))
+            # Each Traditional story derives a Simplified page. Account for
+            # redirects from the former song and story addresses.
+            simplified_stories = sum(row["route"].startswith("/zh-hant/stories/") for row in manifest["records"])
+            story_redirects = sum("/read/" in route for route in routes)
+            self.assertEqual(len(routes) - story_redirects - len(SONG_REDIRECTS),
+                             len(manifest["records"]) - 2 + 4 * len(LANGUAGES) + simplified_stories)
             self.assertEqual(set(manifest["languages"]), set(LANGUAGES))
             self.assertTrue({spec[0] for spec in CHINESE_PAGES}.issubset({item["sourceId"] for item in manifest["records"]}))
-            self.assertIn("/zh-hant/read/stories/the-egg/", routes)
-            self.assertIn("/zh-hans/read/stories/the-egg/", routes)
+            self.assertIn("/zh-hant/stories/the-egg/", routes)
+            self.assertIn("/zh-hans/stories/the-egg/", routes)
             self.assertNotIn("/songs/translation-notes/", routes)
             self.assertFalse((Path(directory) / "songs/translation-notes/index.html").exists())
             self.assertNotIn("/read/literature/lychee-mirror/", routes)
@@ -151,7 +153,7 @@ class MigrationTests(unittest.TestCase):
             self.assertGreater(songs.count('class="hanri-title"'), len(choices))
             if manifest["deferred"]["songs"] == 0:
                 self.assertTrue(all(row["new_url"] in routes for row in choices))
-                self.assertIn("/read/stories/the-egg/", routes)
+                self.assertIn("/stories/the-egg/", routes)
                 self.assertNotIn("https://hokkienlang.wordpress.com/2026/", songs)
                 labels = SongLinks()
                 labels.feed(songs)
