@@ -672,6 +672,20 @@ class WebsiteEditorService(StoryEditorMixin):
                     candidate = parts[1]
         return candidate if re.fullmatch(r"[A-Za-z0-9_-]{11}", candidate) else None
 
+    @staticmethod
+    def _youtube_start(value):
+        """The start time in whole seconds of a YouTube link's t= or start= (363, 363s, 6m3s), else 0."""
+        try:
+            query = parse_qs(urlsplit(str(value or "").strip()).query)
+        except ValueError:
+            return 0
+        text = (query.get("t") or query.get("start") or [""])[0].strip().lower()
+        match = re.fullmatch(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?", text)
+        if not text or not match:
+            return 0
+        hours, minutes, seconds = (int(part or 0) for part in match.groups())
+        return hours * 3600 + minutes * 60 + seconds
+
     def _normalize_song_classification(self, draft, follows_original):
         """The draft's sound, moods, dialect and singer, checked against the fixed lists.
 
@@ -907,15 +921,16 @@ class WebsiteEditorService(StoryEditorMixin):
         return "".join(result)
 
     @staticmethod
-    def _youtube_embed(video_id):
+    def _youtube_embed(video_id, start=0):
         safe = html_lib.escape(video_id, quote=True)
+        begin = f"&amp;start={int(start)}" if start and int(start) > 0 else ""
         return (
             '<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube '
             'wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">\n'
             '<span class="embed-youtube" style="text-align:center; display: block;">'
             f'<iframe loading="lazy" class="youtube-player" width="640" height="360" '
             f'src="https://www.youtube.com/embed/{safe}?version=3&amp;rel=1&amp;showsearch=0&amp;showinfo=1'
-            '&amp;iv_load_policy=1&amp;fs=1&amp;hl=en&amp;autohide=2&amp;wmode=transparent" '
+            f'&amp;iv_load_policy=1&amp;fs=1&amp;hl=en&amp;autohide=2&amp;wmode=transparent{begin}" '
             'allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin '
             'allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>\n'
             '</div></figure>'

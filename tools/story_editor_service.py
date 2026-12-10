@@ -206,7 +206,8 @@ class StoryEditorMixin:
             video = self._youtube_id(recording)
             if not video:
                 raise ValueError('Use a YouTube link or a SoundCloud player URL, or leave recording empty.')
-            source['recording'] = f'https://www.youtube.com/watch?v={video}'
+            start = self._youtube_start(recording)
+            source['recording'] = f'https://www.youtube.com/watch?v={video}' + (f'&t={start}' if start else '')
         elif recording:
             from urllib.parse import urlsplit
             if urlsplit(recording).netloc != 'w.soundcloud.com' or any(c in recording for c in '\r\n\0'):
@@ -273,7 +274,7 @@ class StoryEditorMixin:
         if video:
             # The same embed as a song page, which the lyric timing player connects to.
             header = re.sub(r'<iframe\b[^>]*src=["\']https://w\.soundcloud\.com/player/.*?</iframe>\n*', '', header, flags=re.S)
-            embed = self._youtube_embed(video) + '\n\n'
+            embed = self._youtube_embed(video, self._youtube_start(recording)) + '\n\n'
             header = youtube.sub(lambda _: embed, header, count=1) if youtube.search(header) else header + embed
             players, recording = [], ''
         else:

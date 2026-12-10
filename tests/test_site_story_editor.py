@@ -211,6 +211,22 @@ class StoryEditorTests(unittest.TestCase):
         controller.service.commit.assert_called_once_with('Publish story: ' + title, [timing], 'validated')
         self.assertEqual(result['paths'], [timing])
 
+    def test_youtube_recording_keeps_its_start_time(self):
+        draft = self.draft()
+        draft['source']['recording'] = 'https://youtu.be/HNYkSBkQ33Y?t=6m3s'
+        self.save_new(draft)
+        source = json.loads((self.repo/'content/stories/second-story.story.json').read_text(encoding='utf-8'))
+        self.assertEqual(source['recording'], 'https://www.youtube.com/watch?v=HNYkSBkQ33Y&t=363')
+        bodies = [json.loads(path.read_text(encoding='utf-8'))['body'] for path in (self.repo/'content').rglob('second-story.json')]
+        self.assertTrue(bodies)
+        for body in bodies:
+            self.assertIn('youtube.com/embed/HNYkSBkQ33Y?', body)
+            self.assertIn('&amp;start=363"', body)
+        for value, seconds in (('https://www.youtube.com/watch?v=HNYkSBkQ33Y', 0), ('https://www.youtube.com/watch?v=HNYkSBkQ33Y&t=363', 363),
+                               ('https://www.youtube.com/watch?v=HNYkSBkQ33Y&start=90', 90), ('https://youtu.be/HNYkSBkQ33Y?t=1h2m3s', 3723),
+                               ('https://youtu.be/HNYkSBkQ33Y?t=soon', 0)):
+            self.assertEqual(self.service._youtube_start(value), seconds, value)
+
     def test_story_api_routes_and_static_editor_are_available_locally(self):
         sys.path.insert(0,str(ROOT/'desktop'))
         from website_editor import WebsiteEditorController
