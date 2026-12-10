@@ -87,7 +87,10 @@ rendered text (`<slug>.story.html`), language records and, when needed, the
 content manifest. Pending visual edits are applied to HTML blocks before the
 source is saved; editor-only visual drafts are not stored in the story file.
 Files are prepared before replacement, with rollback on a write failure.
-External changes stop the save and leave the on-screen draft intact. Existing
+If the story's files changed outside the editor since it was opened (a
+dictionary refresh, another editor, Git), the editor lists them and asks
+whether to save the draft over them. **Cancel** keeps them and the on-screen
+draft, so you can reload the story instead. Existing
 language pages cannot be removed by this editor.
 
 **Publish to GitHub** saves first, validates the site, commits only the saved

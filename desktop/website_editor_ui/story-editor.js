@@ -234,8 +234,20 @@
     catch(error){$('previewState').textContent='Preview needs attention';if(!quiet)notice(error.message,true);}
   }
   function busy(value) { state.busy=value;for(const id of ['save','publish','newStory','preview'])$(id).disabled=value;$('storyForm').inert=value; }
+  // Files changed since the story was opened (a dictionary refresh, another editor, Git). Offer to save the
+  // draft over them: saving renders every typed paragraph again from the draft, with the current dictionary.
+  async function saveOverOutsideChanges(error) {
+    if(error.code!=='stale')throw error;
+    const fresh=state.slug?await request('story-editor-story',{slug:state.slug}):await request('story-editor-snapshot');
+    const changed=Object.keys(fresh.fingerprints).filter(path=>fresh.fingerprints[path]!==state.fingerprints[path]);
+    if(!changed.length||!confirm(`Changed outside this editor since you opened the story:\n\n${changed.join('\n')}\n\n`+
+      'Save your draft over these files? Choose Cancel to keep them and reload the story instead.'))throw error;
+    state.fingerprints=fresh.fingerprints;
+    return request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft});
+  }
   async function saveDraft() {
-    syncSettings();const result=await request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft});
+    syncSettings();
+    const result=await request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft}).catch(saveOverOutsideChanges);
     state.snapshot=await request('story-editor-snapshot');loadDraft(result);notice(result.message);return result;
   }
   async function save() { if(state.busy)return;busy(true);try{await saveDraft();}catch(error){notice(error.message,true);}finally{busy(false);} }
