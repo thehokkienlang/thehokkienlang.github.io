@@ -92,6 +92,10 @@ textarea:disabled { background:#f2f5f5; color:#52636a; }
 .story-word-advanced summary { cursor:pointer; color:#36545a; font-size:13px; font-weight:700; }
 .story-word-advanced label { margin-top:10px; }
 .story-word-details>label { margin:0; }
+.story-word-reading { display:grid; gap:8px; align-content:start; }
+.story-word-reading>label:first-child { margin:0; }
+.story-tli-field .story-dictionary-tone { display:flex; align-items:center; gap:7px; margin:0; color:#36545a; font-size:13px; }
+.story-dictionary-tone input { width:auto; }
 .story-word-details>button { align-self:end; }
 .story-rich-field { display:grid; gap:8px; margin-bottom:18px; font-size:.9rem; }
 .story-rich-input { min-height:90px; padding:12px; border:1px solid #cbd5d9; border-radius:7px; background:#fff; font-size:16px; line-height:1.8; white-space:normal; overflow-wrap:anywhere; }
@@ -122,8 +126,6 @@ textarea:disabled { background:#f2f5f5; color:#52636a; }
 .missing-word-hanri,.missing-word-reading { color:#075d56; font-size:1.25rem; }
 .missing-word-others { margin:12px 0 0; padding:10px 12px 10px 28px; border-left:3px solid var(--teal,#0f766e); background:#eef8f5; font-size:.9rem; }
 .missing-word-dialog p.missing-word-citation { margin-top:12px; color:#36545a; }
-.missing-word-exact { margin:12px 0 0; flex-wrap:wrap; gap:4px 10px; }
-.missing-word-exact small { flex-basis:100%; padding-left:26px; }
 .dictionary-entry-dialog { width:min(520px,calc(100vw - 36px)); height:min(780px,calc(100dvh - 36px)); padding:16px; overflow:hidden; }
 .dictionary-entry-dialog[open] { display:flex; flex-direction:column; }
 .dictionary-entry-dialog iframe { flex:1; width:100%; min-height:0; border:1px solid #dce2e6; border-radius:6px; }

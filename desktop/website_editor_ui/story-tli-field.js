@@ -261,7 +261,11 @@
       if(!selected){detail.hidden=true;syncSelectedWord();return;}
       const selectedRevision=revision;
       const detailHead=element('div','story-word-heading');detailHead.append(element('span',null,'Editing word'),element('strong',null,selected.base));detail.append(detailHead);
-      const reading=detailField('Word reading',displayReading(selected.reading));reading.setAttribute('aria-label','Word reading');
+      const readingBox=element('div','story-word-reading');detail.append(readingBox);
+      const reading=detailField('Word reading',displayReading(selected.reading),{parent:readingBox});reading.setAttribute('aria-label','Word reading');
+      // Checked: the typed tone is the dictionary tone, even where the story puts the word in sandhi position.
+      const dictionaryToneLabel=element('label','story-dictionary-tone'),dictionaryTone=element('input');dictionaryTone.type='checkbox';
+      dictionaryToneLabel.append(dictionaryTone,document.createTextNode('Dictionary tone'));readingBox.append(dictionaryToneLabel);
       detailIme=core.createTextImeController({control:reading,candidateContainer:null,entries:[],dictionaryIndex:null,enterBehavior:'none',toneInputStyle:'symbols',typoLayout:null});
       const toneStrip=element('div','story-tone-strip');toneStrip.append(element('span',null,'Set tone'));
       for(const tone of ['1','2','3','4','5']) {
@@ -288,7 +292,7 @@
         if(hint&&hint.value!==original.hint)metadata.hints[selected.id]=hint.value;
         if(link)metadata.links[linkId]={href:href.value,title:gloss.value};
         detail.hidden=true;notify();
-        onWordApplied({base:selected.base,reading:nextReading,kind:selected.kind,sandhiPosition:inSandhiPosition(input.value,selected.end)});
+        onWordApplied({base:selected.base,reading:nextReading,kind:selected.kind,sandhiPosition:inSandhiPosition(input.value,selected.end),dictionaryTone:dictionaryTone.checked});
       });
       const close=element('button',null,'Close word details');close.type='button';close.onclick=()=>detail.hidden=true;detail.append(close);reading.focus();
     }

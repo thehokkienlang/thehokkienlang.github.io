@@ -254,43 +254,30 @@
   // A Hanri word applied with a reading the dictionary lacks may be added through the Dictionary Editor.
   // The story edit is already applied; nothing here changes it.
   const wordKey=(hanri,reading)=>hanri+'\u0000'+window.StoryTliField.readingKey(reading);
-  function askToAddWord({base,reading,kind,sandhiPosition=false}) {
+  function askToAddWord({base,reading,kind,sandhiPosition=false,dictionaryTone=false}) {
     const fieldApi=window.StoryTliField,key=wordKey(base,reading);
     if(kind!=='hanri'||!reading||state.knownWords.has(key)||state.declinedWords.has(key))return;
-    // In sandhi position the last syllable was heard with its sandhi tone; the entry takes its citation tone.
-    const citation=sandhiPosition?fieldApi.citationReadingFromStory(reading,window.TangliengimImeCore):{reading,changed:false,ambiguous:false};
+    // In sandhi position the last syllable was heard with its sandhi tone, so the entry takes its citation
+    // tone, unless "Dictionary tone" was ticked under the word's reading: then it is used exactly as typed.
+    const citation=sandhiPosition&&!dictionaryTone?fieldApi.citationReadingFromStory(reading,window.TangliengimImeCore):{reading,changed:false,ambiguous:false};
     if(fieldApi.dictionaryHasReading(state.entries,base,reading,kind)||
       citation.changed&&fieldApi.dictionaryHasReading(state.entries,base,citation.reading,kind))return;
     if($('missingWordDialog').open||$('dictionaryEntryDialog').open)return;
-    state.missingWord={hanri:base,typed:reading,citation:citation.reading,changed:citation.changed,ambiguous:citation.ambiguous};
-    $('missingWordHanri').textContent=base;
+    state.missingWord={hanri:base,typed:reading,reading:citation.reading,changed:citation.changed,ambiguous:citation.ambiguous,
+      exact:sandhiPosition&&dictionaryTone};
+    $('missingWordHanri').textContent=base;$('missingWordReading').textContent=fieldApi.displayReading(citation.reading);
     const others=fieldApi.dictionaryReadings(state.entries,base);
-    $('missingWordOthers').replaceChildren(...others.map(other=>node('li',`The dictionary has ${base} ${fieldApi.displayReading(other)}`)));
+    $('missingWordOthers').replaceChildren(...(others.length?[node('li','Has: '+others.map(fieldApi.displayReading).join(', '))]:[]));
     $('missingWordOthers').hidden=!others.length;
-    // "Dictionary tone" is offered only when the story's sandhi gives a different reading.
-    $('missingWordExact').checked=false;$('missingWordExactLabel').hidden=!citation.changed;
-    renderMissingWord();
+    $('missingWordCitation').textContent=citation.changed?
+      `Sandhi in story: ${fieldApi.displayReading(reading)}`+(citation.ambiguous?' (tone 3: citation 4 or 5)':''):'';
+    $('missingWordCitation').hidden=!citation.changed;
     $('missingWordDialog').returnValue='';$('missingWordDialog').showModal();
   }
-  // Unchecked, the entry follows the text: a sandhi tone becomes its citation tone. Checked, the
-  // entry takes exactly the reading typed in the story.
-  const missingWordReading=word=>word.changed&&!$('missingWordExact').checked?word.citation:word.typed;
-  function renderMissingWord() {
-    const word=state.missingWord;if(!word)return;
-    const fieldApi=window.StoryTliField,exact=$('missingWordExact').checked;
-    $('missingWordReading').textContent=fieldApi.displayReading(missingWordReading(word));
-    $('missingWordCitation').textContent=!word.changed?'':exact?
-      'This is the reading exactly as typed, used as the dictionary tone although another word follows it in the story.':
-      `In the story another word follows it, so it is heard with sandhi as ${fieldApi.displayReading(word.typed)}. This is its citation reading`+
-      (word.ambiguous?'; sandhi tone 3 can come from citation tone 4 or 5, and 5 is shown.':'.');
-    $('missingWordCitation').hidden=!word.changed;
-  }
-  $('missingWordExact').addEventListener('change',renderMissingWord);
   $('missingWordDialog').addEventListener('close',()=>{
     const word=state.missingWord;state.missingWord=null;if(!word)return;
     if($('missingWordDialog').returnValue!=='add'){state.declinedWords.add(wordKey(word.hanri,word.typed));return;}
-    const reading=missingWordReading(word),adjusted=reading!==word.typed;
-    openDictionaryEntry({hanri:word.hanri,reading,heard:word.typed,adjusted,exact:word.changed&&!adjusted,ambiguous:adjusted&&word.ambiguous});
+    openDictionaryEntry({hanri:word.hanri,reading:word.reading,heard:word.typed,adjusted:word.changed,exact:word.exact,ambiguous:word.ambiguous});
   });
   function openDictionaryEntry({hanri,reading,heard,adjusted,exact,ambiguous}) {
     state.composingWord={hanri,heard};
