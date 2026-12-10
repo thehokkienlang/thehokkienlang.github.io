@@ -26,7 +26,7 @@
   src: url("/assets/fonts/tli-hanri-v321-sc.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+4180, U+4B55, U+6455;
+  unicode-range: U+4180, U+4B55, U+6455, U+641D;
 }
 @font-face {
   font-family: "Tangliengim Hanri Fallback";
@@ -40,7 +40,7 @@
   src: url("/assets/fonts/tli-hanri-v321-sc-bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
-  unicode-range: U+4180, U+4B55, U+6455;
+  unicode-range: U+4180, U+4B55, U+6455, U+641D;
 }
 @font-face {
   font-family: "Tangliengim Hanri Fallback";

@@ -59,9 +59,9 @@
 /* 𫝛 (相𫝛) is only in the Plangothic part of the menu font. */
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-menu-hanri-v1.woff2") format("woff2"); font-display: swap; unicode-range: U+2B75B; }
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-tc.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+3701, U+216B8, U+28468, U+8FCC, U+5649; }
-@font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-sc.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+4180, U+4B55, U+6455; }
+@font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-sc.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+4180, U+4B55, U+6455, U+641D; }
 @font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-tc-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+3701, U+216B8, U+28468, U+8FCC, U+5649; }
-@font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-sc-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+4180, U+4B55, U+6455; }
+@font-face { font-family: "TLI Rare Hanri"; src: url("/assets/fonts/tli-hanri-v321-sc-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+4180, U+4B55, U+6455, U+641D; }
 @font-face { font-family: "Tangliengim Nasal Latin"; src: url("/assets/fonts/tangliengim-nasal-latin-v1.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
 .nasal-grapheme { font-family: "TLI Noto Sans", sans-serif; font-style: normal; font-feature-settings: "mark", "mkmk"; font-kerning: normal; letter-spacing: 0; }
 .imported-content .tli-reading-ruby.tli-bopomofo-reading { --tli-ruby-size: 0.4em; }
