@@ -13,10 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_content import SONG_REDIRECTS, build_content, nasal_font_text, song_script_heading
+from build_content import SONG_REDIRECTS, UNPUBLISHED_ROUTES, build_content, nasal_font_text, song_script_heading
 from import_wordpress import ImportedHTML, PAGES
 from import_wordpress_final import approved_song_routes
-from site_languages import CHINESE_PAGES, LANGUAGES
+from site_languages import CHINESE_PAGES, LANGUAGES, base_route
 from content_harmonisation import restore_body
 
 
@@ -121,10 +121,18 @@ class MigrationTests(unittest.TestCase):
             routes = build_content(ROOT, Path(directory))
             # Each Traditional story derives a Simplified page. Account for
             # redirects from the former song and story addresses.
-            simplified_stories = sum(row["route"].startswith("/zh-hant/stories/") for row in manifest["records"])
+            published = [row for row in manifest["records"] if base_route(row["route"]) not in UNPUBLISHED_ROUTES]
+            simplified_stories = sum(row["route"].startswith("/zh-hant/stories/") for row in published)
             story_redirects = sum("/read/" in route for route in routes)
             self.assertEqual(len(routes) - story_redirects - len(SONG_REDIRECTS),
-                             len(manifest["records"]) - 2 + 4 * len(LANGUAGES) + simplified_stories)
+                             len(published) + 4 * len(LANGUAGES) + simplified_stories)
+            # Letters from Nanyang is committed but not published, in any language (Haru, 2026-12-10).
+            for prefix in ("", "/zh-hant", "/zh-hans"):
+                self.assertNotIn(f"{prefix}/stories/letters-from-nanyang/", routes)
+                self.assertFalse((Path(directory) / prefix.lstrip("/") / "stories/letters-from-nanyang/index.html").exists())
+                stories_index = (Path(directory) / prefix.lstrip("/") / "stories/index.html")
+                if stories_index.exists():
+                    self.assertNotIn("letters-from-nanyang", stories_index.read_text(encoding="utf-8"))
             self.assertEqual(set(manifest["languages"]), set(LANGUAGES))
             self.assertTrue({spec[0] for spec in CHINESE_PAGES}.issubset({item["sourceId"] for item in manifest["records"]}))
             self.assertIn("/zh-hant/stories/the-egg/", routes)

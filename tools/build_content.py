@@ -29,6 +29,14 @@ SONG_REDIRECTS = (
     ('/songs/곻愛릐一擺/', '/songs/閣愛릐一擺/'),
     ('/songs/愛情릐比꽈想에곻較偉大/', '/songs/愛情릐比꽈想에閣較偉大/'),
 )
+# Sources kept in the repository whose routes are never published, in any language. Letters from
+# Nanyang is committed but not yet published (Haru, 2026-12-10); remove it here to publish it.
+UNPUBLISHED_ROUTES = frozenset({
+    "/songs/translation-notes/",
+    "/read/literature/lychee-mirror/",
+    "/stories/letters-from-nanyang/",
+})
+
 # Stories published under /read/stories/ before the section moved to /stories/.
 STORY_REDIRECTS = tuple(
     (prefix + old_route, prefix + new_route)
@@ -980,13 +988,11 @@ def build_content(root: Path, output: Path):
     content = root / "content"
     if not content.exists():
         return []
-    # Keep archived sources in the repository, but never publish their routes.
-    unpublished_routes = {"/songs/translation-notes/", "/read/literature/lychee-mirror/"}
     manifest = json.loads((root / "migration/wordpress-map.json").read_text(encoding="utf-8"))
     records = [
         assemble_story(json.loads((root / item["file"]).read_text(encoding="utf-8")), root)
         for item in manifest["records"]
-        if base_route(item["route"]) not in unpublished_routes
+        if base_route(item["route"]) not in UNPUBLISHED_ROUTES
     ]
     manifest_files = {item["file"] for item in manifest["records"]}
     for path in sorted((root / "content/songs").glob("*.json")):
