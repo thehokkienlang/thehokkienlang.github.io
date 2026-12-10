@@ -359,9 +359,15 @@
     busy(true);
     try {
       if(!window.StoryTliField)throw new Error('Restart Tangliengim Editors to load the new typing fields.');
-      const [snapshot,dictionary]=await Promise.all([request('story-editor-snapshot'),fetch('/public/data/hokkien-hanri-dict.json').then(response=>{if(!response.ok)throw new Error('The TLI dictionary could not load.');return response.json();})]);
-      state.snapshot=snapshot;state.entries=dictionary.entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);busy(false);
-      if(snapshot.stories.length)await openStory(snapshot.stories[0].slug);else newStory();
+      // The first story is fetched while the dictionary loads; its fields need the dictionary to open.
+      const dictionary=fetch('/public/data/hokkien-hanri-dict.json').then(response=>{if(!response.ok)throw new Error('The TLI dictionary could not load.');return response.json();});
+      dictionary.catch(()=>{});
+      const snapshot=await request('story-editor-snapshot');state.snapshot=snapshot;
+      const first=snapshot.stories[0]?.slug,generation=++state.generation;
+      const [story,{entries}]=await Promise.all([first?request('story-editor-story',{slug:first}):null,dictionary]);
+      state.entries=entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);busy(false);
+      if(!story)newStory();
+      else if(generation===state.generation){loadDraft(story);notice(story.refreshNotice||'');if(story.refreshNotice)markDirty();}
       updateDictionaryPending();
     }catch(error){notice(error.message,true);}finally{busy(false);}
   }

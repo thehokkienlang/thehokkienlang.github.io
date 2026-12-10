@@ -245,9 +245,33 @@ def annotate_entries(entries: list[dict], path: Path, records: list[dict]) -> No
                 entry['staticOrder'][key] = positions[key][identity]
 
 
+_SEGMENT_INDEXES: dict[int, tuple[list[dict], int, dict[str, list[tuple[str, dict]]]]] = {}
+
+
+def segment_index(entries: list[dict]) -> dict[str, list[tuple[str, dict]]]:
+    """Each headword and alias by its first character, in the entries' own order.
+
+    A match at a position then tries only the words that can start there. The index is kept while the
+    same list is passed again, so a long text does not scan the whole dictionary at every character.
+    """
+    cached = _SEGMENT_INDEXES.get(id(entries))
+    if cached is not None and cached[0] is entries and cached[1] == len(entries):
+        return cached[2]
+    index: dict[str, list[tuple[str, dict]]] = {}
+    for entry in entries:
+        for word in [entry['hanri'], *entry.get('headwordAliases', [])]:
+            if word:
+                index.setdefault(word[0], []).append((word, entry))
+    if len(_SEGMENT_INDEXES) >= 8:
+        _SEGMENT_INDEXES.clear()
+    _SEGMENT_INDEXES[id(entries)] = (entries, len(entries), index)
+    return index
+
+
 def segment_match(text: str, index: int, entries: list[dict], run_end: int | None = None) -> dict | None:
     """Prefer coverage, then fewer segments; contextual overrides select first."""
     end = len(text) if run_end is None else run_end
+    words_by_start = segment_index(entries)
     memo = {}
     def best_at(position):
         if position >= end:
@@ -255,11 +279,10 @@ def segment_match(text: str, index: int, entries: list[dict], run_end: int | Non
         if position in memo:
             return memo[position]
         choices = []
-        for entry in entries:
-            for word in [entry['hanri'], *entry.get('headwordAliases', [])]:
-                if word and text.startswith(word,position) and position+len(word)<=end:
-                    rest, _ = best_at(position+len(word))
-                    choices.append(((rest[0],rest[1]+1),entry))
+        for word, entry in words_by_start.get(text[position], ()):
+            if text.startswith(word,position) and position+len(word)<=end:
+                rest, _ = best_at(position+len(word))
+                choices.append(((rest[0],rest[1]+1),entry))
         rest, _ = best_at(position+1)
         fallback = ((rest[0]+1,rest[1]+1),None)
         if not choices:

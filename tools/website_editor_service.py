@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
 from datetime import datetime
 from pathlib import Path
@@ -20,7 +21,7 @@ from dictionary_ranking import PRIORITY_COLUMNS, load_priority, read_records
 from dictionary_references import CATEGORY_COLUMNS, load_categories
 from lyric_timing import blank_timing, reconcile_timing, song_lines, timing_path, validate_timing
 from song_editor_import import fragment_source, legacy_lyrics, legacy_suffix, title_segments
-from song_title_readings import song_sort_reading, song_title
+from song_title_readings import phonetics, song_sort_reading, song_title
 from simplified_lookup import simplified_headword
 
 REDIRECT_COLUMNS = ("kind", "source", "source_reading", "target_entry_id", "reason", "sources", "date")
@@ -67,8 +68,22 @@ class WebsiteEditorService(StoryEditorMixin):
         self.data = self.repo / "data"
         self._song_converter = None
         self._song_converter_stamp = None
+        self._song_converter_lock = threading.RLock()
+
+    def warm_tone_marker(self):
+        """Load the TLI renderers and their dictionary indexes ahead of the first story or song request.
+
+        Page titles use the build's own renderer (song_title_readings.phonetics), which keeps a
+        separate copy of the index.
+        """
+        self._tone_marker().load_hanri_reading_index()
+        phonetics().load_hanri_reading_index()
 
     def _tone_marker(self):
+        with self._song_converter_lock:
+            return self._load_tone_marker()
+
+    def _load_tone_marker(self):
         path = self.repo / "desktop" / "hokkien_tone_marker_gui.py"
         dictionary = self.data / MAIN
         stamp = (path.stat().st_mtime_ns, dictionary.stat().st_mtime_ns)

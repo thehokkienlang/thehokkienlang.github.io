@@ -198,14 +198,31 @@
       overlay.style.width=input.clientWidth+'px';overlay.style.height=input.clientHeight+'px';
       for(const anchor of overlay.children)anchor.style.transform=`translate(${-input.scrollLeft}px,${-input.scrollTop}px)`;
     }
-    function refresh({caret=null}={}) {
+    // Placing tone marks measures the page layout, so a long story draws them only in the fields near
+    // the screen; the others are drawn when they scroll into view.
+    let nearScreen=typeof IntersectionObserver!=='function',overlayStale=true,overlayFrame=0;
+    function drawOverlay() {
+      overlayFrame=0;
+      if(disposed||!nearScreen||!overlayStale)return;
+      overlayStale=false;
       const text=input.value;
       // In an imported paragraph, only existing and explicitly typed tones are drawn. A dictionary
       // default is not allowed to replace an author's manually chosen reading.
+      const typed=model?annotations().filter(item=>item.kind==='hangul'):null;
       const toneSpans=model?controller.getHangulToneReadingsForDisplay(text).filter(span=>
-        annotations().some(item=>item.kind==='hangul'&&item.start<=span.start&&span.end<=item.end)):
+        typed.some(item=>item.start<=span.start&&span.end<=item.end)):
         toneRenderer.resolvedHangulToneSpans(text);
       overlay.replaceChildren(core.renderToneOverlayMarks(text,toneSpans,input));syncOverlay();
+    }
+    function scheduleOverlay({now=false}={}) {
+      overlayStale=true;
+      if(!nearScreen)return;
+      if(now){cancelAnimationFrame(overlayFrame);drawOverlay();}
+      else if(!overlayFrame)overlayFrame=requestAnimationFrame(drawOverlay);
+    }
+    function refresh({caret=null}={}) {
+      const text=input.value;
+      scheduleOverlay({now:true});
       readingView=readingPresentation(text,annotations());ruby.value=readingView.value;
       if(caret!==null&&document.activeElement===ruby)ruby.setSelectionRange(caret,caret);
       readingIme.syncComposerFromControl();
@@ -217,7 +234,13 @@
       remember({...change.span,reading:change.reading});revision++;refresh({caret:change.caret});onUpdate();
     }
     input.addEventListener('scroll',syncOverlay);
-    const observer=new ResizeObserver(()=>{if(!disposed)refresh();});observer.observe(input);
+    // A new width moves the marks but not the readings, so only the overlay is redrawn.
+    const observer=new ResizeObserver(()=>{if(!disposed)scheduleOverlay();});observer.observe(input);
+    const visibility=nearScreen?null:new IntersectionObserver(items=>{
+      nearScreen=items.at(-1).isIntersecting;
+      if(nearScreen&&overlayStale)drawOverlay();
+    },{rootMargin:'800px 0px'});
+    visibility?.observe(wrap);
     function detailField(name,value,{readonly=false,parent=detail}={}) {
       const label=element('label',null,name),control=element('input');control.value=value;control.readOnly=readonly;label.append(control);parent.append(label);return control;
     }
@@ -279,7 +302,7 @@
       visual:()=>({text:input.value,annotations:annotations().map(({id,start,end,base,reading,kind})=>({id,start,end,base,reading,kind})),...metadata}),
       // New typing and the IME menu use the new dictionary. Remembered readings are kept as they are.
       setDictionary(nextEntries,nextIndex){if(disposed)return;entries=nextEntries;index=nextIndex;controller.setEntries(nextEntries,nextIndex);refresh();},
-      destroy(){disposed=true;observer.disconnect();root.removeEventListener('resize',popup.schedule);
+      destroy(){disposed=true;observer.disconnect();visibility?.disconnect();cancelAnimationFrame(overlayFrame);root.removeEventListener('resize',popup.schedule);
         input.removeEventListener('scroll',popup.schedule);input.removeEventListener('click',popup.schedule);
         controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();wrap.remove();}};
   }

@@ -22,6 +22,14 @@ class WebsiteEditorController:
         self.jobs = {}
         self.active_job = None
         self.last_validation = None
+        # The first story or song opened would otherwise wait for the renderer's dictionary index.
+        threading.Thread(target=self._warm, name="website-editor-warm", daemon=True).start()
+
+    def _warm(self):
+        try:
+            self.service.warm_tone_marker()
+        except Exception:
+            pass  # A request that needs the renderer reports any failure itself.
 
     def start_job(self, kind, operation):
         with self.lock:
