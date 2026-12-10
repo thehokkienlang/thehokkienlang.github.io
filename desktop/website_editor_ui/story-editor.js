@@ -263,12 +263,13 @@
       citation.changed&&fieldApi.dictionaryHasReading(state.entries,base,citation.reading,kind))return;
     if($('missingWordDialog').open||$('dictionaryEntryDialog').open)return;
     state.missingWord={hanri:base,reading:citation.reading,heard:citation.changed?reading:'',ambiguous:citation.ambiguous};
-    $('missingWordHanri').textContent=base;$('missingWordReading').textContent=fieldApi.displayReading(reading);
+    $('missingWordHanri').textContent=base;$('missingWordReading').textContent=fieldApi.displayReading(citation.reading);
     const others=fieldApi.dictionaryReadings(state.entries,base);
     $('missingWordOthers').replaceChildren(...others.map(other=>node('li',`The dictionary has ${base} ${fieldApi.displayReading(other)}`)));
     $('missingWordOthers').hidden=!others.length;
     $('missingWordCitation').textContent=citation.changed?
-      `Another word follows it in the story, so its last syllable takes sandhi. The entry will use the citation reading ${fieldApi.displayReading(citation.reading)}.`:'';
+      `In the story another word follows it, so it is heard with sandhi as ${fieldApi.displayReading(reading)}. This is its citation reading`+
+      (citation.ambiguous?'; sandhi tone 3 can come from citation tone 4 or 5, and 5 is shown.':'.'):'';
     $('missingWordCitation').hidden=!citation.changed;
     $('missingWordDialog').returnValue='';$('missingWordDialog').showModal();
   }
