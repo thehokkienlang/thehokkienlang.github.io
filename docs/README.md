@@ -21,9 +21,9 @@ Finished migrations, audits and their ledgers are in [`history/`](history/).
 
 - [website-editor.md](website-editor.md): the local Website Editor.
 - [song-editor.md](song-editor.md): the structured Song Editor.
+- [story-editor.md](story-editor.md): the structured Story Editor; [dictionary-word-prompt-plan.md](dictionary-word-prompt-plan.md): adding a missing word to the dictionary from the Story Editor (done) and the Song Editor (to do).
 - [lyric-timing.md](lyric-timing.md): sentence-synchronised lyrics and their timing sidecars.
 - [ruby-layout.md](ruby-layout.md): how pronunciation ruby is laid out.
-- [search-unification-plan.md](search-unification-plan.md): the shared search box across site search, dictionary and songs (done).
 - [learn-improvements-draft.md](learn-improvements-draft.md): drafted Learn page text awaiting review; not on the site.
 - [archived-content.md](archived-content.md): pages kept out of the public build.
 - [lomari-review.json](lomari-review.json): Lomari lines that differ from their Hangul and wait for review (audit B7).

@@ -12,7 +12,7 @@
     <div class="identity"><span class="identity-mark" aria-hidden="true">東<br><b>롕</b></span><div><span>THEHOKKIENLANG</span><h1>Website Editor</h1></div></div>
     <div class="header-status"><a class="editor-hub-link" href="/editors/">← Editors</a><span class="local-badge">Local only</span><span id="branchStatus">Loading repository...</span></div>
   </header>
-  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="notice" class="notice" role="status" aria-live="polite" data-closable-message hidden></div>
   <div class="cms-shell">
     <nav class="cms-nav" aria-label="Editor sections">
       <button class="nav-item active" data-screen="dashboard"><span>01</span>Dashboard</button>
@@ -95,7 +95,7 @@
     </main>
   </div>
 
-  <dialog id="entryPicker"><div class="dialog-heading"><div><p class="eyebrow">Stable dictionary entry</p><h2>Choose an entry</h2></div><button id="closePicker">Close</button></div><input id="entryPickerSearch" type="search" placeholder="Search Hanri, Hangul, English, or ID"><div id="entryPickerResults" class="picker-results"></div></dialog>
+  <dialog id="entryPicker"><div class="dialog-heading"><div><p class="eyebrow">Stable dictionary entry</p><h2>Choose an entry</h2></div><button id="closePicker" class="editor-message-close" type="button" aria-label="Close" title="Close"></button></div><input id="entryPickerSearch" type="search" placeholder="Search Hanri, Hangul, English, or ID"><div id="entryPickerResults" class="picker-results"></div></dialog>
   <script src="website-editor.js"></script>
 </body>
 </html>

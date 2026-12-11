@@ -1408,6 +1408,11 @@ const TangliengimEngine = (() => {
         if (choices.some(item => item.first.staticRanks?.[key] !== undefined)) {
           const first = rankEntries(choices.map(item => item.first), key, true)[0];
           best = choices.find(item => item.first === first);
+        } else if (best.first) {
+          // A headword default (*講*) picks among this same word's readings, wherever the word falls.
+          const defaultKey = `*${rankingLookupKey(best.first.hanri)}*`;
+          best = choices.find(item => compareScore(item.score, best.score) === 0 &&
+            item.first.hanri === best.first.hanri && item.first.staticRanks?.[defaultKey] !== undefined) || best;
         }
         if (unmatched.score[0] < best.score[0]) best = unmatched;
         memo.set(position, best);
@@ -1959,6 +1964,7 @@ const TangliengimImeCore = (() => {
       candidateLimit = 9,
       recomposeNativeKoreanInput = false,
       preferences = null,
+      canLearn = () => true,
       normalizationContainer = null,
       toneInputStyle = "hidden",
       // Text that sits before the control's own, where the control holds only the part still
@@ -1971,6 +1977,7 @@ const TangliengimImeCore = (() => {
       this.control = control;
       this.candidateContainer = candidateContainer;
       this.enabled = enabled;
+      this.canLearn = canLearn;
       this.onUpdate = onUpdate;
       this.onCandidatesChanged = onCandidatesChanged;
       this.enterBehavior = enterBehavior;
@@ -3438,7 +3445,7 @@ const TangliengimImeCore = (() => {
     }
 
     writeCandidate(candidate, explicit) {
-      if (explicit && !candidate.entry.generatedCandidate) {
+      if (explicit && this.canLearn() && !candidate.entry.generatedCandidate) {
         this.preferences.record(candidate.lookupKey, sourceEntryId(candidate.entry));
       }
       if (candidate.entry.kind === "phrase") {

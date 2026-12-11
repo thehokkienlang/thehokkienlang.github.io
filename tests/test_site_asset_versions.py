@@ -52,11 +52,11 @@ class SiteAssetVersionsTests(unittest.TestCase):
                 build_site.version_gate_scripts(gate)
                 self.assertNotEqual(first, gate.read_text(encoding="utf-8"))
 
-    def test_built_gates_have_versions_for_every_loaded_script(self):
-        for app in ("dictionary", "translate"):
-            text = (ROOT / "apps" / app / "gate.js").read_text(encoding="utf-8")
-            self.assertEqual(len(build_site.ASSET_VERSIONS_LINE.findall(text)), 1, app)
-            self.assertIn("ASSET_VERSIONS[source] || Date.now()", text, app)
+    def test_built_loaders_have_versions_for_every_loaded_script(self):
+        for loader in ("dictionary/loader.js", "translate/gate.js"):
+            text = (ROOT / "apps" / loader).read_text(encoding="utf-8")
+            self.assertEqual(len(build_site.ASSET_VERSIONS_LINE.findall(text)), 1, loader)
+            self.assertIn("ASSET_VERSIONS[source] || Date.now()", text, loader)
 
     def test_app_data_urls_use_content_hashes(self):
         with tempfile.TemporaryDirectory() as directory:

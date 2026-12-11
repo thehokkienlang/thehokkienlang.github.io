@@ -450,6 +450,7 @@ HANRI_TSV_FILENAME = "hokkien_hanri_dict.tsv"
 HANRI_ID_REGISTRY_FILENAME = "dictionary_entry_id_registry.tsv"
 _HANRI_READING_INDEX: dict[str, list[dict]] | None = None
 _HANRI_READING_KEYS: list[str] | None = None
+_HANRI_SEGMENT_ENTRIES: tuple[dict[str, list[dict]], list[dict]] | None = None
 _MIXED_HANRI_READING_INDEX: dict[str, list[dict]] | None = None
 _MIXED_HANRI_READING_KEYS: list[str] | None = None
 _HANGUL_OVERRIDE_INDEX: dict[str, str] | None = None
@@ -1416,6 +1417,9 @@ def dictionary_schema_api():
 
 
 def dictionary_ranking_api():
+    module = sys.modules.get('dictionary_ranking')
+    if module is not None:
+        return module
     dictionary_tools_path()
     import dictionary_ranking
     return dictionary_ranking
@@ -1890,10 +1894,14 @@ def cjk_run_end(text: str, index: int) -> int:
 
 def tsv_hanri_segment_for_run(text: str, index: int) -> tuple[str, str] | None:
     """Resolve Hanri segmentation through the shared static ranking engine."""
+    global _HANRI_SEGMENT_ENTRIES
     readings = load_hanri_reading_index()
     if index >= len(text) or not is_cjk_char(text[index]):
         return None
-    entries = [entry for group in readings.values() for entry in group]
+    # One flattened list per loaded index, so the ranking engine keeps its headword index between calls.
+    if _HANRI_SEGMENT_ENTRIES is None or _HANRI_SEGMENT_ENTRIES[0] is not readings:
+        _HANRI_SEGMENT_ENTRIES = (readings, [entry for group in readings.values() for entry in group])
+    entries = _HANRI_SEGMENT_ENTRIES[1]
     match = dictionary_ranking_api().segment_match(text, index, entries, cjk_run_end(text,index))
     return (match['hanri'],match['reading']) if match else None
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -9,6 +10,7 @@ import shutil
 import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from song_title_readings import song_lomari, song_sort_reading, song_title
 from tangliengim_collation import reading_sort_key
@@ -21,11 +23,35 @@ from lyric_timing import decorate_lyrics
 from image_descriptions import describe_images
 from page_meta import description as page_description, meta_tags
 
+# (old address, current address) for songs whose web address changed.
+SONG_REDIRECTS = (
+    ('/songs/請問릐감欲做꽈에ᄁힻ흐렌/', '/songs/請問릐감欲做꽈에ᄁힻ흐뗀/'),
+    # Orthography v3.5 writes 곻 as 閣 (docs/history/harmonisation-3.5.md).
+    ('/songs/곻愛릐一擺/', '/songs/閣愛릐一擺/'),
+    ('/songs/愛情릐比꽈想에곻較偉大/', '/songs/愛情릐比꽈想에閣較偉大/'),
+)
+# Sources kept in the repository whose routes are never published, in any language.
+UNPUBLISHED_ROUTES = frozenset({
+    "/songs/translation-notes/",
+    "/read/literature/lychee-mirror/",
+})
+
+# Stories published under /read/stories/ before the section moved to /stories/.
+STORY_REDIRECTS = tuple(
+    (prefix + old_route, prefix + new_route)
+    for prefix in PREFIXES.values()
+    for old_route, new_route in (
+        ("/read/", "/stories/"),
+        ("/read/stories/the-egg/", "/stories/the-egg/"),
+        ("/read/stories/the-north-wind-and-the-sun/", "/stories/the-north-wind-and-the-sun/"),
+    )
+)
+
 # Header, in order: a (label, destinations) pair is a dropdown; an (href, label) pair is a link.
 NAV_GROUPS = (
     ("Learn", (("/learn/introduction/", "Introduction"), ("/learn/tone-sandhi/", "Tone sandhi"), ("/learn/spelling/", "Spelling"), ("/learn/romanisation/", "Romanisation"))),
     ("/songs/", "Songs"),
-    ("/read/", "Read"),
+    ("/stories/", "Stories"),
     ("Tools", (("/ime/", "Type Hokkien (IME)"), ("/dictionary/", "Dictionary"), ("/translate/", "Translator"))),
 )
 NAV = (("/about/", "About"), ("/search/", "Search"))
@@ -120,6 +146,9 @@ SEARCH_TEXT["header"] = {language: {**words, "placeholder": text("Search", langu
                          for language, words in SEARCH_TEXT["site"].items()}
 
 
+HANGUL_SHORTCUT_HINTS = {"en": "Tap Shift", "zh-Hant": "輕按 Shift", "zh-Hans": "轻按 Shift"}
+
+
 def search_box_html(box_id, language, variant, labels, results="none", more_href="", ids=None, autofocus=False,
                     input_name="", show_toggle=True):
     """The markup of every public search box; TliSearchBox (shared/web-search-box.js) attaches to it.
@@ -130,11 +159,16 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     (a page's main search) or "compact" (the Songs sub-header box: its label is for screen readers
     only and the keyboard switch sits inside the input). results="dropdown" adds a results list.
     """
-    words = {key: html.escape(value, quote=True) for key, value in SEARCH_TEXT[labels][language].items()}
+    labels_by_language = {
+        locale: {**words, "keyboardShortcut": HANGUL_SHORTCUT_HINTS[locale]}
+        for locale, words in SEARCH_TEXT[labels].items()
+    }
+    words = {key: html.escape(value, quote=True) for key, value in labels_by_language[language].items()}
     ids = {"input": f"{box_id}Input", "clear": f"{box_id}Clear", "candidates": f"{box_id}Candidates", **(ids or {})}
     toggle = (
         (f'<button id="{ids["toggle"]}" ' if "toggle" in ids else '<button ') + 'class="hangul-keyboard-toggle" type="button" aria-pressed="false"'
-        + (f' aria-label="{words["keyboard"]}" title="{words["keyboard"]}"' if variant == "compact" else "") + '>'
+        + (f' aria-label="{words["keyboard"]}"' if variant == "compact" else "")
+        + f' title="{words["keyboard"]} ({words["keyboardShortcut"]})">'
         f'<span class="toggle-label{" visually-hidden" if variant == "compact" else ""}">{words["keyboard"]}</span>'
         '<span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span></button>'
     )
@@ -144,7 +178,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     label = f'<label for="{ids["input"]}"{hidden_class}>{words["label"]}</label>'
     # A song page is one page shown in three languages, switched when it loads, so the box carries
     # every language's labels and TliSearchBox applies the page's.
-    all_labels = html.escape(json.dumps(SEARCH_TEXT[labels], ensure_ascii=False, separators=(",", ":")), quote=True)
+    all_labels = html.escape(json.dumps(labels_by_language, ensure_ascii=False, separators=(",", ":")), quote=True)
     attributes = f' data-labels="{all_labels}"'
     dropdown = ""
     if results == "dropdown":
@@ -176,7 +210,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
 
 
 # Tools that open only for invited visitors behind a password (audit A4).
-INVITE_ONLY = frozenset({"/dictionary/", "/translate/"})
+INVITE_ONLY = frozenset({"/translate/"})
 
 
 def invite_only_note(href, language):
@@ -493,17 +527,17 @@ def home_launch(language, listen=""):
     labels = {
         "en": (
             "Learn TLI", "Understand the script, spelling, and tone sandhi.", "Start with the introduction",
-            "Read Hokkien", "Stories and literature with pronunciation kept close to the text.", "Browse reading",
+            "Read Hokkien", "Stories and literature with pronunciation kept close to the text.", "Browse stories",
             "Hear the language", "Songs with Hangul readings and Lomari.", "Explore songs", "Writing tools", "sound",
         ),
         "zh-Hant": (
             "學習東寧音", "了解文字、拼寫與變調。", "從使用說明開始",
-            "閱讀閩南語", "讓故事與文學的讀音緊貼原文。", "瀏覽讀物",
+            "閱讀閩南語", "讓故事與文學的讀音緊貼原文。", "瀏覽故事",
             "收聽閩南歌曲", "附有諺文讀音與羅馬字的歌曲。", "探索歌曲", "書寫工具", "聲音",
         ),
         "zh-Hans": (
             "学习东宁音", "了解文字、拼写与变调。", "从使用说明开始",
-            "阅读闽南语", "让故事与文学的读音紧贴原文。", "浏览读物",
+            "阅读闽南语", "让故事与文学的读音紧贴原文。", "浏览故事",
             "收听闽南歌曲", "附有谚文读音与罗马字的歌曲。", "探索歌曲", "书写工具", "声音",
         ),
     }
@@ -517,7 +551,7 @@ def home_launch(language, listen=""):
     paths = (
         ("01", learn, learn_note, "/learn/introduction/", learn_link),
         ("02", hear, hear_note, "/songs/", hear_link),
-        ("03", read, read_note, "/read/", read_link),
+        ("03", read, read_note, "/stories/", read_link),
     )
     path_html = "".join(
         '<article class="home-path">'
@@ -536,6 +570,38 @@ def home_launch(language, listen=""):
         f'<div class="home-tools"><h2>{html.escape(tools)}</h2><div>{destination("/ime/", text("Open IME", language))}{destination("/dictionary/", text("Dictionary", language))}</div></div>'
         '</section>'
     )
+
+
+def story_cards(story_records, language, home_only=True):
+    """Story cards with icon, kind, title and short note, as on the home page; /stories/ lists every story this way."""
+    cards, seen = [], set()
+    for record, settings in sorted(story_records, key=lambda pair: (pair[1].get('order', 0), pair[0]['route'])):
+        slug = story_slug(record)
+        if slug in seen or home_only and not settings.get('home'):
+            continue
+        destination = language_url(record['route'], language)
+        if destination is None:
+            continue
+        seen.add(slug)
+        home = settings.get('home') or {}
+        cover = settings.get('cover') or {}
+        heading, _ = story_presentation(record, settings)
+        heading = heading.replace(' class="hanri-title"', '')
+        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language) or localized(settings.get("subtitles", {}), language) or record.get("title", ""), quote=True)}">'
+                 if cover.get('src') else '')
+        note = localized(home.get("note") or settings.get("description", {}), language)
+        # A translated title that only repeats the Hanri title (《卵》 under 卵) is left out.
+        # Without a home card, a story is named by its page title, as on the Stories index.
+        subtitle = localized(home["title"], language) if "title" in home else record.get("title", "")
+        bare = lambda value: re.sub(r'[\s《》〈〉]', '', value)
+        hanri = bare(re.sub(r'<rt\b.*?</rt>|<rp\b.*?</rp>|<[^>]+>', '', heading, flags=re.S))
+        subtitle = '' if not subtitle or bare(subtitle) in (hanri, simplified_headword(hanri)) else f' <span>{html.escape(subtitle)}</span>'
+        cards.append(
+            f'<a class="home-literature-work" href="{html.escape(destination, quote=True)}">' + image +
+            f'<span class="home-work-kind">{html.escape(localized(home.get("kind", {}), language))}</span>' +
+            f'<h3><span class="home-work-title">{heading}</span>{subtitle}</h3>' +
+            f'<p>{html.escape(note)}</p></a>')
+    return cards
 
 
 def home_showcase(language, song_records=(), story_records=None):
@@ -612,26 +678,7 @@ def home_showcase(language, song_records=(), story_records=None):
             record = json.loads((root / row['file']).read_text(encoding='utf-8'))
             if record.get('type') == 'stories':
                 story_records.append((record, story_settings(root, story_slug(record))))
-    cards, seen = [], set()
-    for record, settings in sorted(story_records, key=lambda pair: (pair[1].get('order', 0), pair[0]['route'])):
-        slug = story_slug(record)
-        if slug in seen or not settings.get('home'):
-            continue
-        destination = language_url(record['route'], language)
-        if destination is None:
-            continue
-        seen.add(slug)
-        home = settings['home']
-        cover = settings.get('cover') or {}
-        heading, _ = story_presentation(record, settings)
-        heading = heading.replace(' class="hanri-title"', '')
-        image = (f'<img src="{html.escape(cover["src"], quote=True)}" alt="{html.escape(localized(cover.get("alt", ""), language), quote=True)}">'
-                 if cover.get('src') else '')
-        cards.append(
-            f'<a class="home-literature-work" href="{html.escape(destination, quote=True)}">' + image +
-            f'<span class="home-work-kind">{html.escape(localized(home.get("kind", {}), language))}</span>' +
-            f'<h3>{heading} <span>{html.escape(localized(home.get("title", settings.get("subtitles", {})), language))}</span></h3>' +
-            f'<p>{html.escape(localized(home.get("note", {}), language))}</p></a>')
+    cards = story_cards(story_records, language)
     literature = '<div class="home-literature-grid">' + ''.join(cards) + '</div>'
     eligible_songs = [record for record in song_records if base_route(record["route"]) != "/songs/月下煮茶/"]
     song_links = [
@@ -876,7 +923,98 @@ def songs_subheader(root, route, language):
             f'{box}</div>')
 
 
-def document(root, title, route, body, content_type="index", source_url=None, heading_html=None):
+RELATED_TEXT = {
+    "en": {"songs": "More songs", "allSongs": "Browse all songs", "stories": "More stories", "allStories": "All stories"},
+    "zh-Hant": {"songs": "更多歌曲", "allSongs": "瀏覽全部歌曲", "stories": "更多故事", "allStories": "所有故事"},
+    "zh-Hans": {"songs": "更多歌曲", "allSongs": "浏览全部歌曲", "stories": "更多故事", "allStories": "所有故事"},
+}
+RELATED_COUNT = 3  # picks under a song or story, shown in one row
+
+
+def related_section(kind, heading, all_href, all_label, items):
+    """The block under a song or story: a heading, a link to the whole list, and the picks."""
+    return (f'<section class="related-works related-{kind}" aria-labelledby="related-{kind}-heading">'
+            f'<header class="related-works-heading"><h2 id="related-{kind}-heading">{heading}</h2>'
+            f'<a class="related-works-all" href="{html.escape(all_href, quote=True)}">{all_label}'
+            '<span aria-hidden="true"> &#8594;</span></a></header>'
+            f'{items}</section>')
+
+
+def related_songs_html(root, route, pool):
+    """Under a song: the songs closest to it (shared moods, then the same sound or dialect), drawn as
+    rows of the /songs/ catalogue. Ties are broken by a hash of both routes, so neighbouring songs do
+    not all recommend the same few. `pool` maps each song page's route to its label, Lomari and singer.
+
+    A song page is one page shown in three languages, so its words are written in all three."""
+    sounds, moods, classification = song_classification(root)
+    sound_by_id = {item["id"]: item for item in sounds}
+    mood_by_id = {item["id"]: item for item in moods}
+    current = classification.get(base_route(route))
+    if not current:
+        return ""
+
+    def closeness(other):
+        found = classification[other]
+        return (2 * len(set(found["moods"]) & set(current["moods"]))
+                + (found["sound"] == current["sound"])
+                + 2 * bool(current["dialect"] and found["dialect"] == current["dialect"]))
+
+    def tiebreak(other):
+        return hashlib.sha1(f"{route}\n{other}".encode("utf-8")).hexdigest()
+
+    others = sorted((other for other in pool if other != route and other in classification),
+                    key=lambda other: (-closeness(other), tiebreak(other)))[:RELATED_COUNT]
+    if not others:
+        return ""
+    rows = []
+    for other in others:
+        item, found = pool[other], classification[other]
+        sound = sound_by_id[found["sound"]]
+        tags = "".join(
+            f'<a class="song-row-mood" href="/songs/?mood={html.escape(mood, quote=True)}" '
+            f'style="--category-accent:{html.escape(mood_by_id[mood]["accent"], quote=True)};'
+            f'--category-tint:{html.escape(mood_by_id[mood]["tint"], quote=True)}">'
+            f'{language_spans(mood_by_id[mood]["labels"])}</a>'
+            for mood in found["moods"])
+        badge = DIALECT_BADGE.get(found["dialect"])
+        if badge:
+            labels = {code: SONG_FILTER_TEXT[code][found["dialect"]] for code in LANGUAGES}
+            tags += (f'<span class="song-dialect-badge" style="--category-accent:{badge["accent"]};'
+                     f'--category-tint:{badge["tint"]};--category-tint-end:{badge["tintEnd"]}">{language_spans(labels)}</span>')
+        rows.append(
+            f'<li style="--category-accent:{html.escape(sound["accent"], quote=True)};'
+            f'--category-tint:{html.escape(sound["tint"], quote=True)};'
+            f'--category-tint-end:{html.escape(sound["tintEnd"], quote=True)}"'
+            f'{" data-sandhi-fixed" if found["dialect"] else ""}>'
+            f'<a class="title-reading song-entry" href="{html.escape(other, quote=True)}">'
+            f'<span class="song-entry-title">{item["label"]}</span>'
+            f'<span class="song-entry-lomari">{html.escape(item["lomari"])}</span>'
+            f'{singer_html(item["singer"], "song-entry-singer")}</a>'
+            f'<div class="song-entry-tags">{tags}</div></li>')
+    words = {code: RELATED_TEXT[code] for code in LANGUAGES}
+    return related_section(
+        "songs", language_spans({code: words[code]["songs"] for code in LANGUAGES}), "/songs/",
+        language_spans({code: words[code]["allSongs"] for code in LANGUAGES}),
+        f'<ol class="song-list related-song-list">{"".join(rows)}</ol>')
+
+
+def related_stories_html(record, story_data):
+    """Under a story: the other stories in its language, as cards from the Stories index."""
+    language = record["language"]
+    slug = story_slug(record)
+    others = [(item, settings) for item, settings in story_data
+              if item["language"] == language and story_slug(item) != slug]
+    cards = story_cards(others, language, home_only=False)[:RELATED_COUNT]
+    if not cards:
+        return ""
+    words = RELATED_TEXT[language]
+    return related_section(
+        "stories", html.escape(words["stories"]), language_url("/stories/", language) or "/stories/",
+        html.escape(words["allStories"]),
+        f'<div class="home-literature-grid read-story-grid related-story-grid">{"".join(cards)}</div>')
+
+
+def document(root, title, route, body, content_type="index", source_url=None, heading_html=None, related=""):
     language = language_for_route(route)
     navigation = navigation_links(route)
     home_headings = {"en": "A written voice for Hokkien.", "zh-Hant": "記錄著屬於閩南語的聲音。", "zh-Hans": "记录着属于闽南语的声音。"}
@@ -906,16 +1044,17 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     is_search = base_route(route) == "/search/"
     heading_markup = (heading_html if heading_html is not None else
                       home_heading_markup[language] if base_route(route) == "/" else html.escape(heading))
-    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "")}
+    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "RELATED": related, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "")}
     # Audit A5: each page loads only the scripts it uses. The IME scripts draw tone marks in
     # Hangul titles (site.js) and run the search box; the lyric scripts run on song pages.
     launch = values["LAUNCH"]
     needs_ime = is_search or bool(HANGUL.search(values["HEADING"])) or any(
-        HANGUL.search(match) for match in TITLE_READING.findall(body + launch))
+        HANGUL.search(match) for match in TITLE_READING.findall(body + launch + related))
     songs_section = content_type == "songs" or base_route(route) == "/songs/"
     values["IMESCRIPTS"] = (IME_SCRIPTS if needs_ime else "") + (SONG_SEARCH_SCRIPTS if songs_section else "")
     values["SUBHEADER"] = songs_subheader(root, route, language) if songs_section else ""
-    values["LYRICSCRIPTS"] = LYRIC_SCRIPTS if content_type == "songs" else ""
+    # A story needs them only when it has a timed recording.
+    values["LYRICSCRIPTS"] = LYRIC_SCRIPTS if content_type == "songs" or 'id="lyric-timing-data"' in body else ""
     # A song page's accent bar under the title takes its sound's colour, as its row on /songs/ does.
     values["MAINATTRS"] = ""
     values["HEADINGATTRS"] = ""
@@ -947,13 +1086,11 @@ def build_content(root: Path, output: Path):
     content = root / "content"
     if not content.exists():
         return []
-    # Keep archived sources in the repository, but never publish their routes.
-    unpublished_routes = {"/songs/translation-notes/", "/read/literature/lychee-mirror/"}
     manifest = json.loads((root / "migration/wordpress-map.json").read_text(encoding="utf-8"))
     records = [
         assemble_story(json.loads((root / item["file"]).read_text(encoding="utf-8")), root)
         for item in manifest["records"]
-        if base_route(item["route"]) not in unpublished_routes
+        if base_route(item["route"]) not in UNPUBLISHED_ROUTES
     ]
     manifest_files = {item["file"] for item in manifest["records"]}
     for path in sorted((root / "content/songs").glob("*.json")):
@@ -982,6 +1119,10 @@ def build_content(root: Path, output: Path):
         item for item in records
         if not song_version(item) or item["route"] == song_version(item).get("groupRoute")
     ]
+    languages = manifest.get("languages", ["en"])
+    story_destinations = {PREFIXES[language] + "/stories/" for language in languages}
+    story_destinations.update(item["route"] for item, _ in story_data)
+    story_redirects = {old: new for old, new in STORY_REDIRECTS if new in story_destinations}
     media = json.loads((root / "migration/wordpress-media.json").read_text(encoding="utf-8"))
 
     class PresentationHTML(ImportedHTML):
@@ -993,9 +1134,15 @@ def build_content(root: Path, output: Path):
             self.keeps_full_name = base_route(record["route"]) == "/about/"
 
         def rewrite(self, value, media=False):
-            # Generated index pages are not imported records, so the importer would send them to WordPress.
-            if not media and value and value.startswith("/") and base_route(value) in ("/songs/", "/read/"):
-                return value
+            if not media and value and value.startswith(("/", "https://", "http://")):
+                url = urlsplit(value)
+                if url.netloc in ("", "hokkienlang.org", "thehokkienlang.github.io"):
+                    destination = story_redirects.get(url.path)
+                    if destination:
+                        return urlunsplit(("", "", destination, url.query, url.fragment))
+                # Generated index pages are not imported records.
+                if not url.netloc and base_route(url.path) in ("/songs/", "/stories/"):
+                    return value
             result = super().rewrite(value, media)
             if not media and self.language != "en" and result and result.startswith(("/songs/", "/dictionary/", "/ime/", "/read/literature/")) and "?" not in result:
                 path, marker, fragment = result.partition("#")
@@ -1011,6 +1158,15 @@ def build_content(root: Path, output: Path):
                     self.tli_introduced = True
             super().handle_data(nasal_font_text(data))
 
+    # Every song page, for the songs recommended under each song.
+    related_song_pool = {
+        item["route"]: {
+            "label": song_title(item)[0],
+            "lomari": song_lomari(item),
+            "singer": str(versions_by_route.get(item["route"], [item])[0].get("singer", "")).strip(),
+        }
+        for item in published_records if item["type"] == "songs"
+    }
     paths = set()
     search_documents = {language: [] for language in LANGUAGES}
     search_kinds = {"guides": "guide", "songs": "song", "stories": "story"}
@@ -1043,6 +1199,9 @@ def build_content(root: Path, output: Path):
             body = PresentationHTML(record).render(remove_leading_language_switcher(body))
         if record['type'] == 'songs' and route not in versions_by_route:
             body = song_meta_html(root, str(record.get("singer", "")).strip(), route) + decorate_lyrics(root, record, body)
+        if record['type'] == 'stories':
+            # A story with a YouTube recording and a timing file highlights each paragraph as it is read.
+            body = decorate_lyrics(root, record, body)
         if base_route(route) == "/":
             body = curate_home_body(body, record["language"], [item for item in published_records if item["type"] == "songs"],
                                     listen_button(root, record["language"], "學生", "학솅1"), story_data)
@@ -1050,7 +1209,11 @@ def build_content(root: Path, output: Path):
             body = expand_listen_tokens(root, record["language"], body)
         body = describe_images(body, record["language"])
         page_body = body + learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else body
-        target.write_text(document(root, record["title"], route, page_body, record["type"], record["sourceUrl"], heading_html), encoding="utf-8")
+        # Under the article, not in it: the picks are not part of the page's text or search entry.
+        related = (related_songs_html(root, route, related_song_pool) if record["type"] == "songs"
+                   else related_stories_html(record, story_data) if record["type"] == "stories" else "")
+        target.write_text(document(root, record["title"], route, page_body, record["type"], record["sourceUrl"], heading_html, related),
+                          encoding="utf-8")
         indexed_languages = LANGUAGES if record["type"] == "songs" else (record["language"],)
         for indexed_language in indexed_languages:
             destination = language_url(route, indexed_language)
@@ -1226,7 +1389,6 @@ def build_content(root: Path, output: Path):
             f'<button type="button" class="song-filter-clear" data-song-filter-clear>{words["clear"]}</button></p></div>'
         )
     sections = {}
-    languages = manifest.get("languages", ["en"])
     for language in languages:
         prefix = PREFIXES[language]
         guides = [item for item in published_records if item["type"] == "guides" and item["language"] == language and base_route(item["route"]).startswith("/learn/")]
@@ -1234,7 +1396,13 @@ def build_content(root: Path, output: Path):
                          key=lambda item: (settings_by_slug[story_slug(item)].get('order', 0), item['route']))
         literature = [{**item, "route": language_url(item["route"], language), "title": text("Tale of the Lychee Mirror", language)} for item in published_records if item["type"] == "literature"]
         sections[prefix + "/learn/"] = (text("Learn Tangliengim", language), learn_index(guides, language))
-        sections[prefix + "/read/"] = (text("Read in Hokkien", language), (f'<h2>{text("Literature", language)}</h2>' + listing(literature) if literature else "") + f'<h2>{text("Stories", language)}</h2>' + listing(stories))
+        story_listing = (f'<div class="home-literature-grid read-story-grid">' +
+                         ''.join(story_cards([(item, settings_by_slug[story_slug(item)]) for item in stories],
+                                             language, home_only=False)) + '</div>')
+        if literature:
+            story_listing = (f'<h2>{text("Literature", language)}</h2>' + listing(literature) +
+                             f'<h2>{text("Stories", language)}</h2>' + story_listing)
+        sections[prefix + "/stories/"] = (text("Stories", language), story_listing)
         sections[prefix + "/songs/"] = (text("Songs", language), song_index(language))
         sections[prefix + "/search/"] = (text("Search", language), search_page(language))
     for route, (title, body) in sections.items():
@@ -1304,18 +1472,17 @@ def build_content(root: Path, output: Path):
     target.mkdir(parents=True, exist_ok=True)
     for name in ("site.css", "site.js"):
         shutil.copy2(root / "apps/content-site" / name, target / name)
-    old_song_route = '/songs/請問릐감欲做꽈에ᄁힻ흐렌/'
-    new_song_route = '/songs/請問릐감欲做꽈에ᄁힻ흐뗀/'
-    if old_song_route in paths or new_song_route not in paths:
-        raise ValueError('Invalid song redirect routes')
-    redirect = output / old_song_route.lstrip('/') / 'index.html'
-    redirect.parent.mkdir(parents=True, exist_ok=True)
-    destination = html.escape(new_song_route, quote=True)
-    redirect.write_text('<!doctype html><meta charset="utf-8">'
-        f'<meta http-equiv="refresh" content="0; url={destination}">'
-        f'<link rel="canonical" href="{destination}">'
-        f'<script>location.replace({json.dumps(new_song_route, ensure_ascii=True)} + location.search + location.hash)</script>'
-        f'<a href="{destination}">Continue to the song</a>', encoding='utf-8')
-    paths.add(old_song_route)
+    for old_route, new_route in (*SONG_REDIRECTS, *story_redirects.items()):
+        if old_route in paths or new_route not in paths:
+            raise ValueError(f"Invalid redirect: {old_route} to {new_route}")
+        redirect = output / old_route.lstrip('/') / 'index.html'
+        redirect.parent.mkdir(parents=True, exist_ok=True)
+        destination = html.escape(new_route, quote=True)
+        redirect.write_text('<!doctype html><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0; url={destination}">'
+            f'<link rel="canonical" href="{destination}">'
+            f'<script>location.replace({json.dumps(new_route, ensure_ascii=True)} + location.search + location.hash)</script>'
+            f'<a href="{destination}">Continue</a>', encoding='utf-8')
+        paths.add(old_route)
     (output / "content-manifest.json").write_text(json.dumps({"language": "en", "languages": languages, "routes": sorted(paths), "pages": [{**{key: item[key] for key in ("title", "route", "language", "type", "sourceId", "sourceUrl", "orthography")}, **({'derivedFrom': item['derivedFrom']} if 'derivedFrom' in item else {})} for item in published_records], "deferred": manifest["deferred"]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return sorted(paths)

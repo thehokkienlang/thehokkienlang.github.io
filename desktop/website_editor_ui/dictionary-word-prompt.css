@@ -1,0 +1,14 @@
+/* "Add to dictionary" prompt and compose window (dictionary-word-prompt.js), Story and Song Editors. */
+dialog.word-prompt-dialog { width:min(460px,calc(100vw - 36px)); max-height:none; padding:22px; border:1px solid #c4d4da; border-radius:8px; color:#152c32; background:#fff; }
+dialog.word-prompt-dialog::backdrop { background:rgba(20,35,43,.3); }
+.word-prompt-dialog h2 { margin:0 0 10px; font-size:1.1rem; line-height:1.5; }
+.word-prompt-hanri,.word-prompt-reading { color:#075d56; font-size:1.25rem; }
+.word-prompt-detail { margin:6px 0 0; color:#36545a; font-size:.9rem; }
+.word-prompt-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+.word-prompt-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.word-prompt-heading h2 { margin:0; }
+dialog.word-prompt-compose { width:min(520px,calc(100vw - 36px)); height:min(780px,calc(100dvh - 36px)); padding:16px; overflow:hidden; }
+dialog.word-prompt-compose[open] { display:flex; flex-direction:column; }
+.word-prompt-compose iframe { flex:1; width:100%; min-height:0; border:1px solid #dce2e6; border-radius:6px; }
+.dictionary-pending { color:#70521c; font-size:.85rem; }
+.dictionary-pending a { color:#226c5d; }

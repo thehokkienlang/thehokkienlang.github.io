@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "songId": "the-north-wind-and-the-sun",
+  "videoId": "ufzmwW0w2Y0",
+  "status": "draft",
+  "cues": [
+    {
+      "id": "line-001",
+      "fingerprint": "b11499805970f4848f5c341947f163182ad451e00bf2e11d02348f922d32e21c",
+      "start": 365.7,
+      "end": 376.1
+    },
+    {
+      "id": "line-002",
+      "fingerprint": "937ec097dd6db7bb6145129826c864a8d974f2fc9223f893f89dc7cce1cad9a6",
+      "start": 376.2,
+      "end": 381.185
+    },
+    {
+      "id": "line-003",
+      "fingerprint": "c2a9a3f792fd6d6314e1b1215dad441c54773bd05e5873b9126080288c3164da",
+      "start": 381.285,
+      "end": 391.26
+    },
+    {
+      "id": "line-004",
+      "fingerprint": "b69c078bf9ffe53f07c24438096d840cf58cdf176619300cbf52e3fb7c18bf27",
+      "start": 391.36,
+      "end": 407.788
+    },
+    {
+      "id": "line-005",
+      "fingerprint": "ca1f6c79a9e2212e148972ab7a0983d6700eeec872764209762933c3b3af03fd",
+      "start": 407.888,
+      "end": 413.55
+    },
+    {
+      "id": "line-006",
+      "fingerprint": "ff84d952833117bbbf6c8149dcfc5fc33820c2ac2b174c5603b3de782958117f",
+      "start": 413.65,
+      "end": 423.8
+    },
+    {
+      "id": "line-007",
+      "fingerprint": "bd5173a7e7b307bc5d22e919f9a47932c0d3fe4f10f00fe0108535a99f89cf32",
+      "start": 423.9,
+      "end": 432.688
+    }
+  ]
+}

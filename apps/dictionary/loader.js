@@ -1,4 +1,5 @@
-// Opens the Dictionary once the shared lock (shared/web-access-gate.js) lets the visitor in.
+// Opens the Dictionary: fetches its view, then loads the app scripts in order.
+// Entry pages (/dictionary/<headword>/) load this same file, so every path is absolute.
 (() => {
   "use strict";
   const APP_SCRIPTS = [
@@ -7,7 +8,7 @@
     "/shared/web-phonetic-output.js",
     "/shared/web-sandhi-display.js",
     "/shared/web-audio-player.js",
-    "app.js",
+    "/dictionary/app.js",
   ];
   // tools/build_site.py replaces the next line with content hashes, so a deployed
   // page reuses cached scripts until they change. An unbuilt checkout keeps the
@@ -25,35 +26,26 @@
     });
   }
 
-  const lockScreen = document.querySelector("#lockScreen");
   const dictionaryRoot = document.querySelector("#dictionaryRoot");
 
   async function openDictionary() {
     try {
-      const response = await fetch("dictionary-view.html", { cache: "no-cache" });
+      const response = await fetch("/dictionary/dictionary-view.html", { cache: "no-cache" });
       if (!response.ok) throw new Error(`Dictionary view returned ${response.status}`);
       dictionaryRoot.innerHTML = await response.text();
       window.TliSiteLanguage?.apply(dictionaryRoot);
       window.TliSiteNavigation?.mountFooters(dictionaryRoot);
-      dictionaryRoot.hidden = false;
-      lockScreen.hidden = true;
-      document.body.classList.remove("access-locked");
-      const lockButton = document.querySelector("#lockDictionaryButton");
-      lockButton.hidden = false;
-      lockButton.addEventListener("click", TliAccessGate.lock);
       for (const source of APP_SCRIPTS) await loadScript(source);
     } catch (error) {
-      dictionaryRoot.replaceChildren();
-      dictionaryRoot.hidden = true;
-      lockScreen.hidden = false;
-      document.body.classList.add("access-locked");
-      document.querySelector("#lockDictionaryButton").hidden = true;
+      const message = document.createElement("p");
+      message.className = "dictionary-load-error";
+      message.setAttribute("role", "alert");
+      message.textContent = window.TliSiteLanguage?.text?.("The dictionary could not be opened. Please try again.")
+        ?? "The dictionary could not be opened. Please try again.";
+      dictionaryRoot.replaceChildren(message);
       throw error;
     }
   }
 
-  TliAccessGate.start({
-    open: openDictionary,
-    failureMessage: "The dictionary could not be opened. Please try again.",
-  });
+  openDictionary();
 })();

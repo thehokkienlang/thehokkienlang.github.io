@@ -106,6 +106,27 @@ class StaticRankingTests(unittest.TestCase):
             self.assertNotIn(old, entries)
             self.assertEqual((entries[target]['entry_type'], entries[target]['reading']), ('lexical', reading))
 
+    def test_headword_default_reading_applies_wherever_the_word_falls(self):
+        first=dict(hanri='講',reading='강2',corrected='',entry_type='lexical',entry_id='U+8B1B_00')
+        second=dict(hanri='講',reading='겅2',corrected='',entry_type='lexical',entry_id='U+8B1B_01')
+        alone=dict(hanri='光',reading='긍1',corrected='',entry_type='lexical',entry_id='U+5149_00')
+        records=[first,second,alone,dict(alone,reading='겅1',entry_id='U+5149_01'),record('了','ᄅᆤ2')]
+        for rows in ([['*講*','講','U+8B1B_01','2']],               # rank must be 1
+                     [['*講*','光','U+5149_00','1']],               # another headword's entry
+                     [['*了*','了',records[-1]['entry_id'],'1']],  # a single reading needs no default
+                     [['*講*','講','U+8B1B_01','1'],['*講*','講','U+8B1B_00','1']]):
+            with self.subTest(rows=rows),self.assertRaises(ValueError):
+                load_priority(self.priority_file(rows),records)
+        # A plain pin for 光 stays contextual: it reaches only the run 光 itself.
+        path=self.priority_file([['*講*','講','U+8B1B_01','1'],['光','光','U+5149_00','1']])
+        entries=[dict(r) for r in records]
+        annotate_entries(entries,path,records)
+        entries.sort(key=canonical_key)
+        for text,expected in (('講','겅2'),('講了','겅2'),('看講','겅2'),('光','긍1'),('光了','겅1')):
+            start=text.index('講') if '講' in text else 0
+            with self.subTest(text=text):
+                self.assertEqual(segment_match(text,start,entries)['reading'],expected)
+
     def test_polyphonic_and_segmentation_defaults(self):
         data=json.loads((ROOT/'public/data/hokkien-hanri-dict.json').read_text(encoding='utf-8'))
         entries=[e for e in data['entries'] if e.get('active') and not e.get('autoSandhi') and e['kind']=='plain_hanri']

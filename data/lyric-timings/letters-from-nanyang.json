@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "songId": "letters-from-nanyang",
+  "videoId": "Y1aqcNUHnMc",
+  "status": "draft",
+  "cues": [
+    {
+      "id": "line-001",
+      "fingerprint": "a4cda9d977cfd0587de615d5c98b512fc7d2363770985ab4dcf117919be80c51",
+      "start": 6.1,
+      "end": 7.335
+    },
+    {
+      "id": "line-002",
+      "fingerprint": "b0609f5412d42d31d84211e752fac8d179d268efbb1975344b3d909c561c0307",
+      "start": 7.435,
+      "end": 11.285
+    },
+    {
+      "id": "line-003",
+      "fingerprint": "19ef750d9ce6db8a737c7e9c2b5fbccf806f22e44a585668a15068c8640dc4c0",
+      "start": 11.385,
+      "end": 24.118
+    },
+    {
+      "id": "line-004",
+      "fingerprint": "9a9871eb50744d542110b3f3a5201f309d191b3442665312accc092be595b7ac",
+      "start": 24.218,
+      "end": 36.66
+    },
+    {
+      "id": "line-005",
+      "fingerprint": "327d6bd61bca99d207a19f3fe0f66dbed69269fb114ba2ac61e65f23c606525b",
+      "start": 36.76,
+      "end": 63.41
+    },
+    {
+      "id": "line-006",
+      "fingerprint": "c9782bd14d4d6a45b9c64be70982049509a1058e75b36a20f824d3df83fe5dc6",
+      "start": 63.51,
+      "end": 86.62
+    },
+    {
+      "id": "line-007",
+      "fingerprint": "f0ecd872dcd950d01cee9d307b102e05a362a55e6387a499fd370bbc628ba72a",
+      "start": 86.72,
+      "end": 101.956
+    },
+    {
+      "id": "line-008",
+      "fingerprint": "1aaaf8d4696f3af10ff3a7c70771a717f0e41fb3c69e23d6a3296382b7616617",
+      "start": 102.056,
+      "end": 112.22
+    },
+    {
+      "id": "line-009",
+      "fingerprint": "924659a87b44c3ec7b56968690754b7f7a1d0660218d68482d281ed42ce4be28",
+      "start": 112.32,
+      "end": 121.2
+    },
+    {
+      "id": "line-010",
+      "fingerprint": "2e42d46808e40d48ae11a13587487323809776a49857a296a571e2cf1d967392",
+      "start": 121.3,
+      "end": 124.0
+    }
+  ]
+}

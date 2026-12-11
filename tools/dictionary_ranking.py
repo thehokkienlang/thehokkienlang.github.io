@@ -22,6 +22,22 @@ def lookup_key(value: str) -> str:
     return unicodedata.normalize('NFC', ''.join(c for c in text if unicodedata.category(c)[0] in 'LN')).lower()
 
 
+def headword_default_key(headword: str) -> str:
+    """Priority key for a headword's default reading wherever it is its own word: *講*.
+
+    An ordinary Hanri key applies only when the whole remaining Hanri run equals it, so a pin for
+    講 does not reach 講了. Input never normalizes to a key with asterisks, so the two never clash.
+    """
+    return f'*{lookup_key(headword)}*'
+
+
+def headword_default_target(key: str) -> str | None:
+    """The headword a *講* key names, or None for an ordinary lookup key."""
+    if len(key) > 2 and key[0] == key[-1] == '*':
+        return key[1:-1]
+    return None
+
+
 def reading_base(value: str) -> str:
     return lookup_key(''.join(c for c in str(value).translate(TONE_DIGITS) if c not in '12345*'))
 
@@ -148,8 +164,10 @@ def _load_priority(path: Path, records: list[dict]) -> dict[str, dict[str, int]]
             if any(v != v.strip() or unicodedata.normalize('NFC',v)!=v for v in row.values()):
                 raise ValueError(f'{error}: surrounding whitespace or non-NFC value')
             key, identity = row['lookup_key'], row['entry_id']
-            if not key or key != lookup_key(key) or any(c.isspace() for c in key) or '〃' in key:
-                raise ValueError(f'{error}: lookup_key must be a normalized nonempty lookup input')
+            headword = headword_default_target(key)
+            checked = headword if headword is not None else key
+            if not checked or checked != lookup_key(checked) or any(c.isspace() for c in checked) or '〃' in checked:
+                raise ValueError(f'{error}: lookup_key must be a normalized nonempty lookup input, or *headword*')
             if identity not in active:
                 raise ValueError(f'{error}: entry_id {identity!r} is not active')
             if row['entry'] != active[identity]['hanri']:
@@ -157,6 +175,19 @@ def _load_priority(path: Path, records: list[dict]) -> dict[str, dict[str, int]]
             value = row['rank']
             if not value.isascii() or not value.isdigit() or int(value)<1:
                 raise ValueError(f'{error}: rank must be a positive integer')
+            if headword is not None:
+                # A headword default names one reading of that headword, which has several.
+                if lookup_key(active[identity]['hanri']) != headword:
+                    raise ValueError(f'{error}: {key!r} must name an entry whose headword is {headword!r}')
+                if value != '1':
+                    raise ValueError(f'{error}: a *headword* default has rank 1')
+                if len({r['entry_id'] for r in records if lookup_key(r['hanri']) == headword}) < 2:
+                    raise ValueError(f'{error}: {headword!r} has only one reading; no default is needed')
+                if result.get(key):
+                    raise ValueError(f'{error}: {headword!r} already has a default reading')
+                result[key] = {identity: 1}
+                ranks[key] = {1}
+                continue
             group = reading.get(key) or headword_entries(records,key)
             eligible = {r['entry_id'] for r in group}
             if identity not in eligible:
@@ -214,9 +245,33 @@ def annotate_entries(entries: list[dict], path: Path, records: list[dict]) -> No
                 entry['staticOrder'][key] = positions[key][identity]
 
 
+_SEGMENT_INDEXES: dict[int, tuple[list[dict], int, dict[str, list[tuple[str, dict]]]]] = {}
+
+
+def segment_index(entries: list[dict]) -> dict[str, list[tuple[str, dict]]]:
+    """Each headword and alias by its first character, in the entries' own order.
+
+    A match at a position then tries only the words that can start there. The index is kept while the
+    same list is passed again, so a long text does not scan the whole dictionary at every character.
+    """
+    cached = _SEGMENT_INDEXES.get(id(entries))
+    if cached is not None and cached[0] is entries and cached[1] == len(entries):
+        return cached[2]
+    index: dict[str, list[tuple[str, dict]]] = {}
+    for entry in entries:
+        for word in [entry['hanri'], *entry.get('headwordAliases', [])]:
+            if word:
+                index.setdefault(word[0], []).append((word, entry))
+    if len(_SEGMENT_INDEXES) >= 8:
+        _SEGMENT_INDEXES.clear()
+    _SEGMENT_INDEXES[id(entries)] = (entries, len(entries), index)
+    return index
+
+
 def segment_match(text: str, index: int, entries: list[dict], run_end: int | None = None) -> dict | None:
     """Prefer coverage, then fewer segments; contextual overrides select first."""
     end = len(text) if run_end is None else run_end
+    words_by_start = segment_index(entries)
     memo = {}
     def best_at(position):
         if position >= end:
@@ -224,11 +279,10 @@ def segment_match(text: str, index: int, entries: list[dict], run_end: int | Non
         if position in memo:
             return memo[position]
         choices = []
-        for entry in entries:
-            for word in [entry['hanri'], *entry.get('headwordAliases', [])]:
-                if word and text.startswith(word,position) and position+len(word)<=end:
-                    rest, _ = best_at(position+len(word))
-                    choices.append(((rest[0],rest[1]+1),entry))
+        for word, entry in words_by_start.get(text[position], ()):
+            if text.startswith(word,position) and position+len(word)<=end:
+                rest, _ = best_at(position+len(word))
+                choices.append(((rest[0],rest[1]+1),entry))
         rest, _ = best_at(position+1)
         fallback = ((rest[0]+1,rest[1]+1),None)
         if not choices:
@@ -244,6 +298,11 @@ def segment_match(text: str, index: int, entries: list[dict], run_end: int | Non
             selected = next(item for item in choices if item[1] is first)
         else:
             selected = choices[0]
+            # A headword default (*講*) picks among this same word's readings, wherever the word falls.
+            default = headword_default_key(selected[1]['hanri'])
+            selected = next((item for item in choices if item[0] == selected[0]
+                             and item[1]['hanri'] == selected[1]['hanri']
+                             and default in item[1].get('staticRanks', {})), selected)
         memo[position] = selected if selected[0][0]<=fallback[0][0] else fallback
         return memo[position]
     return best_at(index)[1]

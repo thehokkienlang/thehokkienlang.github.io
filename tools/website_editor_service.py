@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
 from datetime import datetime
 from pathlib import Path
@@ -20,7 +21,7 @@ from dictionary_ranking import PRIORITY_COLUMNS, load_priority, read_records
 from dictionary_references import CATEGORY_COLUMNS, load_categories
 from lyric_timing import blank_timing, reconcile_timing, song_lines, timing_path, validate_timing
 from song_editor_import import fragment_source, legacy_lyrics, legacy_suffix, title_segments
-from song_title_readings import song_sort_reading, song_title
+from song_title_readings import phonetics, song_sort_reading, song_title
 from simplified_lookup import simplified_headword
 
 REDIRECT_COLUMNS = ("kind", "source", "source_reading", "target_entry_id", "reason", "sources", "date")
@@ -67,8 +68,22 @@ class WebsiteEditorService(StoryEditorMixin):
         self.data = self.repo / "data"
         self._song_converter = None
         self._song_converter_stamp = None
+        self._song_converter_lock = threading.RLock()
+
+    def warm_tone_marker(self):
+        """Load the TLI renderers and their dictionary indexes ahead of the first story or song request.
+
+        Page titles use the build's own renderer (song_title_readings.phonetics), which keeps a
+        separate copy of the index.
+        """
+        self._tone_marker().load_hanri_reading_index()
+        phonetics().load_hanri_reading_index()
 
     def _tone_marker(self):
+        with self._song_converter_lock:
+            return self._load_tone_marker()
+
+    def _load_tone_marker(self):
         path = self.repo / "desktop" / "hokkien_tone_marker_gui.py"
         dictionary = self.data / MAIN
         stamp = (path.stat().st_mtime_ns, dictionary.stat().st_mtime_ns)
@@ -128,6 +143,21 @@ class WebsiteEditorService(StoryEditorMixin):
             raise WebsiteEditorError(f"{path.name} must contain one JSON object.")
         return raw, record
 
+    def _story_search_text(self, record, path):
+        """A story is found by its Hokkien title and that title's Hangul reading, as well as its page title."""
+        parts = [record.get('originalTitle', '')]
+        source_path = self.content / 'stories' / f"{record.get('id', path.stem)}.story.json"
+        try:
+            source = json.loads(source_path.read_text(encoding='utf-8'))
+            parts += [source.get('titleText', ''), *(source.get('subtitles') or {}).values()]
+        except (OSError, ValueError):
+            pass
+        # The page heading is the TLI title; its ruby rows hold the reading.
+        heading = re.search(r'<h2\b.*?</h2>', record.get('body', ''), re.S)
+        if heading:
+            parts.append(''.join(re.findall(r'<rt\b[^>]*>(.*?)</rt>', heading.group(0), re.S)))
+        return ' '.join(part for part in parts if isinstance(part, str))
+
     def pages(self) -> list[dict]:
         pages = []
         for path in sorted(self.content.rglob("*.json")):
@@ -142,6 +172,8 @@ class WebsiteEditorService(StoryEditorMixin):
             if record.get('type') == 'songs':
                 from song_title_readings import song_sort_reading
                 search_text += ' ' + record.get('originalTitle', '') + ' ' + song_sort_reading(record)
+            elif record.get('type') == 'stories':
+                search_text += ' ' + self._story_search_text(record, path)
             version = record.get("songVersion") if isinstance(record.get("songVersion"), dict) else {}
             version_label = str(version.get("label") or "").strip()
             display_title = record.get("title", path.stem) + (f" — {version_label}" if version_label else "")
@@ -235,9 +267,16 @@ class WebsiteEditorService(StoryEditorMixin):
                    for row in records]
         return compact, {row["entry_id"]: row for row in records}
 
+    def _timed_record(self, record):
+        """A story page's record with its shared text in place of the marker, as the build sees it."""
+        if record.get('type') == 'stories':
+            from story_presentations import assemble_story
+            return assemble_story(record, self.repo)
+        return record
+
     def lyric_timing(self, relative):
         opened = self.page(relative)
-        record = opened['page']
+        record = self._timed_record(opened['page'])
         try:
             video, lines = song_lines(record)
             path = timing_path(self.repo, record)
@@ -287,7 +326,7 @@ class WebsiteEditorService(StoryEditorMixin):
             if conflict and overwrite_revision != opened['revision']:
                 return {'ok': False, 'conflict': True, 'revision': opened['revision'], 'error': 'Some of the same timings changed on disk. Overwrite those conflicting changes with your draft?'}
             data = {**data, 'cues': merged, 'status': data['status'] if data['status'] != base.get('status') else current['status']}
-        record = self.page(relative)['page']
+        record = self._timed_record(self.page(relative)['page'])
         try:
             clean = validate_timing(record, data)
         except ValueError as error:
@@ -633,6 +672,20 @@ class WebsiteEditorService(StoryEditorMixin):
                     candidate = parts[1]
         return candidate if re.fullmatch(r"[A-Za-z0-9_-]{11}", candidate) else None
 
+    @staticmethod
+    def _youtube_start(value):
+        """The start time in whole seconds of a YouTube link's t= or start= (363, 363s, 6m3s), else 0."""
+        try:
+            query = parse_qs(urlsplit(str(value or "").strip()).query)
+        except ValueError:
+            return 0
+        text = (query.get("t") or query.get("start") or [""])[0].strip().lower()
+        match = re.fullmatch(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?", text)
+        if not text or not match:
+            return 0
+        hours, minutes, seconds = (int(part or 0) for part in match.groups())
+        return hours * 3600 + minutes * 60 + seconds
+
     def _normalize_song_classification(self, draft, follows_original):
         """The draft's sound, moods, dialect and singer, checked against the fixed lists.
 
@@ -868,15 +921,16 @@ class WebsiteEditorService(StoryEditorMixin):
         return "".join(result)
 
     @staticmethod
-    def _youtube_embed(video_id):
+    def _youtube_embed(video_id, start=0):
         safe = html_lib.escape(video_id, quote=True)
+        begin = f"&amp;start={int(start)}" if start and int(start) > 0 else ""
         return (
             '<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube '
             'wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">\n'
             '<span class="embed-youtube" style="text-align:center; display: block;">'
             f'<iframe loading="lazy" class="youtube-player" width="640" height="360" '
             f'src="https://www.youtube.com/embed/{safe}?version=3&amp;rel=1&amp;showsearch=0&amp;showinfo=1'
-            '&amp;iv_load_policy=1&amp;fs=1&amp;hl=en&amp;autohide=2&amp;wmode=transparent" '
+            f'&amp;iv_load_policy=1&amp;fs=1&amp;hl=en&amp;autohide=2&amp;wmode=transparent{begin}" '
             'allowfullscreen="true" style="border:0;" sandbox="allow-scripts allow-same-origin '
             'allow-popups allow-presentation allow-popups-to-escape-sandbox"></iframe></span>\n'
             '</div></figure>'

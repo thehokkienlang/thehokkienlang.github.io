@@ -13,7 +13,6 @@ Sorted by the original reading using the existing Tangliengim jamo collation (sy
 | 먀4재 | 먀4재 | 明仔載 | 삔아1재 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+660E_U+4ED4_U+8F09_00 |
 | 米粉粿 | 삐1훈1궤2 | 麵粉粿 | 미훈1궤2 | headword | Wheat-flour dish: 麵粉粿, not rice-flour 米粉粿. | https://en.wiktionary.org/wiki/麵粉粿 https://www.zaobao.com.sg/lifestyle/food/story20240216-1468240 | 2026-10-14 | U+9EB5_U+7C89_U+7CBF_00 |
 | 삐1훈1궤2 | 삐1훈1궤2 | 麵粉粿 | 미훈1궤2 | reading | Preserve old bi-hun-kue input; correct to mi-hun-kue. | https://en.wiktionary.org/wiki/麵粉粿 https://www.zaobao.com.sg/lifestyle/food/story20240216-1468240 | 2026-10-14 | U+9EB5_U+7C89_U+7CBF_00 |
-| 신5가5포1 | 신5가5포1 | 新加坡 | 신5가5보1 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+65B0_U+52A0_U+5761_00 |
 | 짇쳰5커1 | 짇쳰5커1 | 一千箍 | 짇촁5커1 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+4E00_U+5343_U+7B8D_00 |
 | 쳰5커1 | 쳰5커1 | 千箍 | 촁5커1 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+5343_U+7B8D_00 |
 | 퇀솯 | 퇀솯 | 傳說 | 돤솯 | reading | Existing nonstandard reading correction; original rationale not recorded. | data/hokkien_hanri_dict.tsv | unknown | U+50B3_U+8AAA_00 |

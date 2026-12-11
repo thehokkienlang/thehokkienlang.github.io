@@ -8,7 +8,7 @@ committed text in their own fonts.
 | What | From |
 |---|---|
 | Every Hanri of Noto Sans TC, in Taiwanese shapes, and Chinese punctuation | Noto Sans TC |
-| 𠢕 𣍐 𤺪 𦤾 𬦰 | Plangothic P1 glyphs, through `assets/fonts/tli-menu-hanri-v1.ttf` |
+| 𠢕 𣍐 𤺪 𦤾 𫝛 𬦰 | Plangothic P1 glyphs, through `assets/fonts/tli-menu-hanri-v1.ttf` |
 | 㩼 䀐 䆀 䭕 捒 摕 撨 肨 | Noto Sans SC |
 | Latin, digits, the tone marks and ’ | Noto Sans Bold |
 | Hangul syllables, conjoining and compatibility jamo, with `ljmo`, `vjmo`, `tjmo` | Noto Sans KR |
@@ -16,7 +16,7 @@ committed text in their own fonts.
 The two middle rows are what the dictionary needs that Noto Sans TC lacks, as of this
 build. It is one static TrueType font, as heavy as the web candidate menu: Hanri and
 Hangul at weight 800 (`.candidate-hanri` in `shared/web-ime-menu.css`), Latin at 700. The
-five Plangothic glyphs exist only at 400. The window asks for a normal weight and gets this,
+six Plangothic glyphs exist only at 400. The window asks for a normal weight and gets this,
 the family's only face. It is renamed **TLI Windows**, to avoid
 the sources' reserved font name, and marked for the Latin 1 and Big5 code pages, not for a
 Korean one.

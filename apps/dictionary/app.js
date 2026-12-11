@@ -11,7 +11,11 @@ async function fetchDictionaryJson(url) {
   return response.json();
 }
 const siteText = window.TliSiteLanguage?.text || (value => value);
-const RESULTS_PER_PAGE = 10;
+const siteHref = path => (window.TliSiteLanguage?.href ? window.TliSiteLanguage.href(path) : path);
+// Paging follows Wiktionary's Special:Search: a page size from this menu, and ?limit=…&offset=… in
+// the address (the defaults left out). Nothing is stored in the browser.
+const RESULT_LIMITS = [20, 50, 100, 250, 500];
+const DEFAULT_LIMIT = 20;
 const ImeCore = window.TangliengimImeCore;
 const webAudio = window.TangliengimWebAudio;
 const {
@@ -38,16 +42,30 @@ const state = {
   activeCategory: "",
   inputMode: "lomari",
   loaded: false,
-  currentPage: 1,
+  limit: DEFAULT_LIMIT,
+  offset: 0,
 };
 
 const summaryBar = document.querySelector("#summaryBar");
 const resultSummary = document.querySelector("#resultSummary");
 const dataStatus = document.querySelector("#dataStatus");
 const results = document.querySelector("#results");
-const template = document.querySelector("#resultTemplate");
 const pagination = document.querySelector("#pagination");
 const categoryFilters = document.querySelector("#categoryFilters");
+// An entry page (/dictionary/<headword>/, written by tools/dictionary_pages.py) names its entry on <body>
+// and always shows that entry. Searching from it opens the search page (/dictionary/?q=…).
+const pageEntryId = document.body?.dataset?.entryId || "";
+const pageTitle = document.title;
+const startParams = new URLSearchParams(location.search);
+// An entry page's ?from=… (with fromOffset, fromLimit, fromCategory) names the results it was opened
+// from. It only builds the link back to them, and never fills the search box.
+const pageFrom = pageEntryId ? startParams : new URLSearchParams();
+if (pageEntryId && (startParams.get("q") || startParams.get("category"))) {
+  // An older address, such as /dictionary/公/?q=kaya, searched in place: the search page does that now.
+  const url = new URL("/dictionary/", location.href);
+  for (const key of ["q", "category", "lang"]) if (startParams.get(key)) url.searchParams.set(key, startParams.get(key));
+  location.replace(url.pathname + url.search);
+}
 const audioPlayer = webAudio.createPlayer();
 const normalizeAudioSegments = webAudio.normalizeAudioSegments;
 // The search box (keyboard switch, clear button, candidate menu, IME and ?q=) is the shared one; this
@@ -56,22 +74,50 @@ let resolveDictionary;
 const dictionaryLoaded = new Promise(resolve => { resolveDictionary = resolve; });
 const searchBox = window.TliSearchBox.mount(document.querySelector(".search-panel [data-tli-search]"), {
   keyboardMode: "modes",
-  queryParam: "q",
+  queryParam: pageEntryId ? "" : "q",
+  submitHref: pageEntryId ? "/dictionary/" : "",
   entries: dictionaryLoaded,
   onChange: () => {
-    state.currentPage = 1;
+    state.offset = 0;
     renderResults();
   },
   onModeChange: mode => {
     state.inputMode = mode;
-    state.currentPage = 1;
+    state.offset = 0;
     renderResults();
   },
 });
+// The page of results in the address. Read after mounting the box, whose first ?q= change starts a
+// new search at offset 0.
+if (!pageEntryId) {
+  const limit = Number(startParams.get("limit"));
+  state.limit = RESULT_LIMITS.includes(limit) ? limit : DEFAULT_LIMIT;
+  state.offset = Math.max(0, Math.floor(Number(startParams.get("offset"))) || 0);
+  state.activeCategory = startParams.get("category") || "";
+}
 const searchInput = searchBox.input;
 const imeCandidates = searchBox.candidates;
 let searchImeController = null;
 searchBox.ready.then(controller => { searchImeController = controller; }, () => {});
+
+// An entry's headword and page address come from its stable ID, as in tools/dictionary_schema.py:
+// U+516C_00 is /dictionary/公/ and U+516C_01 is /dictionary/公/01/ (each label is one code point).
+function entryIdParts(id) {
+  const split = String(id || "").lastIndexOf("_");
+  return { base: id.slice(0, split), ordinal: Number(id.slice(split + 1)) };
+}
+
+function entryHeadword(id) {
+  return entryIdParts(id).base.split("_").map(label => String.fromCodePoint(parseInt(label.slice(2), 16))).join("");
+}
+
+// Percent-encodes like Python's quote(safe=""), which also escapes ! ' ( ) *.
+function entryPath(id) {
+  const { ordinal } = entryIdParts(id);
+  const headword = encodeURIComponent(entryHeadword(id))
+    .replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `/dictionary/${headword}/${ordinal ? `${String(ordinal).padStart(2, "0")}/` : ""}`;
+}
 
 function visibleKind(kind) {
   const names = {
@@ -238,19 +284,27 @@ function searchGroups() {
     );
 
   const total = matches.length;
-  const totalPages = Math.ceil(total / RESULTS_PER_PAGE);
-  const page = totalPages
-    ? Math.max(1, Math.min(state.currentPage, totalPages))
-    : 1;
-  const start = (page - 1) * RESULTS_PER_PAGE;
+  // An offset past the end (an old link, a smaller result set) shows the last page.
+  const offset = state.offset < total ? state.offset : Math.max(0, Math.floor((total - 1) / state.limit) * state.limit);
 
   return {
     rawQuery,
-    shown: matches.slice(start, start + RESULTS_PER_PAGE).map((item) => item.group),
+    queries,
+    groups: matches.map((item) => item.group),
+    shown: matches.slice(offset, offset + state.limit).map((item) => item.group),
     total,
-    page,
-    totalPages,
+    offset,
   };
+}
+
+// The groups whose headword is exactly the query, written in Hanri or Hangul, or its Lomari
+// ("There is an entry for 公", as on Wiktionary).
+function exactMatches(groups, queries) {
+  return groups.filter(group => group.readings.some(entry => queries.some(query =>
+    query === group.search.hanri || query === group.search.simplified
+    || query === normalizeText(entry.lomari || "") || query === entry.lomariKey
+    || query === normalizeText(entry.reading || "") || query === normalizeText(entry.readingBase || "")
+  )));
 }
 
 function activeCategoryLabel() {
@@ -266,8 +320,12 @@ function renderCategoryFilters() {
     button.textContent = siteText(category.label);
     button.setAttribute("aria-pressed", String(state.activeCategory === category.id));
     button.addEventListener("click", () => {
+      if (pageEntryId) {
+        location.href = siteHref(`/dictionary/?category=${encodeURIComponent(category.id)}`);
+        return;
+      }
       state.activeCategory = state.activeCategory === category.id ? "" : category.id;
-      state.currentPage = 1;
+      state.offset = 0;
       renderCategoryFilters();
       renderResults();
     });
@@ -362,9 +420,10 @@ function renderMixedEntryHeadword(group, reading, varies = null) {
   return fragment;
 }
 
-function renderEntryHeadword(group) {
+// The headword with its TLI reading as ruby: the given entry's reading, else the group's first.
+function renderEntryHeadword(group, entry = group.readings[0]) {
   const fragment = document.createDocumentFragment();
-  const storedReading = group.readings[0]?.reading || group.hanri || "";
+  const storedReading = entry?.reading || group.hanri || "";
   const primaryReading = shownReading(storedReading);
   const varies = readingVaries(storedReading);
 
@@ -495,6 +554,13 @@ function renderReading(entry) {
   english.textContent = entry.english || " ";
   englishField.append(englishLabel, english);
 
+  wrapper.append(lomariField, englishField, renderReadingActions(entry));
+  return wrapper;
+}
+
+// Listen and Copy for one reading. Copy gives the reading, a tab and its Lomari, in the reader's
+// sandhi preference.
+function renderReadingActions(entry) {
   const actions = document.createElement("div");
   actions.className = "reading-actions";
 
@@ -546,74 +612,293 @@ function renderReading(entry) {
   });
 
   actions.append(playButton, copyButton);
-  wrapper.append(lomariField, englishField, actions);
-  return wrapper;
+  return actions;
 }
 
-function paginationItems(page, totalPages) {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  if (page <= 4) {
-    return [1, 2, 3, 4, 5, "ellipsis", totalPages];
-  }
-
-  if (page >= totalPages - 3) {
-    return [1, "ellipsis", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-  }
-
-  return [1, "ellipsis-before", page - 1, page, page + 1, "ellipsis-after", totalPages];
+function makeElement(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-function renderPagination(page, totalPages) {
+// The search behind the results on screen, carried by result links as ?from=… so the entry page can
+// link back to the same page of results. Only what differs from the defaults is written.
+function searchReturnParams() {
+  if (pageEntryId) return new URLSearchParams([...pageFrom].filter(([key]) => /^from/.test(key)));
+  const params = new URLSearchParams();
+  const query = searchInput.value.trim();
+  if (query) params.set("from", query);
+  if (state.offset) params.set("fromOffset", String(state.offset));
+  if (state.limit !== DEFAULT_LIMIT) params.set("fromLimit", String(state.limit));
+  if (state.activeCategory) params.set("fromCategory", state.activeCategory);
+  return params;
+}
+
+function entryHref(id) {
+  const params = searchReturnParams().toString();
+  return siteHref(`${entryPath(id)}${params ? `?${params}` : ""}`);
+}
+
+// The search page an entry page was opened from, as it was: query, category, page size and offset.
+function returnHref(from) {
+  const params = new URLSearchParams();
+  for (const [source, target] of [["from", "q"], ["fromCategory", "category"], ["fromLimit", "limit"], ["fromOffset", "offset"]]) {
+    if (from.get(source)) params.set(target, from.get(source));
+  }
+  const search = params.toString();
+  return siteHref(`/dictionary/${search ? `?${search}` : ""}`);
+}
+
+function categoryLabel(id) {
+  return siteText(state.categories.find(category => category.id === id)?.label || id);
+}
+
+// A result row's headword: Hanri as written, or a Hangul entry with its tone marks. No ruby reading.
+function renderResultHeadword(group) {
+  const node = document.createElement("span");
+  if (group.kind === "hangul_override") {
+    const reading = group.canonicalEntry.reading;
+    node.className = "entry-headword-hangul";
+    node.append(renderToneMarkedReading(shownReading(reading), readingVaries(reading)));
+  } else {
+    node.append(displayTextNode(group.hanri));
+  }
+  return node;
+}
+
+// One search result: the headword (the link) and its Lomari, then the meaning on one line. The whole
+// row opens the entry's page; nothing in it plays or copies.
+function renderResultRow(group) {
+  const entry = group.canonicalEntry;
+  const row = makeElement("li", "result-row");
+  const head = makeElement("div", "result-head");
+  const link = makeElement("a", "result-title");
+  link.href = entryHref(entry.id);
+  link.append(renderResultHeadword(group));
+  // The headword is drawn for the eye; screen readers hear the headword and its Lomari as words.
+  const lomariText = normalizeApostrophes(shownLomari(entry.lomari || ""));
+  link.setAttribute("aria-label", lomariText ? `${entryHeadword(entry.id)}, ${lomariText}` : entryHeadword(entry.id));
+  const lomari = makeElement("span", "result-lomari");
+  lomari.setAttribute("aria-hidden", "true");
+  lomari.replaceChildren(...lomariShownParts(entry.lomari || ""));
+  head.append(link, lomari);
+  const glosses = [...new Set(group.readings.map(reading => reading.english).filter(Boolean))];
+  row.append(head, makeElement("p", "result-gloss", glosses.join("; ")));
+  return row;
+}
+
+function renderResultList(groups) {
+  const list = makeElement("ul", "result-list");
+  list.append(...groups.map(renderResultRow));
+  return list;
+}
+
+// "There is an entry for 公" above the results when the query is exactly a headword.
+function renderExactNote(groups) {
+  const note = makeElement("p", "exact-note");
+  const label = siteText(groups.length === 1 ? "There is an entry for" : "There are entries for");
+  note.append(/[：:]$/.test(label) ? label : `${label} `);
+  groups.forEach((group, index) => {
+    if (index) note.append(siteText(", "));
+    const link = makeElement("a", "exact-link");
+    link.href = entryHref(group.canonicalEntry.id);
+    link.setAttribute("aria-label", entryHeadword(group.canonicalEntry.id));
+    link.append(renderResultHeadword(group));
+    note.append(link);
+  });
+  return note;
+}
+
+// The page-size menu and First, Previous and Next, as on Wiktionary (which has no Last).
+function renderPager(total, offset) {
+  if (total <= RESULT_LIMITS[0] && !offset) {
+    hidePager();
+    return;
+  }
   pagination.replaceChildren();
-  pagination.hidden = totalPages <= 1;
-  if (totalPages <= 1) return;
-
-  const makeButton = (label, nextPage, options = {}) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "page-button";
-    button.textContent = label;
-    button.disabled = options.disabled || false;
-    if (options.current) {
-      button.classList.add("current");
-      button.setAttribute("aria-current", "page");
-    }
-    button.addEventListener("click", () => {
-      state.currentPage = nextPage;
-      renderResults();
-      if (searchInput.value) searchInput.focus();
-    });
-    return button;
-  };
-
-  pagination.append(makeButton("<", Math.max(1, page - 1), { disabled: page === 1 }));
-  for (const item of paginationItems(page, totalPages)) {
-    if (typeof item === "number") {
-      pagination.append(makeButton(String(item), item, { current: item === page }));
-    } else {
-      const ellipsis = document.createElement("span");
-      ellipsis.className = "page-ellipsis";
-      ellipsis.textContent = "...";
-      pagination.append(ellipsis);
-    }
+  pagination.hidden = false;
+  const size = makeElement("select", "page-size");
+  size.setAttribute("aria-label", siteText("Results per page"));
+  for (const limit of RESULT_LIMITS) {
+    const option = makeElement("option", "", siteText(`${limit} items`));
+    option.value = String(limit);
+    option.selected = limit === state.limit;
+    size.append(option);
   }
-  pagination.append(makeButton(">", Math.min(totalPages, page + 1), { disabled: page === totalPages }));
+  size.addEventListener("change", () => {
+    state.limit = Number(size.value);
+    state.offset = 0;
+    renderResults();
+    pagination.querySelector(".page-size")?.focus();
+  });
+  const pages = makeElement("div", "page-buttons");
+  const button = (label, action, target, disabled) => {
+    const item = makeElement("button", "page-button", siteText(label));
+    item.type = "button";
+    item.dataset.pageAction = action;
+    item.disabled = disabled;
+    item.addEventListener("click", () => {
+      state.offset = target;
+      renderResults();
+      results.scrollIntoView?.({ block: "start" });
+      const same = pagination.querySelector(`[data-page-action="${action}"]`);
+      (same && !same.disabled ? same : pagination.querySelector(".page-button:not(:disabled)"))?.focus();
+    });
+    return item;
+  };
+  pages.append(
+    button("First page", "first", 0, offset === 0),
+    button("Previous page", "previous", Math.max(0, offset - state.limit), offset === 0),
+    button("Next page", "next", offset + state.limit, offset + state.limit >= total),
+  );
+  pagination.append(size, pages);
+}
+
+function hidePager() {
+  pagination.hidden = true;
+  pagination.replaceChildren();
+}
+
+// The search page's address: q is the search box's; this keeps category, limit and offset beside it.
+function writeAddress() {
+  if (pageEntryId) return;
+  const url = new URL(location.href);
+  const set = (key, value) => (value ? url.searchParams.set(key, value) : url.searchParams.delete(key));
+  set("category", state.activeCategory);
+  set("limit", state.limit !== DEFAULT_LIMIT ? String(state.limit) : "");
+  set("offset", state.offset ? String(state.offset) : "");
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+}
+
+function entrySection(title, ...content) {
+  const section = makeElement("section", "entry-section");
+  section.append(makeElement("h3", "entry-section-title", siteText(title)), ...content);
+  return section;
+}
+
+function addDetail(list, term, ...values) {
+  const shown = values.filter(Boolean);
+  if (!shown.length) return;
+  const value = makeElement("dd");
+  value.append(...shown);
+  list.append(makeElement("dt", "", siteText(term)), value);
+}
+
+// Everything about one entry, with its audio: headword and Lomari with Listen and Copy, meanings,
+// the group's other readings, and details.
+function renderEntryDetail(group, entry) {
+  const article = makeElement("article", "entry-detail");
+  const head = makeElement("header", "entry-detail-head");
+  const titleBlock = makeElement("div", "entry-detail-title");
+  const headword = makeElement("h2", "hanri entry-detail-headword");
+  headword.append(renderEntryHeadword(group, entry));
+  const lomari = makeElement("p", "entry-detail-lomari");
+  lomari.replaceChildren(...lomariShownParts(entry.lomari || ""));
+  titleBlock.append(headword, lomari);
+  head.append(titleBlock, renderReadingActions(entry));
+  article.append(head);
+
+  const meanings = String(entry.english || "").split(/\s*;\s*/).filter(Boolean);
+  if (meanings.length > 1) {
+    const list = makeElement("ol", "entry-meanings");
+    list.append(...meanings.map(meaning => makeElement("li", "", meaning)));
+    article.append(entrySection("Meanings", list));
+  } else if (meanings.length) {
+    article.append(entrySection("Meaning", makeElement("p", "entry-meaning", meanings[0])));
+  }
+
+  if (group.readings.length > 1) {
+    const readings = makeElement("div", "readings");
+    readings.append(...group.readings.map(reading => {
+      const row = renderReading(reading);
+      if (reading === entry) {
+        row.className += " current";
+        row.setAttribute("aria-current", "true");
+      }
+      return row;
+    }));
+    article.append(entrySection("Readings", readings));
+  }
+
+  const details = makeElement("dl", "entry-details");
+  const mandarin = entry.mandarin_simp && entry.mandarin_simp !== entry.mandarin_trad
+    ? `${entry.mandarin_trad} (${entry.mandarin_simp})` : entry.mandarin_trad;
+  addDetail(details, "Mandarin", mandarin && displayTextNode(mandarin));
+  addDetail(details, "Simplified", entry.simplified && entry.simplified !== group.hanri && displayTextNode(entry.simplified));
+  // A former spelling's address redirects to this entry (tools/dictionary_pages.py).
+  addDetail(details, "Formerly written", ...(entry.headwordAliases || []).map((alias, index) => {
+    const span = makeElement("span");
+    if (index) span.append(siteText(", "));
+    const link = makeElement("a", "", alias);
+    link.href = siteHref(`/dictionary/${encodeURIComponent(alias)}/`);
+    span.append(link);
+    return span;
+  }));
+  addDetail(details, "Categories", ...(entry.categories || []).map(id => {
+    const chip = makeElement("a", "category-chip", categoryLabel(id));
+    chip.href = siteHref(`/dictionary/?category=${encodeURIComponent(id)}`);
+    return chip;
+  }));
+  addDetail(details, "Type", siteText(visibleKind(group.kind)));
+  if (details.children.length) article.append(entrySection("Details", details));
+  return article;
+}
+
+// An entry page: a link back to the results it came from, the entry, then the other entries written
+// with the same headword as result rows.
+function renderEntryPage(entryId = pageEntryId) {
+  hidePager();
+  summaryBar.hidden = true;
+  resultSummary.textContent = "";
+  const from = pageFrom.get("from") || "";
+  const fromCategory = pageFrom.get("fromCategory") || "";
+  const back = makeElement("a", "back-link");
+  back.href = returnHref(pageFrom);
+  back.textContent = `← ${from ? siteText(`Results for “${from}”`) : fromCategory ? categoryLabel(fromCategory) : siteText("Dictionary")}`;
+  results.append(back);
+
+  const group = state.groups.find(item => item.readings.some(entry => entry.id === entryId));
+  if (!group) {
+    const empty = makeElement("div", "empty-state");
+    const search = makeElement("a", "", siteText("Search the dictionary"));
+    search.href = siteHref("/dictionary/");
+    empty.append(makeElement("strong", "", siteText("This entry is not in the dictionary.")), search);
+    results.append(empty);
+    return;
+  }
+  const headword = entryHeadword(entryId);
+  const entry = group.readings.find(item => item.id === entryId);
+  const lomari = normalizeApostrophes(shownLomari(entry.lomari || ""));
+  document.title = `${headword}${lomari ? ` ${lomari}` : ""} · ${siteText("Dictionary")} · HokkienLang`;
+  results.append(renderEntryDetail(group, entry));
+
+  const base = entryIdParts(entryId).base;
+  const others = state.groups.filter(item => item !== group && item.readings.some(reading => entryIdParts(reading.id).base === base));
+  if (!others.length) return;
+  const related = makeElement("section", "related-entries");
+  related.append(makeElement("h2", "related-title", siteText(`Other entries for ${headword}`)), renderResultList(others));
+  results.append(related);
 }
 
 function renderResults() {
   if (!state.loaded) return;
 
-  const { rawQuery, shown, total, page, totalPages } = searchGroups();
   results.replaceChildren();
   searchBox.renderCandidates();
 
+  if (pageEntryId) {
+    renderEntryPage();
+    return;
+  }
+
+  const { rawQuery, queries, groups, shown, total, offset } = searchGroups();
+  state.offset = offset;
+  writeAddress();
+
   if (!rawQuery && !state.activeCategory) {
     summaryBar.hidden = true;
-    pagination.hidden = true;
-    pagination.replaceChildren();
+    hidePager();
     resultSummary.textContent = "";
     return;
   }
@@ -621,43 +906,26 @@ function renderResults() {
   summaryBar.hidden = false;
 
   if (!shown.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    const title = document.createElement("strong");
-    title.textContent = siteText("No matching entries yet");
-    const note = document.createElement("span");
-    note.textContent = state.activeCategory
-      ? siteText(`No entries in ${activeCategoryLabel()} match this search.`)
-      : siteText("Try Hanri, Tangliengim Hangul, Lomari, or English meanings.");
-    empty.append(title, note);
+    const empty = makeElement("div", "empty-state");
+    empty.append(
+      makeElement("strong", "", siteText("No matching entries yet")),
+      makeElement("span", "", state.activeCategory
+        ? siteText(`No entries in ${activeCategoryLabel()} match this search.`)
+        : siteText("Try Hanri, Tangliengim Hangul, Lomari, or English meanings.")),
+    );
     results.append(empty);
     resultSummary.textContent = siteText("0 results");
-    pagination.hidden = true;
-    pagination.replaceChildren();
+    hidePager();
     return;
   }
 
-  for (const group of shown) {
-    const node = template.content.firstElementChild.cloneNode(true);
-    const hanri = node.querySelector(".hanri");
-    hanri.replaceChildren(renderEntryHeadword(group));
-    node.querySelector(".entry-meta").textContent = siteText(visibleKind(group.kind));
-    const readings = node.querySelector(".readings");
-    group.readings.slice(0, 8).forEach((entry) => readings.append(renderReading(entry)));
-    if (group.readings.length > 8) {
-      const more = document.createElement("div");
-      more.className = "more-readings";
-      more.textContent = siteText(`+${group.readings.length - 8} more readings`);
-      readings.append(more);
-    }
-    results.append(node);
-  }
+  const exact = rawQuery ? exactMatches(groups, queries).slice(0, 5) : [];
+  if (exact.length) results.append(renderExactNote(exact));
+  results.append(renderResultList(shown));
 
-  const rangeStart = (page - 1) * RESULTS_PER_PAGE + 1;
-  const rangeEnd = rangeStart + shown.length - 1;
   const categoryPrefix = state.activeCategory ? `${activeCategoryLabel()} · ` : "";
-  resultSummary.textContent = siteText(`${categoryPrefix}${total} result${total === 1 ? "" : "s"} · showing ${rangeStart}-${rangeEnd}`);
-  renderPagination(page, totalPages);
+  resultSummary.textContent = siteText(`${categoryPrefix}Results ${offset + 1} – ${offset + shown.length} of ${total.toLocaleString("en")}`);
+  renderPager(total, offset);
 }
 
 // Readings follow the Taipei/Singapore preference, so a change redraws them.
@@ -673,6 +941,8 @@ async function loadDictionary() {
     state.entries = data.entries || [];
     state.dictionaryIndex = createDictionaryIndex(state.entries);
     state.categories = data.categories || [];
+    // ?category= names one of the dictionary's categories, or none.
+    if (!state.categories.some(category => category.id === state.activeCategory)) state.activeCategory = "";
     state.groups = groupEntries(state.entries);
     resolveDictionary({ entries: state.entries, index: state.dictionaryIndex });
     state.loaded = true;

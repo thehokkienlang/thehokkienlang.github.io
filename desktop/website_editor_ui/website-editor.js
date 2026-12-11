@@ -79,7 +79,8 @@
       $("pageBody").value = result.page.body || ""; $("pageLanguage").textContent = result.page.language || "en";
       $("pageKind").textContent = result.page.type || "page"; $("pageFile").textContent = result.file;
       $("openBuiltPreview").disabled = !result.page.route;
-      $("editLyricTiming").hidden = result.page.type !== 'songs';
+      // A story is timed only when its header has a YouTube recording.
+      $("editLyricTiming").hidden = !(result.page.type === 'songs' || result.page.type === 'stories' && /youtube\.com\/embed\//.test(result.page.body || ''));
       renderPageList(); updatePreview();
     } catch (error) { notice(error.message, true); }
   }

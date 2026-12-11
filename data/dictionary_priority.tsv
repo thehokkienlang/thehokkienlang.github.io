@@ -1,4 +1,8 @@
 lookup_key	entry	entry_id	rank
+*熱*	熱	U+71B1_00	1
+*講*	講	U+8B1B_01	1
+*水*	水	U+6C34_01	1
+*公*	公	U+516C_00	1
 ᄀᅷ	猴	U+7334_00	2
 ᄀᅷ	厚	U+539A_00	3
 ᄀᅷ	九	U+4E5D_00	6
@@ -28,7 +32,7 @@ lookup_key	entry	entry_id	rank
 相	相	U+76F8_02	1
 相揣	相	U+76F8_02	1
 短	短	U+77ED_01	1
-가	家	U+5BB6_00	6
+가	家	U+5BB6_00	5
 감	甘	U+7518_00	4
 걀	件	U+4EF6_00	2
 걀	行	U+884C_00	3

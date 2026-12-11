@@ -163,7 +163,7 @@ def entry_identity(value: str) -> tuple[str, int]:
 
 
 def entry_public_path(value: str) -> str:
-    """Derive a future public path from an entry ID; this does not add routing."""
+    """Derive an entry page's path from its ID (pages: tools/dictionary_pages.py)."""
     headword, ordinal = entry_identity(value)
     prefix = f"/dictionary/{quote(headword, safe='')}/"
     return prefix if ordinal == 0 else f"{prefix}{ordinal:02d}/"

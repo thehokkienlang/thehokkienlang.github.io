@@ -163,14 +163,14 @@ class StoryEditorTests(unittest.TestCase):
             output=self.repo/'_site'
             build_content(SourceOverlay(),output)
             for prefix in ('','zh-hant/','zh-hans/'):
-                page=(output/prefix/'read/stories/second-story/index.html').read_text(encoding='utf-8')
+                page=(output/prefix/'stories/second-story/index.html').read_text(encoding='utf-8')
                 self.assertNotIn('w.soundcloud.com',page)
-                read=(output/prefix/'read/index.html').read_text(encoding='utf-8')
-                self.assertIn('second-story/',read);self.assertIn('the-egg/',read)
-                self.assertIn('Second story' if not prefix else '另一个故事' if prefix=='zh-hans/' else '另一個故事',read)
+                stories=(output/prefix/'stories/index.html').read_text(encoding='utf-8')
+                self.assertIn('second-story/',stories);self.assertIn('the-egg/',stories)
+                self.assertIn('Second story' if not prefix else '另一个故事' if prefix=='zh-hans/' else '另一個故事',stories)
                 home=(output/prefix/'index.html').read_text(encoding='utf-8')
-                self.assertNotIn('href="/'+prefix+'read/stories/second-story/"',home)
-            self.assertIn('繁體中文', (output/'zh-hant/read/stories/second-story/index.html').read_text(encoding='utf-8'))
+                self.assertNotIn('href="/'+prefix+'stories/second-story/"',home)
+            self.assertIn('繁體中文', (output/'zh-hant/stories/second-story/index.html').read_text(encoding='utf-8'))
         finally:
             manifest=json.loads((ROOT/'migration/wordpress-map.json').read_text(encoding='utf-8'))
             records=[json.loads((ROOT/row['file']).read_text(encoding='utf-8')) for row in manifest['records']]
@@ -196,15 +196,36 @@ class StoryEditorTests(unittest.TestCase):
         from website_editor import WebsiteEditorController
         from types import SimpleNamespace
         from unittest.mock import Mock
+        draft = self.draft()
+        draft['source']['recording'] = 'https://www.youtube.com/watch?v=HNYkSBkQ33Y'
+        saved = self.save_new(draft)
         controller=WebsiteEditorController(SimpleNamespace(repo_root=self.repo))
+        timing = 'data/lyric-timings/second-story.json'
         controller.validate=Mock(return_value={'fingerprint':'validated'})
-        controller.service.changes=Mock(return_value={'files':[{'path':'content/stories/second-story.story.json'}, {'path':'notes.txt'}]})
+        controller.service.changes = Mock(return_value={'files': [
+            {'path': timing}, {'path': 'data/lyric-timings/another-story.json'}, {'path': 'notes.txt'}]})
         controller.service.commit=Mock(return_value={'commit':'123456789'})
         controller.service.push=Mock(return_value={'commit':'123456789'})
         title='卵 능ˉ'
-        result=controller._publish_content('story',['content/stories/second-story.story.json'],title,lambda *args:None)
-        controller.service.commit.assert_called_once_with('Publish story: '+title,['content/stories/second-story.story.json'],'validated')
-        self.assertEqual(result['paths'],['content/stories/second-story.story.json'])
+        result=controller._publish_content('story',saved['publishPaths'],title,lambda *args:None)
+        controller.service.commit.assert_called_once_with('Publish story: ' + title, [timing], 'validated')
+        self.assertEqual(result['paths'], [timing])
+
+    def test_youtube_recording_keeps_its_start_time(self):
+        draft = self.draft()
+        draft['source']['recording'] = 'https://youtu.be/HNYkSBkQ33Y?t=6m3s'
+        self.save_new(draft)
+        source = json.loads((self.repo/'content/stories/second-story.story.json').read_text(encoding='utf-8'))
+        self.assertEqual(source['recording'], 'https://www.youtube.com/watch?v=HNYkSBkQ33Y&t=363')
+        bodies = [json.loads(path.read_text(encoding='utf-8'))['body'] for path in (self.repo/'content').rglob('second-story.json')]
+        self.assertTrue(bodies)
+        for body in bodies:
+            self.assertIn('youtube.com/embed/HNYkSBkQ33Y?', body)
+            self.assertIn('&amp;start=363"', body)
+        for value, seconds in (('https://www.youtube.com/watch?v=HNYkSBkQ33Y', 0), ('https://www.youtube.com/watch?v=HNYkSBkQ33Y&t=363', 363),
+                               ('https://www.youtube.com/watch?v=HNYkSBkQ33Y&start=90', 90), ('https://youtu.be/HNYkSBkQ33Y?t=1h2m3s', 3723),
+                               ('https://youtu.be/HNYkSBkQ33Y?t=soon', 0)):
+            self.assertEqual(self.service._youtube_start(value), seconds, value)
 
     def test_story_api_routes_and_static_editor_are_available_locally(self):
         sys.path.insert(0,str(ROOT/'desktop'))

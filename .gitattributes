@@ -13,3 +13,7 @@ assets/fonts/OFL-NotoSans.txt -text whitespace=-blank-at-eol,cr-at-eol
 
 # Patches must keep their exact bytes (some context lines are CRLF).
 windows/pime-fork/patches/** -text
+# Story HTML is checked byte-for-byte against what its .story.json renders (LF), so a
+# Windows checkout must not turn it into CRLF.
+content/stories/*.story.html text eol=lf
+content/stories/*.story.json text eol=lf

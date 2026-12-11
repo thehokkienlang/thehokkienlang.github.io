@@ -1,0 +1,21 @@
+/* Close (×) buttons on local editor messages (editor_messages.js). The × takes the message's own
+   text colour, so it suits light and dark editors and error messages alike. The selectors start
+   with "button." so the editors' own button styles do not restyle it. */
+/* :where() keeps this weaker than an editor's own positioning, such as its sticky notice bar. */
+:where([data-closable-message]:not(dialog)) { position:relative; }
+[data-closable-message=""] { padding-right:44px !important; }
+[data-closable-message="panel"] > :first-child { padding-right:40px; }
+dialog[data-closable-message] h2 { padding-right:30px; }
+button.editor-message-close {
+  display:inline-grid; place-items:center; flex:none; width:28px; height:28px; min-width:0; min-height:0;
+  margin:0; padding:0; border:1px solid transparent; border-radius:6px; color:inherit; background:transparent;
+  font:400 22px/1 "Segoe UI",Arial,sans-serif; opacity:.72; cursor:pointer; box-shadow:none;
+}
+button.editor-message-close::before { content:"\00d7"; }
+button.editor-message-close:hover:not(:disabled) { opacity:1; color:inherit; border-color:transparent; background:color-mix(in srgb,currentColor 12%,transparent); }
+button.editor-message-close:active:not(:disabled) { background:color-mix(in srgb,currentColor 20%,transparent); }
+button.editor-message-close:focus-visible { opacity:1; outline:2px solid currentColor; outline-offset:1px; }
+/* On a message line the × sits at the right, centred on a short line and at the top of a long one. */
+button.editor-message-close.is-floating { position:absolute; top:min(50%,21px); right:8px; transform:translateY(-50%); }
+[data-closable-message="panel"] > button.editor-message-close.is-floating { top:4px; right:6px; transform:none; }
+dialog > button.editor-message-close.is-floating { top:12px; right:12px; transform:none; }

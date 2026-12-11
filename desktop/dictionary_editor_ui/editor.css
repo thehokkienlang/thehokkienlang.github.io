@@ -76,6 +76,9 @@ td { padding:10px 16px; border-bottom:1px solid #e8edf0; overflow-wrap:anywhere;
 #entryForm>label,.field-heading { margin-top:5px; font-size:14px; }
 #hanri,#reading { font-size:23px; min-height:47px; width:100%; }
 .input-wrap { position:relative; }
+/* 〃 inside the Mandarin box: the TSV's "same as the headword" (docs/dictionary-tsv-schema.md). */
+#mandarin_trad { width:100%; padding-right:44px; }
+.ditto-button { position:absolute; top:50%; right:5px; transform:translateY(-50%); min-height:0; padding:1px 8px; font-size:16px; line-height:1.4; }
 .candidate-bar { z-index:10; top:100%; font-size:17px; max-height:220px; overflow:auto; }
 .field-heading { display:flex; justify-content:space-between; align-items:center; gap:6px; }
 .check-label { display:inline-flex; align-items:center; gap:4px; color:var(--muted); font-size:13px; }
@@ -118,3 +121,8 @@ dialog::backdrop { background:rgba(20,35,43,.3); }
 html.embedded .editor-header,html.embedded>body>footer { display:none; }
 html.embedded body { height:100dvh; }
 html.embedded .editor-layout { max-width:none; }
+/* Compose mode: the Story Editor's "Add to dictionary" window shows only the entry form. */
+html.compose .entries,html.compose #newButton,html.compose #retireButton,html.compose #restoreButton { display:none!important; }
+html.compose .editor-layout { grid-template-columns:1fr; }
+html.compose .entry-detail { border-left:0; }
+html.compose .compose-note { margin:0 0 4px; font-size:13px; }

@@ -43,12 +43,12 @@ is left in place for old typed text.
 ## v3.2.1 Hanri glyph additions
 
 `tli-hanri-v321-tc.woff2` contains 㜁, 𡚸, 𨑨 and 迌 from the installed Noto Sans TC;
-`tli-hanri-v321-sc.woff2` supplies 摕, 䆀 and 䭕 from Noto Sans SC, since the local TC
+`tli-hanri-v321-sc.woff2` supplies 摕, 䆀, 䭕 and 搝 from Noto Sans SC, since the local TC
 source does not cover it. CSS applies these fonts only to those characters,
 on both content pages and dictionary/IME surfaces. Ordinary Hanri remain
 unchanged. 𨑨 and 迌 deliberately share the same TC outlines rather than mixing
 Plangothic and Noto regional radical shapes. The classic Pad privately loads
-the matching TC TTF and applies it to these four characters; SC tags cover 摕/䆀/䭕.
+the matching TC TTF and applies it to these four characters; SC tags cover 摕/䆀/䭕/搝.
 The matching `-bold` files supply real 700-weight outlines; regular files use
 400-weight outlines. These are renamed, unhinted static subsets for reliable
 cross-engine weight selection; embedded copyright and SIL

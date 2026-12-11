@@ -5,7 +5,7 @@
     : ["zh-Hant", "zh-Hans"].includes(requested) ? requested : "en";
   const simplified = language === "zh-Hans";
   const messages = {
-    "Follow lyrics": ["提詞", "提词"],
+    "Follow lyrics": ["提詞", "提词"], "Follow along": ["導讀", "导读"],
     "Play": ["播放", "播放"], "Pause": ["暫停", "暂停"], "Play (space)": ["播放（空白鍵）", "播放（空格键）"],
     "Pause (space)": ["暫停（空白鍵）", "暂停（空格键）"],
     "Original version": ["原版", "原版"],
@@ -19,14 +19,12 @@
     "Skip to content": ["跳至內容", "跳至内容"], "Search": ["搜尋", "搜索"],
     "Enable Hangul keyboard": ["啟用諺文鍵盤", "启用谚文键盘"],
     "Browse:": ["分類：", "分类："], "Food": ["飲食", "饮食"], "Place names": ["地名", "地名"],
-    "Password": ["密碼", "密码"], "Enter dictionary": ["進入詞典", "进入词典"],
-    "Lock dictionary": ["鎖定詞典", "锁定词典"],
+    "Password": ["密碼", "密码"],
     "Show password": ["顯示密碼", "显示密码"],
     "Enter translator": ["進入翻譯器", "进入翻译器"], "Lock translator": ["鎖定翻譯器", "锁定翻译器"],
     "This translator is currently available to invited visitors.": ["本翻譯器目前僅供受邀訪客使用。", "本翻译器目前仅供受邀访客使用。"],
     "The translator could not be opened. Please try again.": ["無法開啟翻譯器，請重試。", "无法打开翻译器，请重试。"],
     "Unable to check the password. Please reload and try again.": ["無法驗證密碼，請重新載入後再試。", "无法验证密码，请重新加载后再试。"],
-    "This dictionary is currently available to invited visitors.": ["本詞典目前僅供受邀訪客使用。", "本词典目前仅供受邀访客使用。"],
     "That password is not correct.": ["密碼不正確。", "密码不正确。"],
     "The dictionary could not be opened. Please try again.": ["無法開啟詞典，請重試。", "无法打开词典，请重试。"],
     "This website is still under construction. Entries, translations, and features are being actively refined.": ["本網站仍在建置中，詞條、翻譯與功能將持續完善。", "本网站仍在建设中，词条、翻译与功能将持续完善。"],
@@ -41,6 +39,7 @@
     "Copy text": ["複製文字", "复制文字"], "Play audio": ["播放語音", "播放语音"], "Stop audio": ["停止語音", "停止语音"],
     "Loading dictionary...": ["正在載入詞典…", "正在加载词典…"], "Loading entries...": ["正在載入詞條…", "正在加载词条…"],
     "No matching entries yet": ["找不到相符詞條", "找不到匹配词条"],
+    "This entry is not in the dictionary.": ["詞典中沒有這個詞條。", "词典中没有这个词条。"],
     "Try Hanri, Tangliengim Hangul, Lomari, or English meanings.": ["試試漢字、東寧音諺文、羅馬字或英文釋義。", "试试汉字、东宁音谚文、罗马字或英文释义。"],
     "Dictionary failed to load": ["詞典載入失敗", "词典加载失败"],
     "The dictionary could not load. Please refresh and try again.": ["無法載入詞典，請重新整理後再試。", "无法加载词典，请刷新后重试。"],
@@ -52,14 +51,25 @@
     "Dictionary candidates unavailable; Hangul typing still works": ["無法載入詞典候選，仍可輸入諺文", "无法加载词典候选，仍可输入谚文"],
     "Listen to": ["聆聽", "收听"], "No audio for": ["暫無語音：", "暂无语音："],
     "Hanri": ["漢字", "汉字"], "Hangul": ["諺文", "谚文"], "Mixed": ["混寫", "混写"],
+    // Dictionary results and entry pages (docs/dictionary-search-redesign-plan.md, "New labels").
+    "First page": ["第一頁", "第一页"], "Previous page": ["上一頁", "上一页"], "Next page": ["下一頁", "下一页"],
+    "Results per page": ["每頁結果數", "每页结果数"],
+    "There is an entry for": ["詞典有此詞條：", "词典有此词条："], "There are entries for": ["詞典有這些詞條：", "词典有这些词条："],
+    ", ": ["、", "、"],
+    "Meaning": ["釋義", "释义"], "Meanings": ["釋義", "释义"], "Readings": ["讀音", "读音"], "Details": ["詳細資料", "详细资料"],
+    "Mandarin": ["華語", "华语"], "Simplified": ["簡體", "简体"], "Formerly written": ["之前寫作", "之前写作"],
+    "Categories": ["分類", "分类"], "Type": ["類型", "类型"], "Search the dictionary": ["搜尋詞典", "搜索词典"],
   };
   const text = value => {
     if (language === "en") return value;
     if (messages[value]) return messages[value][simplified ? 1 : 0];
     let match;
     if ((match = /^(\d+) active TSV entries$/.exec(value))) return `${match[1]} ${simplified ? "个有效词条" : "個有效詞條"}`;
-    if ((match = /^(.*?)(\d+) results?(?: · showing (\d+)-(\d+))?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}${match[3] ? ` · ${match[3]}–${match[4]}` : ""}`;
-    if ((match = /^\+(\d+) more readings$/.exec(value))) return `+${match[1]} ${simplified ? "种读音" : "種讀音"}`;
+    if ((match = /^(.*?)(\d+) results?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}`;
+    if ((match = /^(.*?)Results (\d+) – (\d+) of ([\d,]+)$/.exec(value))) return `${match[1]}${simplified ? `第 ${match[2]}–${match[3]} 个结果，共 ${match[4]} 个` : `第 ${match[2]}–${match[3]} 個結果，共 ${match[4]} 個`}`;
+    if ((match = /^(\d+) items$/.exec(value))) return simplified ? `每页 ${match[1]} 项` : `每頁 ${match[1]} 項`;
+    if ((match = /^Results for “(.*)”$/.exec(value))) return simplified ? `“${match[1]}”的搜索结果` : `「${match[1]}」的搜尋結果`;
+    if ((match = /^Other entries for (.+)$/.exec(value))) return `${simplified ? "其他词条" : "其他詞條"}：${match[1]}`;
     if ((match = /^No entries in (.*) match this search\.$/.exec(value))) return `${text(match[1])}：${simplified ? "找不到匹配词条" : "找不到相符詞條"}`;
     return value;
   };
@@ -85,10 +95,18 @@
         target.hash = location.hash;
         link.href = target.pathname + target.search + target.hash;
         link.addEventListener("click", () => {
-          const input = document.querySelector(location.pathname.startsWith("/dictionary/") ? "#searchInput" : "#imeText");
-          if (!input) return;
+          // The address as it is now (the Dictionary keeps its page of results there), and the text
+          // typed so far. A dictionary entry page's box searches elsewhere, so its text stays behind.
           const destination = new URL(link.href);
-          destination.searchParams.set(location.pathname.startsWith("/dictionary/") ? "q" : "text", input.value);
+          const choice = destination.searchParams.get("lang");
+          destination.search = location.search;
+          destination.searchParams.delete("lang");
+          if (choice) destination.searchParams.set("lang", choice);
+          const dictionary = location.pathname.startsWith("/dictionary/");
+          const input = document.querySelector(dictionary ? "#searchInput" : "#imeText");
+          if (input && !(dictionary && document.body.dataset.entryId)) {
+            destination.searchParams.set(dictionary ? "q" : "text", input.value);
+          }
           link.href = destination.pathname + destination.search + destination.hash;
         });
       }
@@ -121,10 +139,7 @@
       ".site-app-header h1": location.pathname.startsWith("/dictionary/") ? "Dictionary" : "IME Pad",
       ".search-label": "Search", ".toggle-label": "Enable Hangul keyboard", ".category-title": "Browse:",
       "label[for=passwordInput]": "Password",
-      "#lockDictionaryButton": "Lock dictionary",
-      ".lock-note": location.pathname.startsWith("/translate/")
-        ? "This translator is currently available to invited visitors."
-        : "This dictionary is currently available to invited visitors.",
+      ".lock-note": "This translator is currently available to invited visitors.",
       ".construction-notice": "This website is still under construction. Entries, translations, and features are being actively refined.",
       ".pad-label": "Hanri + Hangul", ".sandhi-label": "Sandhi:", "#taipeiButton": "Taipei", "#singaporeButton": "Singapore",
       "#keyboardGuideButton > span:first-child": "Keyboard guide", "#keyboardGuideOptions > span:first-child": "Lomari mode",

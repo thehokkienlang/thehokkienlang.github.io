@@ -68,7 +68,20 @@
     return {span:segment.span,reading:before.slice(segment.start,start)+after.slice(start,newEnd)+before.slice(oldEnd,segment.end),
       caret:segment.start+(start-segment.start)+(newEnd-start)};
   }
-  function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},label='Paragraph text',multiline=true}) {
+  // The dictionary helpers are shared with the Song Editor (dictionary-word-prompt.js).
+  const wordPrompt=root.TangliengimDictionaryWordPrompt||(typeof require==='function'?require('./dictionary-word-prompt.js'):null);
+  // Whether the word ending at `end` is in sandhi position, by the site renderer's rule
+  // (applyExternalSandhi in shared/web-phonetic-output.js): a syllable, a Hanri word, a Latin word or a
+  // joining hyphen follows directly. A space, other punctuation, an apostrophe or the end keeps citation.
+  function inSandhiPosition(text,end) {
+    const value=String(text||''),code=value.codePointAt(end);
+    if(code===undefined)return false;
+    const char=String.fromCodePoint(code);
+    if(char==='-')return true;
+    if(char==='—'||char==='…')return value[end+1]!==char;
+    return /[\p{Unified_Ideograph}〇ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힣ힰ-퟿A-Za-z0-9]/u.test(char);
+  }
+  function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},onWordApplied=()=>{},label='Paragraph text',multiline=true}) {
     const core=root.TangliengimImeCore, phonetics=root.TangliengimPhoneticOutput;
     const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
     const wrap=element('div','story-tli-field');parent.append(wrap);
@@ -135,14 +148,31 @@
       overlay.style.width=input.clientWidth+'px';overlay.style.height=input.clientHeight+'px';
       for(const anchor of overlay.children)anchor.style.transform=`translate(${-input.scrollLeft}px,${-input.scrollTop}px)`;
     }
-    function refresh({caret=null}={}) {
+    // Placing tone marks measures the page layout, so a long story draws them only in the fields near
+    // the screen; the others are drawn when they scroll into view.
+    let nearScreen=typeof IntersectionObserver!=='function',overlayStale=true,overlayFrame=0;
+    function drawOverlay() {
+      overlayFrame=0;
+      if(disposed||!nearScreen||!overlayStale)return;
+      overlayStale=false;
       const text=input.value;
       // In an imported paragraph, only existing and explicitly typed tones are drawn. A dictionary
       // default is not allowed to replace an author's manually chosen reading.
+      const typed=model?annotations().filter(item=>item.kind==='hangul'):null;
       const toneSpans=model?controller.getHangulToneReadingsForDisplay(text).filter(span=>
-        annotations().some(item=>item.kind==='hangul'&&item.start<=span.start&&span.end<=item.end)):
+        typed.some(item=>item.start<=span.start&&span.end<=item.end)):
         toneRenderer.resolvedHangulToneSpans(text);
       overlay.replaceChildren(core.renderToneOverlayMarks(text,toneSpans,input));syncOverlay();
+    }
+    function scheduleOverlay({now=false}={}) {
+      overlayStale=true;
+      if(!nearScreen)return;
+      if(now){cancelAnimationFrame(overlayFrame);drawOverlay();}
+      else if(!overlayFrame)overlayFrame=requestAnimationFrame(drawOverlay);
+    }
+    function refresh({caret=null}={}) {
+      const text=input.value;
+      scheduleOverlay({now:true});
       readingView=readingPresentation(text,annotations());ruby.value=readingView.value;
       if(caret!==null&&document.activeElement===ruby)ruby.setSelectionRange(caret,caret);
       readingIme.syncComposerFromControl();
@@ -154,7 +184,13 @@
       remember({...change.span,reading:change.reading});revision++;refresh({caret:change.caret});onUpdate();
     }
     input.addEventListener('scroll',syncOverlay);
-    const observer=new ResizeObserver(()=>{if(!disposed)refresh();});observer.observe(input);
+    // A new width moves the marks but not the readings, so only the overlay is redrawn.
+    const observer=new ResizeObserver(()=>{if(!disposed)scheduleOverlay();});observer.observe(input);
+    const visibility=nearScreen?null:new IntersectionObserver(items=>{
+      nearScreen=items.at(-1).isIntersecting;
+      if(nearScreen&&overlayStale)drawOverlay();
+    },{rootMargin:'800px 0px'});
+    visibility?.observe(wrap);
     function detailField(name,value,{readonly=false,parent=detail}={}) {
       const label=element('label',null,name),control=element('input');control.value=value;control.readOnly=readonly;label.append(control);parent.append(label);return control;
     }
@@ -175,7 +211,11 @@
       if(!selected){detail.hidden=true;syncSelectedWord();return;}
       const selectedRevision=revision;
       const detailHead=element('div','story-word-heading');detailHead.append(element('span',null,'Editing word'),element('strong',null,selected.base));detail.append(detailHead);
-      const reading=detailField('Word reading',displayReading(selected.reading));reading.setAttribute('aria-label','Word reading');
+      const readingBox=element('div','story-word-reading');detail.append(readingBox);
+      const reading=detailField('Word reading',displayReading(selected.reading),{parent:readingBox});reading.setAttribute('aria-label','Word reading');
+      // Checked: the typed tone is the dictionary tone, even where the story puts the word in sandhi position.
+      const dictionaryToneLabel=element('label','story-dictionary-tone'),dictionaryTone=element('input');dictionaryTone.type='checkbox';
+      dictionaryToneLabel.append(dictionaryTone,document.createTextNode('Dictionary tone'));readingBox.append(dictionaryToneLabel);
       detailIme=core.createTextImeController({control:reading,candidateContainer:null,entries:[],dictionaryIndex:null,enterBehavior:'none',toneInputStyle:'symbols',typoLayout:null});
       const toneStrip=element('div','story-tone-strip');toneStrip.append(element('span',null,'Set tone'));
       for(const tone of ['1','2','3','4','5']) {
@@ -197,11 +237,18 @@
         if(revision!==selectedRevision){feedback.textContent='The paragraph changed. Select the word again before applying its details.';detail.hidden=true;return;}
         if(!reading.value){feedback.textContent='Enter a reading for the selected word.';return;}
         // If a tone-only Hangul ruby is unchanged, keep its original spelling of the mark.
-        const nextReading=displayReading(selected.reading)===reading.value?selected.reading:reading.value;
+        const typedReading=displayReading(selected.reading)===reading.value?selected.reading:reading.value;
+        const sandhiPosition=inSandhiPosition(input.value,selected.end);
+        // "Dictionary tone": the typed tone is the dictionary's. The story keeps readings as heard, so in
+        // sandhi position its last syllable is stored with its Taipei sandhi tone (shared/tli-sandhi.json).
+        const sandhied=dictionaryTone.checked&&sandhiPosition?core.citationReadingToTaipeiSandhi(typedReading):typedReading;
+        // A plain tone 3 gains a digit there (붸 → 붸2); a reading typed with marks keeps marks.
+        const nextReading=/[1-5]/.test(typedReading)?sandhied:displayReading(sandhied);
         remember({...selected,reading:nextReading});
         if(hint&&hint.value!==original.hint)metadata.hints[selected.id]=hint.value;
         if(link)metadata.links[linkId]={href:href.value,title:gloss.value};
         detail.hidden=true;notify();
+        onWordApplied({base:selected.base,reading:typedReading,kind:selected.kind,sandhiPosition,dictionaryTone:dictionaryTone.checked});
       });
       const close=element('button',null,'Close word details');close.type='button';close.onclick=()=>detail.hidden=true;detail.append(close);reading.focus();
     }
@@ -213,11 +260,15 @@
     return {control:input,readingControl:ruby,controller,
       source:()=>serializeSource(input.value,annotations()),
       visual:()=>({text:input.value,annotations:annotations().map(({id,start,end,base,reading,kind})=>({id,start,end,base,reading,kind})),...metadata}),
-      destroy(){disposed=true;observer.disconnect();root.removeEventListener('resize',popup.schedule);
+      // New typing and the IME menu use the new dictionary. Remembered readings are kept as they are.
+      setDictionary(nextEntries,nextIndex){if(disposed)return;entries=nextEntries;index=nextIndex;controller.setEntries(nextEntries,nextIndex);refresh();},
+      destroy(){disposed=true;observer.disconnect();visibility?.disconnect();cancelAnimationFrame(overlayFrame);root.removeEventListener('resize',popup.schedule);
         input.removeEventListener('scroll',popup.schedule);input.removeEventListener('click',popup.schedule);
         controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();wrap.remove();}};
   }
-  const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading};
+  const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading,
+    readingKey:wordPrompt?.readingKey,dictionaryHasReading:wordPrompt?.dictionaryHasReading,dictionaryReadings:wordPrompt?.dictionaryReadings,
+    inSandhiPosition,citationReadingFromStory:wordPrompt?.citationReadingFromContext};
   root.StoryTliField=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

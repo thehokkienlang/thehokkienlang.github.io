@@ -1,4 +1,4 @@
-/* The lock screen shared by the Dictionary and Translator. */
+/* The Translator's lock screen. */
 .access-locked {
   display: flex;
   flex-direction: column;
@@ -116,7 +116,7 @@
   font-size: 0.86rem;
 }
 
-/* The small "Lock" link inside each unlocked tool. */
+/* The small "Lock" link inside the unlocked tool. */
 .access-lock-button {
   padding: 2px 0;
   border: 0;

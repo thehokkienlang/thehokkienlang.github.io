@@ -128,6 +128,9 @@ class DictionaryEditorController:
             return {**self.service.snapshot(), "activeJob": self.active_job, "generation": self.generation,
                     "tsvPending": self.server.local_entries_pending(),
                     "hasPublication": (self.service.state / 'publication.json').exists()}
+        if action == "pending":
+            # Lets the Story Editor remind the user that saved entries still need publishing.
+            return {"ok": True, "tsvPending": self.server.local_entries_pending(), "activeJob": self.active_job}
         if action == "job":
             with self.lock:
                 job = self.jobs.get(payload.get("id"))

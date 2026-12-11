@@ -299,6 +299,13 @@ class DictionaryPublisher:
                 for command, capture_flag, label in baseline_checks:
                     self.progress('Preparing ' + label + ' snapshot')
                     check(*command, capture_flag)
+                if (staging / 'tools/story_source.py').is_file():
+                    # Typed story paragraphs take their readings from the dictionary (docs/story-editor.md).
+                    self.progress('Updating stories that use the saved entries')
+                    check(str(interpreter), '-X', 'utf8', 'tools/story_source.py', '--refresh')
+                if (staging / 'tools/check_lyric_timings.py').is_file():
+                    self.progress('Checking song and story timings')
+                    check(str(interpreter), '-X', 'utf8', 'tools/check_lyric_timings.py')
                 self.progress('Building the updated dictionary and IME')
                 if (staging / 'tools/build_redirect_log.py').is_file():
                     check(str(interpreter), '-X', 'utf8', 'tools/build_redirect_log.py')
@@ -311,7 +318,10 @@ class DictionaryPublisher:
             fixtures = [name for name in (*DATA_BASELINES, READING_DEFAULTS) if (staging / name).exists()]
             if (staging / 'docs/dictionary-redirects.md').is_file():
                 fixtures.append('docs/dictionary-redirects.md')
-            git(staging, "add", "--", *paths, *fixtures)
+            story_status = git(staging, "status", "--porcelain", "-z", "--untracked-files=all",
+                               "--", "content/stories").stdout
+            stories = [line[3:] for line in story_status.split("\0") if line.endswith((".story.html", ".story.json"))]
+            git(staging, "add", "--", *paths, *fixtures, *stories)
             changed = bool(git(staging, "diff", "--cached", "--name-only").stdout.strip())
             if changed:
                 git(staging, "commit", "-m", "Update dictionary entries with Tangliengim Dictionary Editor")
@@ -323,6 +333,9 @@ class DictionaryPublisher:
                     raise EditorError("The local branch changed during publishing. Retry Publish.", code="stale")
                 if git(repo, "diff", "--cached", "--name-only").stdout.strip():
                     raise EditorError("Changes were staged during publishing. Unstage them before retrying.")
+                if stories and git(repo, "status", "--porcelain", "--", *stories).stdout.strip():
+                    raise EditorError("A story that needs refreshing has local edits. Review and save the story before retrying.",
+                                      code="stale")
                 if changed:
                     self.progress("Publishing validated dictionary entries")
                     git(staging, "push", "origin", "HEAD:main")

@@ -293,7 +293,7 @@
     {
       "sourceUrl": "https://hokkienlang.wordpress.com/2025/11/24/%e9%96%a3%e6%84%9b%e5%a6%b3%e4%b8%80%e6%93%ba-%ea%b3%bb%ec%95%a0%eb%a6%90%ec%a7%87%eb%b0%b0-%e8%ab%ba%e6%96%87%e6%ad%8c%e8%a9%9e/",
       "sourceId": 5643,
-      "route": "/songs/곻愛릐一擺/",
+      "route": "/songs/閣愛릐一擺/",
       "file": "content/songs/song-5643.json"
     },
     {
@@ -317,7 +317,7 @@
     {
       "sourceUrl": "https://hokkienlang.wordpress.com/2025/10/27/%e6%84%9b%e6%83%85%e4%bd%a0%e6%af%94%e6%88%91%e6%83%b3%e7%9a%84%e9%96%a3%e8%bc%83%e5%81%89%e5%a4%a7-%ec%95%a0%ec%a1%a9%eb%a6%90%eb%b9%84%ea%bd%88%ec%8a%90%ec%97%90%ea%b3%bb%ec%ba%8f%ec%9c%84%eb%8c%80/",
       "sourceId": 5458,
-      "route": "/songs/愛情릐比꽈想에곻較偉大/",
+      "route": "/songs/愛情릐比꽈想에閣較偉大/",
       "file": "content/songs/song-5458.json"
     },
     {
@@ -473,7 +473,7 @@
     {
       "sourceUrl": "https://hokkienlang.wordpress.com/2025/01/26/the-egg/",
       "sourceId": 865,
-      "route": "/read/stories/the-egg/",
+      "route": "/stories/the-egg/",
       "file": "content/stories/the-egg.json"
     },
     {
@@ -515,7 +515,7 @@
     {
       "sourceUrl": "https://hokkienlang.wordpress.com/2025/01/26/zh-tw-the-egg/",
       "sourceId": 7647,
-      "route": "/zh-hant/read/stories/the-egg/",
+      "route": "/zh-hant/stories/the-egg/",
       "file": "content/zh-hant/stories/the-egg.json"
     },
     {
@@ -631,6 +631,30 @@
       "sourceId": 11546,
       "route": "/songs/心肝寶貝/",
       "file": "content/songs/song-11546.json"
+    },
+    {
+      "sourceId": 11547,
+      "sourceUrl": "https://thehokkienlang.github.io/read/stories/the-north-wind-and-the-sun/",
+      "route": "/stories/the-north-wind-and-the-sun/",
+      "file": "content/stories/the-north-wind-and-the-sun.json"
+    },
+    {
+      "sourceId": 11548,
+      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/the-north-wind-and-the-sun/",
+      "route": "/zh-hant/stories/the-north-wind-and-the-sun/",
+      "file": "content/zh-hant/stories/the-north-wind-and-the-sun.json"
+    },
+    {
+      "sourceId": 11549,
+      "sourceUrl": "https://thehokkienlang.github.io/read/stories/letters-from-nanyang/",
+      "route": "/stories/letters-from-nanyang/",
+      "file": "content/stories/letters-from-nanyang.json"
+    },
+    {
+      "sourceId": 11550,
+      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/letters-from-nanyang/",
+      "route": "/zh-hant/stories/letters-from-nanyang/",
+      "file": "content/zh-hant/stories/letters-from-nanyang.json"
     }
   ],
   "deferred": {

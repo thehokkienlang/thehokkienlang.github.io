@@ -57,7 +57,9 @@ These runtime fields are derived, not additional human-maintained ranking source
 
 The same override mechanism handles polyphonic readings and Hanri segmentation.
 Without an override, segmentation prefers greater coverage, fewer segments, a
-longer first segment, then canonical order. Context pins choose matching entries;
+longer first segment, then canonical order. A `*headword*` priority row
+(`*講*`) then picks that headword's default reading among its own equally good
+segments, in any run; a contextual pin for the exact run still comes first. Context pins choose matching entries;
 unmatched-character coverage protection remains. Old summed numeric costs are
 removed. Meaningful old choices are explicit contextual exceptions, not hidden
 global weights or source-row ties. Python audio/HTML and Web use these semantics.

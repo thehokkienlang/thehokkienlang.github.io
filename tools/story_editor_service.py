@@ -12,11 +12,12 @@ import re
 import tempfile
 
 from content_harmonisation import SourceHTML
+from lyric_timing import timing_path
 from song_title_readings import song_title
 from story_presentations import (STORY_MARKER_RE, assemble_story, localized, simplified_story,
                                  story_presentation, story_slug, visible_story_title)
 from story_source import (import_story_html, reference_numbers, render_story_block,
-                          render_story_source, superscript, validate_slug)
+                          render_story_source, stale_typed_paragraphs, superscript, validate_slug)
 
 LANGUAGES = ('en', 'zh-Hant')
 PREFIX = {'en': '', 'zh-Hant': '/zh-hant'}
@@ -147,9 +148,15 @@ class StoryEditorMixin:
                    for language in LANGUAGES if paths[language].is_file()}
         if not records:
             raise ValueError('The story has no language records.')
-        if render_story_source(source, self._tone_marker()).encode('utf-8') != paths['html'].read_bytes():
-            raise ValueError('Shared story HTML differs from its source. Re-import the reviewed HTML before editing.')
-        return {'ok': True, 'slug': slug, 'draft': {'slug': slug, 'source': source,
+        try:
+            stale = stale_typed_paragraphs(source, paths['html'].read_bytes().decode('utf-8'), self._tone_marker())
+        except ValueError:
+            raise ValueError('Shared story HTML was edited outside the editor. Review that edit, then re-import '
+                             'the HTML (docs/story-editor.md) before editing.') from None
+        # Typed paragraphs take readings from the dictionary; after a dictionary edit, saving updates them.
+        refresh = (f'{len(stale)} typed paragraph(s) now read differently because the dictionary changed. '
+                   'Check the preview, then Save locally to update the story.') if stale else ''
+        return {'ok': True, 'slug': slug, 'refreshNotice': refresh, 'draft': {'slug': slug, 'source': source,
                 'languages': {language: language_draft(record) for language, record in records.items()}},
                 'editorModels': self._story_editor_models(source),
                 'fingerprints': self._story_fingerprints(paths)}
@@ -192,9 +199,16 @@ class StoryEditorMixin:
         if type(source.get('order', 0)) is not int:
             raise ValueError('Story order must be a whole number.')
         recording = source.get('recording') or ''
-        if not isinstance(recording, str) or (recording and not recording.startswith('https://w.soundcloud.com/player/')):
-            raise ValueError('Use a SoundCloud player URL, or leave recording empty.')
-        if recording:
+        if not isinstance(recording, str):
+            raise ValueError('Use a YouTube link or a SoundCloud player URL, or leave recording empty.')
+        if recording and not recording.startswith('https://w.soundcloud.com/player/'):
+            # A YouTube recording is embedded as on song pages, so its paragraphs can be timed.
+            video = self._youtube_id(recording)
+            if not video:
+                raise ValueError('Use a YouTube link or a SoundCloud player URL, or leave recording empty.')
+            start = self._youtube_start(recording)
+            source['recording'] = f'https://www.youtube.com/watch?v={video}' + (f'&t={start}' if start else '')
+        elif recording:
             from urllib.parse import urlsplit
             if urlsplit(recording).netloc != 'w.soundcloud.com' or any(c in recording for c in '\r\n\0'):
                 raise ValueError('Use a SoundCloud player URL.')
@@ -255,10 +269,22 @@ class StoryEditorMixin:
             header = header[:image.start()] + header[image.end():]
         from story_presentations import SoundCloudPlayer, shared_soundcloud
         recording = source.get('recording') or ''
-        players = SoundCloudPlayer(header).players
+        video = '' if recording.startswith('https://w.soundcloud.com/') else self._youtube_id(recording) if recording else ''
+        youtube = re.compile(r'<figure class="wp-block-embed[^"]*is-provider-youtube.*?</figure>\n*', re.S)
+        if video:
+            # The same embed as a song page, which the lyric timing player connects to.
+            header = re.sub(r'<iframe\b[^>]*src=["\']https://w\.soundcloud\.com/player/.*?</iframe>\n*', '', header, flags=re.S)
+            embed = self._youtube_embed(video, self._youtube_start(recording)) + '\n\n'
+            header = youtube.sub(lambda _: embed, header, count=1) if youtube.search(header) else header + embed
+            players, recording = [], ''
+        else:
+            header = youtube.sub('', header)
+            players = SoundCloudPlayer(header).players
         if len(players) > 1:
             raise ValueError('A story may have at most one recording player.')
-        if recording and players:
+        if video:
+            pass
+        elif recording and players:
             header = shared_soundcloud(header, recording)
         elif recording:
             header += ('<div class="embed-soundcloud"><iframe loading="lazy" title="Story recording" '
@@ -317,7 +343,7 @@ class StoryEditorMixin:
             values, notes = self._story_language_body(slug, source, language, fields, title_html)
             if references != notes:
                 raise ValueError(f'{language}: footnote references and notes differ (references {sorted(references)}, notes {sorted(notes)}).')
-            route = PREFIX[language] + f'/read/stories/{slug}/'
+            route = PREFIX[language] + f'/stories/{slug}/'
             record = {'id': slug, 'type':'stories', 'language':language, 'route':route, **values}
             records[language] = record
             assembled = {**record, 'body': record['body'].replace(f'<!-- story:{slug} -->', story.rstrip())}
@@ -362,7 +388,7 @@ class StoryEditorMixin:
             draft['source']['lockedHtmlIds'] = list(old_source.get('lockedHtmlIds', []))
             draft['source']['allowRetype'] = old_source.get('allowRetype', True)
         rendered = self.render_story_draft(draft)
-        route = f'/read/stories/{requested_slug}/'
+        route = f'/stories/{requested_slug}/'
         used_ids = []
         for row in manifest.get('records', []):
             if isinstance(row.get('sourceId'), int):
@@ -375,8 +401,13 @@ class StoryEditorMixin:
             if isinstance(record, dict) and isinstance(record.get('sourceId'), int):
                 used_ids.append(record['sourceId'])
         identity = max(used_ids, default=9999) + 1
-        outputs = {paths['source']:self._json_bytes(rendered['draft']['source']),
-                   paths['html']:rendered['storyHtml'].encode('utf-8')}
+        html_bytes = rendered['storyHtml'].encode('utf-8')
+        source = rendered['draft']['source']
+        if any(block['kind'] == 'tli' for block in source['blocks']):
+            source['renderedHtmlSha256'] = hashlib.sha256(html_bytes).hexdigest()
+        else:
+            source.pop('renderedHtmlSha256', None)
+        outputs = {paths['source']:self._json_bytes(source), paths['html']:html_bytes}
         for language in LANGUAGES:
             path = paths[language]
             if language not in rendered['records']:
@@ -436,6 +467,7 @@ class StoryEditorMixin:
                 from pathlib import Path
                 Path(temporary).unlink(missing_ok=True)
         loaded = self.story_editor_story(requested_slug)
+        timing = timing_path(self.repo, {'id': requested_slug})
         return {**loaded, 'changedPaths':[p.relative_to(self.repo).as_posix() for p in changed],
-                'publishPaths':[p.relative_to(self.repo).as_posix() for p in outputs],
+                'publishPaths':[p.relative_to(self.repo).as_posix() for p in (*outputs, timing)],
                 'title':rendered['title'], 'message':f'Saved {rendered["title"]} locally. Nothing was pushed yet.'}

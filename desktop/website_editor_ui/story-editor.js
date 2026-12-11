@@ -57,7 +57,9 @@
     return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base href="/">'+
       '<link rel="stylesheet" href="/preview-assets/site.css"><link rel="stylesheet" href="/shared/web-title-reading.css">'+
       '<style>body{margin:0;padding:20px}.content-shell{padding:0;max-width:100%}</style></head><body class="content-stories">'+
-      '<main class="content-shell content-stories">'+(title?'<h1 class="title-reading">'+title+'</h1>':'')+'<article class="imported-content">'+body+'</article></main></body></html>';
+      '<main class="content-shell content-stories">'+(title?'<h1 class="title-reading">'+title+'</h1>':'')+'<article class="imported-content">'+body+'</article></main>'+
+      // The site's own script draws readings as the published page does, removing the "-" sandhi join marks.
+      '<script src="/shared/web-ime-core.js"><\/script><script src="/preview-assets/site.js"><\/script></body></html>';
   }
   function syncSettings() {
     const source=state.draft.source;
@@ -65,7 +67,7 @@
     source.title=state.titleField.source();
     source.order=Number($('order').value);
     source.recording=$('recording').value;
-    source.cover=$('coverSrc').value?{...(source.cover||{}),src:$('coverSrc').value,alt:$('coverAlt').value}:null;
+    source.cover=$('coverSrc').value?{...(source.cover||{}),src:$('coverSrc').value}:null;
     if (!$('homeEnabled').checked) source.home=null;
   }
   function localizedFields() {
@@ -74,6 +76,13 @@
       field(parent,`${label} subtitle`,source.subtitles?.[language],value=>{source.subtitles??={};source.subtitles[language]=value;if(language==='zh-Hant')delete source.subtitles['zh-Hans'];});
       field(parent,`${label} description`,source.description?.[language],value=>{source.description??={};source.description[language]=value;if(language==='zh-Hant')delete source.description['zh-Hans'];},{multiline:true});
     }
+    // Cover alt text is stored per language like the subtitles. An older single string fills every language until one is edited.
+    const alt=source.cover?.alt;
+    for (const [language,label] of languages) field(parent,`${label} cover alt text`,typeof alt==='string'?alt:alt?.[language],value=>{
+      source.cover??={src:$('coverSrc').value};
+      if (!source.cover.alt||typeof source.cover.alt!=='object') { const old=typeof source.cover.alt==='string'?source.cover.alt:''; source.cover.alt=Object.fromEntries(languages.map(([code])=>[code,old])); }
+      source.cover.alt[language]=value;if(language==='zh-Hant')delete source.cover.alt['zh-Hans'];
+    });
     const home=$('homeSettings'); home.replaceChildren(); home.hidden=!$('homeEnabled').checked;
     if (!home.hidden) {
       source.home??={kind:{},title:{},note:{}};
@@ -157,6 +166,14 @@
       const first=blocks.findIndex(item=>item.kind!=='break');check.disabled=index!==first || block.kind==='html';
       check.addEventListener('change',()=>{block.initial=check.checked;markDirty();});label.append(check,document.createTextNode('Initial paragraph'));tools.append(label);
     }
+    if(block.kind==='tli') {
+      // A letter's greeting starts at the margin and its sign-off sits on the right (tools/story_source.py, LAYOUTS).
+      const label=node('label',undefined,'check-label'),select=node('select');
+      for(const [value,text] of [['paragraph','Paragraph'],['greeting','Letter greeting'],['sign-off','Letter sign-off']]){const option=node('option',text);option.value=value;select.append(option);}
+      select.value=block.layout||'paragraph';
+      select.addEventListener('change',()=>{if(select.value==='paragraph')delete block.layout;else block.layout=select.value;markDirty();});
+      label.append(document.createTextNode('Layout '),select);tools.append(label);
+    }
     if(block.kind==='break') {
       const label=node('label','Break style'),select=node('select');
       for(const style of ['plain','dots']){const option=node('option',style);option.value=style;select.append(option);}select.value=block.style||'plain';
@@ -165,7 +182,7 @@
       const fieldHost=node('div',undefined,'block-field');wrapper.append(fieldHost);
       if(block.kind==='html'&&(!model||typeof model.text!=='string')){fieldHost.append(node('p','Restart Tangliengim Editors to load every paragraph.','notice error'));return;}
       const editor=window.StoryTliField.create({parent:fieldHost,entries:state.entries,index:state.index,
-        source:block.text||'',model,edits:block.visualEdit||null,
+        source:block.text||'',model,edits:block.visualEdit||null,onWordApplied:askToAddWord,
         onUpdate:()=>{if(block.kind==='html')block.visualEdit=editor.visual();else block.text=editor.source();markDirty();}});
       state.blockFields.set(card,editor);
     }
@@ -186,17 +203,28 @@
     const source=state.draft.source;$('slug').value=state.draft.slug;$('slug').readOnly=!!state.slug;
     state.titleField?.destroy();
     state.titleField=window.StoryTliField.create({parent:$('titleField'),entries:state.entries,index:state.index,
-      source:source.title||'',label:'TLI title',multiline:false,onUpdate:()=>{markDirty();scheduleTitle();}});
+      source:source.title||'',label:'TLI title',multiline:false,onWordApplied:askToAddWord,onUpdate:()=>{markDirty();scheduleTitle();}});
     state.titleField.control.id='title';
     $('order').value=source.order||0;$('recording').value=source.recording||'';$('coverSrc').value=source.cover?.src||'';
-    $('coverAlt').value=typeof source.cover?.alt==='string'?source.cover.alt:'';$('homeEnabled').checked=!!source.home;
-    localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;
+    $('homeEnabled').checked=!!source.home;
+    localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;timingButton();
     $('pagePreview').srcdoc=previewDocument('<p class="field-help">Preparing preview…</p>');$('saveState').textContent=state.slug?'Saved locally':'New story';$('previewState').textContent='Preparing…';scheduleTitle();schedulePagePreview(80);
+  }
+  // A saved story with a YouTube recording is timed paragraph by paragraph in the Lyric timing editor.
+  function timingFile() {
+    const source=state.draft?.source,languages=state.draft?.languages||{};
+    if(!state.slug||!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(source?.recording||''))return '';
+    return languages.en?.enabled!==false?`content/stories/${state.slug}.json`:`content/zh-hant/stories/${state.slug}.json`;
+  }
+  function timingButton() { $('timeParagraphs').hidden=!timingFile(); }
+  function openTiming() {
+    if(state.dirty)return notice('Save the story before timing its paragraphs.',true);
+    window.open('/website-editor/lyric-timing.html?file='+encodeURIComponent(timingFile()),'_blank','noopener');
   }
   async function openStory(slug) {
     if(state.busy||state.dirty&&!confirm('Discard the unsaved draft and open this story?'))return;
     const generation=++state.generation;
-    try{const result=await request('story-editor-story',{slug});if(generation===state.generation){loadDraft(result);notice('');}}
+    try{const result=await request('story-editor-story',{slug});if(generation===state.generation){loadDraft(result);notice(result.refreshNotice||'');if(result.refreshNotice)markDirty();}}
     catch(error){notice(error.message,true);}
   }
   function newStory() {
@@ -213,8 +241,20 @@
     catch(error){$('previewState').textContent='Preview needs attention';if(!quiet)notice(error.message,true);}
   }
   function busy(value) { state.busy=value;for(const id of ['save','publish','newStory','preview'])$(id).disabled=value;$('storyForm').inert=value; }
+  // Files changed since the story was opened (a dictionary refresh, another editor, Git). Offer to save the
+  // draft over them: saving renders every typed paragraph again from the draft, with the current dictionary.
+  async function saveOverOutsideChanges(error) {
+    if(error.code!=='stale')throw error;
+    const fresh=state.slug?await request('story-editor-story',{slug:state.slug}):await request('story-editor-snapshot');
+    const changed=Object.keys(fresh.fingerprints).filter(path=>fresh.fingerprints[path]!==state.fingerprints[path]);
+    if(!changed.length||!confirm(`Changed outside this editor since you opened the story:\n\n${changed.join('\n')}\n\n`+
+      'Save your draft over these files? Choose Cancel to keep them and reload the story instead.'))throw error;
+    state.fingerprints=fresh.fingerprints;
+    return request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft});
+  }
   async function saveDraft() {
-    syncSettings();const result=await request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft});
+    syncSettings();
+    const result=await request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft}).catch(saveOverOutsideChanges);
     state.snapshot=await request('story-editor-snapshot');loadDraft(result);notice(result.message);return result;
   }
   async function save() { if(state.busy)return;busy(true);try{await saveDraft();}catch(error){notice(error.message,true);}finally{busy(false);} }
@@ -230,21 +270,50 @@
       }
     }catch(error){notice(error.message,true);$('publishStatus').textContent=error.message;}finally{busy(false);}
   }
+  // A Hanri word applied with a reading the dictionary lacks may be added through the Dictionary Editor
+  // (dictionary-word-prompt.js, shared with the Song Editor). The story edit is already applied.
+  // Missing until the editor server is restarted after an update; the story editor still works without it.
+  const wordPrompt=window.TangliengimDictionaryWordPrompt?.createWordPrompt({getEntries:()=>state.entries,
+    onDictionaryReloaded:reloadDictionary,notice,context:'story',pendingHost:$('dictionaryPending')})||null;
+  function askToAddWord({base,reading,kind,sandhiPosition=false,dictionaryTone=false}) {
+    if(!wordPrompt||kind!=='hanri'||!reading)return;
+    // In sandhi position the last syllable was heard with its sandhi tone, so the entry takes its citation
+    // tone, unless "Dictionary tone" was ticked under the word's reading: then it is used exactly as typed.
+    const citation=sandhiPosition&&!dictionaryTone?
+      window.TangliengimDictionaryWordPrompt.citationReadingFromContext(reading,window.TangliengimImeCore):{reading,ambiguous:false};
+    wordPrompt.ask({hanri:base,reading,citation:citation.reading,exact:sandhiPosition&&dictionaryTone,ambiguous:citation.ambiguous,
+      heard:sandhiPosition&&!dictionaryTone});
+  }
+  // New typing and the IME menu use the rebuilt dictionary. Readings already in the story never change.
+  async function reloadDictionary() {
+    const response=await fetch('/public/data/hokkien-hanri-dict.json',{cache:'no-store'});
+    if(!response.ok)throw new Error('The TLI dictionary could not load.');
+    const dictionary=await response.json();
+    state.entries=dictionary.entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);
+    for(const editor of [state.titleField,...state.blockFields.values()])editor?.setDictionary(state.entries,state.index);
+  }
   $('storyForm').addEventListener('submit',event=>event.preventDefault());
-  for(const id of ['slug','order','recording','coverSrc','coverAlt'])$(id).addEventListener('input',markDirty);
+  for(const id of ['slug','order','recording','coverSrc'])$(id).addEventListener('input',markDirty);
   $('homeEnabled').addEventListener('change',()=>{if(!$('homeEnabled').checked)state.draft.source.home=null;localizedFields();markDirty();});
   document.querySelectorAll('[data-language]').forEach(tab=>tab.addEventListener('click',()=>{state.language=tab.dataset.language;renderLanguages();}));
   $('storyFilter').addEventListener('input',renderStoryList);$('newStory').addEventListener('click',newStory);
   $('addParagraph').addEventListener('click',()=>addBlock('tli'));$('addBreak').addEventListener('click',()=>addBlock('break'));
-  $('preview').addEventListener('click',()=>renderPage());$('previewLanguage').addEventListener('change',()=>{displayPreview();if(!state.previews)schedulePagePreview(0);});$('save').addEventListener('click',save);$('publish').addEventListener('click',publish);
+  $('preview').addEventListener('click',()=>renderPage());$('previewLanguage').addEventListener('change',()=>{displayPreview();if(!state.previews)schedulePagePreview(0);});$('save').addEventListener('click',save);$('publish').addEventListener('click',publish);$('timeParagraphs').addEventListener('click',openTiming);
   window.addEventListener('beforeunload',event=>{if(state.dirty){event.preventDefault();event.returnValue='';}});
   async function init() {
     busy(true);
     try {
       if(!window.StoryTliField)throw new Error('Restart Tangliengim Editors to load the new typing fields.');
-      const [snapshot,dictionary]=await Promise.all([request('story-editor-snapshot'),fetch('/public/data/hokkien-hanri-dict.json').then(response=>{if(!response.ok)throw new Error('The TLI dictionary could not load.');return response.json();})]);
-      state.snapshot=snapshot;state.entries=dictionary.entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);busy(false);
-      if(snapshot.stories.length)await openStory(snapshot.stories[0].slug);else newStory();
+      // The first story is fetched while the dictionary loads; its fields need the dictionary to open.
+      const dictionary=fetch('/public/data/hokkien-hanri-dict.json').then(response=>{if(!response.ok)throw new Error('The TLI dictionary could not load.');return response.json();});
+      dictionary.catch(()=>{});
+      const snapshot=await request('story-editor-snapshot');state.snapshot=snapshot;
+      const first=snapshot.stories[0]?.slug,generation=++state.generation;
+      const [story,{entries}]=await Promise.all([first?request('story-editor-story',{slug:first}):null,dictionary]);
+      state.entries=entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);busy(false);
+      if(!story)newStory();
+      else if(generation===state.generation){loadDraft(story);notice(story.refreshNotice||'');if(story.refreshNotice)markDirty();}
+      if(wordPrompt)wordPrompt.updatePending();else notice('Restart Tangliengim Editors to load the “Add to dictionary” prompt.',true);
     }catch(error){notice(error.message,true);}finally{busy(false);}
   }
   init();

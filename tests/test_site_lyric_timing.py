@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from lyric_timing import blank_timing, decorate_lyrics, reconcile_timing, song_lines, timing_path, validate_timing
-from check_lyric_timings import main as check_lyric_timings, timing_problems
+from check_lyric_timings import main as check_lyric_timings, timing_problems, timing_records
 from website_editor_service import WebsiteEditorError, WebsiteEditorService
 from node_runtime import node_environment
 
@@ -23,6 +23,14 @@ def song():
     line = '<p><span style="display: block;font-size: 1em"><ruby>字<rt>지ˆ</rt></ruby></span><span style="display: block;font-size: 0.7em">ji</span></p>'
     return {'id':'song-test', 'type':'songs', 'title':'Song', 'route':'/songs/test/',
             'body':'<h2>Title</h2><iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe>' + line + '\n' + line + '<p>Not lyrics</p>'}
+
+
+def decorate_lyrics_with_blank_timing(record):
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        path = timing_path(root, record); path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(blank_timing(record)), encoding='utf-8')
+        return decorate_lyrics(root, record, record['body'])
 
 
 class LyricTimingTests(unittest.TestCase):
@@ -126,6 +134,19 @@ class LyricTimingTests(unittest.TestCase):
             self.assertIn('<ruby>字<rt>지ˆ</rt></ruby>', rendered)
             self.assertEqual(record, original)
 
+    def test_story_paragraphs_are_timed_and_labelled_for_reading(self):
+        paragraph = '<p class="indent-2em"><ruby>字<rt>지ˆ</rt></ruby>一</p>'
+        record = {'id': 'story-test', 'type': 'stories', 'title': 'Story', 'route': '/stories/test/',
+                  'body': '<figure class="wp-block-embed is-provider-youtube"><iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe></figure>'
+                          '<p>Note, not timed</p>' + paragraph + '\n' + paragraph.replace('一', '二')}
+        lines = song_lines(record)[1]
+        self.assertEqual([line['label'] for line in lines], ['字一', '字二'])
+        rendered = decorate_lyrics_with_blank_timing(record)
+        self.assertEqual(rendered.count('data-lyric-id='), 2)
+        self.assertIn('>Follow along<', rendered)
+        self.assertNotIn('Follow lyrics', rendered)
+        self.assertIn('>Follow lyrics<', decorate_lyrics_with_blank_timing(song()))
+
     def test_stale_timing_does_not_block_page_publication(self):
         record = song()
         data = blank_timing(record)
@@ -201,9 +222,10 @@ class LyricTimingTests(unittest.TestCase):
                     self.assertTrue(all(cue['start'] is not None and cue['end'] is not None for cue in data['cues']))
 
     def test_every_sidecar_validates_or_safely_omits_synchronization(self):
+        records = timing_records(ROOT)
         for path in sorted((ROOT/'data/lyric-timings').glob('*.json')):
             with self.subTest(song=path.stem):
-                source = json.loads((ROOT/f'content/songs/{path.stem}.json').read_text(encoding='utf-8'))
+                _, source = records[path.stem]
                 data = json.loads(path.read_text(encoding='utf-8'))
                 try:
                     validate_timing(source, data)
@@ -211,6 +233,33 @@ class LyricTimingTests(unittest.TestCase):
                     with self.assertWarnsRegex(UserWarning, 'synchronized lyrics omitted'):
                         rendered = decorate_lyrics(ROOT, source, source['body'])
                     self.assertEqual(rendered, source['body'])
+
+    def test_traditional_only_story_timing_survives_ruby_changes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            page = root / 'content/zh-hant/stories/test-story.json'
+            html = root / 'content/stories/test-story.story.html'
+            page.parent.mkdir(parents=True)
+            html.parent.mkdir(parents=True)
+            record = {'id': 'test-story', 'type': 'stories', 'route': '/zh-hant/stories/test-story/',
+                      'body': '<iframe src="https://www.youtube.com/embed/HNYkSBkQ33Y"></iframe><!-- story:test-story -->'}
+            page.write_text(json.dumps(record), encoding='utf-8')
+            paragraph = '<p class="indent-2em"><ruby>字<rt>지ˆ</rt></ruby></p>'
+            html.write_text(paragraph, encoding='utf-8')
+            relative, source = timing_records(root)['test-story']
+            self.assertEqual(relative, page.relative_to(root).as_posix())
+            data = blank_timing(source)
+            data['cues'][0].update(start=1, end=2)
+            legacy = copy.deepcopy(data)
+            legacy['cues'][0]['fingerprint'] = song_lines(source)[1][0]['legacyFingerprint']
+            self.assertEqual(validate_timing(source, legacy), data)
+            sidecar = timing_path(root, record)
+            sidecar.parent.mkdir(parents=True)
+            sidecar.write_text(json.dumps(data), encoding='utf-8')
+            html.write_text(paragraph.replace('지ˆ', '지ˉ'), encoding='utf-8')
+            self.assertEqual(timing_problems(root), [])
+            html.write_text(paragraph.replace('字', '話'), encoding='utf-8')
+            self.assertIn('first mismatched line: line-001', timing_problems(root)[0])
 
     def test_release_check_fails_on_timing_the_build_would_drop(self):
         record = song()
@@ -241,7 +290,7 @@ class LyricTimingTests(unittest.TestCase):
             sidecar.write_text('{', encoding='utf-8')
             self.assertEqual(len(timing_problems(root)), 1)
             sidecar.rename(sidecar.with_name('song-gone.json'))
-            self.assertIn('no song page has the ID "song-gone"', timing_problems(root)[0])
+            self.assertIn('no song or story page has the ID "song-gone"', timing_problems(root)[0])
 
 
 if __name__ == '__main__': unittest.main()

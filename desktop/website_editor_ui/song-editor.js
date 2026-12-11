@@ -26,6 +26,12 @@
     const node = $('songNotice'); node.textContent = message; node.hidden = !message;
     node.classList.toggle('error', error);
   }
+  // A Hanri word given a reading the dictionary lacks may be added through the Dictionary Editor
+  // (dictionary-word-prompt.js, shared with the Story Editor). The lyric edit is already applied.
+  const wordPrompt = window.TangliengimDictionaryWordPrompt?.createWordPrompt({
+    getEntries: () => state.dictionary, onDictionaryReloaded: () => loadDictionary(), notice,
+    context: 'song', pendingHost: $('dictionaryPending'),
+  }) || null;
   function markDirty() {
     if (state.renderingRows) return;
     state.dirty = true; $('songState').textContent = 'Unsaved';
@@ -333,6 +339,10 @@
     const nextReading = oldReading.slice(0, prefix - segment.start) + replacement +
       oldReading.slice(oldEnd - segment.start);
     const text = controller.control.value;
+    // Asked about when the row loses focus, not on every keystroke.
+    rubyInput.editedSpans ??= new Map();
+    if (nextReading) rubyInput.editedSpans.set(segment.span.start, {hanri: segment.span.hanri, start: segment.span.start, reading: nextReading});
+    else rubyInput.editedSpans.delete(segment.span.start);
     if (nextReading) {
       controller.rememberHanriReading(segment.span.start, {
         ...(segment.span.entry || {}),
@@ -352,6 +362,28 @@
     renderLyricAnnotations(controller);
     syncLyricRubyInput(controller, {start: segment.start + nextReading.length});
     markDirty();
+  }
+  // After a reading row loses focus, offer to add each edited word whose reading the dictionary lacks.
+  // Lyric readings are stored as citation readings (the focused row shows them as stored) and the site
+  // applies sandhi when it builds the page (auto_sandhi_song_source), so the typed reading is the
+  // dictionary reading. The title is built without automatic sandhi and stores readings as heard, so
+  // a title word followed by another unit is read back to its citation tone.
+  function askAboutEditedReadings(controller, rubyInput) {
+    const edited = rubyInput.editedSpans;
+    if (!wordPrompt || !edited?.size) return;
+    rubyInput.editedSpans = new Map();
+    const text = controller.control.value;
+    for (const span of [...edited.values()].sort((left, right) => left.start - right.start)) {
+      const remembered = controller.findRememberedHanriEntry(text, span.start);
+      if (!remembered || remembered.hanri !== span.hanri || remembered.reading !== span.reading) continue;
+      const end = span.start + span.hanri.length;
+      if (controller === state.titleController && hasFollowingLyricUnit(text, end)) {
+        const citation = window.TangliengimDictionaryWordPrompt.citationReadingFromContext(span.reading, window.TangliengimImeCore);
+        wordPrompt.ask({hanri: span.hanri, reading: span.reading, citation: citation.reading, ambiguous: citation.ambiguous, heard: true});
+      } else {
+        wordPrompt.ask({hanri: span.hanri, reading: span.reading, exact: controller !== state.titleController});
+      }
+    }
   }
   function syncLyricOverlayViewport(controller) {
     const overlay = controller.control.closest('.lyric-text-wrap')?.querySelector('.lyric-annotation-overlay');
@@ -735,7 +767,7 @@
     const rubyController = attachRubyIme(rubyInput, () => applyLyricRubyEdit(controller, rubyInput));
     rubyInput.imeController = rubyController;
     rubyInput.addEventListener('focus', () => syncLyricRubyInput(controller));
-    rubyInput.addEventListener('blur', () => syncLyricRubyInput(controller));
+    rubyInput.addEventListener('blur', () => { syncLyricRubyInput(controller); askAboutEditedReadings(controller, rubyInput); });
     setLyricControllerSource(controller, item.text || '');
     renderLyricAnnotations(controller);
     syncLyricRubyInput(controller);
@@ -1062,12 +1094,16 @@
         $('songTitle').value = titleTextFromController(state.titleController);
       });
       titleRubyRow.addEventListener('focus', () => syncLyricRubyInput(state.titleController));
-      titleRubyRow.addEventListener('blur', () => syncLyricRubyInput(state.titleController));
+      titleRubyRow.addEventListener('blur', () => {
+        syncLyricRubyInput(state.titleController); askAboutEditedReadings(state.titleController, titleRubyRow);
+      });
       $('songTitleSource').addEventListener('scroll', () => syncLyricOverlayViewport(state.titleController));
       await Promise.all([state.searchController.preferences.ready, state.displayTitleController.preferences.ready,
         state.titleController.preferences.ready]);
       newSong(); renderSongList();
       refreshDictionaryIfChanged();
+      if (wordPrompt) wordPrompt.updatePending();
+      else notice('Restart Tangliengim Editors to load the “Add to dictionary” prompt.', true);
     } catch (error) { notice(error.message, true); }
   }
 

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "title": "南洋’에 來信",
+  "titleText": "南洋에 來信",
+  "subtitles": {
+    "en": "Letters from Nanyang",
+    "zh-Hant": "南洋的來信",
+    "zh-Hans": "南洋的来信"
+  },
+  "description": {
+    "en": "A newcomer's letter home after landing at Telok Ayer, Singapore, in Hokkien, written in Tangliengim (TLI).",
+    "zh-Hant": "初到新加坡直落亞逸的新客寫給爹娘的閩南語家書，以東寧音書寫。",
+    "zh-Hans": "初到新加坡直落亚逸的新客写给爹娘的闽南语家书，以东宁音书写。"
+  },
+  "cover": {
+    "src": "/assets/content/stories/letters-from-nanyang.png",
+    "alt": {
+      "en": "Shophouses and a bumboat on the river",
+      "zh-Hant": "河邊的店屋與駁船",
+      "zh-Hans": "河边的店屋与驳船"
+    }
+  },
+  "recording": "https://www.youtube.com/watch?v=Y1aqcNUHnMc",
+  "home": {
+    "kind": {
+      "en": "Letter",
+      "zh-Hant": "家書",
+      "zh-Hans": "家书"
+    },
+    "title": {
+      "en": "Letters from Nanyang",
+      "zh-Hant": "《南洋的來信》",
+      "zh-Hans": "《南洋的来信》"
+    },
+    "note": {
+      "en": "A newcomer's letter home after landing in Singapore.",
+      "zh-Hant": "新客初到新加坡寫給爹娘的家書。",
+      "zh-Hans": "新客初到新加坡写给爹娘的家书。"
+    }
+  },
+  "order": 2,
+  "allowRetype": true,
+  "blocks": [
+    {
+      "id": "3ec6b1b0-81dc-4bb0-a90c-f964c2fbe30d",
+      "kind": "tli",
+      "text": "親愛’에 爹[娘뉴ˊ],",
+      "layout": "greeting"
+    },
+    {
+      "id": "6280007f-ea8e-4e11-bd5a-c1d9baa67556",
+      "kind": "tli",
+      "text": "꽈 佇兩日[前졩ˊ] [終於졍ˉ의]到達南洋."
+    },
+    {
+      "kind": "tli",
+      "id": "4eb6ea88-e9fb-4cdb-86d3-18c90549088c",
+      "text": "船碇 泊佇[大伯公돠벻ˆ겅ˆ] 廟街. [當등ˉ]꾼 邁出第一步 跨上’ᄅᆤ 塗地 時, 周邊 真鬧熱, 人 真[㩼죄5]."
+    },
+    {
+      "id": "3fec6dd0-843b-4f46-8c56-6d615135b479",
+      "kind": "tli",
+      "text": "在제進前, 꽈 [從未졍삐]見過印度人 佮馬來人, [因此인ˉ추ˋ] [特別뎩볟ˆ]緊張. [萬一빤읻] 無法 佮인 [溝通ᄀᅷˉ텅ˆ], 欲怎樣’렣?"
+    },
+    {
+      "id": "7d8d1c8f-d2fb-43a3-82cd-6a8016bed3d1",
+      "kind": "tli",
+      "text": "姨母’에 [表ᄇᆤˆ]兄’에 囡仔 阿[坤쿤ˆ] 來到[碼頭뻬ˆᄐᅷˊ] 來接’꽈. 來到南洋 [以이ˆ]來, 以拖牛車 為[工作겅ˉ적], 將水 [載재ˋ]到碼頭 送出海’에 船; 이 𤆬’됴 꽈 佮一寡新客, 到’ᄅᆤ 外海’에 [天福宮톈ˉ헉ˆ곙ˆ] 拜媽祖. 多謝媽祖’에 保庇, 란 平安 無事 會通到達南洋."
+    },
+    {
+      "id": "cacba9df-bead-4d81-b4d8-44262c526645",
+      "kind": "tli",
+      "text": "到’ᄅᆤ 햐 發現[周圍쥬ˉ위ˊ]’에 兄弟 攏咧講福建話, [畢竟빋ˆ곙] [離鄉背井리형ˉ붸곙ˋ] 遮遠 來到’ᄅᆤ [生疏첼ˉ서ˆ]’에 地方, 聽著熟似’에 福建話 [令롕]꽈 感覺十分安慰. 在需要’에 時陣, 可以揣佮란 [相𫝛쇼ˉ샹ˊ]’에 福建人 [幫助방ˉ저ˉ]."
+    },
+    {
+      "id": "e866e6fb-1791-4502-9241-64e4f6e045d6",
+      "kind": "tli",
+      "text": "쟈 [倚와ˆ]著海岸, 看著碼頭 來往’에 每一隻船; 工人 也真[㩼죄5], [大家대게ˆ] 攏[無閒뽀옝ˊ] 咧搬[貨훼]. 看著[驢루][公강ˆ] 無[閒옝ˊ]’에 作息, 꽈 也期待’됴 開工 趁錢’에 日子."
+    },
+    {
+      "id": "dadd6024-4b16-4ef2-aac3-8c6098758f7e",
+      "kind": "tli",
+      "text": "明仔早 阿坤 會𤆬꽈 轉[天福宮톈ˉ헉ˆ곙ˆ] 去揣[老闆ᄅᅷˆ반ˋ]. 看是好 會通佇[源順꽌순][^1]店 工作."
+    },
+    {
+      "id": "ea0da388-bab9-45a5-9114-de64f2737354",
+      "kind": "tli",
+      "text": "꽈 佇쟈 過得真好, 請阿爹 阿娘 [千萬쳰ˉ빤]免擔心릐’에 囡仔, 希望厝內 一切 平安."
+    },
+    {
+      "id": "c1cda46d-b0aa-4f6a-84b8-e95e08af630b",
+      "kind": "tli",
+      "text": "阿大",
+      "layout": "sign-off"
+    }
+  ],
+  "renderedHtmlSha256": "da8059677b7f15acdda42bc8c692cabc637188d73027c0e2ff3cdadd95f0e824",
+  "lockedHtmlIds": []
+}

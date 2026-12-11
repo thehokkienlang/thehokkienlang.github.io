@@ -19,6 +19,7 @@ def main():
         parser.error('Source already has blocks; use --replace-blocks only after reviewing the hand-edited HTML.')
     raw = path.with_suffix('.html').read_bytes()
     source.update(import_story_html(raw.decode('utf-8')))
+    source.pop('renderedHtmlSha256', None)
     if source.get('allowRetype') is False:
         source['lockedHtmlIds'] = [block['id'] for block in source['blocks'] if block['kind'] == 'html']
     if render_story_source(source).encode('utf-8') != raw:

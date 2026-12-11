@@ -1,5 +1,5 @@
-// The Dictionary and Translator share this client-side courtesy lock. It is not
-// secure server-side authentication. Unlocking either tool unlocks both.
+// The Translator's client-side courtesy lock. It is not secure server-side
+// authentication. (It once locked the Dictionary too, hence the shared key.)
 window.TliAccessGate = (() => {
   "use strict";
   const DIGEST = "05331485ce6bb8b1f8f233be48788c8bb5355cfa1e79362754cd82cbdcb293d9";

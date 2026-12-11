@@ -81,7 +81,8 @@
     if (!Number.isFinite(cue.start) || !Number.isFinite(cue.end)) continue;
     const line = scope.querySelector(`[data-lyric-id="${cue.id}"]`);
     if (!line) continue;
-    const main = line.querySelector(':scope > span');
+    // A lyric paragraph has its line span; a story paragraph (indent-2em) is the line itself.
+    const main = line.querySelector(':scope > span') || line.classList.contains('indent-2em');
     if (!main) continue;
     line.setAttribute('data-lyric-seek', '');
     const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT, {

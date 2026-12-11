@@ -3,12 +3,14 @@
 import csv
 import hashlib
 import json
+import re
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from dictionary_schema import DICTIONARY_COLUMNS
 from dictionary_data import load_dictionary_data, sidecar_path
+from dictionary_pages import entry_page_routes, entry_redirect_routes
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
@@ -72,6 +74,32 @@ def check_song_classification():
     print("Songs per mood: " + ", ".join(f"{key} {mood_counts[key]}" for key in moods))
 
 
+def check_entry_pages(build_info, dictionary_html):
+    """Every listed entry has its own open, unindexed page at the address its ID names."""
+    data = json.loads(local_file("/public/data/hokkien-hanri-dict.json").read_text(encoding="utf-8"))
+    routes = entry_page_routes(data["entries"])
+    assert len(routes) > 2000 and build_info["entryPages"] == len(routes), "Entry page count does not match the dictionary"
+    assert local_file("/sitemap.xml").read_text(encoding="utf-8").count("/dictionary/") == 0, "Dictionary pages stay out of the sitemap until they are indexed"
+    shell = dictionary_html[dictionary_html.index("<body"):]
+    for entry_id, route in routes.items():
+        page = local_file(route).read_text(encoding="utf-8")
+        assert f'data-entry-id="{entry_id}"' in page, f"{route} does not name {entry_id}"
+        assert 'name="robots" content="noindex, nofollow"' in page, f"{route} must stay noindex"
+        assert f'content="https://hokkienlang.org{route}"' in page, f"{route} has the wrong share address"
+        # The same page as /dictionary/, which loads the dictionary view itself.
+        assert "/dictionary/loader.js?v=" in page and "access-gate" not in page, route
+        assert page.count('<div id="dictionaryRoot"></div>') == shell.count('<div id="dictionaryRoot"></div>') == 1, route
+    # Old addresses of retired entries lead to a listed entry, from the reviewed redirect data.
+    redirects = entry_redirect_routes(routes, ROOT / "data")
+    assert build_info["entryRedirects"] == redirects, "Entry redirects do not match the dictionary data"
+    targets = set(routes.values())
+    for old, target in redirects.items():
+        page = local_file(old).read_text(encoding="utf-8")
+        assert target in targets, f"{old} leads to {target}, which is not an entry page"
+        assert f'content="0; url={target}"' in page and 'name="robots" content="noindex"' in page, old
+    print(f"Dictionary entry pages: {len(routes)}, redirects from old addresses: {len(redirects)}")
+
+
 def main():
     check_song_classification()
     route_scripts = {}
@@ -92,21 +120,21 @@ def main():
         assert content["language"] == "en"
         assert set(content["languages"]) == {"en", "zh-Hant", "zh-Hans"}
         for prefix in ("/zh-hant", "/zh-hans"):
-            for path in ("/", "/about/", "/learn/", "/learn/introduction/", "/learn/spelling/", "/learn/tone-sandhi/", "/learn/romanisation/", "/read/", "/songs/", "/search/"):
+            for path in ("/", "/about/", "/learn/", "/learn/introduction/", "/learn/spelling/", "/learn/tone-sandhi/", "/learn/romanisation/", "/stories/", "/songs/", "/search/"):
                 assert prefix + path in content["routes"], f"Missing Chinese page: {prefix + path}"
-        assert "/zh-hant/read/stories/the-egg/" in content["routes"]
-        assert "/zh-hans/read/stories/the-egg/" in content["routes"]
-        simplified_egg = next(page for page in content['pages'] if page['route'] == '/zh-hans/read/stories/the-egg/')
-        assert simplified_egg['derivedFrom']['route'] == '/zh-hant/read/stories/the-egg/'
+        assert "/zh-hant/stories/the-egg/" in content["routes"]
+        assert "/zh-hans/stories/the-egg/" in content["routes"]
+        simplified_egg = next(page for page in content['pages'] if page['route'] == '/zh-hans/stories/the-egg/')
+        assert simplified_egg['derivedFrom']['route'] == '/zh-hant/stories/the-egg/'
         deferred_ids = set(content["deferred"]["theEgg"])
         assert not deferred_ids.intersection(page["sourceId"] for page in content["pages"])
         imported_songs = {page["route"] for page in content["pages"] if page["type"] == "songs"}
         if content["deferred"]["songs"] == 0:
             choices = json.loads((ROOT / "migration/song-urls.json").read_text(encoding="utf-8"))
             assert imported_songs == {row["new_url"] for row in choices}
-            assert "/read/stories/the-egg/" in content["routes"]
+            assert "/stories/the-egg/" in content["routes"]
         assert not (SITE / "migration").exists(), "Migration sources and URL form must remain local"
-        simplified_egg_html = local_file("/zh-hans/read/stories/the-egg/").read_text(encoding="utf-8")
+        simplified_egg_html = local_file("/zh-hans/stories/the-egg/").read_text(encoding="utf-8")
         assert "原著" in simplified_egg_html and "原着" not in simplified_egg_html
     else:
         assert 'url=/ime/' in root_html and 'window.location.replace("/ime/")' in root_html
@@ -136,24 +164,24 @@ def main():
     dictionary_html = local_file("/dictionary/").read_text(encoding="utf-8")
     dictionary_view = local_file("/dictionary/dictionary-view.html").read_text(encoding="utf-8")
     ime_html = local_file("/ime/").read_text(encoding="utf-8")
-    dictionary_gate = local_file("/dictionary/gate.js").read_text(encoding="utf-8")
+    dictionary_loader = local_file("/dictionary/loader.js").read_text(encoding="utf-8")
     assert '<link rel="icon" type="image/png" href="favicon.png">' in ime_html
     assert local_file("/ime/favicon.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert 'class="dictionary-link"' not in ime_html
-    assert "gate.js?v=" in dictionary_html, "Dictionary gate script is not versioned"
+    assert "/dictionary/loader.js?v=" in dictionary_html, "Dictionary loader script is not versioned"
+    # The Dictionary is open to everyone; it stays out of search until the redesign ships.
     assert 'name="robots" content="noindex, nofollow"' in dictionary_html
-    assert "searchInput" not in dictionary_html, "Dictionary search is exposed before unlocking"
+    assert not re.search(r"access-gate|lockScreen|access-locked|passwordInput", dictionary_html), "The Dictionary is no longer locked"
     assert "/shared/web-hangul-ime.js" not in dictionary_html
     assert "/shared/web-ime-core.js" not in dictionary_html
-    assert "dictionary-view.html" not in dictionary_html, "Dictionary view loads before unlocking"
-    assert "searchInput" in dictionary_view and "lockDictionaryButton" in dictionary_html
-    assert "lockDictionaryButton" not in dictionary_view
+    check_entry_pages(build_info, dictionary_html)
+    assert "searchInput" in dictionary_view and "searchInput" not in dictionary_html
     # The dictionary's box is the shared one (search_box_html), with its existing ids.
     assert "__SEARCH_BOX__" not in dictionary_view and dictionary_view.count("data-tli-search") == 1
     assert dictionary_view.index('class="tli-search-input-wrap"') < dictionary_view.index('id="imeCandidates"')
     assert 'id="clearButton"' in dictionary_view and 'id="hangulKeyboardToggle"' in dictionary_view
     assert "/shared/web-search-box.js" in dictionary_html
-    assert "/shared/web-search-box.js" not in local_file("/dictionary/gate.js").read_text(encoding="utf-8")
+    assert "/shared/web-search-box.js" not in dictionary_loader
     assert 'id="keyboardGuideButton"' in ime_html and 'id="keyboardLayout"' in ime_html
     assert 'id="imeToneOverlay"' in ime_html and 'aria-hidden="true"' in ime_html
     assert ime_html.index('class="text-wrap"') < ime_html.index('id="candidateBar"')
@@ -181,7 +209,7 @@ def main():
     for source in ("/shared/web-hangul-ime.js", "/shared/web-ime-core.js", "/shared/web-phonetic-output.js", "/shared/web-audio-player.js"):
         assert ime_shared.count(source) == 1, f"Expected one shared engine script in /ime/: {source}"
     for source in ("/shared/web-hangul-ime.js", "/shared/web-ime-core.js", "/shared/web-audio-player.js"):
-        assert f'"{source}"' in dictionary_gate, f"Dictionary gate does not load {source}"
+        assert f'"{source}"' in dictionary_loader, f"Dictionary loader does not load {source}"
 
     core_path = local_file("/public/data/hokkien-hanri-dict.json")
     core_keys = set(json.loads(core_path.read_text(encoding="utf-8")))
@@ -272,7 +300,7 @@ def main():
     assert not (SITE / "desktop").exists()
     assert not (SITE / "data").exists()
     assert not (SITE / ".git").exists()
-    print(f"OK: gated dictionary, public IME, {len(data['entries'])} runtime entries, {len(audio_paths)} referenced recordings, preserved assets.")
+    print(f"OK: open dictionary, public IME, {len(data['entries'])} runtime entries, {len(audio_paths)} referenced recordings, preserved assets.")
 
 
 if __name__ == "__main__":

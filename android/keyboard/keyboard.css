@@ -47,6 +47,10 @@ body {
   border-bottom: 1px solid #c3cedc;
 }
 
+body.password-field .strip {
+  display: none;
+}
+
 #buffer {
   flex: 0 0 auto;
   width: 0;

@@ -16,12 +16,15 @@ from build_content import document as content_document, search_box_html
 from page_meta import NOT_FOUND_BODY, meta_tags, robots as robots_txt, sitemap as sitemap_xml
 from build_content import build_content, navigation_links, site_brand
 from import_wordpress import write_song_ime_data
+from dictionary_pages import entry_page, entry_page_routes, entry_redirect_routes, write_entry_pages, write_redirect_pages
+from dictionary_schema import entry_identity
 
 APP_DESCRIPTIONS = {
     "dictionary": "A Hokkien dictionary in Tangliengim (TLI) with Hanri, Hangul readings, Lomari, audio and English glosses. Invite only.",
     "ime": "Type Hokkien in Tangliengim (TLI) Hangul and Hanri in your browser, with Lomari and audio.",
     "translate": "A local English and Hokkien translator preview powered by TLI. Invite only.",
 }
+ENTRY_DESCRIPTION = "{headword} in the HokkienLang dictionary of Hokkien in Tangliengim (TLI): Hanri, Hangul readings, Lomari, audio and English glosses. Invite only."
 
 
 def android_keyboard_version() -> str:
@@ -36,12 +39,20 @@ def android_keyboard_version() -> str:
     return version
 
 
-def app_meta(page: str, app: str) -> str:
-    """Description and share tags for an app page (audit A8)."""
+def app_meta(page: str, app: str, route: str | None = None, description: str | None = None) -> str:
+    """Description and share tags for an app page (audit A8), or for one of its entry pages."""
     title = re.search(r"<title>(.*?) · HokkienLang</title>", page).group(1)
     page = re.sub(r'\s*<meta\s[^>]*\bname="description"[^>]*>', "", page)
-    tags = meta_tags(title, f"/{app}/", APP_DESCRIPTIONS[app], "en").replace("\n  ", "\n    ")
+    tags = meta_tags(title, route or f"/{app}/", description or APP_DESCRIPTIONS[app], "en").replace("\n  ", "\n    ")
     return page.replace("</title>", "</title>\n    " + tags, 1)
+
+
+def app_page(source: str, app: str, route: str) -> str:
+    """An app's index.html with the site header filled in for route."""
+    page = source.replace("__SITE_NAVIGATION__", navigation_links(route)).replace("__SITE_BRAND__", site_brand(ROOT))
+    if "__ANDROID_KEYBOARD_VERSION__" in page:
+        page = page.replace("__ANDROID_KEYBOARD_VERSION__", android_keyboard_version())
+    return page
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
@@ -75,7 +86,12 @@ def version_css_imports(css_path: Path, visited: set[Path]) -> None:
     css_path.write_text(CSS_IMPORT.sub(replace, css_path.read_text(encoding="utf-8")), encoding="utf-8")
 
 
-def version_assets(html_path: Path) -> None:
+def version_assets(html_path: Path, digests: dict[Path, str]) -> None:
+    """Add content-hash versions to a page's local scripts, styles and icons.
+
+    digests caches each asset's hash across pages: thousands of dictionary entry
+    pages share the same few files, which no longer change by this pass.
+    """
     page_url = "/" + html_path.relative_to(OUTPUT).as_posix()
 
     def replace(match: re.Match) -> str:
@@ -86,17 +102,18 @@ def version_assets(html_path: Path) -> None:
         asset = OUTPUT / unquote(urljoin(page_url, url.path)).lstrip("/")
         if not asset.is_file():
             raise FileNotFoundError(f"Missing asset in {page_url}: {value}")
-        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
-        return f'{match.group("prefix")}{url.path}?v={digest}{match.group("suffix")}'
+        if asset not in digests:
+            digests[asset] = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        return f'{match.group("prefix")}{url.path}?v={digests[asset]}{match.group("suffix")}'
 
     html_path.write_text(ASSET_ATTRIBUTE.sub(replace, html_path.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 def version_gate_scripts(gate_path: Path) -> None:
-    """Give a lock screen's dynamically loaded scripts content-hash versions.
+    """Give a loader's dynamically loaded scripts content-hash versions.
 
-    The gates load their app scripts after the password check, so the HTML
-    attribute pass cannot see them. Each built gate gets a frozen map of the
+    The Dictionary loader and the Translator gate add their app scripts at run
+    time, so the HTML attribute pass cannot see them. Each built loader gets a frozen map of the
     scripts it names to their content hashes instead of a per-visit timestamp.
     """
     text = gate_path.read_text(encoding="utf-8")
@@ -153,8 +170,8 @@ def write_discovery_files(content_routes) -> None:
     """sitemap.xml, robots.txt and the 404 page (audit A8).
 
     The sitemap lists the published content pages and the public IME; the
-    password-gated Dictionary and Translator, and redirects from old addresses,
-    are left out.
+    Dictionary (not yet indexed), the password-gated Translator, and redirects
+    from old addresses, are left out.
     """
     def is_redirect(route):
         page = OUTPUT / route.lstrip("/") / "index.html"
@@ -186,8 +203,17 @@ def main() -> int:
     for app in ("dictionary", "ime", "translate"):
         shutil.copytree(ROOT / "apps" / app, OUTPUT / app)
         index = OUTPUT / app / "index.html"
-        index.write_text(app_meta(index.read_text(encoding="utf-8").replace("__SITE_NAVIGATION__", navigation_links(f"/{app}/")).replace("__SITE_BRAND__", site_brand(ROOT))
-                                  .replace("__ANDROID_KEYBOARD_VERSION__", android_keyboard_version()), app), encoding="utf-8")
+        index.write_text(app_meta(app_page(index.read_text(encoding="utf-8"), app, f"/{app}/"), app), encoding="utf-8")
+    # One gated page per listed entry, at the address its stable ID names (tools/dictionary_pages.py).
+    data = json.loads(DEFAULT_OUTPUT_PATH.read_text(encoding="utf-8"))
+    entry_routes = entry_page_routes(data["entries"])
+    dictionary_source = (ROOT / "apps" / "dictionary" / "index.html").read_text(encoding="utf-8")
+    write_entry_pages(OUTPUT, entry_routes, lambda entry_id, route: app_meta(
+        entry_page(app_page(dictionary_source, "dictionary", route), entry_id), "dictionary", route,
+        ENTRY_DESCRIPTION.format(headword=entry_identity(entry_id)[0])))
+    # Retired entries' addresses lead on to the entries that replaced them.
+    entry_redirects = entry_redirect_routes(entry_routes, ROOT / "data")
+    write_redirect_pages(OUTPUT, entry_redirects)
     # The dictionary's search box is the shared one, written here so no page keeps its own copy.
     view = OUTPUT / "dictionary" / "dictionary-view.html"
     view.write_text(view.read_text(encoding="utf-8").replace("__SEARCH_BOX__", search_box_html(
@@ -210,14 +236,14 @@ def main() -> int:
     # Before the gate and HTML passes, which hash these scripts.
     for script in DATA_APP_SCRIPTS:
         version_data_urls(OUTPUT / script)
-    for app in ("dictionary", "translate"):
-        version_gate_scripts(OUTPUT / app / "gate.js")
+    for loader in ("dictionary/loader.js", "translate/gate.js"):
+        version_gate_scripts(OUTPUT / loader)
     visited_css = set()
     for css_path in OUTPUT.rglob("*.css"):
         version_css_imports(css_path, visited_css)
+    asset_digests = {}
     for html_path in OUTPUT.rglob("*.html"):
-        version_assets(html_path)
-    data = json.loads(DEFAULT_OUTPUT_PATH.read_text(encoding="utf-8"))
+        version_assets(html_path, asset_digests)
     manifest = {
         "routes": sorted(set(["/dictionary/", "/ime/", *content_routes])),
         "sourceSha256": data["sourceSha256"],
@@ -226,13 +252,15 @@ def main() -> int:
         "categorySourceSha256": data["categorySourceSha256"],
         "prioritySourceSha256": data['prioritySourceSha256'],
         "entries": len(data["entries"]),
+        "entryPages": len(entry_routes),
+        "entryRedirects": entry_redirects,
         "shared": {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted((OUTPUT / "shared").glob("*.*"))
         },
     }
     (OUTPUT / "build-info.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Built dictionary, IME, and {len(content_routes)} content routes with shared resources.")
+    print(f"Built dictionary ({len(entry_routes)} entry pages, {len(entry_redirects)} redirects), IME, and {len(content_routes)} content routes with shared resources.")
     return 0
 
 

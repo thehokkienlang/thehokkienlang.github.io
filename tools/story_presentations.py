@@ -9,7 +9,7 @@ from simplified_lookup import simplified_headword
 from song_title_readings import FirstHeading, phonetics, song_title
 
 STORY_MARKER_RE = re.compile(r'<!--\s*story:([a-z0-9]+(?:-[a-z0-9]+)*)\s*-->')
-STORY_ROUTE_RE = re.compile(r'/(?:zh-hant/|zh-hans/)?read/stories/([a-z0-9]+(?:-[a-z0-9]+)*)/')
+STORY_ROUTE_RE = re.compile(r'/(?:zh-hant/|zh-hans/)?(?:read/)?stories/([a-z0-9]+(?:-[a-z0-9]+)*)/')
 
 
 def story_slug(record):
@@ -143,7 +143,7 @@ def simplified_story(traditional):
     parser = SimplifiedHTML()
     parser.feed(traditional['body'])
     parser.close()
-    return {**traditional, 'language': 'zh-Hans', 'route': '/zh-hans/read/stories/' + story_slug(traditional) + '/',
+    return {**traditional, 'language': 'zh-Hans', 'route': '/zh-hans/stories/' + story_slug(traditional) + '/',
             'title': localized({'zh-Hant': traditional.get('title', '')}, 'zh-Hans'),
             'body': ''.join(parser.parts),
             'derivedFrom': {'route': traditional['route'], 'language': 'zh-Hant',
@@ -164,8 +164,9 @@ def story_presentation(record, settings):
     heading, body = song_title({**record, 'title': title, 'body': authored_body})
     subtitle = localized(settings.get('subtitles', {}), record['language'])
     source = settings.get('recording') or ''
-    if source:
+    # A YouTube recording is embedded in each language record, as on song pages.
+    if source.startswith('https://w.soundcloud.com/'):
         body = shared_soundcloud(body, source)
-    elif SoundCloudPlayer(body).players:
+    elif not source and SoundCloudPlayer(body).players:
         raise ValueError('This story has a player but no shared recording setting')
     return heading, (f'<h2 class="story-subtitle">{html.escape(subtitle)}</h2>' if subtitle else '') + body

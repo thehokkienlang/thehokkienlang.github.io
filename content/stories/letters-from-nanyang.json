@@ -1,0 +1,17 @@
+{
+  "sourceId": 11549,
+  "sourceUrl": "https://thehokkienlang.github.io/read/stories/letters-from-nanyang/",
+  "id": "letters-from-nanyang",
+  "type": "stories",
+  "language": "en",
+  "route": "/stories/letters-from-nanyang/",
+  "title": "Letters from Nanyang",
+  "originalTitle": "南洋的來信",
+  "body": "<h2 class=\"wp-block-heading\"><ruby class=\"tli-reading-ruby\">南洋<rt class=\"tli-rt\">람율ˊ</rt></ruby>’에 <ruby class=\"tli-reading-ruby\">來<rt class=\"tli-rt\">래-</rt></ruby><ruby class=\"tli-reading-ruby\">信<rt class=\"tli-rt\">신</rt></ruby></h2>\n\n<p class=\"story-credits\">Original: SHHK Cultural Academy, <i>Singapore Hokkien History – Tales of Telok Ayer</i></p>\n\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\n<span class=\"embed-youtube\" style=\"text-align:center; display: block;\"><iframe loading=\"lazy\" class=\"youtube-player\" width=\"640\" height=\"360\" src=\"https://www.youtube.com/embed/Y1aqcNUHnMc?version=3&amp;rel=1&amp;showsearch=0&amp;showinfo=1&amp;iv_load_policy=1&amp;fs=1&amp;hl=en&amp;autohide=2&amp;wmode=transparent\" allowfullscreen=\"true\" style=\"border:0;\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-presentation allow-popups-to-escape-sandbox\"></iframe></span>\n</div></figure>\n\n<img src=\"/assets/content/stories/letters-from-nanyang.png\" alt=\"Shophouses and a bumboat on the river\" style=\"width:90px;height:auto;float:right\">\n\n<!-- story:letters-from-nanyang -->\n\n<table class=\"wp-block-table alignleft\"><tbody><tr><td><a href=\"#_ftnref1\" id=\"_ftn1\">¹</a> 源順</td><td>Telok Ayer</td></tr></tbody></table>",
+  "sourceModified": "2026-12-11T14:11:38+08:00",
+  "sourceSha256": "560d738674d7f239e96c50a1eee85398c989d9fc3c7520481f12d75a6bcd0cb6",
+  "orthography": {
+    "target": "3.2",
+    "review": "structured-story-editor"
+  }
+}

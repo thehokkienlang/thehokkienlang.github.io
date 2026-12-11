@@ -1,6 +1,10 @@
 "use strict";
 (() => {
-  if (new URLSearchParams(location.search).has("embedded")) document.documentElement.classList.add("embedded");
+  const pageParams = new URLSearchParams(location.search);
+  if (pageParams.has("embedded")) document.documentElement.classList.add("embedded");
+  // Compose mode is the Story Editor's "Add to dictionary" window: only the entry form, prefilled.
+  const compose = pageParams.get("compose") === "1";
+  if (compose) document.documentElement.classList.add("compose");
   const $ = id => document.getElementById(id);
   const fields = ["hanri", "reading", "english", "mandarin_trad", "mandarin_simp", "simplified", "corrected", "entry_id"];
   const typeLabels = { lexical: "Word", hangul_override: "Hangul override",
@@ -146,6 +150,7 @@
     }
     for (const input of $("categoryChoices").querySelectorAll("input")) input.disabled = state.selectedDefunct;
     $("keyboard").disabled = state.selectedDefunct;
+    $("mandarinDitto").disabled = state.selectedDefunct;
     $("saveButton").disabled = state.selectedDefunct || state.saving || Boolean(state.job && state.jobKind === "publish");
     $("retireButton").hidden = !state.selected || state.selectedDefunct;
     $("restoreButton").hidden = !state.selectedDefunct;
@@ -301,6 +306,10 @@
       const result = await writeEntries("save", payload);
       if (!result) return;
       resetAfterSave(result, batch);
+      if (compose && !batch && window.parent !== window) {
+        window.parent.postMessage({ type: "dictionary-entry-saved", hanri: entries[0].hanri, reading: entries[0].reading,
+          entryIds: result.newEntryIds || [], job: result.job || null }, location.origin);
+      }
       notice(result.message);
       if (result.job) watchJob(result.job);
       state.saving = false;
@@ -502,6 +511,15 @@
   $("entryForm").addEventListener("input", event => { if (event.target.id !== "keyboard") setDirty(true); });
   $("entryForm").addEventListener("change", event => { if (event.target.id !== "keyboard") setDirty(true); });
   $("entryForm").addEventListener("submit", event => { event.preventDefault(); save(); });
+  // 〃 is valid only as the whole cell, so it replaces the field. The input event marks the form
+  // unsaved and refills Mandarin (Simplified), as typing would.
+  $("mandarinDitto").addEventListener("click", () => {
+    const field = $("mandarin_trad");
+    if (field.readOnly) return;
+    field.value = "〃";
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.focus();
+  });
   $("hanri").addEventListener("compositionstart", () => { headwordComposing = true; });
   $("hanri").addEventListener("compositionend", () => { headwordComposing = false; updateAutomaticReading(); });
   $("hanri").addEventListener("input", event => { if (!event.isComposing) updateAutomaticReading(); });
@@ -615,6 +633,45 @@
     if (window.TangliengimDesktopRestart?.isReloading()) return;
     if (state.dirty || state.batch.length) { event.preventDefault(); event.returnValue = ""; }
   });
+  function startCompose() {
+    // Mandarin rows join the main form; Simplified Mandarin still fills in automatically.
+    const after = $("mandarin_trad").closest(".input-wrap");
+    after.after(document.querySelector('label[for="mandarin_simp"]'), $("mandarin_simp"));
+    const note = document.createElement("p");
+    note.className = "compose-note muted";
+    const heard = pageParams.get("heard");
+    // The Story Editor sends the citation reading; `heard` is the story's sandhi form, if it differed.
+    // The Story Editor sends context=story, the Song Editor context=song.
+    const place = pageParams.get("context") === "song" ? "song" : "story";
+    note.textContent = heard
+      ? `Citation tone. Sandhi in ${place}: ${pretty(window.TangliengimHangulIme.normalizeReadingToneKey(heard))}`
+        + (pageParams.has("ambiguous") ? " (tone 3: citation 4 or 5; check it)." : ".")
+      : pageParams.has("exact") ? `Dictionary tone, as typed in the ${place}.` : `As heard in the ${place}.`;
+    $("reading").closest(".input-wrap").after(note);
+    fill();
+    const hanri = (pageParams.get("hanri") || "").normalize("NFC");
+    const reading = window.TangliengimHangulIme.normalizeReadingToneKey(pageParams.get("reading") || "");
+    composers[0].composer.setText(hanri, hanri.length);
+    composers[0].updateControlFromComposer({ allowCandidateMenu: false });
+    readingManual = Boolean(reading);
+    generatingReading = true;
+    try {
+      composers[1].composer.setText(reading, reading.length);
+      composers[1].updateControlFromComposer({ allowCandidateMenu: false });
+    } finally { generatingReading = false; }
+    readingManual = Boolean(reading);
+    scheduleSimplifiedFields();
+    setDirty(false);
+    $("english").focus();
+  }
+  // The Story Editor asks before closing this window over unsaved text.
+  window.tangliengimCompose = {
+    mayDiscard() {
+      if (!mayDiscard()) return false;
+      setDirty(false);
+      return true;
+    },
+  };
   let restartDraft = null;
   const restartAttachment = window.TangliengimDesktopRestart?.attach({
         notify: message => notice(message),
@@ -654,10 +711,11 @@
         renderEntries();
         restartDraft = null;
       }
-      const params = new URLSearchParams(location.search);
+      const params = pageParams;
+      if (compose) startCompose();
       const job = params.get("job") || result.activeJob;
       if (job) watchJob(job);
-      else if (params.has("publish")) publish();
+      else if (params.has("publish") && !compose) publish();
       else if (result.tsvPending) $("publishState").textContent = "Waiting to publish";
       else if (result.hasPublication) checkDeployment();
     } catch (error) { notice(error.message, true); }

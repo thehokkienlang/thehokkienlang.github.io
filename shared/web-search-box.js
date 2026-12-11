@@ -13,6 +13,11 @@
 
   const KEYBOARD_PREFERENCE_KEY = 'tli-search-hangul';
   const mountedKeyboards = new Map();
+  let pendingShiftTap = null;
+  const cancelShiftTap = () => { pendingShiftTap = null; };
+  root.addEventListener?.('blur', cancelShiftTap);
+  root.addEventListener?.('pointerdown', cancelShiftTap, true);
+  root.addEventListener?.('wheel', cancelShiftTap, {capture: true, passive: true});
   let storage;
   let preferredKeyboard = false;
   try {
@@ -103,7 +108,8 @@
       clearButton.setAttribute('aria-label', table.clear);
       if (toggle) {
         toggle.querySelector('.toggle-label').textContent = table.keyboard;
-        if (toggle.hasAttribute('aria-label')) { toggle.setAttribute('aria-label', table.keyboard); toggle.setAttribute('title', table.keyboard); }
+        if (toggle.hasAttribute('aria-label')) toggle.setAttribute('aria-label', table.keyboard);
+        toggle.title = `${table.keyboard} (${table.keyboardShortcut})`;
       }
       candidates.setAttribute('aria-label', table.candidates);
       if (table.more) { box.dataset.moreLabel = table.more; box.dataset.emptyLabel = table.empty; }
@@ -140,8 +146,8 @@
       input.setAttribute('aria-expanded', 'false');
       setActive(-1);
     };
-    const moreUrl = query => {
-      const url = new URL(box.dataset.moreHref || '/songs/', location.href);
+    const moreUrl = (query, href = box.dataset.moreHref || '/songs/') => {
+      const url = new URL(href, location.href);
       url.searchParams.set(options.queryParam || 'q', query);
       const path = url.pathname + url.search;
       // A page shown in another language keeps that language (TliSiteLanguage.href adds ?lang=).
@@ -209,8 +215,22 @@
       box.addEventListener('focusout', event => { if (!box.contains(event.relatedTarget)) closeList(); });
     }
 
+    // options.submitHref: this page does not filter in place (a dictionary entry page). Enter, or
+    // picking a Hanri candidate, opens submitHref?q=… with the query; the address here is left alone.
+    const submitTo = !list && options.submitHref ? options.submitHref : '';
+    if (submitTo) {
+      const submit = () => setTimeout(() => {
+        if (input.value.trim()) location.href = moreUrl(input.value, submitTo);
+      });
+      // Capture, so this sees the key before the keyboard applies a candidate with it.
+      box.addEventListener('keydown', event => {
+        if (event.target === input && event.key === 'Enter' && !event.isComposing) submit();
+      }, true);
+      candidates.addEventListener('click', submit);
+    }
+
     const writeUrl = () => {
-      if (!options.queryParam) return;
+      if (!options.queryParam || submitTo) return;
       const url = new URL(location.href);
       if (input.value) url.searchParams.set(options.queryParam, input.value);
       else url.searchParams.delete(options.queryParam);
@@ -259,6 +279,28 @@
       }
       input.focus();
     });
+    // Catch chords before the input controller handles their printable keys.
+    const canToggleWithShift = event => (event.target === input || event.target === toggle) &&
+      !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey;
+    box.addEventListener('keydown', event => {
+      if (event.key === 'Shift' && event.repeat) return;
+      if (event.key !== 'Shift' || pendingShiftTap || !canToggleWithShift(event)) {
+        cancelShiftTap();
+        return;
+      }
+      pendingShiftTap = {target: event.target, code: event.code};
+    }, true);
+    box.addEventListener('keyup', event => {
+      const shouldToggle = event.key === 'Shift' && !event.shiftKey &&
+        pendingShiftTap?.target === event.target && pendingShiftTap.code === event.code &&
+        canToggleWithShift(event);
+      cancelShiftTap();
+      if (!shouldToggle) return;
+      if (toggle) toggle.click();
+      else saveKeyboardPreference(!enabled);
+    });
+    box.addEventListener('focusout', cancelShiftTap);
+    box.addEventListener('compositionstart', cancelShiftTap);
 
     const api = {
       input,

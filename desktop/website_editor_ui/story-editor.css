@@ -92,6 +92,10 @@ textarea:disabled { background:#f2f5f5; color:#52636a; }
 .story-word-advanced summary { cursor:pointer; color:#36545a; font-size:13px; font-weight:700; }
 .story-word-advanced label { margin-top:10px; }
 .story-word-details>label { margin:0; }
+.story-word-reading { display:grid; gap:8px; align-content:start; }
+.story-word-reading>label:first-child { margin:0; }
+.story-tli-field .story-dictionary-tone { display:flex; align-items:center; gap:7px; margin:0; color:#36545a; font-size:13px; }
+.story-dictionary-tone input { width:auto; }
 .story-word-details>button { align-self:end; }
 .story-rich-field { display:grid; gap:8px; margin-bottom:18px; font-size:.9rem; }
 .story-rich-input { min-height:90px; padding:12px; border:1px solid #cbd5d9; border-radius:7px; background:#fff; font-size:16px; line-height:1.8; white-space:normal; overflow-wrap:anywhere; }
@@ -107,6 +111,8 @@ textarea:disabled { background:#f2f5f5; color:#52636a; }
 #pagePreview { position:sticky; top:123px; width:100%; height:calc(100vh - 123px); background:#fff; border:0; }
 .story-actions { position:sticky; bottom:0; display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:22px -22px -22px; padding:14px 22px; border-top:1px solid var(--line); background:#fff; z-index:5; }
 .story-actions span { font-size:.85rem; }
+/* The sticky actions bar overlaps the top of the publish box below it, so its close (×) sits lower. */
+#publishProgress > button.editor-message-close.is-floating { top:26px; right:12px; }
 #publishLog { max-height:280px; overflow:auto; white-space:pre-wrap; }
 [hidden] { display:none !important; }
 button { font-size:.9rem; }
