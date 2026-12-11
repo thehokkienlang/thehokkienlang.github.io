@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "ea13c53905d09cdbae5eb16158be4473e3c5bf37b7afbe3b1a2c0ec2e3f4faff",
+    "sourceSha256": "60887ac7ce904a5d11000ed5728a36f1cc5d5b6cef38af24df66b951d2cb1055",
     "categorySourceSha256": "e6a49237e7d069d1725404c80f62554167dd6b3fafbc4d16901c3ea6837c0590",
-    "entryCount": 6230
+    "entryCount": 6232
   },
   "jsonSections": {
-    "entries": "c2d49c3ece0cc42587486dea94a0970356668325b59feaae02ce74b2c459bc33",
-    "entryIdentity": "f761b1cf7d2f4062bbf3211429f4ef46728e8ba2fbabdf01471b34e03163e85f",
-    "indexes": "1a72a8f3487718c792cf5387836f2bcdf51542b0a9c0c4463c5e851e0bc40ebf",
+    "entries": "deb359aa110c9eb0a8f9f1860eb88a5b6d9500695e058a7c1ab17fa75b776460",
+    "entryIdentity": "65c412dc8ad248305dcb33978dfafa2de518bf5f6de1f61b431900e5c5aa7d70",
+    "indexes": "1086d4d92e748b69ad50275c6d4d5a21241d25e4590cc7df6e6691c78be09133",
     "categories": "ae5d2f5ba6ceadb2696fc84af157f9bd3972430248799326de6684622eec40c0",
-    "runtime": "c5e8cf33192fd2b2d5418a1215f8e9675fce2f0bc94c25115cbd311ed80b075a",
-    "counts": "cb209c73605854c1a4ceb50cfbb3f7c7348464a23582317dad76cad27198b4a1",
+    "runtime": "d318f2a980c92b8525b92fd8291b72977593c7befa6a15526321f1db874ba83c",
+    "counts": "d7ae6332318f3edb136288c9a566cc9bf1d31732bc4fd5e7f62837b8a6b3b016",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "c22756b0b2ec596f125202a81d6a461be76aa4c2d1b0816f4397129458b65946",
-    "staticRanking": "80850afb420cc544e53c61329292b321d8e9c333bc0a7879c5ba5c6e6faec2c4"
+    "lookupMetadata": "15685088c2620527a231160f9b8cfd79894688d792ba118d306c583fa5afb7f0",
+    "staticRanking": "07f6229402bdb94231605885f3556694f587348e6330463566f38d9e876063c4"
   },
   "candidateOrder": [
     [
@@ -13026,6 +13026,13 @@
       [
         "U+5C07_U+4F86_00",
         "U+5C07_U+4F86_00-sandhi"
+      ]
+    ],
+    [
+      "졍삐",
+      [
+        "U+5F9E_U+672A_00",
+        "U+5F9E_U+672A_00-sandhi"
       ]
     ],
     [
@@ -48495,6 +48502,21 @@
           "fallback",
           "졍래",
           "졍래"
+        ]
+      ]
+    ],
+    [
+      "졍삐",
+      [
+        [
+          "U+5F9E_U+672A_00",
+          "從未",
+          "졍삐5"
+        ],
+        [
+          "fallback",
+          "졍삐",
+          "졍삐"
         ]
       ]
     ],
