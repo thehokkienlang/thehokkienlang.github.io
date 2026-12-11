@@ -941,9 +941,13 @@ def related_section(kind, heading, all_href, all_label, items):
 
 
 def related_songs_html(root, route, pool):
-    """Under a song: the songs closest to it (shared moods, then the same sound or dialect), drawn as
-    rows of the /songs/ catalogue. Ties are broken by a hash of both routes, so neighbouring songs do
-    not all recommend the same few. `pool` maps each song page's route to its label, Lomari and singer.
+    """Under a song: three other songs, drawn as rows of the /songs/ catalogue. The first two share a
+    mood with it, the third has none of its moods; any sound will do for all three. Where too few songs
+    share a mood (or none is left without one), any other song fills the place.
+
+    Each pick is random but fixed at build time: songs are shuffled by a hash of both routes, so a
+    page keeps its picks between builds while neighbouring songs do not all recommend the same few.
+    `pool` maps each song page's route to its label, Lomari and singer.
 
     A song page is one page shown in three languages, so its words are written in all three."""
     sounds, moods, classification = song_classification(root)
@@ -953,17 +957,16 @@ def related_songs_html(root, route, pool):
     if not current:
         return ""
 
-    def closeness(other):
-        found = classification[other]
-        return (2 * len(set(found["moods"]) & set(current["moods"]))
-                + (found["sound"] == current["sound"])
-                + 2 * bool(current["dialect"] and found["dialect"] == current["dialect"]))
-
-    def tiebreak(other):
+    def shuffled(other):
         return hashlib.sha1(f"{route}\n{other}".encode("utf-8")).hexdigest()
 
-    others = sorted((other for other in pool if other != route and other in classification),
-                    key=lambda other: (-closeness(other), tiebreak(other)))[:RELATED_COUNT]
+    candidates = sorted((other for other in pool if other != route and other in classification), key=shuffled)
+    same_mood = [other for other in candidates if set(classification[other]["moods"]) & set(current["moods"])]
+    other_mood = [other for other in candidates if other not in same_mood]
+    others = same_mood[:RELATED_COUNT - 1]
+    others += [other for other in candidates if other not in others][:RELATED_COUNT - 1 - len(others)]
+    # The last place goes to another mood: songs left without a shared mood first, then any song.
+    others += [other for other in other_mood + candidates if other not in others][:1]
     if not others:
         return ""
     rows = []
