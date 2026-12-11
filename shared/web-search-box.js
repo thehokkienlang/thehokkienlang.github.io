@@ -140,8 +140,8 @@
       input.setAttribute('aria-expanded', 'false');
       setActive(-1);
     };
-    const moreUrl = query => {
-      const url = new URL(box.dataset.moreHref || '/songs/', location.href);
+    const moreUrl = (query, href = box.dataset.moreHref || '/songs/') => {
+      const url = new URL(href, location.href);
       url.searchParams.set(options.queryParam || 'q', query);
       const path = url.pathname + url.search;
       // A page shown in another language keeps that language (TliSiteLanguage.href adds ?lang=).
@@ -209,8 +209,22 @@
       box.addEventListener('focusout', event => { if (!box.contains(event.relatedTarget)) closeList(); });
     }
 
+    // options.submitHref: this page does not filter in place (a dictionary entry page). Enter, or
+    // picking a Hanri candidate, opens submitHref?q=… with the query; the address here is left alone.
+    const submitTo = !list && options.submitHref ? options.submitHref : '';
+    if (submitTo) {
+      const submit = () => setTimeout(() => {
+        if (input.value.trim()) location.href = moreUrl(input.value, submitTo);
+      });
+      // Capture, so this sees the key before the keyboard applies a candidate with it.
+      box.addEventListener('keydown', event => {
+        if (event.target === input && event.key === 'Enter' && !event.isComposing) submit();
+      }, true);
+      candidates.addEventListener('click', submit);
+    }
+
     const writeUrl = () => {
-      if (!options.queryParam) return;
+      if (!options.queryParam || submitTo) return;
       const url = new URL(location.href);
       if (input.value) url.searchParams.set(options.queryParam, input.value);
       else url.searchParams.delete(options.queryParam);

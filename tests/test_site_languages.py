@@ -361,7 +361,12 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertIn('href="/songs/?mood=melancholy"', song_page)
             tea_page = (output / "songs/月下煮茶/index.html").read_text(encoding="utf-8")
             self.assertIn('class="song-dialect-badge"', tea_page)
-            self.assertNotIn('class="song-dialect-badge"', song_page)
+            # The songs recommended under the lyrics may carry their own badges.
+            own_song, related = song_page.split('<section class="related-works related-songs"', 1)
+            self.assertNotIn('class="song-dialect-badge"', own_song)
+            picks = re.findall(r'class="title-reading song-entry" href="([^"]+)"', related)
+            self.assertTrue(1 <= len(picks) <= 3, picks)
+            self.assertNotIn("/songs/生份에릐/", picks)
             # A song with versions shows each version's own singer inside its tab.
             versions_page = (output / "songs/世界第一等/index.html").read_text(encoding="utf-8")
             self.assertRegex(versions_page, '<span class="song-singer"[^>]*>劉德華</span>')

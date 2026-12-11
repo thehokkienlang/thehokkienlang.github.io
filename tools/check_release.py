@@ -265,7 +265,8 @@ def website_path(path: str) -> bool:
 def profile_for_paths(paths) -> str:
     profile = "none"
     for path in paths:
-        if (path in {"README.md", "CLAUDE.md", "AGENTS.md"} or path.startswith(".claude/")
+        # Design previews under docs/previews/ are run by hand and never built or deployed.
+        if (path in {"README.md", "CLAUDE.md", "AGENTS.md"} or path.startswith((".claude/", "docs/previews/"))
                 or (path.startswith("docs/") and path.endswith(".md"))):
             continue
         if not website_path(path):

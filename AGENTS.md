@@ -79,7 +79,8 @@ CI builds and validates the published site after the selected source checks pass
 - **Dictionary-sensitive edits** including data, ranking, shared engines, and
   changes with unknown impact run the full checks. Mixed edits use this profile.
   Follow the Dictionary Update SOP for dictionary data.
-- Markdown documentation under `docs/` and root project notes skip checks.
+- Markdown documentation under `docs/`, design previews under `docs/previews/`
+  and root project notes skip checks.
   Manual workflow runs and the weekly source regression use full source checks.
 - After a failure, fix it, then restart at the failed section with
   `--from "<section label>"` (an unknown label lists the valid ones).

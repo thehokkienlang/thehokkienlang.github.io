@@ -199,8 +199,14 @@
 :root[data-theme="dark"] .search-panel .tli-search-input { border-color: #3a4c51; background: #172225; }
 :root[data-theme="dark"] .search-panel .tli-search-clear:hover { background: #1d2b2f; }
 :root[data-theme="dark"] .search-panel .hangul-keyboard-toggle { color: #b7c6ca; }
-:root[data-theme="dark"] :is(.category-button, .page-button, .copy-reading, .audio-reading) { border-color: #3a4c51; background: #172225; color: #c3d0d4; }
-:root[data-theme="dark"] :is(.category-button[aria-pressed="true"], .page-button.current) { background: #163238; color: #7ad5de; }
+:root[data-theme="dark"] :is(.category-button, .page-button, .page-size, .copy-reading, .audio-reading) { border-color: #3a4c51; background: #172225; color: #c3d0d4; }
+:root[data-theme="dark"] :is(.page-button:hover:not(:disabled), .page-size:hover) { border-color: #2f5a62; background: #163238; color: #7ad5de; }
+:root[data-theme="dark"] .category-button[aria-pressed="true"] { background: #163238; color: #7ad5de; }
+:root[data-theme="dark"] :is(.result-row:hover, .result-row:focus-within) { background: #1d2b2f; }
+:root[data-theme="dark"] :is(.result-title, .exact-link, .back-link, .entry-details a) { color: #7ad5de; }
+:root[data-theme="dark"] .exact-note { background: #131d20; }
+:root[data-theme="dark"] .category-chip { border-color: #3a4c51; }
+:root[data-theme="dark"] .category-chip:is(:hover, :focus-visible) { border-color: #4cc0cc; background: #163238; }
 :root[data-theme="dark"] :is(.page-button:disabled, .audio-reading:disabled) { color: #5d7177; border-color: #2c3d41; }
 :root[data-theme="dark"] .entry-headword-ruby .entry-headword-reading { color: #c3d0d4; }
 :root[data-theme="dark"] .reading { background: #131d20; }

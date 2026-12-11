@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -914,7 +915,98 @@ def songs_subheader(root, route, language):
             f'{box}</div>')
 
 
-def document(root, title, route, body, content_type="index", source_url=None, heading_html=None):
+RELATED_TEXT = {
+    "en": {"songs": "More songs", "allSongs": "Browse all songs", "stories": "More stories", "allStories": "All stories"},
+    "zh-Hant": {"songs": "更多歌曲", "allSongs": "瀏覽全部歌曲", "stories": "更多故事", "allStories": "所有故事"},
+    "zh-Hans": {"songs": "更多歌曲", "allSongs": "浏览全部歌曲", "stories": "更多故事", "allStories": "所有故事"},
+}
+RELATED_COUNT = 3  # picks under a song or story, shown in one row
+
+
+def related_section(kind, heading, all_href, all_label, items):
+    """The block under a song or story: a heading, a link to the whole list, and the picks."""
+    return (f'<section class="related-works related-{kind}" aria-labelledby="related-{kind}-heading">'
+            f'<header class="related-works-heading"><h2 id="related-{kind}-heading">{heading}</h2>'
+            f'<a class="related-works-all" href="{html.escape(all_href, quote=True)}">{all_label}'
+            '<span aria-hidden="true"> &#8594;</span></a></header>'
+            f'{items}</section>')
+
+
+def related_songs_html(root, route, pool):
+    """Under a song: the songs closest to it (shared moods, then the same sound or dialect), drawn as
+    rows of the /songs/ catalogue. Ties are broken by a hash of both routes, so neighbouring songs do
+    not all recommend the same few. `pool` maps each song page's route to its label, Lomari and singer.
+
+    A song page is one page shown in three languages, so its words are written in all three."""
+    sounds, moods, classification = song_classification(root)
+    sound_by_id = {item["id"]: item for item in sounds}
+    mood_by_id = {item["id"]: item for item in moods}
+    current = classification.get(base_route(route))
+    if not current:
+        return ""
+
+    def closeness(other):
+        found = classification[other]
+        return (2 * len(set(found["moods"]) & set(current["moods"]))
+                + (found["sound"] == current["sound"])
+                + 2 * bool(current["dialect"] and found["dialect"] == current["dialect"]))
+
+    def tiebreak(other):
+        return hashlib.sha1(f"{route}\n{other}".encode("utf-8")).hexdigest()
+
+    others = sorted((other for other in pool if other != route and other in classification),
+                    key=lambda other: (-closeness(other), tiebreak(other)))[:RELATED_COUNT]
+    if not others:
+        return ""
+    rows = []
+    for other in others:
+        item, found = pool[other], classification[other]
+        sound = sound_by_id[found["sound"]]
+        tags = "".join(
+            f'<a class="song-row-mood" href="/songs/?mood={html.escape(mood, quote=True)}" '
+            f'style="--category-accent:{html.escape(mood_by_id[mood]["accent"], quote=True)};'
+            f'--category-tint:{html.escape(mood_by_id[mood]["tint"], quote=True)}">'
+            f'{language_spans(mood_by_id[mood]["labels"])}</a>'
+            for mood in found["moods"])
+        badge = DIALECT_BADGE.get(found["dialect"])
+        if badge:
+            labels = {code: SONG_FILTER_TEXT[code][found["dialect"]] for code in LANGUAGES}
+            tags += (f'<span class="song-dialect-badge" style="--category-accent:{badge["accent"]};'
+                     f'--category-tint:{badge["tint"]};--category-tint-end:{badge["tintEnd"]}">{language_spans(labels)}</span>')
+        rows.append(
+            f'<li style="--category-accent:{html.escape(sound["accent"], quote=True)};'
+            f'--category-tint:{html.escape(sound["tint"], quote=True)};'
+            f'--category-tint-end:{html.escape(sound["tintEnd"], quote=True)}"'
+            f'{" data-sandhi-fixed" if found["dialect"] else ""}>'
+            f'<a class="title-reading song-entry" href="{html.escape(other, quote=True)}">'
+            f'<span class="song-entry-title">{item["label"]}</span>'
+            f'<span class="song-entry-lomari">{html.escape(item["lomari"])}</span>'
+            f'{singer_html(item["singer"], "song-entry-singer")}</a>'
+            f'<div class="song-entry-tags">{tags}</div></li>')
+    words = {code: RELATED_TEXT[code] for code in LANGUAGES}
+    return related_section(
+        "songs", language_spans({code: words[code]["songs"] for code in LANGUAGES}), "/songs/",
+        language_spans({code: words[code]["allSongs"] for code in LANGUAGES}),
+        f'<ol class="song-list related-song-list">{"".join(rows)}</ol>')
+
+
+def related_stories_html(record, story_data):
+    """Under a story: the other stories in its language, as cards from the Stories index."""
+    language = record["language"]
+    slug = story_slug(record)
+    others = [(item, settings) for item, settings in story_data
+              if item["language"] == language and story_slug(item) != slug]
+    cards = story_cards(others, language, home_only=False)[:RELATED_COUNT]
+    if not cards:
+        return ""
+    words = RELATED_TEXT[language]
+    return related_section(
+        "stories", html.escape(words["stories"]), language_url("/stories/", language) or "/stories/",
+        html.escape(words["allStories"]),
+        f'<div class="home-literature-grid read-story-grid related-story-grid">{"".join(cards)}</div>')
+
+
+def document(root, title, route, body, content_type="index", source_url=None, heading_html=None, related=""):
     language = language_for_route(route)
     navigation = navigation_links(route)
     home_headings = {"en": "A written voice for Hokkien.", "zh-Hant": "記錄著屬於閩南語的聲音。", "zh-Hans": "记录着属于闽南语的声音。"}
@@ -944,12 +1036,12 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     is_search = base_route(route) == "/search/"
     heading_markup = (heading_html if heading_html is not None else
                       home_heading_markup[language] if base_route(route) == "/" else html.escape(heading))
-    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "")}
+    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "RELATED": related, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "")}
     # Audit A5: each page loads only the scripts it uses. The IME scripts draw tone marks in
     # Hangul titles (site.js) and run the search box; the lyric scripts run on song pages.
     launch = values["LAUNCH"]
     needs_ime = is_search or bool(HANGUL.search(values["HEADING"])) or any(
-        HANGUL.search(match) for match in TITLE_READING.findall(body + launch))
+        HANGUL.search(match) for match in TITLE_READING.findall(body + launch + related))
     songs_section = content_type == "songs" or base_route(route) == "/songs/"
     values["IMESCRIPTS"] = (IME_SCRIPTS if needs_ime else "") + (SONG_SEARCH_SCRIPTS if songs_section else "")
     values["SUBHEADER"] = songs_subheader(root, route, language) if songs_section else ""
@@ -1058,6 +1150,15 @@ def build_content(root: Path, output: Path):
                     self.tli_introduced = True
             super().handle_data(nasal_font_text(data))
 
+    # Every song page, for the songs recommended under each song.
+    related_song_pool = {
+        item["route"]: {
+            "label": song_title(item)[0],
+            "lomari": song_lomari(item),
+            "singer": str(versions_by_route.get(item["route"], [item])[0].get("singer", "")).strip(),
+        }
+        for item in published_records if item["type"] == "songs"
+    }
     paths = set()
     search_documents = {language: [] for language in LANGUAGES}
     search_kinds = {"guides": "guide", "songs": "song", "stories": "story"}
@@ -1100,7 +1201,11 @@ def build_content(root: Path, output: Path):
             body = expand_listen_tokens(root, record["language"], body)
         body = describe_images(body, record["language"])
         page_body = body + learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else body
-        target.write_text(document(root, record["title"], route, page_body, record["type"], record["sourceUrl"], heading_html), encoding="utf-8")
+        # Under the article, not in it: the picks are not part of the page's text or search entry.
+        related = (related_songs_html(root, route, related_song_pool) if record["type"] == "songs"
+                   else related_stories_html(record, story_data) if record["type"] == "stories" else "")
+        target.write_text(document(root, record["title"], route, page_body, record["type"], record["sourceUrl"], heading_html, related),
+                          encoding="utf-8")
         indexed_languages = LANGUAGES if record["type"] == "songs" else (record["language"],)
         for indexed_language in indexed_languages:
             destination = language_url(route, indexed_language)

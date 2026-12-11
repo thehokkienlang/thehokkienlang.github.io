@@ -33,7 +33,8 @@ class ScopeTests(unittest.TestCase):
             self.assertIn("Windows input method", {s.label for s in gate.build_sections(source_only)})
 
     def test_empty_and_documentation_changes(self):
-        for paths in ([], ["README.md", "docs/notes.md", ".claude/settings.json"]):
+        for paths in ([], ["README.md", "docs/notes.md", ".claude/settings.json",
+                           "docs/previews/dictionary-redesign/preview.js"]):
             self.assertEqual(gate.profile_for_paths(paths), "none")
 
     def test_ci_reads_every_path_including_both_sides_of_moves(self):

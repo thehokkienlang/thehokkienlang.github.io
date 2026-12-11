@@ -49,7 +49,7 @@
         <div class="field-heading"><label for="reading">Hangul reading</label><label class="check-label"><input id="keyboard" type="checkbox" checked> Hangul keyboard</label></div>
         <div class="input-wrap"><input id="reading" name="reading" class="script" required autocomplete="off" spellcheck="false"><div id="readingCandidates" class="candidate-bar hanri-candidate-menu" hidden></div></div>
         <label for="english">English</label><textarea id="english" name="english" rows="2"></textarea>
-        <label for="mandarin_trad">Mandarin (Traditional)</label><input id="mandarin_trad" name="mandarin_trad" class="script" autocomplete="off">
+        <label for="mandarin_trad">Mandarin (Traditional)</label><div class="input-wrap"><input id="mandarin_trad" name="mandarin_trad" class="script" autocomplete="off"><button id="mandarinDitto" class="ditto-button script" type="button" title="Same as the headword: fill in 〃" aria-label="Same as the headword: fill in 〃">〃</button></div>
         <fieldset id="categories"><legend>Categories</legend><div id="categoryChoices" class="category-choices"></div></fieldset>
         <details id="advanced"><summary>Additional fields</summary><div class="advanced-fields">
           <label for="simplified">Hokkien (Simplified)</label><input id="simplified" name="simplified" class="script" autocomplete="off">

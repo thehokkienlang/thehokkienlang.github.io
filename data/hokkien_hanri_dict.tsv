@@ -613,6 +613,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 第一名	〃	데읻1먀4	〃	〃	first place		lexical	U+7B2C_U+4E00_U+540D_00
 底褲	底裤	데1커	〃	底裤	underwear		lexical	U+5E95_U+8932_00
 地下	〃	데하5	〃	〃	underground; on the ground		lexical	U+5730_U+4E0B_00
+地方	地方	데흥1	地方	地方	place; local		lexical	U+5730_U+65B9_00
 撜	撜	델5	捏; 擠	捏; 挤	to hold something tightly; to press		lexical	U+649C_00
 長泰	长泰	뎔톼	〃	长泰	Changtai		lexical	U+9577_U+6CF0_00
 中	〃	뎡1	〃	〃	middle; in; among		lexical	U+4E2D_00
@@ -1675,6 +1676,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 神	〃	신4	〃	〃	deity; spirit		lexical	U+795E_00
 新加坡	〃	신5가5보1	〃	〃	Singapore		lexical	U+65B0_U+52A0_U+5761_00
 新加坡人	〃	신5가5보5랑4	〃	〃	Singaporean person		lexical	U+65B0_U+52A0_U+5761_U+4EBA_00
+新加坡	新加坡	신5가5포1	〃	新加坡	Singapore		lexical	U+65B0_U+52A0_U+5761_01
 身懸	身悬	신5괘4	高個子	高个子	tall		lexical	U+8EAB_U+61F8_00
 身著	身着	신5뎍1	穿著	〃	wearing		lexical	U+8EAB_U+8457_00
 新竹	〃	신5뎩	〃	〃	Hsinchu		lexical	U+65B0_U+7AF9_00
@@ -2028,6 +2030,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 以後	以后	이1ᄋᅷ5	〃	以后	after; behind		lexical	U+4EE5_U+5F8C_00
 意愛	意爱	이2애	愛意	爱意	romantic intention		lexical	U+610F_U+611B_00
 依倚	〃	이5와2	〃	〃	rely on; lean on		lexical	U+4F9D_U+501A_00
+以前	以前	이1졩4	以前	以前	before		lexical	U+4EE5_U+524D_00
 異鄉	异乡	이형1	〃	异乡	different; strange; hometown; countryside		lexical	U+7570_U+9109_00
 引	〃	인2	〃	〃	lead; pull		lexical	U+5F15_00
 應	应	인	〃	应	should; respond		lexical	U+61C9_00
@@ -3118,7 +3121,6 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 兩千箍	两千箍	능쳰5커1*	兩千元	两千元	two thousand dollars	능촁5커1	correction_alias	U+5169_U+5343_U+7B8D_01
 明仔載	明仔载	먀4재*	明天	〃	tomorrow	삔아1재	correction_alias	U+660E_U+4ED4_U+8F09_01
 麵粉粿	面粉粿	삐1훈1궤2*	麵粉粿; 手撕麵片	面粉粿; 手撕面片	mee hoon kueh; hand-torn wheat-flour noodles	미훈1궤2	correction_alias	U+9EB5_U+7C89_U+7CBF_01
-新加坡	〃	신5가5포1*	〃	〃	Singapore	신5가5보1	correction_alias	U+65B0_U+52A0_U+5761_01
 一千箍	〃	짇쳰5커1*	一千元	〃	one thousand dollars	짇촁5커1	correction_alias	U+4E00_U+5343_U+7B8D_01
 千箍	〃	쳰5커1*	千元	〃	thousand; dollar; ring	촁5커1	correction_alias	U+5343_U+7B8D_01
 傳說	传说	퇀솯*	〃	传说	legend; folklore	돤솯	correction_alias	U+50B3_U+8AAA_01

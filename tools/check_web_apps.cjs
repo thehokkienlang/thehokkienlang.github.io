@@ -45,16 +45,26 @@ function element() {
   };
 }
 
-async function loadApp(route, script) {
+// page: an entry page's path and data-entry-id, and the address's search, for the Dictionary.
+async function loadApp(route, script, page = {}) {
   const elements = new Map();
   const requests = [];
+  const search = page.search || '';
   const context = vm.createContext({
     console, setTimeout, clearTimeout, URL, URLSearchParams,
     navigator: { userAgent: 'Headless test browser' },
-    location: { href: `https://example.test/${route}/`, search: '' },
-    history: { state: null, replaceState() {} },
+    location: { href: `https://example.test${page.path || `/${route}/`}${search}`, pathname: page.path || `/${route}/`, search },
+    // Every address the app writes, newest last.
+    history: {
+      state: null, written: [],
+      replaceState(state, title, url) {
+        this.written.push(String(url));
+        Object.assign(context.location, { href: String(url), search: new URL(url).search });
+      },
+    },
     document: {
       documentElement: { lang: 'en' },
+      body: page.entryId ? { dataset: { entryId: page.entryId } } : undefined,
       addEventListener() {},
       querySelector(selector) {
         if (!elements.has(selector)) elements.set(selector, element());
@@ -81,6 +91,8 @@ async function loadApp(route, script) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
   }
   await new Promise(resolve => setImmediate(resolve));
+  // What the search box holds once the page has loaded, before the checks below type into it.
+  const loadedSearch = route === 'dictionary' ? vm.runInContext('searchInput.value', context) : null;
   // Every app loads the core file; only the IME also needs the runtime maps.
   // Built apps use content-hash URLs; unbuilt sources revalidate.
   const expectedData = ['/public/data/hokkien-hanri-dict.json'];
@@ -144,6 +156,11 @@ async function loadApp(route, script) {
       const paths = vm.runInContext('state.groups.flatMap(group => group.readings.map(entry => entryPath(entry.id)))', context);
       const missing = Array.from(paths).filter(page => !fs.existsSync(path.join(root, decodeURIComponent(page), 'index.html')));
       assert.deepEqual(missing, [], 'Every listed entry must have a built page at its entryPath');
+      // An entry page's "Formerly written" links to the old spelling's address, which redirects to it.
+      const aliases = vm.runInContext('state.groups.flatMap(group => group.readings.flatMap(entry => entry.headwordAliases || []))', context);
+      assert.ok(aliases.length > 0, 'Some entries must have a former spelling');
+      const unbuilt = Array.from(aliases).filter(alias => !fs.existsSync(path.join(root, 'dictionary', alias, 'index.html')));
+      assert.deepEqual(unbuilt, [], 'Every former spelling must have a redirect page');
     }
   }
   assert.ok(vm.runInContext(`(() => {
@@ -235,7 +252,7 @@ async function loadApp(route, script) {
     composer.backspace();
     return toned && snapped && composer.text() === '';
   })()`, context), 'Decomposed Hokkien syllables must edit atomically like the Local IME');
-  return { context, elements };
+  return { context, elements, loadedSearch };
 }
 
 (async () => {
@@ -343,12 +360,64 @@ async function loadApp(route, script) {
         state.activeCategory = ${JSON.stringify(category)};
         const result = searchGroups();
         const expected = state.categories.find(item => item.id === ${JSON.stringify(category)}).entryCount;
-        return result.rawQuery === '' && result.total === expected && result.shown.length === Math.min(10, expected);
+        return result.rawQuery === '' && result.total === expected && result.shown.length === Math.min(20, expected);
       })()`, dictionary.context),
-      `${category} must browse all categorised entries with ten-entry pagination`
+      `${category} must browse all categorised entries, twenty to a page`
     );
   }
   vm.runInContext('state.activeCategory = ""', dictionary.context);
+  // Search results are compact rows that link to each entry's page and carry the search back with
+  // them; nothing in them plays or copies (docs/dictionary-search-redesign-plan.md).
+  const resultPage = JSON.parse(vm.runInContext(`(() => {
+    const walk = (node, out = []) => {
+      out.push(node);
+      for (const child of node?.children || []) if (child && typeof child === 'object') walk(child, out);
+      return out;
+    };
+    const classes = node => String(node.className || '').split(' ');
+    searchInput.value = 'kang';
+    state.offset = 0;
+    renderResults();
+    const first = searchGroups();
+    const nodes = walk(results);
+    const rows = nodes.filter(node => classes(node).includes('result-row'));
+    const links = nodes.filter(node => classes(node).includes('result-title'));
+    const firstPage = {
+      rows: rows.length,
+      shown: first.shown.length,
+      linked: links.every((link, index) => link.href === entryPath(first.shown[index].canonicalEntry.id) + '?from=kang'),
+      buttons: nodes.filter(node => ['audio-reading', 'copy-reading'].some(name => classes(node).includes(name))).length,
+      exact: nodes.some(node => classes(node).includes('exact-note')),
+      summary: resultSummary.textContent,
+    };
+    searchInput.value = 'a';
+    state.limit = 50;
+    state.offset = 50;
+    renderResults();
+    const second = searchGroups();
+    const secondLinks = walk(results).filter(node => classes(node).includes('result-title'));
+    const page = {
+      shown: second.shown.length,
+      address: history.written.at(-1),
+      summary: resultSummary.textContent,
+      linked: secondLinks[0].href === entryPath(second.shown[0].canonicalEntry.id) + '?from=a&fromOffset=50&fromLimit=50',
+      total: second.total,
+    };
+    state.limit = 20;
+    state.offset = 0;
+    searchInput.value = '';
+    renderResults();
+    return JSON.stringify({ firstPage, page, cleared: history.written.at(-1) });
+  })()`, dictionary.context));
+  assert.ok(resultPage.firstPage.shown === 20 && resultPage.firstPage.rows === 20 && resultPage.firstPage.linked,
+    'Dictionary results must be 20 rows that link to their entry pages with the search');
+  assert.equal(resultPage.firstPage.buttons, 0, 'Dictionary results must not play or copy');
+  assert.ok(resultPage.firstPage.exact, 'A query that is exactly a headword must note its entry');
+  assert.match(resultPage.firstPage.summary, /^Results 1 – 20 of [\d,]+$/);
+  assert.ok(resultPage.page.total > 100 && resultPage.page.shown === 50 && resultPage.page.linked);
+  assert.equal(resultPage.page.summary, `Results 51 – 100 of ${resultPage.page.total.toLocaleString('en')}`);
+  assert.equal(new URL(resultPage.page.address).search, '?limit=50&offset=50', 'The address must keep the page of results');
+  assert.equal(new URL(resultPage.cleared).search, '', 'Default paging must stay out of the address');
   assert.equal(
     vm.runInContext('TangliengimImeCore.normalizeEnglishSearch("neighbors")', dictionary.context),
     'neighbours',
@@ -386,6 +455,33 @@ async function loadApp(route, script) {
     })()`, dictionary.context),
     'The starred 능잡 typo must remain available to the IME candidate index'
   );
+  // An entry page opened from the second page of results for "kang": the entry with its audio, a link
+  // back to those results, and an empty search box.
+  const entryPage = await loadApp('dictionary', 'app.js',
+    { path: '/dictionary/%E5%85%AC/', entryId: 'U+516C_00', search: '?from=kang&fromOffset=20' });
+  assert.deepEqual(JSON.parse(vm.runInContext(`(() => {
+    const walk = (node, out = []) => {
+      out.push(node);
+      for (const child of node?.children || []) if (child && typeof child === 'object') walk(child, out);
+      return out;
+    };
+    const nodes = walk(results);
+    const named = name => nodes.filter(node => String(node.className || '').split(' ').includes(name));
+    return JSON.stringify({
+      written: history.written.filter(url => new URL(url).searchParams.has('q')).length,
+      back: [named('back-link')[0]?.href, named('back-link')[0]?.textContent],
+      listen: named('audio-reading').length > 0 && named('copy-reading').length > 0,
+      detail: named('entry-detail').length,
+      related: named('result-title').length > 0
+        && named('result-title').every(link => link.href.startsWith('/dictionary/%E5%85%AC/')
+          && link.href.endsWith('/?from=kang&fromOffset=20')),
+      title: document.title.startsWith('公 '),
+    });
+  })()`, entryPage.context)), {
+    written: 0, back: ['/dictionary/?q=kang&offset=20', '← Results for “kang”'],
+    listen: true, detail: 1, related: true, title: true,
+  }, 'An entry page must show its entry with Listen and Copy, link back to its results, and never search in place');
+  assert.equal(entryPage.loadedSearch, '', 'An entry page must never fill the search box from ?from=');
   const { context, elements } = await loadApp('ime', 'ime.js');
   const imeMarkup = fs.readFileSync(path.join(root, appRoot, 'ime', 'index.html'), 'utf8');
   for (const attribute of [

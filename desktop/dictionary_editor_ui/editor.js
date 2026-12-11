@@ -150,6 +150,7 @@
     }
     for (const input of $("categoryChoices").querySelectorAll("input")) input.disabled = state.selectedDefunct;
     $("keyboard").disabled = state.selectedDefunct;
+    $("mandarinDitto").disabled = state.selectedDefunct;
     $("saveButton").disabled = state.selectedDefunct || state.saving || Boolean(state.job && state.jobKind === "publish");
     $("retireButton").hidden = !state.selected || state.selectedDefunct;
     $("restoreButton").hidden = !state.selectedDefunct;
@@ -510,6 +511,15 @@
   $("entryForm").addEventListener("input", event => { if (event.target.id !== "keyboard") setDirty(true); });
   $("entryForm").addEventListener("change", event => { if (event.target.id !== "keyboard") setDirty(true); });
   $("entryForm").addEventListener("submit", event => { event.preventDefault(); save(); });
+  // 〃 is valid only as the whole cell, so it replaces the field. The input event marks the form
+  // unsaved and refills Mandarin (Simplified), as typing would.
+  $("mandarinDitto").addEventListener("click", () => {
+    const field = $("mandarin_trad");
+    if (field.readOnly) return;
+    field.value = "〃";
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.focus();
+  });
   $("hanri").addEventListener("compositionstart", () => { headwordComposing = true; });
   $("hanri").addEventListener("compositionend", () => { headwordComposing = false; updateAutomaticReading(); });
   $("hanri").addEventListener("input", event => { if (!event.isComposing) updateAutomaticReading(); });
@@ -625,7 +635,7 @@
   });
   function startCompose() {
     // Mandarin rows join the main form; Simplified Mandarin still fills in automatically.
-    const after = $("mandarin_trad");
+    const after = $("mandarin_trad").closest(".input-wrap");
     after.after(document.querySelector('label[for="mandarin_simp"]'), $("mandarin_simp"));
     const note = document.createElement("p");
     note.className = "compose-note muted";
