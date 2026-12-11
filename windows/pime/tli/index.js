@@ -9,7 +9,9 @@
 //   on in onKeyDown; a key the app keeps is noted once.
 // - Ending a composition from a reply calls onCompositionTerminated back with forced false,
 //   the same message a click elsewhere in the document sends.
-// - Only a key reply (onKeyDown, onKeyUp) can change the text or the candidate window.
+// - Only a key reply (onKeyDown, onKeyUp) can change the text or the candidate window. TLI's
+//   build adds one more that can: onCandidateClicked, a click on a candidate row (PIME patch
+//   0005 and libIME2 patch 0003 in windows/pime-fork).
 //
 // This module sees every key in every app. It writes no typed text anywhere: no logging, and
 // nothing to stderr, which the launcher records.
@@ -418,6 +420,22 @@ function createTextService({
       client.session.commitBuffer();
       return { return: key === 'rightAlt', ...textReply(client), ...toggleMode(client) };
     },
+    // A click on a row of the candidate window, counted from the top row shown. It takes that
+    // candidate as moving the highlight to it and pressing Enter does: the user's choice, which
+    // teaches, as a tapped candidate does on the web and Android.
+    onCandidateClicked(client, { index }) {
+      const { items } = client.menu;
+      if (!composing(client) || !items.length || !Number.isInteger(index) || index < 0 || index >= PAGE_SIZE) {
+        return { return: false };
+      }
+      const highlighted = client.session.highlightedIndex();
+      const target = highlighted - (highlighted % PAGE_SIZE) + index;
+      if (target >= items.length) return { return: false };
+      client.session.takeUndo(); // an autocorrection is never taken back on Windows
+      client.session.highlight(target);
+      client.session.acceptHighlighted();
+      return { return: true, ...textReply(client) };
+    },
     onCommand(client, { id }) {
       // A reply to a command cannot change text. A composition left open is finished by the
       // next key, which then finds the mode changed.
@@ -446,7 +464,7 @@ function createTextService({
     report(String(request.method), error);
     const reply = { success: true, return: false, seqNum: request.seqNum };
     const raw = state?.client?.control.value;
-    if (raw && (request.method === 'onKeyDown' || request.method === 'onKeyUp')) {
+    if (raw && ['onKeyDown', 'onKeyUp', 'onCandidateClicked'].includes(request.method)) {
       reply.commitString = raw;
       reply.showCandidates = false;
     }

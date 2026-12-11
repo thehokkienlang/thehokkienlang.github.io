@@ -1,0 +1,90 @@
+diff --git a/PIMETextService/PIMEClient.cpp b/PIMETextService/PIMEClient.cpp
+index 3b708b9..5980001 100644
+--- a/PIMETextService/PIMEClient.cpp
++++ b/PIMETextService/PIMEClient.cpp
+@@ -535,6 +535,24 @@ bool Client::onCommand(UINT id, Ime::TextService::CommandType type) {
+ 	return false;
+ }
+ 
++// TLI: the reply is applied in the click's edit session, so it may commit text and change the
++// composition and the candidate window, as a reply to onKeyDown does.
++bool Client::onCandidateClicked(int index, Ime::EditSession* session) {
++	if (!ensureConnected()) {
++		return false;
++	}
++
++	json req = createRpcRequest("onCandidateClicked");
++	req["index"] = index;
++
++	json ret;
++	callRpcMethod(req, ret);
++	if (handleRpcResponse(ret, session)) {
++		return jsonValueOr<bool>(ret, "return", false);
++	}
++	return false;
++}
++
+ bool Client::sendOnMenu(std::string button_id, json& result) {
+ 	if (!ensureConnected()) {
+ 		return false;
+diff --git a/PIMETextService/PIMEClient.h b/PIMETextService/PIMEClient.h
+index feb9813..e1beaae 100644
+--- a/PIMETextService/PIMEClient.h
++++ b/PIMETextService/PIMEClient.h
+@@ -77,6 +77,9 @@ public:
+ 
+ 	bool onCommand(UINT id, Ime::TextService::CommandType type);
+ 
++	// TLI: a click on the candidate window's row index, answered like a key
++	bool onCandidateClicked(int index, Ime::EditSession* session);
++
+ 	// called when a language bar button needs a menu
+ 	bool onMenu(LangBarButton* btn, ITfMenu* pMenu);
+ 
+diff --git a/PIMETextService/PIMETextService.cpp b/PIMETextService/PIMETextService.cpp
+index 4ac7637..9cd830b 100644
+--- a/PIMETextService/PIMETextService.cpp
++++ b/PIMETextService/PIMETextService.cpp
+@@ -133,6 +133,28 @@ bool TextService::onCommand(UINT id, CommandType type) {
+ 	return client_->onCommand(id, type);
+ }
+ 
++// TLI: a click on a candidate row goes to the backend as onCandidateClicked. Its reply may commit
++// text, which needs an edit session. No key is being processed, so TSF cannot grant one at once:
++// it runs the session as soon as it can, as for a candidate click in Microsoft's sample IME.
++// virtual
++void TextService::onCandidateClicked(int index) {
++	if (!client_ || isKeyboardDisabled() || !isKeyboardOpened())
++		return;
++	Ime::ComPtr<ITfContext> context = currentContext();
++	if (!context)
++		return;
++	Ime::ComPtr<TextService> self(this); // alive until the session has run
++	auto session = Ime::ComPtr<Ime::EditSession>::make(
++		context,
++		[self, index](Ime::EditSession* session, TfEditCookie cookie) {
++			if (self->client_)
++				self->client_->onCandidateClicked(index, session);
++		}
++	);
++	HRESULT sessionResult;
++	context->RequestEditSession(clientId(), session, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &sessionResult);
++}
++
+ 
+ // called when a language bar button needs a menu
+ // virtual
+diff --git a/PIMETextService/PIMETextService.h b/PIMETextService/PIMETextService.h
+index 557efba..3b55f05 100644
+--- a/PIMETextService/PIMETextService.h
++++ b/PIMETextService/PIMETextService.h
+@@ -57,6 +57,9 @@ public:
+ 
+ 	virtual bool onCommand(UINT id, CommandType type);
+ 
++	// TLI: a row of the candidate window was clicked
++	virtual void onCandidateClicked(int index);
++
+ 	// called when a language bar button needs a menu
+ 	virtual bool onMenu(LangBarButton* btn, ITfMenu* pMenu);
+ 

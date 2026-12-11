@@ -1,15 +1,17 @@
 # TLI's own PIME build
 
 What `docs/windows-installer-plan.md` (phases 2 and 3) builds the Windows installer from: PIME
-2.0.0-beta6 with **our names and IDs**, so that it can sit beside a real PIME, and with **the
-web menu's look** for the candidate window. It changes nothing else about how PIME behaves.
+2.0.0-beta6 with **our names and IDs**, so that it can sit beside a real PIME, with **the
+web menu's look** for the candidate window, and with **clickable candidates**. It changes nothing
+else about how PIME behaves.
 
 ```
 identity.json        the new names and GUIDs, and what a build must and must not contain
 patches/PIME/        patches to PIME's text service and launcher
-                     (0004: on a dark taskbar, each icon's white "-on-dark" variant)
+                     (0004: on a dark taskbar, each icon's white "-on-dark" variant;
+                     0005: a clicked candidate goes to the backend, in an edit session)
 patches/libIME2/     patches to the library under it (a submodule of PIME): 0001 names and
-                     IDs, 0002 the candidate window's look
+                     IDs, 0002 the candidate window's look, 0003 a click on a row chooses it
 apply-patches.ps1    applies them to a checkout; stops at the first that does not apply
 check_identity.py    scans built files for PIME's identifiers, and for ours
 test_check_identity.py   tests of that scan, on made-up files
@@ -60,6 +62,25 @@ round-cornered row for the choice, bold numbers, the written form and its grey r
 the two spaces TLI's adapter puts between them, and tone marks placed from the glyphs' ink just
 above the Hangul. Windows 11 rounds the corners; the window class gains a drop shadow. Details
 are in `docs/windows-pime-ime-plan.md`, 9.4, P4.
+
+## Clicking a candidate
+
+PIME's window could only be dragged. Now a click on a row chooses it, as a tap does on the web
+and Android; a press that moves further than Windows' drag distance (`SM_CXDRAG`, `SM_CYDRAG`)
+still drags the window and chooses nothing, and so does a press that starts on one row and is
+let go on another.
+
+- `patches/libIME2/0003-click-to-choose.patch`: the candidate window hit-tests the press and
+  the release with `itemRect` and calls a new `TextService::onCandidateClicked(row)`, which does
+  nothing in libIME2 itself.
+- `patches/PIME/0005-candidate-click.patch`: PIME's text service overrides it. No key is being
+  processed, so it asks TSF for an edit session with `TF_ES_ASYNCDONTCARE` (as Microsoft's
+  sample IME does for a candidate click) and sends `onCandidateClicked` with `index`, the row
+  counted from the top of the page shown. The reply is applied in that session, as a key's is,
+  so it can commit text and close the window. `nime` passes any method on to the input method.
+- `windows/pime/tli/index.js` answers it: the row on the page shown is highlighted and taken as
+  Enter takes it, which teaches. A row that is not there, or a click with nothing composing,
+  changes nothing.
 
 ## Checking
 

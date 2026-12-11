@@ -1,0 +1,153 @@
+diff --git a/src/CandidateWindow.cpp b/src/CandidateWindow.cpp
+index 85ae29d..3ce2740 100644
+--- a/src/CandidateWindow.cpp
++++ b/src/CandidateWindow.cpp
+@@ -26,6 +26,7 @@
+ #include <cassert>
+ #include <climits>
+ #include <cmath>
++#include <cstdlib>
+ 
+ #include <tchar.h>
+ #include <windows.h>
+@@ -341,6 +342,9 @@ CandidateWindow::CandidateWindow(TextService* service, EditSession* session):
+     frameSet_ = false;
+     frameBorder_ = 0;
+     colors_ = currentColors();
++    pressAt_ = {};
++    pressedItem_ = -1;
++    dragging_ = false;
+ 
+     HWND parent = service->compositionWindow(session);
+     create(parent, WS_POPUP|WS_CLIPCHILDREN, WS_EX_TOOLWINDOW|WS_EX_TOPMOST);
+@@ -461,13 +465,17 @@ LRESULT CandidateWindow::wndProc(UINT msg, WPARAM wp , LPARAM lp) {
+             return TRUE;
+             break;
+         case WM_LBUTTONDOWN:
+-            onLButtonDown(wp, lp);
++            onMouseDown(wp, lp);
+             break;
+         case WM_MOUSEMOVE:
+-            onMouseMove(wp, lp);
++            onMouseDrag(wp, lp);
+             break;
+         case WM_LBUTTONUP:
+-            onLButtonUp(wp, lp);
++            onMouseUp(wp, lp);
++            break;
++        case WM_CAPTURECHANGED:
++            pressedItem_ = -1; // the press was taken away, so it is no click
++            dragging_ = false;
+             break;
+         case WM_MOUSEACTIVATE:
+             return MA_NOACTIVATE;
+@@ -655,6 +663,49 @@ void CandidateWindow::paintItem(HDC hDC, int i,  int x, int y) {
+     }
+ }
+ 
++// TLI: the row under a point in client coordinates, or -1.
++int CandidateWindow::itemAt(POINTS pt) {
++    const POINT point = { pt.x, pt.y };
++    for (int i = 0; i < static_cast<int>(items_.size()); ++i) {
++        RECT rect;
++        itemRect(i, rect);
++        if (::PtInRect(&rect, point))
++            return i;
++    }
++    return -1;
++}
++
++void CandidateWindow::onMouseDown(WPARAM wp, LPARAM lp) {
++    onLButtonDown(wp, lp); // captures the mouse, ready to drag
++    pressAt_ = MAKEPOINTS(lp);
++    pressedItem_ = itemAt(pressAt_);
++    dragging_ = false;
++}
++
++void CandidateWindow::onMouseDrag(WPARAM wp, LPARAM lp) {
++    if (::GetCapture() != hwnd_)
++        return;
++    if (!dragging_) {
++        const POINTS pt = MAKEPOINTS(lp);
++        if (std::abs(pt.x - pressAt_.x) <= ::GetSystemMetrics(SM_CXDRAG) &&
++            std::abs(pt.y - pressAt_.y) <= ::GetSystemMetrics(SM_CYDRAG))
++            return; // still a click
++        dragging_ = true;
++    }
++    onMouseMove(wp, lp);
++}
++
++void CandidateWindow::onMouseUp(WPARAM wp, LPARAM lp) {
++    const bool captured = ::GetCapture() == hwnd_;
++    const int pressed = pressedItem_;
++    const bool clicked = captured && !dragging_ && pressed >= 0 && itemAt(MAKEPOINTS(lp)) == pressed;
++    onLButtonUp(wp, lp); // releases the mouse
++    pressedItem_ = -1;
++    dragging_ = false;
++    if (clicked)
++        textService_->onCandidateClicked(pressed); // may close this window
++}
++
+ void CandidateWindow::itemRect(int i, RECT& rect) {
+     const int candPerRow = (std::max)(1, candPerRow_);
+     int row = i / candPerRow;
+diff --git a/src/CandidateWindow.h b/src/CandidateWindow.h
+index 362dd88..c264c48 100644
+--- a/src/CandidateWindow.h
++++ b/src/CandidateWindow.h
+@@ -118,6 +118,13 @@ protected:
+     int itemWidth(HDC dc, int i);
+     int drawMarked(HDC dc, int role, int x, int y, const std::wstring& text, COLORREF color);
+ 
++    // TLI: a click on a row chooses it; a press that moves further than a drag starts
++    // moves the window, as before.
++    int itemAt(POINTS pt);
++    void onMouseDown(WPARAM wp, LPARAM lp);
++    void onMouseDrag(WPARAM wp, LPARAM lp);
++    void onMouseUp(WPARAM wp, LPARAM lp);
++
+ protected: // COM object should not be deleted directly. calling Release() instead.
+     ~CandidateWindow(void);
+ 
+@@ -151,6 +158,11 @@ private:
+     int paintHeight_;
+     bool frameSet_;
+     COLORREF frameBorder_;
++
++    // TLI: the press being tracked
++    POINTS pressAt_;
++    int pressedItem_;
++    bool dragging_;
+ };
+ 
+ }
+diff --git a/src/TextService.cpp b/src/TextService.cpp
+index f27ba61..388b9e9 100644
+--- a/src/TextService.cpp
++++ b/src/TextService.cpp
+@@ -471,6 +471,10 @@ bool TextService::onCommand(UINT id, CommandType type) {
+     return false;
+ }
+ 
++// virtual
++void TextService::onCandidateClicked(int index) {
++}
++
+ // virtual
+ void TextService::onCompartmentChanged(const GUID& key) {
+     // keyboard status changed, this is threadMgr specific
+diff --git a/src/TextService.h b/src/TextService.h
+index 8247817..ebd97d6 100644
+--- a/src/TextService.h
++++ b/src/TextService.h
+@@ -178,6 +178,10 @@ public:
+     // called when a language button or menu item is clicked
+     virtual bool onCommand(UINT id, CommandType type);
+ 
++    // TLI: called when a row of the candidate window is clicked, with no drag. index counts the
++    // rows shown, from 0. Outside any edit session: an override that changes text requests one.
++    virtual void onCandidateClicked(int index);
++
+     // called when a value in the global or thread compartment changed.
+     virtual void onCompartmentChanged(const GUID& key);
+ 

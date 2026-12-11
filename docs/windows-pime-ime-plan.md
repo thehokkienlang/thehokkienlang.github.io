@@ -220,7 +220,10 @@ table (`typoLayout: "physical"`).
   on each page, as the web menu numbers its candidates (Haru, 2026-12-01,
   replacing "no labels"). Digits still type tones:
   `docs/candidate-ranking-model.md` keeps them from selecting candidates.
-  Choose with the arrows and Enter. PIME's window can't be clicked (S5).
+  Choose with the arrows and Enter, or click a row. Beta6's window could only
+  be dragged (S5); TLI's build adds the click (pime-fork patches libIME2 0003
+  and PIME 0005, `onCandidateClicked`). A drag still moves the window and
+  chooses nothing.
 - **Learning follows the web exactly.** A click, or Enter after a move,
   teaches. Space, Enter without a move, and a composition that ends by itself
   teach nothing.
@@ -430,7 +433,7 @@ used are identical in tag `v2.0.0-beta6`) and from runs on Haru's machine.
 | S2 | **Targets met** in PIME's own 32-bit Node 22 (9.2). |
 | S3 | **No supported way to add an input method.** Only `regsvr32`, which PIME's README warns against, picks up a new folder. Every PIME upgrade or reinstall deletes the `node` folder and TLI with it. Node is installed only if a Node input method is ticked. |
 | S4 | **The zh-TW fallback never runs.** Windows 11 maps `nan-Hant-TW`, `nan-TW` and `nan` to `0x1000`, not 0, so PIME would register under that placeholder. `dev-install.ps1` registers as `zh-Hant-TW` until a live test settles it. |
-| S5 | **Candidates can't be clicked**; the window only drags. Beta6 sizes it from the system DPI, so a second monitor at other scaling may be wrong. It draws with GDI `ExtTextOutW` in one font, with no DirectWrite (P3). |
+| S5 | **Candidates can't be clicked**; the window only drags (TLI's build adds the click: `windows/pime-fork/README.md`). Beta6 sizes it from the system DPI, so a second monitor at other scaling may be wrong. It draws with GDI `ExtTextOutW` in one font, with no DirectWrite (P3). |
 | S6 | Live, not done. |
 | S7 | **No message on a focus change.** Each app thread has its own connection. A click elsewhere ends a composition with `forced: false`. |
 | S8 | **No twins needed today.** Base Windows 11 fonts cover every dictionary Hanri. `windows-font-coverage.json` keeps checking new ones. |
@@ -627,6 +630,7 @@ Check these in each app:
 - the candidate window sits at the caret, at 100% and 150% scaling;
 - each commit arrives once, never twice;
 - Space, Enter, Backspace, and the arrows inside the composition;
+- clicking a candidate, and dragging the candidate window without choosing;
 - clicking away mid-composition, and Alt+Tab mid-composition;
 - Ctrl+Z after a commit;
 - old-style syllables and tone marks in the app's own font.

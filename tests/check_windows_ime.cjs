@@ -198,6 +198,13 @@ class Pime {
     for (const char of keys) this.key(char === ' ' ? 'Space' : char);
   }
 
+  // A click on row `index` of the candidate window. TLI's PIME sends it in an edit session of its
+  // own (PIME patch 0005), so the reply is applied as a key's is.
+  click(index) {
+    clock += 100;
+    return this.send('onCandidateClicked', { index }, true).return;
+  }
+
   get controller() { return this.state.client.session.controller; }
   get shown() { return this.composing ? this.composition : ''; }
   clear() { this.text = ''; this.commits.length = 0; }
@@ -555,6 +562,68 @@ async function checkMenuAndLearning() {
   await settled();
   other.type(many);
   assert.equal(other.controller.activeCandidates[0].entry.id, chosen.entry.id, 'another app sees what was learned');
+}
+
+// A click on a row of the candidate window takes that candidate, as a tap does on the web and
+// Android: the user's choice, which teaches.
+async function checkCandidateClick() {
+  const pime = new Pime();
+  const [reading] = [...engine.dictionary.candidatesByReading]
+    .map(([key, list]) => [key.normalize('NFC'), list])
+    .filter(([key]) => [...key].length === 1 && keysFor(key))
+    .sort((left, right) => right[1].length - left[1].length)[0];
+  const many = keysFor(reading);
+  const written = candidate => (candidate.entry.kind.startsWith('hangul_') ? candidate.entry.readingBase : candidate.entry.hanri);
+  const learnedCount = () => Object.values(learned(pime)).reduce((sum, group) => sum + Object.keys(group).length, 0);
+
+  // Nothing is composing: the click is not the IME's.
+  assert.equal(pime.click(0), false);
+  assert.deepEqual([pime.text, pime.commits], ['', []]);
+
+  pime.type(many);
+  const third = pime.controller.activeCandidates[2];
+  assert.equal(pime.click(2), true);
+  assert.deepEqual([pime.text, pime.shown, pime.showing], [written(third), '', false], 'the clicked row is written');
+  await settled();
+  assert.equal(learnedCount(), 1, 'a click teaches');
+
+  // Rows count from the top of the page shown.
+  pime.restart();
+  pime.type(many);
+  pime.key('PageDown');
+  const tenth = pime.controller.activeCandidates[9];
+  assert.equal(pime.click(0), true);
+  assert.equal(pime.text, written(tenth));
+
+  // A row that is not there, or a row number PIME should never send, changes nothing.
+  pime.restart();
+  pime.type(many);
+  const total = pime.controller.activeCandidates.length;
+  pime.key('Up'); // wraps to the last, on the last page
+  const rows = pime.candidates.length;
+  assert.equal(pime.selected, (total - 1) % 9);
+  for (const index of [rows, 9, -1, 1.5, '1', undefined]) {
+    assert.equal(pime.click(index), false, `row ${index}`);
+  }
+  assert.deepEqual([pime.text, pime.shown], ['', reading], 'still composing');
+  pime.key('Escape');
+
+  // The first row clicked with nothing moved still counts as a choice, unlike Enter.
+  pime.restart();
+  pime.type(many);
+  const top = pime.controller.activeCandidates[0];
+  pime.click(0);
+  assert.equal(pime.text, written(top));
+
+  // An autocorrection is taken as written, with nothing to take back.
+  pime.restart();
+  pime.type(keysFor('긴이띧'));
+  const at = pime.controller.activeCandidates.findIndex(c => c.entry.hanri === '今仔日');
+  assert.ok(at >= 0 && at < 9, 'the correction is on the first page');
+  pime.click(at);
+  assert.equal(pime.text, '今仔日');
+  assert.equal(pime.key('Backspace'), false, 'Backspace is the app\'s');
+  await settled(); // the learned words are saved before the next check watches the disk
 }
 
 function checkCursor(pime) {
@@ -997,6 +1066,7 @@ async function checkSharedWithPython() {
   checkKeys(pime);
   checkTypedSandhiMenu();
   await checkMenuAndLearning();
+  await checkCandidateClick();
   checkCursor(pime);
   checkCursorBeyondBmp();
   const correctionCases = checkAutocorrect(pime);
@@ -1009,6 +1079,6 @@ async function checkSharedWithPython() {
   await checkNoTextWritten();
   checkPreferenceStore();
   await checkSharedWithPython();
-  console.log(`OK: Windows input method; keys, menu, modes, learning shared with Python, no typed text written, ${spaceCases} shared Space cases and ${correctionCases} autocorrect cases typed as keys.`);
+  console.log(`OK: Windows input method; keys, menu, clicks, modes, learning shared with Python, no typed text written, ${spaceCases} shared Space cases and ${correctionCases} autocorrect cases typed as keys.`);
 })().catch(error => { console.error(error); process.exitCode = 1; })
   .finally(() => fs.rmSync(temporary, { recursive: true, force: true }));
