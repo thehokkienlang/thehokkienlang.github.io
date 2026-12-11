@@ -146,6 +146,9 @@ SEARCH_TEXT["header"] = {language: {**words, "placeholder": text("Search", langu
                          for language, words in SEARCH_TEXT["site"].items()}
 
 
+HANGUL_SHORTCUT_HINTS = {"en": "Tap Shift", "zh-Hant": "輕按 Shift", "zh-Hans": "轻按 Shift"}
+
+
 def search_box_html(box_id, language, variant, labels, results="none", more_href="", ids=None, autofocus=False,
                     input_name="", show_toggle=True):
     """The markup of every public search box; TliSearchBox (shared/web-search-box.js) attaches to it.
@@ -156,11 +159,16 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     (a page's main search) or "compact" (the Songs sub-header box: its label is for screen readers
     only and the keyboard switch sits inside the input). results="dropdown" adds a results list.
     """
-    words = {key: html.escape(value, quote=True) for key, value in SEARCH_TEXT[labels][language].items()}
+    labels_by_language = {
+        locale: {**words, "keyboardShortcut": HANGUL_SHORTCUT_HINTS[locale]}
+        for locale, words in SEARCH_TEXT[labels].items()
+    }
+    words = {key: html.escape(value, quote=True) for key, value in labels_by_language[language].items()}
     ids = {"input": f"{box_id}Input", "clear": f"{box_id}Clear", "candidates": f"{box_id}Candidates", **(ids or {})}
     toggle = (
         (f'<button id="{ids["toggle"]}" ' if "toggle" in ids else '<button ') + 'class="hangul-keyboard-toggle" type="button" aria-pressed="false"'
-        + (f' aria-label="{words["keyboard"]}" title="{words["keyboard"]}"' if variant == "compact" else "") + '>'
+        + (f' aria-label="{words["keyboard"]}"' if variant == "compact" else "")
+        + f' title="{words["keyboard"]} ({words["keyboardShortcut"]})">'
         f'<span class="toggle-label{" visually-hidden" if variant == "compact" else ""}">{words["keyboard"]}</span>'
         '<span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span></button>'
     )
@@ -170,7 +178,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     label = f'<label for="{ids["input"]}"{hidden_class}>{words["label"]}</label>'
     # A song page is one page shown in three languages, switched when it loads, so the box carries
     # every language's labels and TliSearchBox applies the page's.
-    all_labels = html.escape(json.dumps(SEARCH_TEXT[labels], ensure_ascii=False, separators=(",", ":")), quote=True)
+    all_labels = html.escape(json.dumps(labels_by_language, ensure_ascii=False, separators=(",", ":")), quote=True)
     attributes = f' data-labels="{all_labels}"'
     dropdown = ""
     if results == "dropdown":
