@@ -20,6 +20,15 @@ class StoryPresentationTests(unittest.TestCase):
         cls.traditional = assemble_story(cls.traditional_source, ROOT)
         cls.english = assemble_story(cls.english_source, ROOT)
 
+    def test_letters_from_nanyang_keeps_its_title_apostrophe(self):
+        slug = 'letters-from-nanyang'
+        expected = '南洋’에 來信'
+        story = json.loads((ROOT / 'content/stories' / f'{slug}.story.json').read_text(encoding='utf-8'))
+        traditional = json.loads((ROOT / 'content/zh-hant/stories' / f'{slug}.json').read_text(encoding='utf-8'))
+        self.assertEqual(story['titleText'], expected)
+        self.assertEqual(story_settings(ROOT, slug)['titleText'], expected)
+        self.assertEqual(traditional['title'], expected)
+
     def test_all_presentations_reuse_the_working_recording_and_promote_title(self):
         src = soundcloud_source(self.traditional['body'])
         self.assertIn('2352652016', src)

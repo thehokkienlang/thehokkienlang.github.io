@@ -32,10 +32,13 @@ def story_settings(root, slug):
 
 def visible_story_title(source, converter=None):
     converter = converter or phonetics()
-    # Preserve author-written spaces outside an explicit Hanri/reading bracket.
-    parts = re.split(r'(\[[^\]]*\]|\s+)', source)
-    return ''.join(part if part.isspace() else converter.visible_source_for_lomari_next_line(part)
-                   for part in parts if part).strip()
+    # Preserve spaces and apostrophes outside explicit Hanri/reading brackets.
+    parts = re.split(r"(\[[^\]]*\]|\s+|['’])", source)
+    return ''.join(
+        part if part.isspace() or part in {"'", '’'}
+        else converter.visible_source_for_lomari_next_line(part)
+        for part in parts if part
+    ).strip()
 
 
 def localized(values, language, default=''):
