@@ -1180,8 +1180,11 @@ def build_content(root: Path, output: Path):
             raise ValueError(f"Invalid or duplicate content route: {route}")
         paths.add(route)
         target.parent.mkdir(parents=True, exist_ok=True)
+        page_title = record['title']
         if record['type'] == 'stories':
-            heading_html, body = story_presentation(record, settings_by_slug[story_slug(record)])
+            settings = settings_by_slug[story_slug(record)]
+            page_title = settings['titleText']
+            heading_html, body = story_presentation(record, settings)
         elif record["type"] == "songs" and route in versions_by_route:
             heading_html, _ = song_title(record)
             rendered_versions = []
@@ -1215,7 +1218,7 @@ def build_content(root: Path, output: Path):
         # Under the article, not in it: the picks are not part of the page's text or search entry.
         related = (related_songs_html(root, route, related_song_pool) if record["type"] == "songs"
                    else related_stories_html(record, story_data) if record["type"] == "stories" else "")
-        target.write_text(document(root, record["title"], route, page_body, record["type"], record["sourceUrl"], heading_html, related),
+        target.write_text(document(root, page_title, route, page_body, record["type"], record["sourceUrl"], heading_html, related),
                           encoding="utf-8")
         indexed_languages = LANGUAGES if record["type"] == "songs" else (record["language"],)
         for indexed_language in indexed_languages:
@@ -1224,7 +1227,6 @@ def build_content(root: Path, output: Path):
                 continue
             title = record["title"].replace("Tangliengim", "TLI")
             if record['type'] == 'stories':
-                settings = settings_by_slug[story_slug(record)]
                 subtitle = localized(settings.get('subtitles', {}), indexed_language)
                 title = settings['titleText'] + (' · ' + subtitle if subtitle else '')
             search_documents[indexed_language].append(search_document(

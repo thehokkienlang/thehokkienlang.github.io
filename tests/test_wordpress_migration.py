@@ -129,7 +129,12 @@ class MigrationTests(unittest.TestCase):
             # Letters from Nanyang is published in every language and listed with the other stories.
             for prefix in ("", "/zh-hant", "/zh-hans"):
                 self.assertIn(f"{prefix}/stories/letters-from-nanyang/", routes)
-                self.assertTrue((Path(directory) / prefix.lstrip("/") / "stories/letters-from-nanyang/index.html").exists())
+                story_directory = Path(directory) / prefix.lstrip("/") / "stories"
+                for slug, title in (("letters-from-nanyang", "南洋’에 來信"),
+                                    ("the-north-wind-and-the-sun", "北風 佮日頭")):
+                    with self.subTest(language=prefix or "en", story=slug):
+                        page = (story_directory / slug / "index.html").read_text(encoding="utf-8")
+                        self.assertIn(f"<title>{title} · HokkienLang</title>", page)
                 stories_index = (Path(directory) / prefix.lstrip("/") / "stories/index.html")
                 self.assertIn("letters-from-nanyang", stories_index.read_text(encoding="utf-8"))
             self.assertEqual(set(manifest["languages"]), set(LANGUAGES))
