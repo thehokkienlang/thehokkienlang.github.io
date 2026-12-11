@@ -41,6 +41,7 @@
     "Copy text": ["複製文字", "复制文字"], "Play audio": ["播放語音", "播放语音"], "Stop audio": ["停止語音", "停止语音"],
     "Loading dictionary...": ["正在載入詞典…", "正在加载词典…"], "Loading entries...": ["正在載入詞條…", "正在加载词条…"],
     "No matching entries yet": ["找不到相符詞條", "找不到匹配词条"],
+    "This entry is not in the dictionary.": ["詞典中沒有這個詞條。", "词典中没有这个词条。"],
     "Try Hanri, Tangliengim Hangul, Lomari, or English meanings.": ["試試漢字、東寧音諺文、羅馬字或英文釋義。", "试试汉字、东宁音谚文、罗马字或英文释义。"],
     "Dictionary failed to load": ["詞典載入失敗", "词典加载失败"],
     "The dictionary could not load. Please refresh and try again.": ["無法載入詞典，請重新整理後再試。", "无法加载词典，请刷新后重试。"],
@@ -59,6 +60,7 @@
     let match;
     if ((match = /^(\d+) active TSV entries$/.exec(value))) return `${match[1]} ${simplified ? "个有效词条" : "個有效詞條"}`;
     if ((match = /^(.*?)(\d+) results?(?: · showing (\d+)-(\d+))?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}${match[3] ? ` · ${match[3]}–${match[4]}` : ""}`;
+    if ((match = /^Other entries for (.+)$/.exec(value))) return `${simplified ? "其他词条" : "其他詞條"}：${match[1]}`;
     if ((match = /^\+(\d+) more readings$/.exec(value))) return `+${match[1]} ${simplified ? "种读音" : "種讀音"}`;
     if ((match = /^No entries in (.*) match this search\.$/.exec(value))) return `${text(match[1])}：${simplified ? "找不到匹配词条" : "找不到相符詞條"}`;
     return value;

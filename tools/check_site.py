@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from dictionary_schema import DICTIONARY_COLUMNS
 from dictionary_data import load_dictionary_data, sidecar_path
+from dictionary_pages import entry_page_routes, entry_redirect_routes
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
@@ -70,6 +71,33 @@ def check_song_classification():
     assert not problems, "Song classification problems:\n  " + "\n  ".join(problems)
     print("Songs per sound: " + ", ".join(f"{key} {sound_counts[key]}" for key in sounds))
     print("Songs per mood: " + ", ".join(f"{key} {mood_counts[key]}" for key in moods))
+
+
+def check_entry_pages(build_info, dictionary_html):
+    """Every listed entry has its own gated page at the address its ID names."""
+    data = json.loads(local_file("/public/data/hokkien-hanri-dict.json").read_text(encoding="utf-8"))
+    routes = entry_page_routes(data["entries"])
+    assert len(routes) > 2000 and build_info["entryPages"] == len(routes), "Entry page count does not match the dictionary"
+    assert local_file("/sitemap.xml").read_text(encoding="utf-8").count("/dictionary/") == 0, "Gated dictionary pages must stay out of the sitemap"
+    shell = dictionary_html[dictionary_html.index("<body"):]
+    for entry_id, route in routes.items():
+        page = local_file(route).read_text(encoding="utf-8")
+        assert f'data-entry-id="{entry_id}"' in page, f"{route} does not name {entry_id}"
+        assert 'name="robots" content="noindex, nofollow"' in page, f"{route} must stay noindex"
+        assert f'content="https://hokkienlang.org{route}"' in page, f"{route} has the wrong share address"
+        # The same lock screen as /dictionary/: nothing of the dictionary before unlocking.
+        assert "searchInput" not in page and "dictionary-view.html" not in page and "/dictionary/gate.js?v=" in page, route
+        body = page[page.index("<body"):]
+        assert body.replace(f' data-entry-id="{entry_id}"', "", 1).count("lockDictionaryButton") == shell.count("lockDictionaryButton")
+    # Old addresses of retired entries lead to a listed entry, from the reviewed redirect data.
+    redirects = entry_redirect_routes(routes, ROOT / "data")
+    assert build_info["entryRedirects"] == redirects, "Entry redirects do not match the dictionary data"
+    targets = set(routes.values())
+    for old, target in redirects.items():
+        page = local_file(old).read_text(encoding="utf-8")
+        assert target in targets, f"{old} leads to {target}, which is not an entry page"
+        assert f'content="0; url={target}"' in page and 'name="robots" content="noindex"' in page, old
+    print(f"Dictionary entry pages: {len(routes)}, redirects from old addresses: {len(redirects)}")
 
 
 def main():
@@ -146,6 +174,7 @@ def main():
     assert "/shared/web-hangul-ime.js" not in dictionary_html
     assert "/shared/web-ime-core.js" not in dictionary_html
     assert "dictionary-view.html" not in dictionary_html, "Dictionary view loads before unlocking"
+    check_entry_pages(build_info, dictionary_html)
     assert "searchInput" in dictionary_view and "lockDictionaryButton" in dictionary_html
     assert "lockDictionaryButton" not in dictionary_view
     # The dictionary's box is the shared one (search_box_html), with its existing ids.

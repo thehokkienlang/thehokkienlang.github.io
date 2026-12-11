@@ -150,16 +150,22 @@ Before explicit public freeze, approved identity migrations can update IDs and
 ledger directly without preserving unpublished history. This is not permission
 to casually renumber normal edits. After explicit freeze/public release, IDs
 must remain permanent; compatibility for changed/deleted public identifiers
-requires an explicitly approved policy/implementation. The reserved redirect
-column is not a currently supported public routing mechanism. Do not invent
+requires an explicitly approved policy/implementation. A retired entry's page
+address redirects to its replacement: `replacement_entry_id` in the defunct
+table, or a filled `redirect_entry_id`, followed through retired IDs to a
+listed entry (`tools/dictionary_pages.py`). Headword rows of
+`dictionary_redirects.tsv` also redirect `/dictionary/<old headword>/`. A
+retired ID with no replacement keeps no page. Do not invent
 redirects or declare a freeze during ordinary maintenance.
 
 One shared identity parser drives IDs and future URLs:
 `U+5BB6_U+5DF1_00` maps to `/dictionary/家己/`; `_01` maps to
 `/dictionary/家己/01/`. `entry_public_path` percent-encodes the headword and derives
 the ordinal from the ID. There is no separate URL number or stored URL field.
-Human-readable entry routing is not implemented. `/00/` is not the intended
-canonical base URL. Existing dictionaries must retain their allocation ledger;
+The site build writes one page per listed entry at that address
+(`tools/dictionary_pages.py`); the pages share the Dictionary's password lock,
+are noindex and stay out of the sitemap. Publishing them is not a public ID
+freeze. `/00/` is not the intended canonical base URL. Existing dictionaries must retain their allocation ledger;
 writers refuse to reconstruct a missing ledger from surviving rows.
 
 ## 7. Canonical sorting

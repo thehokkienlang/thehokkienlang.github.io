@@ -1,4 +1,5 @@
 // Opens the Dictionary once the shared lock (shared/web-access-gate.js) lets the visitor in.
+// Entry pages (/dictionary/<headword>/) load this same file, so every path is absolute.
 (() => {
   "use strict";
   const APP_SCRIPTS = [
@@ -7,7 +8,7 @@
     "/shared/web-phonetic-output.js",
     "/shared/web-sandhi-display.js",
     "/shared/web-audio-player.js",
-    "app.js",
+    "/dictionary/app.js",
   ];
   // tools/build_site.py replaces the next line with content hashes, so a deployed
   // page reuses cached scripts until they change. An unbuilt checkout keeps the
@@ -30,7 +31,7 @@
 
   async function openDictionary() {
     try {
-      const response = await fetch("dictionary-view.html", { cache: "no-cache" });
+      const response = await fetch("/dictionary/dictionary-view.html", { cache: "no-cache" });
       if (!response.ok) throw new Error(`Dictionary view returned ${response.status}`);
       dictionaryRoot.innerHTML = await response.text();
       window.TliSiteLanguage?.apply(dictionaryRoot);

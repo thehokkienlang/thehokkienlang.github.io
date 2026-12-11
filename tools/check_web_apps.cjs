@@ -136,6 +136,15 @@ async function loadApp(route, script) {
       const result = searchGroups();
       return result.shown.some(group => group.hanri === '駕駛');
     })()`, context), 'Dictionary search must accept mixed Traditional and Simplified queries');
+    // Entry page addresses must match tools/dictionary_schema.py entry_public_path.
+    assert.deepEqual(Array.from(vm.runInContext(`['U+5BB6_U+5DF1_00', 'U+516C_01', 'U+24EAA_00', 'U+7576_12'].map(entryPath)`, context)),
+      ['/dictionary/%E5%AE%B6%E5%B7%B1/', '/dictionary/%E5%85%AC/01/', '/dictionary/%F0%A4%BA%AA/', '/dictionary/%E7%95%B6/12/']);
+    assert.equal(vm.runInContext(`entryHeadword('U+24EAA_00')`, context), '𤺪');
+    if (!sourceMode) {
+      const paths = vm.runInContext('state.groups.flatMap(group => group.readings.map(entry => entryPath(entry.id)))', context);
+      const missing = Array.from(paths).filter(page => !fs.existsSync(path.join(root, decodeURIComponent(page), 'index.html')));
+      assert.deepEqual(missing, [], 'Every listed entry must have a built page at its entryPath');
+    }
   }
   assert.ok(vm.runInContext(`(() => {
     const index = TangliengimImeCore.createDictionaryIndex(state.entries);

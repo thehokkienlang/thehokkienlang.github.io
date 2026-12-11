@@ -33,7 +33,10 @@ class InviteOnlyLabelTests(unittest.TestCase):
             page = (ROOT / "apps" / app / "index.html").read_text(encoding="utf-8")
             self.assertIn('/shared/web-access-gate.js', page, app)
             self.assertIn('/shared/web-access-gate.css', page, app)
-            self.assertLess(page.index('web-access-gate.js'), page.index('src="gate.js"'), app)
+            # The dictionary's gate path is absolute, as its entry pages load it from deeper folders.
+            gate = re.search(rf'src="(?:/{app}/)?gate\.js"', page)
+            self.assertIsNotNone(gate, app)
+            self.assertLess(page.index('web-access-gate.js'), gate.start(), app)
             self.assertIn('<body class="access-locked"', page, app)
             screen = re.search(r'<main id="lockScreen".*?</main>', page, re.S).group(0)
             screens[app] = re.sub(r"(?i)dictionary|translator", "TOOL", screen)

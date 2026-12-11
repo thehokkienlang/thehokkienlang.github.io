@@ -48,6 +48,10 @@ const results = document.querySelector("#results");
 const template = document.querySelector("#resultTemplate");
 const pagination = document.querySelector("#pagination");
 const categoryFilters = document.querySelector("#categoryFilters");
+// An entry page (/dictionary/<headword>/, written by tools/dictionary_pages.py) names its entry on <body>.
+// With no search or category chosen, it shows that entry instead of an empty search.
+const pageEntryId = document.body?.dataset?.entryId || "";
+const pageTitle = document.title;
 const audioPlayer = webAudio.createPlayer();
 const normalizeAudioSegments = webAudio.normalizeAudioSegments;
 // The search box (keyboard switch, clear button, candidate menu, IME and ?q=) is the shared one; this
@@ -72,6 +76,25 @@ const searchInput = searchBox.input;
 const imeCandidates = searchBox.candidates;
 let searchImeController = null;
 searchBox.ready.then(controller => { searchImeController = controller; }, () => {});
+
+// An entry's headword and page address come from its stable ID, as in tools/dictionary_schema.py:
+// U+516C_00 is /dictionary/公/ and U+516C_01 is /dictionary/公/01/ (each label is one code point).
+function entryIdParts(id) {
+  const split = String(id || "").lastIndexOf("_");
+  return { base: id.slice(0, split), ordinal: Number(id.slice(split + 1)) };
+}
+
+function entryHeadword(id) {
+  return entryIdParts(id).base.split("_").map(label => String.fromCodePoint(parseInt(label.slice(2), 16))).join("");
+}
+
+// Percent-encodes like Python's quote(safe=""), which also escapes ! ' ( ) *.
+function entryPath(id) {
+  const { ordinal } = entryIdParts(id);
+  const headword = encodeURIComponent(entryHeadword(id))
+    .replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `/dictionary/${headword}/${ordinal ? `${String(ordinal).padStart(2, "0")}/` : ""}`;
+}
 
 function visibleKind(kind) {
   const names = {
@@ -603,12 +626,77 @@ function renderPagination(page, totalPages) {
   pagination.append(makeButton(">", Math.min(totalPages, page + 1), { disabled: page === totalPages }));
 }
 
+// One entry: its headword links to the entry's page unless this is that page, which lists every reading.
+function renderEntryCard(group, { onEntryPage = false } = {}) {
+  const node = template.content.firstElementChild.cloneNode(true);
+  const hanri = node.querySelector(".hanri");
+  if (onEntryPage) {
+    hanri.replaceChildren(renderEntryHeadword(group));
+  } else {
+    const link = document.createElement("a");
+    link.className = "entry-link";
+    const path = entryPath(group.canonicalEntry.id);
+    link.href = window.TliSiteLanguage?.href ? window.TliSiteLanguage.href(path) : path;
+    link.append(renderEntryHeadword(group));
+    hanri.replaceChildren(link);
+  }
+  node.querySelector(".entry-meta").textContent = siteText(visibleKind(group.kind));
+  const readings = node.querySelector(".readings");
+  const limit = onEntryPage ? group.readings.length : 8;
+  group.readings.slice(0, limit).forEach((entry) => readings.append(renderReading(entry)));
+  if (group.readings.length > limit) {
+    const more = document.createElement("div");
+    more.className = "more-readings";
+    more.textContent = siteText(`+${group.readings.length - limit} more readings`);
+    readings.append(more);
+  }
+  return node;
+}
+
+// An entry page with no search: the entry, then the other entries written with the same headword.
+function renderEntryPage() {
+  pagination.hidden = true;
+  pagination.replaceChildren();
+  const group = state.groups.find(item => item.readings.some(entry => entry.id === pageEntryId));
+  if (!group) {
+    summaryBar.hidden = false;
+    resultSummary.textContent = siteText("This entry is not in the dictionary.");
+    return;
+  }
+  summaryBar.hidden = true;
+  resultSummary.textContent = "";
+  const headword = entryHeadword(pageEntryId);
+  const entry = group.readings.find(item => item.id === pageEntryId);
+  const lomari = normalizeApostrophes(shownLomari(entry.lomari || ""));
+  document.title = `${headword}${lomari ? ` ${lomari}` : ""} · ${siteText("Dictionary")} · HokkienLang`;
+  const card = renderEntryCard(group, { onEntryPage: true });
+  card.classList.add("entry-page");
+  results.append(card);
+
+  const base = entryIdParts(pageEntryId).base;
+  const others = state.groups.filter(item => item !== group && item.readings.some(reading => entryIdParts(reading.id).base === base));
+  if (!others.length) return;
+  const related = document.createElement("section");
+  related.className = "related-entries";
+  const title = document.createElement("h2");
+  title.className = "related-title";
+  title.textContent = siteText(`Other entries for ${headword}`);
+  related.append(title, ...others.map(item => renderEntryCard(item)));
+  results.append(related);
+}
+
 function renderResults() {
   if (!state.loaded) return;
 
   const { rawQuery, shown, total, page, totalPages } = searchGroups();
   results.replaceChildren();
   searchBox.renderCandidates();
+
+  if (!rawQuery && !state.activeCategory && pageEntryId) {
+    renderEntryPage();
+    return;
+  }
+  document.title = pageTitle;
 
   if (!rawQuery && !state.activeCategory) {
     summaryBar.hidden = true;
@@ -637,21 +725,7 @@ function renderResults() {
     return;
   }
 
-  for (const group of shown) {
-    const node = template.content.firstElementChild.cloneNode(true);
-    const hanri = node.querySelector(".hanri");
-    hanri.replaceChildren(renderEntryHeadword(group));
-    node.querySelector(".entry-meta").textContent = siteText(visibleKind(group.kind));
-    const readings = node.querySelector(".readings");
-    group.readings.slice(0, 8).forEach((entry) => readings.append(renderReading(entry)));
-    if (group.readings.length > 8) {
-      const more = document.createElement("div");
-      more.className = "more-readings";
-      more.textContent = siteText(`+${group.readings.length - 8} more readings`);
-      readings.append(more);
-    }
-    results.append(node);
-  }
+  for (const group of shown) results.append(renderEntryCard(group));
 
   const rangeStart = (page - 1) * RESULTS_PER_PAGE + 1;
   const rangeEnd = rangeStart + shown.length - 1;
