@@ -210,7 +210,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
 
 
 # Tools that open only for invited visitors behind a password (audit A4).
-INVITE_ONLY = frozenset({"/dictionary/", "/translate/"})
+INVITE_ONLY = frozenset({"/translate/"})
 
 
 def invite_only_note(href, language):

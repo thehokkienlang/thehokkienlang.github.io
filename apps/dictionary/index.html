@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="/dictionary/styles.css">
     <link rel="stylesheet" href="/shared/web-ime-menu.css">
     <link rel="stylesheet" href="/shared/web-site-navigation.css">
-    <link rel="stylesheet" href="/shared/web-access-gate.css">
     <link rel="stylesheet" href="/shared/web-dark-theme.css">
     <script src="/shared/web-theme.js"></script>
     <script src="/shared/web-sandhi-preference.js" defer></script>
@@ -24,46 +23,18 @@
     <script src="/shared/web-ruby-selection.js" defer></script>
     <script src="/shared/web-search-box.js" defer></script>
     <script src="/shared/web-site-navigation.js" defer></script>
-    <script src="/shared/web-access-gate.js" defer></script>
-    <script src="/dictionary/gate.js" defer></script>
+    <script src="/dictionary/loader.js" defer></script>
   </head>
-  <body class="access-locked" data-site-section="dictionary">
+  <body data-site-section="dictionary">
     <header class="site-app-header">
         __SITE_BRAND__
         <nav class="site-app-nav" aria-label="Main navigation">__SITE_NAVIGATION__</nav>
     </header>
     <h1 class="visually-hidden">Dictionary</h1>
-    <main id="lockScreen" class="lock-screen">
-      <section class="lock-panel" aria-label="Dictionary access">
-        <p class="lock-note">This dictionary is currently available to invited visitors.</p>
 
-        <form id="accessForm" class="access-form">
-          <label for="passwordInput">Password</label>
-          <input
-            id="passwordInput"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            aria-describedby="accessError"
-            required
-            autofocus
-          >
-          <label class="access-show" for="showPasswordInput">
-            <input id="showPasswordInput" type="checkbox">
-            <span data-site-text="Show password">Show password</span>
-          </label>
-          <button id="enterToolButton" type="submit" data-site-text="Enter dictionary">Enter dictionary</button>
-          <p id="accessError" class="access-error" role="status" aria-live="polite" hidden>
-            That password is not correct.
-          </p>
-        </form>
-      </section>
-    </main>
-
-    <div id="dictionaryRoot" hidden></div>
+    <div id="dictionaryRoot"></div>
     <footer class="site-footer">
       <span>© 2026 Zhen Dong Woo. All rights reserved.</span>
-      <button id="lockDictionaryButton" class="lock-dictionary-button access-lock-button" type="button" hidden>Lock dictionary</button>
     </footer>
   </body>
 </html>

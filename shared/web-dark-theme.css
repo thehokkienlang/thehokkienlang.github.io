@@ -70,7 +70,7 @@
 :root[data-theme="dark"] .hanri-candidate-menu .candidate-reading { color: #9db0b5; }
 :root[data-theme="dark"] .hanri-candidate-menu .ime-candidate.selected .candidate-reading { color: #fff; }
 
-/* ---- Password gate (Dictionary, Translator) --------------------------------------------- */
+/* ---- Password gate (Translator) ------------------------------------------------------ */
 :root[data-theme="dark"] .access-locked { background: #0f1719; }
 :root[data-theme="dark"] .lock-screen { color: #e3ecee; }
 :root[data-theme="dark"] .lock-panel { border-color: #2c3d41; background: #172225; box-shadow: 0 8px 30px #0006; }

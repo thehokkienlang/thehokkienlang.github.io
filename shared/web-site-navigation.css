@@ -94,7 +94,7 @@
   text-decoration: none;
 }
 .site-app-nav a:hover { color: var(--site-accent); }
-/* Dictionary and Translator open only for invited visitors (audit A4). */
+/* The Translator opens only for invited visitors (audit A4). */
 .invite-only-note {
   margin-left: 6px;
   padding: 1px 6px;

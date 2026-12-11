@@ -678,11 +678,6 @@ h1 {
   text-align: center;
 }
 
-.lock-dictionary-button {
-  margin-left: 10px;
-  font-size: inherit;
-}
-
 @media (max-width: 720px) {
   .app-header {
     align-items: flex-start;
@@ -750,11 +745,6 @@ h1 {
   .site-footer {
     display: grid;
     gap: 8px;
-  }
-
-  .lock-dictionary-button {
-    justify-self: center;
-    margin-left: 0;
   }
 
 }

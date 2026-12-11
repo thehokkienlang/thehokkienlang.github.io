@@ -2,10 +2,10 @@
 
 `entry_public_path` (tools/dictionary_schema.py) turns an ID into its address:
 `U+5BB6_U+5DF1_00` is /dictionary/家己/ and `_01` is /dictionary/家己/01/. Each
-page is the Dictionary's own lock screen with the entry's ID on <body>; once
-unlocked, apps/dictionary/app.js shows that entry (its `entryPath` must give the
-same addresses). The pages stay gated, noindex and out of the sitemap, like
-/dictionary/ itself.
+page is the Dictionary's own page with the entry's ID on <body>, and
+apps/dictionary/app.js shows that entry (its `entryPath` must give the same
+addresses). The pages are open to everyone but stay noindex and out of the
+sitemap, like /dictionary/ itself, until the search redesign ships.
 
 An entry that is gone keeps its address as a redirect page to the entry that
 replaced it (`entry_redirect_routes`). The targets come only from reviewed
@@ -25,7 +25,7 @@ from urllib.parse import unquote
 from dictionary_schema import entry_id_base, entry_identity, entry_public_path
 
 DICTIONARY_TITLE = "<title>Dictionary · HokkienLang</title>"
-DICTIONARY_BODY = '<body class="access-locked" data-site-section="dictionary">'
+DICTIONARY_BODY = '<body data-site-section="dictionary">'
 # Characters a Windows checkout cannot hold in a folder name.
 UNSAFE_PATH_CHARACTERS = set('<>:"\\|?*') | {chr(code) for code in range(32)}
 

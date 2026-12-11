@@ -1,6 +1,6 @@
 """Put the Dictionary redesign preview into the built site: _site/dictionary-preview/.
 
-It is the built Dictionary page without its lock screen, with the dictionary view inline and
+It is the built Dictionary page without its loader, with the dictionary view inline and
 preview.js and preview.css loaded after the real app. Run it after tools/build_site.py; the
 next build removes it. Local only: never published.
 
@@ -22,12 +22,10 @@ def replace_once(text: str, old: str, new: str) -> str:
 
 page = (SITE / "dictionary" / "index.html").read_text(encoding="utf-8")
 view = (SITE / "dictionary" / "dictionary-view.html").read_text(encoding="utf-8")
-page, locks = re.subn(r'\s*<main id="lockScreen".*?</main>', "", page, flags=re.S)
-page, gates = re.subn(r'\s*<script src="/dictionary/gate\.js[^"]*" defer></script>', "", page)
-assert locks == 1 and gates == 1
+page, loaders = re.subn(r'\s*<script src="/dictionary/loader\.js[^"]*" defer></script>', "", page)
+assert loaders == 1
 page = replace_once(page, "<title>Dictionary · HokkienLang</title>", "<title>Dictionary redesign preview · HokkienLang</title>")
-page = replace_once(page, '<body class="access-locked"', "<body")
-page = replace_once(page, '<div id="dictionaryRoot" hidden></div>',
+page = replace_once(page, '<div id="dictionaryRoot"></div>',
                     '<div id="dictionaryRoot">\n<p class="pv-banner">Redesign preview, not the live Dictionary: '
                     "compact results, and audio and details on each entry's page.</p>\n" + view + "\n</div>")
 scripts = ["/shared/web-hangul-ime.js", "/shared/web-ime-core.js", "/shared/web-phonetic-output.js",

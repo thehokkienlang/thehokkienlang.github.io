@@ -110,10 +110,10 @@ def version_assets(html_path: Path, digests: dict[Path, str]) -> None:
 
 
 def version_gate_scripts(gate_path: Path) -> None:
-    """Give a lock screen's dynamically loaded scripts content-hash versions.
+    """Give a loader's dynamically loaded scripts content-hash versions.
 
-    The gates load their app scripts after the password check, so the HTML
-    attribute pass cannot see them. Each built gate gets a frozen map of the
+    The Dictionary loader and the Translator gate add their app scripts at run
+    time, so the HTML attribute pass cannot see them. Each built loader gets a frozen map of the
     scripts it names to their content hashes instead of a per-visit timestamp.
     """
     text = gate_path.read_text(encoding="utf-8")
@@ -170,8 +170,8 @@ def write_discovery_files(content_routes) -> None:
     """sitemap.xml, robots.txt and the 404 page (audit A8).
 
     The sitemap lists the published content pages and the public IME; the
-    password-gated Dictionary and Translator, and redirects from old addresses,
-    are left out.
+    Dictionary (not yet indexed), the password-gated Translator, and redirects
+    from old addresses, are left out.
     """
     def is_redirect(route):
         page = OUTPUT / route.lstrip("/") / "index.html"
@@ -236,8 +236,8 @@ def main() -> int:
     # Before the gate and HTML passes, which hash these scripts.
     for script in DATA_APP_SCRIPTS:
         version_data_urls(OUTPUT / script)
-    for app in ("dictionary", "translate"):
-        version_gate_scripts(OUTPUT / app / "gate.js")
+    for loader in ("dictionary/loader.js", "translate/gate.js"):
+        version_gate_scripts(OUTPUT / loader)
     visited_css = set()
     for css_path in OUTPUT.rglob("*.css"):
         version_css_imports(css_path, visited_css)
