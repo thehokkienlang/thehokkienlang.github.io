@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "f6719c07e8cdd9ceef9314dee73266a2bcf6fb3034f157463bd92d7c5aa20139",
+    "sourceSha256": "87f93b0b33766b8781bf0c99617cc123d322854740d2de60ddf0eae82d894e1f",
     "categorySourceSha256": "00f9f536aa2a4ccf9b27b77268b635d4604db51ed61a2d80a0ba6e5261192826",
-    "entryCount": 6382
+    "entryCount": 6384
   },
   "jsonSections": {
-    "entries": "da4a4342a938386c0d69cc195932adbff0d966c18a48d195173b7acb4705a5aa",
-    "entryIdentity": "cd3fa6fa65ca72c0f61fac69c31c2b59a7686bf4c4f4fd62395ac9c8d5e13fb5",
-    "indexes": "49797339a39023fe4166ef5a2a27c282e5ff3db2d606dae1a945455684dfb0a6",
+    "entries": "e504e58cfb67edbf06b59f5bc10cb2e1a64680266709aeda1ae080bb5d1b9bdb",
+    "entryIdentity": "fcb93a7d31aaae5a5bcc1e880a09ca9cce0b61c224788a7ff69317a3712f5a4b",
+    "indexes": "caea57f45ae5a6a1da2ee4c1106656513f367753d50481cd7285340f755704c4",
     "categories": "ba02aac326a2f65fc62a560f826a652df0486a5c4c23b13cd276dec8bfc16b42",
     "runtime": "5b389a29e91d60c50451f20433137f40bbfb10d814041ad0d66ce2451479d229",
-    "counts": "17848a79dd57056a26071c8606e7a3129c48beddd3431007037d448fdc001204",
+    "counts": "2b6f4fec28d546dca4384f423de5be551ffa9eb7733654cbba94b1679d9a1ba1",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "6d6c45b6c5cf71890c8751c5634f121bf996de8f370077578a0e2ea877e643bb",
-    "staticRanking": "9e0464b0357e83f47e8b8d475dc4e78303716263ae9e875f1fb372187893e2af"
+    "lookupMetadata": "ec708275cc4bf230e689d5872a45574bee3691d130728e1bf9348552c7974d63",
+    "staticRanking": "145d94bf0dd490e16ddfb2fb95a2b87e735f8c11b125764f5abbf611857503a1"
   },
   "candidateOrder": [
     [
@@ -13204,6 +13204,13 @@
       [
         "U+4F5C_00",
         "U+4F5C_00-sandhi"
+      ]
+    ],
+    [
+      "적셱",
+      [
+        "U+4F5C_U+606F_00",
+        "U+4F5C_U+606F_00-sandhi"
       ]
     ],
     [
@@ -49385,6 +49392,21 @@
           "fallback",
           "적",
           "적"
+        ]
+      ]
+    ],
+    [
+      "적셱",
+      [
+        [
+          "U+4F5C_U+606F_00",
+          "作息",
+          "적1셱"
+        ],
+        [
+          "fallback",
+          "적셱",
+          "적셱"
         ]
       ]
     ],
