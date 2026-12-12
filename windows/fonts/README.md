@@ -1,6 +1,6 @@
 # TLI Windows font
 
-`tli-windows-v2.ttf` is the font of the Windows input method's candidate window.
+`tli-windows-v3.ttf` is the font of the Windows input method's candidate window.
 That window draws with one GDI font, so this one holds everything a row can show
 (`docs/windows-pime-ime-plan.md`, P3 and D12). It is not used by the website, and apps draw
 committed text in their own fonts.
@@ -11,7 +11,7 @@ committed text in their own fonts.
 | 𠢕 𣍐 𤺪 𦤾 𫝛 𬦰 | Plangothic P1 glyphs, through `assets/fonts/tli-menu-hanri-v1.ttf` |
 | 㩼 䀐 䆀 䭕 捒 摕 撨 肨 | Noto Sans SC |
 | Latin, digits, the tone marks and ’ | Noto Sans Bold |
-| Hangul syllables, conjoining and compatibility jamo, with `ljmo`, `vjmo`, `tjmo` | Noto Sans KR |
+| Hangul syllables, conjoining and compatibility jamo, with `ljmo`, `vjmo`, `tjmo` | Noto Sans KR, with yesieung redrawn |
 
 The two middle rows are what the dictionary needs that Noto Sans TC lacks, as of this
 build. It is one static TrueType font, as heavy as the web candidate menu: Hanri and
@@ -20,6 +20,11 @@ six Plangothic glyphs exist only at 400. The window asks for a normal weight and
 the family's only face. It is renamed **TLI Windows**, to avoid
 the sources' reserved font name, and marked for the Latin 1 and Big5 code pages, not for a
 Korean one.
+
+Version 3 (2026-12-12) redraws yesieung (ᅌ, ㆁ) with TLI's ㄱ-shaped hook, as in the
+website's Hangul font (`assets/fonts/README.md`, v3). It was made from version 2 by
+`tools/hook_yesieung_font.py`, which the build script now runs; nothing else changed.
+Installers remove the version 2 file.
 
 ## Rebuild
 
@@ -40,7 +45,7 @@ SIL Open Font License 1.1. The sources' copyright records are kept in the font, 
 `build.ps1` ships `OFL.txt`, `OFL-NotoSans.txt` and `OFL-NotoSansKR.txt` from
 `assets/fonts/` with it. Plangothic is documented in `assets/fonts/README.md`.
 
-Inputs of version 2, built 2026-12-01 (SHA-256):
+Inputs of version 2, built 2026-12-01, and so of version 3 (SHA-256):
 
 | File | SHA-256 |
 |---|---|

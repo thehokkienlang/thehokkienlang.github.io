@@ -11,7 +11,8 @@ Hanri, Hangul that joins old-style syllables, and the tone marks
   from Noto Sans SC for the rest;
 - Hangul syllables, conjoining and compatibility jamo, with the ljmo/vjmo/tjmo joining
   rules, from Noto Sans KR;
-- Latin, the tone marks and ’ from Noto Sans.
+- Latin, the tone marks and ’ from Noto Sans;
+- then yesieung (ᅌ, ㆁ) redrawn with TLI's hook, by tools/hook_yesieung_font.py.
 
 It is one static TrueType font, renamed, with the source copyright notices kept. Its weight is
 the web candidate menu's (shared/web-ime-menu.css): choices there are 800, so Hanri and Hangul
@@ -27,6 +28,7 @@ import argparse
 import hashlib
 import io
 import json
+import sys
 from pathlib import Path
 
 from fontTools import subset
@@ -35,8 +37,9 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 FAMILY = "TLI Windows"
-OUTPUT = ROOT / "windows" / "fonts" / "tli-windows-v2.ttf"
+OUTPUT = ROOT / "windows" / "fonts" / "tli-windows-v3.ttf"
 # The web menu's weight for a choice (.candidate-hanri, 800).
 WEIGHT = 800
 DICTIONARY = ROOT / "public" / "data" / "hokkien-hanri-dict.json"
@@ -161,6 +164,9 @@ def build(arguments) -> None:
         notices.append("Plangothic glyphs through TLI Menu Hanri; see OFL.txt.")
 
     font = Merger().merge(parts)
+    # TLI's yesieung, with its hook (tools/hook_yesieung_font.py).
+    from hook_yesieung_font import hook_font
+    print("Yesieung:", hook_font(font))
     rename(font, notices)
     os2 = font["OS/2"]
     os2.usWeightClass = WEIGHT
@@ -193,9 +199,9 @@ def rename(font: TTFont, notices: list[str]) -> None:
         0: " | ".join(notices),
         1: FAMILY,
         2: "Regular",
-        3: "TLI Windows v2",
+        3: "TLI Windows v3",
         4: FAMILY,
-        5: "Version 2.000",
+        5: "Version 3.000",
         6: "TLIWindows-Regular",
         10: "Noto Sans TC, SC, KR and Noto Sans subsets, with Plangothic glyphs, merged for the "
             "Tangliengim Windows input method. Modified from the originals and renamed.",

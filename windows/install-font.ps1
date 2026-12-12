@@ -13,12 +13,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$fileName = 'tli-windows-v2.ttf'
+$fileName = 'tli-windows-v3.ttf'
 $valueName = 'TLI Windows (TrueType)'
 $source = Join-Path $PSScriptRoot "fonts\$fileName"
 $target = Join-Path $FontsDir $fileName
 # Earlier versions, which an install or removal also takes out.
-$older = @('tli-windows-regular-v1.ttf')
+$older = @('tli-windows-regular-v1.ttf', 'tli-windows-v2.ttf')
 
 # Make running programs see the change without signing out.
 function Send-FontChange([string]$Path, [switch]$Remove) {

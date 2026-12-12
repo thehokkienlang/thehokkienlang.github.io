@@ -28,7 +28,8 @@ Unicode true
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${KEY}"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define FONTS_KEY "Software\Microsoft\Windows NT\CurrentVersion\Fonts"
-!define FONT_FILE "tli-windows-v2.ttf"
+!define FONT_FILE "tli-windows-v3.ttf"
+!define OLD_FONT_FILE "tli-windows-v2.ttf"
 !define FONT_VALUE "TLI Windows (TrueType)"
 !define LAUNCHER "TliLauncher.exe"
 !define DLL "TliTextService.dll"
@@ -178,6 +179,11 @@ Section "${PRODUCT}"
   WriteRegStr HKLM "${FONTS_KEY}" "${FONT_VALUE}" "${FONT_FILE}"
   System::Call 'gdi32::AddFontResourceW(w "$FONTS\${FONT_FILE}") i .r1'
   SendMessage ${HWND_BROADCAST} ${WM_FONTCHANGE} 0 0 /TIMEOUT=1000
+  ; The previous version's file, which the line above no longer registers.
+  ${If} ${FileExists} "$FONTS\${OLD_FONT_FILE}"
+    System::Call 'gdi32::RemoveFontResourceW(w "$FONTS\${OLD_FONT_FILE}") i .r1'
+    Delete /REBOOTOK "$FONTS\${OLD_FONT_FILE}"
+  ${EndIf}
 
   ; Register the text service. It registers TLI, its only input method, for every account.
   ${If} ${IsNativeARM64}
@@ -271,6 +277,7 @@ Section "Uninstall"
   System::Call 'gdi32::RemoveFontResourceW(w "$FONTS\${FONT_FILE}") i .r1'
   DeleteRegValue HKLM "${FONTS_KEY}" "${FONT_VALUE}"
   Delete /REBOOTOK "$FONTS\${FONT_FILE}"
+  Delete /REBOOTOK "$FONTS\${OLD_FONT_FILE}"
   SendMessage ${HWND_BROADCAST} ${WM_FONTCHANGE} 0 0 /TIMEOUT=1000
 
   DeleteRegKey HKLM "Software\${KEY}"

@@ -48,7 +48,7 @@ const CANDIDATE_UI = Object.freeze({ candFontSize: 12, candPerRow: 1, candUseCur
 // The window draws with a single GDI font, so the TLI Windows font holds Taiwanese Hanri,
 // Hangul that joins old-style syllables, and the tone marks (plan P3, D12).
 const TLI_FONT = 'TLI Windows';
-const TLI_FONT_FILE = 'tli-windows-v2.ttf';
+const TLI_FONT_FILE = 'tli-windows-v3.ttf';
 // Without it: Traditional Chinese shapes, with Hangul through Windows' font linking. Never
 // Malgun Gothic, whose own Hanja would give Hanri Korean shapes.
 const STAND_IN_FONT = 'Microsoft JhengHei UI';

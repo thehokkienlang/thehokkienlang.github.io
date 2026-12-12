@@ -114,9 +114,9 @@ ordinary site/Local operation, including without external font services.
 
 ## Hangul for content pages
 
-`tangliengim-hangul-{regular,bold}-v2.woff2` covers all precomposed Hangul
+`tangliengim-hangul-{regular,bold}-v3.woff2` covers all precomposed Hangul
 syllables (U+AC00–D7A3) as well as conjoining jamo (U+1100–11FF, U+A960–A97F
-and U+D7B0–D7FF). Both forms therefore use the same self-hosted Noto Sans KR
+and U+D7B0–D7FF) and compatibility jamo (U+3130–318F). Both forms therefore use the same self-hosted Noto Sans KR
 outlines instead of mixing device fonts. The content site, title readings,
 dictionary, and IME use this family before platform fallbacks.
 
@@ -137,9 +137,42 @@ existing cluster instead of repairing it.
 Optional reproduction (not a build or runtime dependency):
 
 ```sh
-python -m pip install 'fonttools[woff]'
+python -m pip install 'fonttools[woff]' uharfbuzz
 python tools/subset_hangul_fallback.py /path/to/NotoSansKR.ttf
 ```
+
+### v3: TLI's yesieung (2026-12-12)
+
+Version 3 redraws yesieung (ᅌ U+114C, ㆁ U+3181) with `tools/hook_yesieung_font.py`,
+which the subset script now runs. Noto's small, flattened ring with a short tick reads
+as plain ㅇ at text sizes. TLI's yesieung is a round ㅇ with a ㄱ-shaped hook on top,
+as in the approved mockups (December 2026), which redrew Noto's precomposed 아 … 이:
+
+- ᅌ followed by a modern vowel, with or without a modern final, becomes one glyph: a copy
+  of the precomposed ㅇ syllable (아, 앙, 오 …), redrawn. A `ccmp` ligature selects it.
+- The hook rises to the top of ᅡ, with an arm 8.5% of the em long to the left; its
+  strokes are as thick as the top of the ring.
+- Beside a vowel the ring drops 6% of the em. ᅦ and ᅨ keep their short bars clear of
+  the ring, ᅨ's bars are centred on it, and their two uprights are equally thick.
+- In compounds (ᅪ ᅫ ᅬ ᅯ ᅰ ᅱ ᅴ) the ring and the lower vowel give up 6% of their height;
+  the right-hand vowel stays as drawn.
+- Over ᅩ ᅭ ᅮ ᅲ ᅳ the syllable gives up 6% of its height and the ring drops a further
+  5%, with ᅮ ᅲ ᅳ's bar moving with it.
+- Every syllable is then set so the hook's top is level with ᅡ's top.
+- Over a final, where the ring cannot drop as far, it also shrinks evenly (staying round,
+  never below 80%) so as much of the hook shows as in the open syllable.
+- ᅌ with an old vowel (ᅷ ᆤ ힻ …), or alone, uses Noto's conjoining forms: the ring is the
+  conjoining ᄋ, the vowel strokes under it move down with it, and a GSUB lookup
+  appended to `vjmo` selects those redrawn vowels only after ᅌ. Noto's own ligatures
+  that begin with ᅌ are removed.
+- Standalone ㆁ is ㅇ with its ring 6% lower and the hook's top 6% above ㅇ's top.
+
+Every other syllable is unchanged: the script was checked against v2 on 11,702 other
+syllables. The committed v3 files were made from the v2 files; their compatibility jamo
+come from Google Fonts' `NotoSansKR[wght].ttf` 2.004 (SHA-256
+`194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252`), instanced at the
+file's weight, since v2 lacked them. The v2 files are kept for pages cached before the
+change.
 
 ## Nasalized Latin and 𣍐 in content pages
 

@@ -29,7 +29,7 @@ foreach ($file in 'web-hangul-ime.js', 'web-ime-core.js', 'tli-keyboard-session.
 }
 Copy-Item -LiteralPath (Join-Path $repo 'public\data\hokkien-hanri-dict.json') -Destination (Join-Path $output 'public\data')
 New-Item -ItemType Directory -Force -Path (Join-Path $output 'fonts') | Out-Null
-Copy-Item -LiteralPath (Join-Path $windows 'fonts\tli-windows-v2.ttf') -Destination (Join-Path $output 'fonts')
+Copy-Item -LiteralPath (Join-Path $windows 'fonts\tli-windows-v3.ttf') -Destination (Join-Path $output 'fonts')
 foreach ($licence in 'OFL.txt', 'OFL-NotoSans.txt', 'OFL-NotoSansKR.txt') {
     Copy-Item -LiteralPath (Join-Path $repo "assets\fonts\$licence") -Destination (Join-Path $output 'fonts')
 }

@@ -540,7 +540,7 @@ that the candidate list shows Taiwanese Hanri and readable Hangul.
   | Microsoft JhengHei UI | Taiwanese shapes; 8 missing | none | yes |
 
   The installed Noto files are variable TrueType fonts.
-- **The font** is `windows/fonts/tli-windows-v2.ttf` (9.3 MB, 33,024
+- **The font** is `windows/fonts/tli-windows-v3.ttf` (9.3 MB, 33,024
   glyphs), built by `tools/build_windows_ime_font.py`; sources, hashes and
   licences are in `windows/fonts/README.md`:
   - every Hanri of Noto Sans TC; of the 13 it lacks, 5 come from TLI Menu Hanri

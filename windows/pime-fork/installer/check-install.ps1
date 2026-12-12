@@ -18,7 +18,7 @@ $oldClsid = '{' + $identity.oldGuids.clsid + '}'
 $folder = Join-Path ${env:ProgramFiles(x86)} $identity.names.folder
 $tli = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\pime\tli\ime.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $profileGuid = $tli.guid.ToUpper()
-$font = 'tli-windows-v2.ttf'
+$font = 'tli-windows-v3.ttf'
 $learned = Join-Path $env:LOCALAPPDATA 'Tangliengim\candidate-preferences-v1.json'
 $failures = New-Object System.Collections.Generic.List[string]
 
