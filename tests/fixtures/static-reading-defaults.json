@@ -3350,9 +3350,9 @@
     },
     {
       "key": "向",
-      "id": "U+5411_00",
+      "id": "U+5411_01",
       "hanri": "向",
-      "reading": "형"
+      "reading": "응"
     },
     {
       "key": "向前行",
@@ -3920,9 +3920,9 @@
     },
     {
       "key": "圍山",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+570D_00",
+      "hanri": "圍",
+      "reading": "위4"
     },
     {
       "key": "園",
@@ -5348,9 +5348,9 @@
     },
     {
       "key": "小",
-      "id": "U+5C0F_00",
+      "id": "U+5C0F_01",
       "hanri": "小",
-      "reading": "쇼2"
+      "reading": "ᄉᆤ2"
     },
     {
       "key": "小可仔",
@@ -5378,9 +5378,9 @@
     },
     {
       "key": "小巷",
-      "id": "U+5C0F_00",
+      "id": "U+5C0F_01",
       "hanri": "小",
-      "reading": "쇼2"
+      "reading": "ᄉᆤ2"
     },
     {
       "key": "小弟",
@@ -5516,9 +5516,9 @@
     },
     {
       "key": "展",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5C55_00",
+      "hanri": "展",
+      "reading": "뎬2"
     },
     {
       "key": "屜",
@@ -10814,9 +10814,9 @@
     },
     {
       "key": "片",
-      "id": "U+7247_00",
+      "id": "U+7247_01",
       "hanri": "片",
-      "reading": "필"
+      "reading": "폔"
     },
     {
       "key": "牙",
