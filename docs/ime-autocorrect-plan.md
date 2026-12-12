@@ -73,7 +73,7 @@ key string by exactly **one** of these:
    keyboard in use (3.2). The apostrophe key is a key like the others.
 2. **Missed Shift.** One key is replaced by its Shift form, or the reverse.
    This applies only where the keyboard has one: `r/R` ㄱ/ㄲ, `e/E` ㄷ/ㄸ,
-   `q/Q` ㅂ/ㅃ, `w/W` ㅈ/ㅉ, `p/P` ㅔ/ㅖ, `g/G` ㅎ/ㆆ. These are the
+   `q/Q` ㅂ/ㅃ, `w/W` ㅈ/ㅉ, `p/P` ㅔ/ㅖ, `d/D` ㅇ/ㆁ. These are the
    `SHIFT_PRESERVED_KEYS` in `shared/web-hangul-ime.js`. Shift on `y u i o`
    types tones, so those keys have no Shift slip.
 3. **Swapped keys.** Two neighbouring keystrokes are swapped (`k l` for `l k`).

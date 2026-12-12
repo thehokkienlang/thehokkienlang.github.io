@@ -69,8 +69,13 @@ def _release_lock(path: Path, token: str) -> None:
             time.sleep(0.005)
 
 
+# Initial /ŋ/ letters replaced by yesieung in v3.6; matches modernizeLetters() in the web IME.
+RETIRED_LETTERS = str.maketrans({'\u1159': '\u114c', '\u3186': '\u3181'})
+
+
 def lookup_key(value: str) -> str:
-    return unicodedata.normalize('NFC', str(value).replace("'", '’').translate(TONE_DIGITS))
+    text = str(value).translate(RETIRED_LETTERS).replace("'", '’')
+    return unicodedata.normalize('NFC', text.translate(TONE_DIGITS))
 
 
 def adaptive_score(static_index: int, selection_count: int) -> int:
@@ -104,10 +109,12 @@ def sanitize(payload, active_ids: set[str]) -> dict:
         return result
     if not isinstance(payload.get('selections'), dict):
         return result
-    for key, values in payload['selections'].items():
-        if not isinstance(key, str) or not key or key != lookup_key(key) or not isinstance(values, dict):
+    for stored, values in payload['selections'].items():
+        # Choices learned under a retired letter carry over to yesieung.
+        key = stored.translate(RETIRED_LETTERS) if isinstance(stored, str) else ''
+        if not key or key != lookup_key(key) or not isinstance(values, dict):
             continue
-        valid = {}
+        valid = result['selections'].get(key, {})
         for identity, count in values.items():
             if identity not in active_ids or isinstance(count, bool) or not isinstance(count, (int, float)):
                 continue
@@ -117,7 +124,7 @@ def sanitize(payload, active_ids: set[str]) -> dict:
             except (OverflowError, ValueError):
                 integer = False
             if integer:
-                valid[identity] = int(min(count, MAX_SELECTION_COUNT))
+                valid[identity] = int(min(valid.get(identity, 0) + count, MAX_SELECTION_COUNT))
         if valid:
             result['selections'][key] = valid
     return result

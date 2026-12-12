@@ -586,7 +586,7 @@ async function loadApp(route, script, page = {}) {
         composer.processNativeCompat(second);
         return composer.text() === expected;
       });
-      const initials = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅇㅈㅉㅊㅋㅌㅍㅎㆆ'];
+      const initials = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅇㅈㅉㅊㅋㅌㅍㅎㆁ'];
       const equivalent = initials.every(initial =>
         TangliengimHangulIme.normalizeNativeCandidateInput(initial + 'ㅏㅜ') ===
           TangliengimHangulIme.normalizeNativeCandidateInput(initial + 'ㅏㅈ') &&

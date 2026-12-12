@@ -19,7 +19,7 @@ const TangliengimPhoneticOutput = (() => {
     "\u110b": "", "\u1100": "k", "\u1101": "g", "\u1102": "n", "\u1103": "t",
     "\u1104": "r", "\u1105": "l", "\u1106": "m", "\u1107": "p", "\u1108": "b",
     "\u1109": "s", "\u110c": "j", "\u110d": "js", "\u110e": "ch", "\u110f": "kh",
-    "\u1110": "th", "\u1111": "ph", "\u1112": "h", "\u1159": "ng",
+    "\u1110": "th", "\u1111": "ph", "\u1112": "h", "\u114c": "ng",
   };
   const MEDIAL_ROMAN = {
     "\u1161": "a", "\u1162": "ai", "\u1163": "ia", "\u1165": "or", "\u1166": "e",
@@ -41,7 +41,7 @@ const TangliengimPhoneticOutput = (() => {
     "\u3138": "\u1104", "\u3139": "\u1105", "\u3141": "\u1106", "\u3142": "\u1107",
     "\u3143": "\u1108", "\u3145": "\u1109", "\u3147": "\u110b", "\u3148": "\u110c",
     "\u3149": "\u110d", "\u314a": "\u110e", "\u314b": "\u110f", "\u314c": "\u1110",
-    "\u314d": "\u1111", "\u314e": "\u1112", "\u3186": "\u1159",
+    "\u314d": "\u1111", "\u314e": "\u1112", "\u3181": "\u114c",
   };
   const COMPAT_MEDIAL = {
     "\u314f": "\u1161", "\u3150": "\u1162", "\u3151": "\u1163", "\u3153": "\u1165",
@@ -234,7 +234,7 @@ const TangliengimPhoneticOutput = (() => {
   }
 
   function romanizeUnit(unit) {
-    const text = String(unit || "");
+    const text = String(unit || "").replaceAll("\u1159", "\u114c").replaceAll("\u3186", "\u3181");
     const parts = unitParts(text);
     if (parts) return clusterToRoman(parts[0], parts[1], parts[2]);
     if (text in COMPAT_INITIAL) return INITIAL_ROMAN[COMPAT_INITIAL[text]] ?? text;
@@ -247,7 +247,7 @@ const TangliengimPhoneticOutput = (() => {
   function keyboardGuideRomanisation(unit) {
     const text = String(unit || "");
     if (text === "\u3147") return "-ng";
-    if (text === "\u3186") return "ng-";
+    if (text === "\u3181") return "ng-";
     if (text === "\u3161") return "\u2205";
     if (text in COMPAT_INITIAL || text in COMPAT_MEDIAL) return romanizeUnit(text);
     return "";

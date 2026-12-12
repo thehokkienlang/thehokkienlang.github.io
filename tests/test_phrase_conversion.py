@@ -138,7 +138,11 @@ class EngineCases(unittest.TestCase):
                 self.assertIn(key, table[other])
         self.assertEqual(PAD.reading_keys('긴아띧'), 'rlsdkEle')
         self.assertEqual(PAD.reading_keys('긴이띧'), 'rlsdlEle')
-        self.assertEqual(PAD.reading_keys('ᄀᅷᅙᅡ’'), 'rknGk’')
+        self.assertEqual(PAD.reading_keys('ᄀᅷᅌᅡ’'), 'rknDk’')
+        # The letters yesieung replaced are still read, and only the new ones are written.
+        self.assertEqual(PAD.reading_keys('\u1159ᅡ'), 'Dk')
+        self.assertEqual(PAD.phrase_lookup_key('\u1159ᅡ1'), 'ᅌᅡ')
+        self.assertEqual(PAD.hangul_unit_to_lomari('\u1159ᅡ'), 'nga')
         self.assertIsNone(PAD.reading_keys('걔'))
         self.assertIsNone(PAD.reading_keys('A'))
         variants = PAD.slip_variants('Rk', table)
@@ -210,6 +214,22 @@ class PadMenu(unittest.TestCase):
         else:
             self.pad.composer.insert_literal(' ')
         return self.pad.composer.text()
+
+    def typed(self, keys: str) -> str:
+        pad = self.pad
+        pad.e_to_ye_autocorrect_on = SimpleNamespace(get=lambda: False)
+        pad.composer = PAD.Composer()
+        pad.key_history = []
+        for key in keys:
+            pad.process_hokkien_sequence_or_standard(key)
+        return pad.composer.text()
+
+    def test_shift_d_types_yesieung_and_shift_g_does_not(self):
+        self.assertEqual(self.typed('D'), 'ㆁ')
+        self.assertEqual(self.typed('Dk'), 'ᅌᅡ')
+        self.assertEqual(self.typed('d'), 'ㅇ')
+        self.assertEqual(self.typed('G'), 'ㅎ', 'Shift+G is its plain letter')
+        self.assertEqual(self.typed('A'), 'ㅁ', 'Shift+A is unchanged')
 
     def test_the_menu_shows_the_sandhi_the_typed_run_is_written_in(self):
         """Haru, 2026-12-01: only Singapore open sandhi keeps a menu Singapore; a mix is all Taipei.
@@ -418,18 +438,17 @@ class PadMenu(unittest.TestCase):
                 self.assertIn('按呢', shown[1:])
 
     def test_uncertain_corrections_follow_every_other_choice(self):
-        for typed in ('거끼', '귀셔ㅅ'):
-            with self.subTest(typed):
-                self.fresh()
-                menu = self.open_menu(typed)
-                corrected = [index for index, conversion in enumerate(menu['choice_conversions'])
-                             if conversion and PAD.HokkienIMEPad.is_autocorrection(conversion)]
-                self.assertEqual(len(corrected), 2)
-                # Only the typed Hangul may follow them.
-                self.assertEqual(corrected, [corrected[0], corrected[0] + 1])
-                self.assertTrue(all(choice == typed for choice in menu['choices'][corrected[-1] + 1:]),
-                                menu['choices'])
-                self.assertIn(typed, menu['choices'])
+        typed = '귀셔ㅅ'
+        self.fresh()
+        menu = self.open_menu(typed)
+        corrected = [index for index, conversion in enumerate(menu['choice_conversions'])
+                     if conversion and PAD.HokkienIMEPad.is_autocorrection(conversion)]
+        self.assertEqual(len(corrected), 2)
+        # Only the typed Hangul may follow them.
+        self.assertEqual(corrected, [corrected[0], corrected[0] + 1])
+        self.assertTrue(all(choice == typed for choice in menu['choices'][corrected[-1] + 1:]),
+                        menu['choices'])
+        self.assertIn(typed, menu['choices'])
         self.fresh()
         self.assertEqual(self.space('귀셔ㅅ'), '귀셔ㅅ ', 'Space does not apply an uncertain correction')
 

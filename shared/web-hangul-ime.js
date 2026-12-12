@@ -8,18 +8,18 @@ const TangliengimHangulIme = (() => {
 
   const KEY_TO_JAMO = {
     r: "ㄱ", R: "ㄲ", s: "ㄴ", e: "ㄷ", E: "ㄸ", f: "ㄹ",
-    a: "ㅁ", q: "ㅂ", Q: "ㅃ", t: "ㅅ", d: "ㅇ",
-    w: "ㅈ", W: "ㅉ", c: "ㅊ", z: "ㅋ", x: "ㅌ", v: "ㅍ", g: "ㅎ", G: "ㆆ",
+    a: "ㅁ", q: "ㅂ", Q: "ㅃ", t: "ㅅ", d: "ㅇ", D: "ㆁ",
+    w: "ㅈ", W: "ㅉ", c: "ㅊ", z: "ㅋ", x: "ㅌ", v: "ㅍ", g: "ㅎ",
     k: "ㅏ", o: "ㅐ", i: "ㅑ", j: "ㅓ", p: "ㅔ", P: "ㅖ",
     u: "ㅕ", h: "ㅗ", y: "ㅛ", n: "ㅜ", b: "ㅠ", m: "ㅡ", l: "ㅣ",
   };
-  const SHIFT_PRESERVED_KEYS = new Set(["R", "E", "Q", "W", "P", "G"]);
+  const SHIFT_PRESERVED_KEYS = new Set(["R", "E", "Q", "W", "P", "D"]);
 
   const COMPAT_TO_L = {
     "ㄱ": "ᄀ", "ㄲ": "ᄁ", "ㄴ": "ᄂ", "ㄷ": "ᄃ", "ㄸ": "ᄄ", "ㄹ": "ᄅ",
     "ㅁ": "ᄆ", "ㅂ": "ᄇ", "ㅃ": "ᄈ", "ㅅ": "ᄉ", "ㅇ": "ᄋ",
     "ㅈ": "ᄌ", "ㅉ": "ᄍ", "ㅊ": "ᄎ", "ㅋ": "ᄏ", "ㅌ": "ᄐ", "ㅍ": "ᄑ", "ㅎ": "ᄒ",
-    "ㆆ": "ᅙ",
+    "ㆁ": "ᅌ",
   };
   const COMPAT_TO_V = {
     "ㅏ": "ᅡ", "ㅐ": "ᅢ", "ㅑ": "ᅣ", "ㅓ": "ᅥ", "ㅔ": "ᅦ",
@@ -93,8 +93,14 @@ const TangliengimHangulIme = (() => {
     "ᆾ": ["ㅊ"], "ᆿ": ["ㅋ"], "ᇀ": ["ㅌ"], "ᇁ": ["ㅍ"], "ᇂ": ["ㅎ"],
   };
 
+  // Initial /ŋ/ is yesieung: ᅌ (U+114C), standalone ㆁ (U+3181). Text typed or stored with the
+  // letters it replaced in v3.6, U+1159 and U+3186, is still accepted and reads as the new ones.
+  function modernizeLetters(value) {
+    return String(value ?? "").replaceAll("\u1159", "\u114c").replaceAll("\u3186", "\u3181");
+  }
+
   function normalizeApostrophes(value) {
-    return String(value ?? "").replaceAll("'", "’");
+    return modernizeLetters(value).replaceAll("'", "’");
   }
 
   function containsNativeKoreanInput(value) {
@@ -222,7 +228,7 @@ const TangliengimHangulIme = (() => {
     mp: `${HANGUL_CHOSEONG_FILLER}ힻ`,
     kn: `${HANGUL_CHOSEONG_FILLER}ᅷ`,
     in: `${HANGUL_CHOSEONG_FILLER}ᆤ`,
-    mdk: "ᅙᅡ",
+    mdk: "ᅌᅡ",
   });
   const MAX_SEQUENCE_LENGTH = Math.max(...Object.keys(HOKKIEN_SEQUENCE_MAP).map((key) => key.length));
 
@@ -271,7 +277,7 @@ const TangliengimHangulIme = (() => {
   }
 
   function isInitialJamo(char) {
-    return char in L_INDEX || char === "ᅙ";
+    return char in L_INDEX || char === "ᅌ" || char === "\u1159";
   }
 
   function isVowelJamo(char) {
@@ -290,7 +296,7 @@ const TangliengimHangulIme = (() => {
   }
 
   function normalizeReadingBase(value) {
-    return [...String(value || "")]
+    return [...modernizeLetters(value || "")]
       .filter((char) => !"12345ˆˋ`ˊˉꞈˎˏˍ".includes(char))
       .join("");
   }
@@ -464,7 +470,7 @@ const TangliengimHangulIme = (() => {
       }
       if (!this.initial && this.medial === "ᅳ" && !this.final && sourceCompat === "ㅇ") {
         this.medial = "";
-        this.initial = "ᅙ";
+        this.initial = "ᅌ";
         this.eToYeAutocorrected = false;
         return;
       }
@@ -849,6 +855,7 @@ const TangliengimHangulIme = (() => {
     Composer,
     KEY_TO_JAMO: Object.freeze({ ...KEY_TO_JAMO }),
     SHIFT_PRESERVED_KEYS,
+    modernizeLetters,
     readingKeys,
     containsNativeKoreanInput,
     composeNativeVowelInputs,

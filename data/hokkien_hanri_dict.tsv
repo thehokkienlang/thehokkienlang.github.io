@@ -285,6 +285,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 龜嶼	龟屿	구5수5	龜嶼	龟屿	Kusu Island, Singapore		lexical	U+9F9C_U+5DBC_00
 舊早	旧早	구자2	從前	从前	early; morning		lexical	U+820A_U+65E9_00
 君	〃	군1	〃	〃	gentleman		lexical	U+541B_00
+近	〃	군5			near		lexical	U+8FD1_00
 群島	群岛	군도2	群島	群岛	archipelago		lexical	U+7FA4_U+5CF6_00
 跟綴	跟缀	군5뒈	跟隨	跟随	follow		lexical	U+8DDF_U+7DB4_00
 根本	〃	군분2	〃	〃	at all; basically; root		lexical	U+6839_U+672C_00
@@ -1532,7 +1533,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 上好	〃	셩호2	〃	〃	best		lexical	U+4E0A_U+597D_00
 傷痕	伤痕	셩5훈4	〃	伤痕	scar; wound mark		lexical	U+50B7_U+75D5_00
 相會	相会	셩5훼5	〃	相会	mutual; appearance; can; meeting		lexical	U+76F8_U+6703_00
-嫦娥	嫦娥	셩ᅙᅥ4	嫦娥	嫦娥	Chang'e		lexical	U+5AE6_U+5A25_00
+嫦娥	嫦娥	셩ᅌᅥ4	嫦娥	嫦娥	Chang'e		lexical	U+5AE6_U+5A25_00
 熟	〃	셱1	〃	〃	ripe; familiar; cooked		lexical	U+719F_00
 色	〃	셱	〃	〃	colour		lexical	U+8272_00
 昔日	〃	셱1띧1	〃	〃	former days		lexical	U+6614_U+65E5_00
@@ -1994,7 +1995,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 溫柔	温柔	운5뜌4	〃	温柔	warm; gentle; soft		lexical	U+6EAB_U+67D4_00
 溫暖	温暖	운5롼2	〃	温暖	warm		lexical	U+6EAB_U+6696_00
 運命	运命	운먀5	命運	命运	fate; destiny		lexical	U+904B_U+547D_00
-溫文爾雅	温文尔雅	운5뿐니1ᅙᅡ2	〃	温文尔雅	writing; literature		lexical	U+6EAB_U+6587_U+723E_U+96C5_00
+溫文爾雅	温文尔雅	운5뿐니1ᅌᅡ2	〃	温文尔雅	writing; literature		lexical	U+6EAB_U+6587_U+723E_U+96C5_00
 恩愛	恩爱	운5애	〃	恩爱	love; want		lexical	U+6069_U+611B_00
 運將	运将	운2쟝	司機	司机	driver; taxi driver		lexical	U+904B_U+5C07_00
 溫存	温存	운5준4	〃	温存	gentle; affectionate		lexical	U+6EAB_U+5B58_00
@@ -3186,8 +3187,8 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 耳	〃	힐5	〃	〃	ear		lexical	U+8033_00
 耳空	〃	힐캉1	耳孔	〃	ear		lexical	U+8033_U+7A7A_00
 翕	〃	힙	〃	〃	close; gather		lexical	U+7FD5_00
-硬	〃	ᅙᅦ5	〃	〃	hard		lexical	U+786C_00
-硬	〃	ᅙᅵ5	〃	〃	hard		lexical	U+786C_01
+硬	〃	ᅌᅦ5	〃	〃	hard		lexical	U+786C_00
+硬	〃	ᅌᅵ5	〃	〃	hard		lexical	U+786C_01
 二十	〃	능잡1*	〃	〃	twenty	띠잡1	correction_alias	U+4E8C_U+5341_01
 二十箍	〃	능잡커1*	二十元	〃	twenty dollars	띠잡커1	correction_alias	U+4E8C_U+5341_U+7B8D_01
 兩千箍	两千箍	능쳰5커1*	兩千元	两千元	two thousand dollars	능촁5커1	correction_alias	U+5169_U+5343_U+7B8D_01

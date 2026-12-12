@@ -8,7 +8,7 @@ What it does
 1. Uses the standard Korean 2-beolsik keyboard layout.
 2. Composes normal Hangul syllables where Unicode supports them.
 3. Allows Hokkien-specific jamo clusters such as:
-   ᄋᅷ, ᄋᆤ, ᄋힻ, ᅙᅡ
+   ᄋᅷ, ᄋᆤ, ᄋힻ, ᅌᅡ
 4. Can show a Hanri candidate popup for selected Hangul readings.
 5. Copies the typed text to the clipboard.
 6. Plays recorded syllable audio from public/audio.
@@ -21,8 +21,8 @@ Keyboard basics
 ---------------
 Standard Korean keyboard:
     r = ㄱ, R = ㄲ, s = ㄴ, e = ㄷ, E = ㄸ, f = ㄹ, a = ㅁ
-    q = ㅂ, Q = ㅃ, t = ㅅ, d = ㅇ, w = ㅈ, W = ㅉ
-    c = ㅊ, z = ㅋ, x = ㅌ, v = ㅍ, g = ㅎ, G = ㆆ
+    q = ㅂ, Q = ㅃ, t = ㅅ, d = ㅇ, D = ㆁ, w = ㅈ, W = ㅉ
+    c = ㅊ, z = ㅋ, x = ㅌ, v = ㅍ, g = ㅎ
     k = ㅏ, o = ㅐ, i = ㅑ, j = ㅓ, p = ㅔ, P = ㅖ
     u = ㅕ, h = ㅗ, y = ㅛ, n = ㅜ, b = ㅠ, m = ㅡ, l = ㅣ
 
@@ -32,7 +32,7 @@ These rewrite the normal Korean keyboard sequence after the full sequence is typ
     initial + k+n = initial + ᅷ   e.g. zkn = ᄏᅷ
     initial + i+n = initial + ᆤ   e.g. din = ᄋᆤ
     initial + mp = initial + ힻ  e.g. dmp = ᄋힻ
-    mdk = ᅙᅡ
+    mdk = ᅌᅡ
 
 Tone digits 1 2 3 4 5 can be typed after a reading to filter Hanri candidates. Alt+0–9 inserts a literal Arabic numeral for audio/Lomari.
 
@@ -364,7 +364,7 @@ UI_TEXT = {
 BOPOMOFO_INITIAL_KEYS = {
     '1': 'ㅂ', '2': 'ㄷ', '5': 'ㅃ',
     'q': 'ㅍ', 'w': 'ㅌ', 'e': 'ㄱ', 'r': 'ㅈ', 't': 'ㄲ',
-    'a': 'ㅁ', 's': 'ㄴ', 'd': 'ㅋ', 'f': 'ㅊ', 'g': 'ㆆ',
+    'a': 'ㅁ', 's': 'ㄴ', 'd': 'ㅋ', 'f': 'ㅊ', 'g': 'ㆁ',
     'z': 'ㅉ', 'x': 'ㄹ', 'c': 'ㅎ', 'v': 'ㅅ', 'b': 'ㄸ',
 }
 BOPOMOFO_SYLLABIC_KEYS = {'y': 'ㅈ', 'h': 'ㅊ', 'n': 'ㅅ'}
@@ -457,7 +457,7 @@ for _key, _initial in INITIAL_KEY_TO_L.items():
 
 
 DISPLAY_SHORTCUT_HELP = """k+n→ᅷ   i+n→ᆤ   Systematic shortcut: initial+mp→ힻ
-Examples: zkn→ᄏᅷ   din→ᄋᆤ   dmp→ᄋힻ   mdk→ᅙᅡ
+Examples: zkn→ᄏᅷ   din→ᄋᆤ   dmp→ᄋힻ   mdk→ᅌᅡ
 Tone buttons: ˆ  ˋ  ˊ  ˉ     Tone 3 stays unmarked. Alt+digit inserts a literal numeral. Banned batchim are blocked."""
 
 
@@ -2308,12 +2308,12 @@ class Composer:
             self.e_to_ye_autocorrected = False
             return
 
-        # Old-Hangul convenience: ㅡ + ㅇ becomes standalone ㆆ.
-        # Internally this is stored as choseong ᅙ so Shift+G / ㆆ can also
-        # combine with following vowels, e.g. G+k or m+d+k -> ᅙᅡ.
+        # Old-Hangul convenience: ㅡ + ㅇ becomes standalone ㆁ.
+        # Internally this is stored as choseong ᅌ so Shift+D / ㆁ can also
+        # combine with following vowels, e.g. D+k or m+d+k -> ᅌᅡ.
         if (not self.initial) and self.medial == 'ᅳ' and not self.final and source_compat == 'ㅇ':
             self.medial = ''
-            self.initial = 'ᅙ'
+            self.initial = 'ᅌ'
             self.e_to_ye_autocorrected = False
             return
 
@@ -4707,7 +4707,7 @@ class HokkienIMEPad:
         output = self.keyboard_guide_key_output(key, True)
         if output == 'ㅇ':
             return '-ng'
-        if output == 'ㆆ':
+        if output == 'ㆁ':
             return 'ng-'
         if output == 'ㅡ':
             return '∅'
@@ -5134,7 +5134,7 @@ class HokkienIMEPad:
 
         for row_index, (keys, output) in enumerate(rows, start=1):
             row_bg = '#ffffff' if row_index % 2 else '#f8fafd'
-            left_font = value_font if any(ch in keys for ch in {'ㆆ', 'ㅇ'}) else key_font
+            left_font = value_font if any(ch in keys for ch in {'ㆁ', 'ㅇ'}) else key_font
             left = tk.Label(frame, text=keys, font=left_font, bg=row_bg, fg='#202124', anchor='w', padx=8, pady=5)
             right = tk.Label(frame, text=output, font=value_font, bg=row_bg, fg='#202124', anchor='w', padx=8, pady=5)
             left.grid(row=row_index, column=0, sticky='ew')
@@ -8446,10 +8446,10 @@ class HokkienIMEPad:
         """Start a Hokkien shortcut result as the active composing buffer.
 
         Older versions inserted shortcut results literally.  That made mdkf
-        become ᅙᅡㄹ, because ᅙᅡ had already been committed and ㄹ became a
+        become ᅌᅡㄹ, because ᅌᅡ had already been committed and ㄹ became a
         standalone compatibility jamo.  Keeping a mapped initial+medial cluster
         in the composer buffer lets the next consonant become batchim, e.g.
-        mdkf -> ᅙᅡᆯ and dmpf -> ᄋힻᆯ.
+        mdkf -> ᅌᅡᆯ and dmpf -> ᄋힻᆯ.
         """
         self.composer.commit()
 

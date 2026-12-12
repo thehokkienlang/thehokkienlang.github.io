@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "ed27e78f8956cea54afa785a999b2276696b931b5b11de25d6376f403e1e819b",
+    "sourceSha256": "f6719c07e8cdd9ceef9314dee73266a2bcf6fb3034f157463bd92d7c5aa20139",
     "categorySourceSha256": "00f9f536aa2a4ccf9b27b77268b635d4604db51ed61a2d80a0ba6e5261192826",
-    "entryCount": 6380
+    "entryCount": 6382
   },
   "jsonSections": {
-    "entries": "d66ad9f3d161f84bcf1061dd42e59f661e7cf4a5d0e66df5cab49080a22ef6c8",
-    "entryIdentity": "6db700da380d0a1a8e46fcb75baeaffb8cf0def131c59411825e8b5322b810c9",
-    "indexes": "8c62e20bd2316b28d3085f6afde3c9cce4223231a0286a27e469b9b0ba2e42f4",
+    "entries": "da4a4342a938386c0d69cc195932adbff0d966c18a48d195173b7acb4705a5aa",
+    "entryIdentity": "cd3fa6fa65ca72c0f61fac69c31c2b59a7686bf4c4f4fd62395ac9c8d5e13fb5",
+    "indexes": "49797339a39023fe4166ef5a2a27c282e5ff3db2d606dae1a945455684dfb0a6",
     "categories": "ba02aac326a2f65fc62a560f826a652df0486a5c4c23b13cd276dec8bfc16b42",
-    "runtime": "af0905d45ea08393e51ed730b3dd6348d116a6819205e533a97c2d569e102c30",
-    "counts": "7541fd19f7426659454d65a89258fbe7653fc8c5b0ab67dfd3b6a144ce5ba9a2",
+    "runtime": "5b389a29e91d60c50451f20433137f40bbfb10d814041ad0d66ce2451479d229",
+    "counts": "17848a79dd57056a26071c8606e7a3129c48beddd3431007037d448fdc001204",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "df8fa5a4a2b81cb7145681298d9d403bd2d01a75cfac670ea86b0efcbabc57b1",
-    "staticRanking": "f7b514aef14561243fc55bbe19e28a2a53b63d82d1c2087dda6c6db8a00e5c98"
+    "lookupMetadata": "6d6c45b6c5cf71890c8751c5634f121bf996de8f370077578a0e2ea877e643bb",
+    "staticRanking": "9e0464b0357e83f47e8b8d475dc4e78303716263ae9e875f1fb372187893e2af"
   },
   "candidateOrder": [
     [
@@ -1758,7 +1758,9 @@
       "군",
       [
         "U+541B_00",
-        "U+541B_00-sandhi"
+        "U+541B_00-sandhi",
+        "U+8FD1_00",
+        "U+8FD1_00-sandhi"
       ]
     ],
     [
@@ -9311,7 +9313,7 @@
       ]
     ],
     [
-      "셩ᅙᅥ",
+      "셩ᅌᅥ",
       [
         "U+5AE6_U+5A25_00",
         "U+5AE6_U+5A25_00-sandhi"
@@ -12116,7 +12118,7 @@
       ]
     ],
     [
-      "운뿐니ᅙᅡ",
+      "운뿐니ᅌᅡ",
       [
         "U+6EAB_U+6587_U+723E_U+96C5_00",
         "U+6EAB_U+6587_U+723E_U+96C5_00-sandhi"
@@ -19366,14 +19368,14 @@
       ]
     ],
     [
-      "ᅙᅦ",
+      "ᅌᅦ",
       [
         "U+786C_00",
         "U+786C_00-sandhi"
       ]
     ],
     [
-      "ᅙᅵ",
+      "ᅌᅵ",
       [
         "U+786C_01",
         "U+786C_01-sandhi"
@@ -23491,6 +23493,11 @@
           "U+541B_00",
           "君",
           "군1"
+        ],
+        [
+          "U+8FD1_00",
+          "近",
+          "군5"
         ],
         [
           "fallback",
@@ -40462,17 +40469,17 @@
       ]
     ],
     [
-      "셩ᅙᅥ",
+      "셩ᅌᅥ",
       [
         [
           "U+5AE6_U+5A25_00",
           "嫦娥",
-          "셩ᅙᅥ4"
+          "셩ᅌᅥ4"
         ],
         [
           "fallback",
-          "셩ᅙᅥ",
-          "셩ᅙᅥ"
+          "셩ᅌᅥ",
+          "셩ᅌᅥ"
         ]
       ]
     ],
@@ -42208,11 +42215,6 @@
           "U+96D6_U+7136_00",
           "雖然",
           "쉬5뗸4"
-        ],
-        [
-          "U+96A8_U+7DE3_00",
-          "隨緣",
-          "쉬옌4"
         ],
         [
           "fallback",
@@ -46932,17 +46934,17 @@
       ]
     ],
     [
-      "운뿐니ᅙᅡ",
+      "운뿐니ᅌᅡ",
       [
         [
           "U+6EAB_U+6587_U+723E_U+96C5_00",
           "溫文爾雅",
-          "운5뿐니1ᅙᅡ2"
+          "운5뿐니1ᅌᅡ2"
         ],
         [
           "fallback",
-          "운뿐니ᅙᅡ",
-          "운뿐니ᅙᅡ"
+          "운뿐니ᅌᅡ",
+          "운뿐니ᅌᅡ"
         ]
       ]
     ],
@@ -47858,11 +47860,6 @@
           "U+610F_U+5916_00",
           "意外",
           "이2꽈5"
-        ],
-        [
-          "U+4F9D_U+501A_00",
-          "依倚",
-          "이5와2"
         ],
         [
           "fallback",
@@ -61975,11 +61972,6 @@
           "환5꼥4"
         ],
         [
-          "U+53CD_U+61C9_00",
-          "反應",
-          "환1옝"
-        ],
-        [
           "U+74B0_U+5883_00",
           "環境",
           "환곙2"
@@ -63362,32 +63354,32 @@
       ]
     ],
     [
-      "ᅙᅦ",
+      "ᅌᅦ",
       [
         [
           "U+786C_00",
           "硬",
-          "ᅙᅦ5"
+          "ᅌᅦ5"
         ],
         [
           "fallback",
-          "ᅙᅦ",
-          "ᅙᅦ"
+          "ᅌᅦ",
+          "ᅌᅦ"
         ]
       ]
     ],
     [
-      "ᅙᅵ",
+      "ᅌᅵ",
       [
         [
           "U+786C_01",
           "硬",
-          "ᅙᅵ5"
+          "ᅌᅵ5"
         ],
         [
           "fallback",
-          "ᅙᅵ",
-          "ᅙᅵ"
+          "ᅌᅵ",
+          "ᅌᅵ"
         ]
       ]
     ],

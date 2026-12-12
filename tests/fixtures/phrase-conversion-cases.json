@@ -55,8 +55,7 @@
     ["거댬봘", "거댬봘", ["U+4E94_U+9EDE_U+534A_00"], true],
     ["구ㅏ대", "구ㅏ대", ["U+4EA4_U+4EE3_00"], true],
     ["오디", "오디", ["U+5E7C_U+7A1A_00", "U+6CB9_U+6C60_00"], false],
-    ["거끼", "거끼", ["U+5609_U+7FA9_00", "U+6545_U+610F_00"], false, "physical"],
-    ["거끼", "거끼", ["U+5609_U+7FA9_00"], true, "touch"],
+    ["거끼", "거끼", ["U+5609_U+7FA9_00"], true],
     ["귀셔ㅅ", "귀셔ㅅ", ["U+6B78_U+5C6C_00", "U+6B78_U+5BBF_00"], false],
     ["이래", "이래", ["U+610F_U+611B_00"], true],
     ["긴", null, [], null],
@@ -242,7 +241,7 @@
       "reading": "이5래4"
     },
     {
-      "name": "an uncertain correction is never used inside a phrase",
+      "name": "the words spelled as typed make the phrase, not a correction",
       "typed": "거끼",
       "phrase": [[0, 1, "U+5B64_00"], [1, 2, "U+7591_00"]],
       "text": "孤疑",

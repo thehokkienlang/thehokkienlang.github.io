@@ -65,6 +65,8 @@ class CollationTests(unittest.TestCase):
         self.assertEqual(len(INITIAL_ORDER), 19)
         self.assertEqual(len(set(INITIAL_ORDER)), 19)
         self.assertEqual(INITIAL_ORDER[5:7], ("ᄅ", "ᄆ"))
+        # The letter ᅌ replaced files in the same place.
+        self.assertEqual(reading_sort_key("\u1159ᅡ")[:2], reading_sort_key("ᅌᅡ")[:2])
         readings = [initial + "ᅡ" for initial in INITIAL_ORDER]
         self.assertEqual(sorted(reversed(readings), key=reading_sort_key), readings)
         self.assertLess(reading_sort_key("기"), reading_sort_key("나"))

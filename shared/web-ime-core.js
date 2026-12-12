@@ -129,8 +129,10 @@ const TangliengimEngine = (() => {
     traveling: "travelling",
   });
 
+  // Also reads the initial /ŋ/ letters retired in v3.6 as yesieung, as modernizeLetters() in
+  // web-hangul-ime.js does; this file renders text without that one.
   function normalizeApostrophes(value) {
-    return String(value ?? "").replaceAll("'", "’");
+    return String(value ?? "").replaceAll("\u1159", "\u114c").replaceAll("\u3186", "\u3181").replaceAll("'", "’");
   }
 
   function normalizeText(value) {
@@ -217,7 +219,7 @@ const TangliengimEngine = (() => {
   function isInitialJamo(char) {
     if (!char) return false;
     const code = char.codePointAt(0);
-    return (code >= 0x1100 && code <= 0x1112) || char === "ᅙ";
+    return (code >= 0x1100 && code <= 0x1112) || char === "ᅌ" || char === "\u1159";
   }
 
   function isVowelJamo(char) {
@@ -545,11 +547,13 @@ const TangliengimEngine = (() => {
     const selections = Object.create(null);
     const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
     if (!object(payload) || payload.version !== 1 || !object(payload.selections)) return { version: 1, selections };
-    for (const [key, values] of Object.entries(payload.selections)) {
+    for (const [stored, values] of Object.entries(payload.selections)) {
+      // Choices learned under a retired letter carry over to yesieung.
+      const key = TangliengimHangulIme.modernizeLetters(stored);
       if (!key || key !== adaptiveLookupKey(key) || !object(values)) continue;
-      const valid = Object.create(null);
+      const valid = selections[key] || Object.create(null);
       for (const [id, count] of Object.entries(values)) {
-        if (activeIds.has(id) && Number.isInteger(count) && count > 0) valid[id] = Math.min(count, MAX_SELECTION_COUNT);
+        if (activeIds.has(id) && Number.isInteger(count) && count > 0) valid[id] = Math.min((valid[id] || 0) + count, MAX_SELECTION_COUNT);
       }
       if (Object.keys(valid).length) selections[key] = valid;
     }

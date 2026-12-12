@@ -177,7 +177,7 @@ reading, stored Hanri code points, corrected reading, stable ID.
 Reading comparison is initial, vowel, final, next syllable; tones break ties
 after the whole syllabic spelling, then exact normalized spelling. Inventories:
 
-- Initial: `ㄱ ㄲ ㄴ ㄷ ㄸ ㄹ ㅁ ㅂ ㅃ ㅅ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ ㆆ`.
+- Initial: `ㄱ ㄲ ㄴ ㄷ ㄸ ㄹ ㅁ ㅂ ㅃ ㅅ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ ㆁ`.
 - Vowel: `ㅏ ᅟᅷ ㅐ ㅑ ᅟᆤ ㅓ ㅔ ㅕ ㅖ ㅗ ㅘ ㅙ ㅚ ㅛ ㅜ ㅞ ㅟ ㅠ ㅡ ᅟힻ ㅢ ㅣ`.
 - Final: open first, then `ㄱ ㄴ ㄷ ㄹ ㅀ ㅁ ㅂ ㅇ ㅎ`.
 

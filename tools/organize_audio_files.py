@@ -31,7 +31,8 @@ INITIAL_FOLDERS = {
     "ᄈ": "ㅃ",
     "ᄉ": "ㅅ",
     "ᄋ": "ㅇ",
-    "ᅙ": "ㆆ",
+    # The folder keeps its old name (ㆆ): the recordings' published paths do not change.
+    "ᅌ": "ㆆ",
     "ᄌ": "ㅈ",
     "ᄍ": "ㅉ",
     "ᄎ": "ㅊ",
@@ -84,7 +85,7 @@ def build_stem_folder_index(ime) -> dict[str, str]:
     stem_to_folder: dict[str, str] = {}
     medials = list(ime.LOMARI_V_TO_RIME.keys())
     finals = list(ime.LOMARI_FINAL_TO_CODA.keys())
-    initials = ["ᄋ", "ᅙ", *ime.LOMARI_INITIAL_TO_L.values()]
+    initials = ["ᄋ", "ᅌ", *ime.LOMARI_INITIAL_TO_L.values()]
 
     seen_initials: set[str] = set()
     for initial in initials:
@@ -107,7 +108,7 @@ def build_stem_folder_index(ime) -> dict[str, str]:
                 if safe_stem:
                     stem_to_folder.setdefault(safe_stem.lower(), INITIAL_FOLDERS[initial])
 
-    # Legacy/current syllabic nasal recordings: ng1.wav is 응, not ㆆ.
+    # Legacy/current syllabic nasal recordings: ng1.wav is 응, not ㆁ.
     stem_to_folder["ng"] = "ㅇ"
     stem_to_folder["m"] = "ㅇ"
     return stem_to_folder

@@ -201,7 +201,7 @@ table (`typoLayout: "physical"`).
 
 | Key | While composing | Otherwise |
 |---|---|---|
-| Letters (Shift for ㄲ ㄸ ㅃ ㅉ ㅖ ㆆ) | Compose, as on the web | Start a composition |
+| Letters (Shift for ㄲ ㄸ ㅃ ㅉ ㅖ ㆁ) | Compose, as on the web | Start a composition |
 | `'` | Type ’ into the composition | Start one with ’ |
 | 1–9 after a syllable | A hidden tone, as on the web | The digit goes to the app |
 | Space | Convert to the **first** candidate, then type a space (as Android and the Pad). With a typed tone: keep the text as typed, with its marks | A space |

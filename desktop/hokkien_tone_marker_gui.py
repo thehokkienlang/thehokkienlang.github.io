@@ -24,7 +24,10 @@ def nowrap_after_annotation(html: str) -> str:
 # ==== 1. HELPER DATA ====
 special_jamo = {'ᅷ', 'ᆤ', 'ힻ'}
 hangul_choseong_filler = '\u115F'
-extra_consonants = {'ᅙ'}
+# Initial /ŋ/ is yesieung: ᅌ (U+114C), standalone ㆁ (U+3181). Text still carrying the letters it
+# replaced in v3.6, U+1159 and U+3186, reads as the new ones.
+RETIRED_LETTERS = str.maketrans({'\u1159': '\u114c', '\u3186': '\u3181'})
+extra_consonants = {'ᅌ', '\u1159'}
 
 # ==== 2. HANGUL DETECTION ====
 def is_hangul_precomposed(ch: str) -> bool:
@@ -172,7 +175,8 @@ def normalize_apostrophes(seg: str) -> str:
 
 # ==== 3b. PRE-NORMALIZE ㅜ COMPATIBILITY JAVO SEQUENCES ====
 def normalize_compat_jamo(seg: str) -> str:
-    
+    seg = str(seg).translate(RETIRED_LETTERS)
+
     # 1) base mapping for ㅜ → jamo-cluster
     full_to_jamo = {
         '가ㅜ':'ᄀᅷ','까ㅜ':'ᄁᅷ','나ㅜ':'ᄂᅷ','다ㅜ':'ᄃᅷ',
@@ -212,8 +216,8 @@ def normalize_compat_jamo(seg: str) -> str:
             # full_to_jamo["아ㅜ"] == "ᄋᅷ", so index [1] is the medial 'ᅷ'
             medial = full_to_jamo[syll + 'ㅜ'][1]
 
-        # build up: ᅙ + medial + original-final
-        out = 'ᅙ' + medial + final_jamo
+        # build up: ᅌ + medial + original-final
+        out = 'ᅌ' + medial + final_jamo
 
         # if they also wrote a trailing 'ㅎ', tack on U+11C2 'ᇂ'
         if has_h:
@@ -284,7 +288,7 @@ CHOSEONG_TO_Lomari = {
     'ᄒ': 'h',
 
     # extra initials
-    'ᅙ': 'ng',
+    'ᅌ': 'ng',
 }
 
 # 2) Vowels/medials (Jungseong)
@@ -370,7 +374,7 @@ def build_jamo_pronunciation_readings() -> dict[str, str]:
         'ㅃ': '샹5비5얍1', 'ᄈ': '샹5비5얍1',
         'ㅅ': '시5오1', 'ᄉ': '시5오1',
         'ㅇ': '이5응1', 'ᄋ': '이5응1', 'ᆼ': '이5응1',
-        'ㆆ': 'ᄐᅷ3이5응1', 'ᅙ': 'ᄐᅷ3이5응1',
+        'ㆁ': 'ᄐᅷ3이5응1', 'ᅌ': 'ᄐᅷ3이5응1',
         'ㅈ': '지5욷1', 'ᄌ': '지5욷1',
         'ㅉ': '샹5지5욷1', 'ᄍ': '샹5지5욷1',
         'ㅊ': '치1웋', 'ᄎ': '치1웋',
@@ -2584,7 +2588,7 @@ def rt_left_for_chinese_word(word: str, hangul_display: str) -> str:
         r'(?:'
         r'[\uAC00-\uD7A3]'
         r'|'
-        r'[\u1100-\u1112ᅙ][\u1161-\u1175ᅷᆤ](?:[\u11A8-\u11FFᇍᇎ])?'
+        r'[\u1100-\u1112ᅌ\u1159][\u1161-\u1175ᅷᆤ](?:[\u11A8-\u11FFᇍᇎ])?'
         r')'
     )
 

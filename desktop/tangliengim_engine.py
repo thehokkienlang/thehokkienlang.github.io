@@ -118,8 +118,8 @@ T_INDEX = {ch: i for i, ch in enumerate(T_TABLE)}
 # Compatibility consonants/medials from a standard Korean keyboard.
 KEY_TO_JAMO = {
     'r': 'ㄱ', 'R': 'ㄲ', 's': 'ㄴ', 'e': 'ㄷ', 'E': 'ㄸ', 'f': 'ㄹ',
-    'a': 'ㅁ', 'q': 'ㅂ', 'Q': 'ㅃ', 't': 'ㅅ', 'd': 'ㅇ',
-    'w': 'ㅈ', 'W': 'ㅉ', 'c': 'ㅊ', 'z': 'ㅋ', 'x': 'ㅌ', 'v': 'ㅍ', 'g': 'ㅎ', 'G': 'ㆆ',
+    'a': 'ㅁ', 'q': 'ㅂ', 'Q': 'ㅃ', 't': 'ㅅ', 'd': 'ㅇ', 'D': 'ㆁ',
+    'w': 'ㅈ', 'W': 'ㅉ', 'c': 'ㅊ', 'z': 'ㅋ', 'x': 'ㅌ', 'v': 'ㅍ', 'g': 'ㅎ',
     'k': 'ㅏ', 'o': 'ㅐ', 'i': 'ㅑ', 'j': 'ㅓ', 'p': 'ㅔ', 'P': 'ㅖ',
     'u': 'ㅕ', 'h': 'ㅗ', 'y': 'ㅛ', 'n': 'ㅜ', 'b': 'ㅠ', 'm': 'ㅡ', 'l': 'ㅣ',
 }
@@ -127,7 +127,7 @@ KEY_TO_JAMO = {
 
 # Shift should not insert Latin capitals. Preserve uppercase keys that have
 # real IME values; every other shifted letter is treated as its lowercase key.
-SHIFT_PRESERVED_KEYS = {'R', 'E', 'Q', 'W', 'P', 'G'}
+SHIFT_PRESERVED_KEYS = {'R', 'E', 'Q', 'W', 'P', 'D'}
 
 
 def normalize_keyboard_char(char: str) -> str:
@@ -140,7 +140,7 @@ COMPAT_TO_L = {
     'ㄱ': 'ᄀ', 'ㄲ': 'ᄁ', 'ㄴ': 'ᄂ', 'ㄷ': 'ᄃ', 'ㄸ': 'ᄄ', 'ㄹ': 'ᄅ',
     'ㅁ': 'ᄆ', 'ㅂ': 'ᄇ', 'ㅃ': 'ᄈ', 'ㅅ': 'ᄉ', 'ㅇ': 'ᄋ',
     'ㅈ': 'ᄌ', 'ㅉ': 'ᄍ', 'ㅊ': 'ᄎ', 'ㅋ': 'ᄏ', 'ㅌ': 'ᄐ', 'ㅍ': 'ᄑ', 'ㅎ': 'ᄒ',
-    'ㆆ': 'ᅙ',
+    'ㆁ': 'ᅌ',
 }
 
 
@@ -203,7 +203,8 @@ FINAL_J_SHORTCUT_MEDIALS = {'ᅡ': 'ᅷ', 'ᅣ': 'ᆤ'}
 HANGUL_CHOSEONG_FILLER = '\u115F'
 
 
-EXTRA_INITIALS = {'ᅙ'}
+# Yesieung, and the retired letter it replaced, which text may still carry.
+EXTRA_INITIALS = {'ᅌ', '\u1159'}
 
 
 HOKKIEN_SEQUENCE_MAP = {}
@@ -217,7 +218,7 @@ HOKKIEN_SEQUENCE_MAP.update({
     'mp': '\u115Fힻ',
     'kn': '\u115Fᅷ',
     'in': '\u115Fᆤ',
-    'mdk': 'ᅙᅡ',
+    'mdk': 'ᅌᅡ',
 })
 
 
@@ -418,9 +419,21 @@ TONE_SYMBOL_TO_DIGIT = str.maketrans({
 TONE_SYMBOLS = set('ˆˋ`ˊˉꞈˎˏˍ') | INTERNAL_TONE_MARK_CHARS
 
 
+# Initial /ŋ/ is yesieung: ᅌ (U+114C), standalone ㆁ (U+3181). Text typed or stored with the
+# letters it replaced in v3.6, U+1159 and U+3186, is still accepted and reads as the new ones.
+RETIRED_LETTERS = str.maketrans({'\u1159': '\u114c', '\u3186': '\u3181'})
+
+
+def modernize_letters(text: str) -> str:
+    return str(text).translate(RETIRED_LETTERS)
+
+
 def normalize_tone_symbols_to_digits(text: str) -> str:
-    """Convert typed/display tone symbols back to internal digit tones."""
-    return text.translate(TONE_SYMBOL_TO_DIGIT)
+    """Convert typed/display tone symbols back to internal digit tones.
+
+    Retired letters are modernised too, so lookups see one spelling.
+    """
+    return modernize_letters(text).translate(TONE_SYMBOL_TO_DIGIT)
 
 
 def remove_apostrophes_for_lookup(text: str) -> str:
@@ -998,7 +1011,7 @@ def load_hanri_dict(tsv_path: Path | None = None) -> dict[str, list[dict]]:
         row_offset = 2
 
         for offset, row in enumerate(data_rows, start=row_offset):
-            reading_cell = row[reading_col].strip() if len(row) > reading_col else ''
+            reading_cell = modernize_letters(row[reading_col].strip()) if len(row) > reading_col else ''
             hanri = row[hanri_col].strip() if len(row) > hanri_col else ''
             corrected_cell = row[corrected_col].strip() if corrected_col is not None and len(row) > corrected_col else ''
             entry_type = row[entry_type_col].strip() if entry_type_col is not None and len(row) > entry_type_col else ''
@@ -1467,10 +1480,10 @@ def raw_keyboard_prefix_display(raw_prefix: str) -> str:
             continue
 
         if compat in COMPAT_TO_L:
-            # Mirror the ㅡ+ㅇ -> ㆆ convenience used by the main composer.
+            # Mirror the ㅡ+ㅇ -> ㆁ convenience used by the main composer.
             if (not initial) and medial == 'ᅳ' and not final and compat == 'ㅇ':
                 medial = ''
-                initial = 'ᅙ'
+                initial = 'ᅌ'
                 continue
 
             new_initial = COMPAT_TO_L[compat]
@@ -1778,7 +1791,7 @@ def phrase_unit_at(text: str, index: int) -> tuple[int, bool]:
     """Return (end, is a Hangul syllable) for the unit at index, as readingUnitAt() does."""
     def initial(position: int) -> bool:
         ch = text[position:position + 1]
-        return bool(ch) and ('\u1100' <= ch <= '\u1112' or ch == '\u1159')
+        return bool(ch) and ('\u1100' <= ch <= '\u1112' or ch in EXTRA_INITIALS)
 
     def vowel(position: int) -> bool:
         ch = text[position:position + 1]
@@ -2018,7 +2031,7 @@ def reading_keys(value: str) -> str | None:
     ’ is a key like the others. None when some of it cannot be typed on this layout.
     """
     keys = []
-    for ch in str(value or '').replace("'", '’'):
+    for ch in modernize_letters(value or '').replace("'", '’'):
         if ch == HANGUL_CHOSEONG_FILLER:
             continue
         if ch == '’':
@@ -2875,7 +2888,7 @@ def canonicalize_audio_unit(unit: str) -> str:
     in this Hokkien Hangul audio system.  It does not alter the displayed IME
     text and it does not rewrite initial consonants.
     """
-    text = str(unit)
+    text = modernize_letters(unit)
     out: list[str] = []
     i = 0
 
@@ -2987,7 +3000,7 @@ def audio_unit_has_short_overlap_final(unit: str) -> bool:
 
 def audio_unit_initial_medial_final(unit: str) -> tuple[str, str, str] | None:
     """Return the first syllabic unit's (initial, medial, final) for audio rules."""
-    text = str(unit)
+    text = modernize_letters(unit)
     if not text:
         return None
 
@@ -3227,7 +3240,7 @@ def build_jamo_pronunciation_readings() -> dict[str, str]:
     add('샹5비5얍1', 'ㅃ', 'ᄈ')
     add('시5오1', 'ㅅ', 'ᄉ')
     add('이5응1', 'ㅇ', 'ᄋ', 'ᆼ')
-    add('ᄐᅷ3이5응1', 'ㆆ', 'ᅙ')
+    add('ᄐᅷ3이5응1', 'ㆁ', 'ᅌ')
     add('지5욷1', 'ㅈ', 'ᄌ')
     add('샹5지5욷1', 'ㅉ', 'ᄍ')
     add('치1웋', 'ㅊ', 'ᄎ')
@@ -3451,6 +3464,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
     clipping.  Earlier words before that unit still sandhi normally when they
     are followed by more Hangul/Hanri without punctuation.
     """
+    text = modernize_letters(text or '')
     source = format_text_tones_for_output(str(text), True, keep_literal_digit_markers=True)
     segments: list[tuple[str, str, bool, bool, bool]] = []
     unknown_hanri: list[str] = []
@@ -3882,7 +3896,7 @@ def audio_lomari_key_from_unit(unit: str) -> str:
     Visible Lomari writes nasalisation with combining tilde-below, e.g. a̰.
     Audio files stay ASCII/cloud-safe and follow the keyboard spelling, e.g. al.
     """
-    text = str(unit or '')
+    text = modernize_letters(unit or '')
     if not text:
         return ''
 
@@ -3951,7 +3965,7 @@ def audio_collision_safe_filename_stem(unit: str) -> str:
     vowel = {'ᅳ': '', 'ᅴ': 'eui'}.get(medial)
     if vowel is None:
         return ''
-    initial_stem = 'ng' if initial == 'ᅙ' else LOMARI_L_TO_INITIAL.get(initial, '')
+    initial_stem = 'ng' if initial == 'ᅌ' else LOMARI_L_TO_INITIAL.get(initial, '')
     final_stem = LOMARI_FINAL_TO_CODA.get(final, '')
     if final == 'ᆯ':
         final_stem = 'l'
@@ -4144,7 +4158,7 @@ def is_initial_jamo(ch: str) -> bool:
 #   Shift+U/I create 으/의;
 #   Lomari mode produces complete syllables; bare roman initials stay literal
 #   until a vowel/rime completes them.  Syllabic ng still types 응; mm types 음.
-#   Shift+G creates ㆆ, and Shift+N creates ㅇ;
+#   Shift+G creates ㆁ, and Shift+N creates ㅇ;
 #   w/y are reserved for intuitive glide aliases such as we/ya/yor/yo/yu;
 #   uppercase consonants fall back to lowercase.
 # There is no x null-initial marker and no obsolete uor/wor compound-vowel input.
@@ -4281,17 +4295,17 @@ def build_ng_initial_syllable_map() -> dict[str, str]:
         for final in finals:
             if final and medial == 'ힻ':
                 continue
-            rime = cluster_to_base_lomari_for_ime('ᅙ', medial, final)
+            rime = cluster_to_base_lomari_for_ime('ᅌ', medial, final)
             if rime:
-                mapping.setdefault('ng' + rime, compose_syllable('ᅙ', medial, final))
-    mapping['ngwe'] = compose_syllable('ᅙ', 'ힻ', '')
+                mapping.setdefault('ng' + rime, compose_syllable('ᅌ', medial, final))
+    mapping['ngwe'] = compose_syllable('ᅌ', 'ힻ', '')
     return mapping
 
 
 def build_lomari_syllable_map() -> dict[str, str]:
     mapping: dict[str, str] = {}
     initials = [
-        'ᄋ', 'ᅙ', 'ᄀ', 'ᄁ', 'ᄂ', 'ᄃ', 'ᄄ', 'ᄅ', 'ᄆ', 'ᄇ', 'ᄈ', 'ᄉ',
+        'ᄋ', 'ᅌ', 'ᄀ', 'ᄁ', 'ᄂ', 'ᄃ', 'ᄄ', 'ᄅ', 'ᄆ', 'ᄇ', 'ᄈ', 'ᄉ',
         'ᄌ', 'ᄍ', 'ᄎ', 'ᄏ', 'ᄐ', 'ᄑ', 'ᄒ',
     ]
     medials = [
@@ -4301,7 +4315,7 @@ def build_lomari_syllable_map() -> dict[str, str]:
     finals = ['', 'ᆨ', 'ᆫ', 'ᆮ', 'ᆯ', 'ᆷ', 'ᆸ', 'ᆼ', 'ᇂ', 'ᆶ']
 
     for initial in initials:
-        if initial == 'ᅙ':
+        if initial == 'ᅌ':
             continue
         for medial in medials:
             for final in finals:
@@ -4430,7 +4444,7 @@ PREVIEW_CHOSEONG_TO_LOMARI = {
     'ᄐ': 'th',
     'ᄑ': 'ph',
     'ᄒ': 'h',
-    'ᅙ': 'ng',
+    'ᅌ': 'ng',
 }
 
 
@@ -4641,7 +4655,7 @@ def preview_cluster_to_base_lomari(initial: str, medial: str, final: str = '') -
 
 def hangul_unit_to_lomari(unit: str) -> str:
     """Romanise one Hangul/Hokkien-Hangul unit for the Lomari preview."""
-    text = str(unit)
+    text = modernize_letters(unit)
     if not text:
         return ''
 
@@ -4886,6 +4900,7 @@ ENGINE_NAMES = (
     'CorrectionWords',
     'TYPO_LAYOUT_PHYSICAL',
     'mixed_audio_hanri_match',
+    'modernize_letters',
     'normalize_keyboard_char',
     'normalize_tone_symbols_to_digits',
     'numeric_key_digit_prefix_len',

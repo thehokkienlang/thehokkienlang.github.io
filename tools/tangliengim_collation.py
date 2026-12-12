@@ -30,7 +30,7 @@ INITIAL_ORDER = (
     "ᄐ",  # ㅌ
     "ᄑ",  # ㅍ
     "ᄒ",  # ㅎ
-    "ᅙ",  # ㆆ
+    "ᅌ",  # ㆁ
 )
 
 # Jungseong values in Tangliengim order; comments show compatibility forms.
@@ -75,6 +75,8 @@ FINAL_ORDER = (
 
 TYPE_RANK = {value: index for index, value in enumerate(ENTRY_TYPE_ORDER)}
 INITIAL_RANK = {value: index for index, value in enumerate(INITIAL_ORDER)}
+# The letter ᅌ replaced in v3.6 files in the same place.
+INITIAL_RANK["\u1159"] = INITIAL_RANK["ᅌ"]
 VOWEL_RANK = {value: index for index, value in enumerate(VOWEL_ORDER)}
 FINAL_RANK = {value: index for index, value in enumerate(FINAL_ORDER)}
 TONE_TO_DIGIT = str.maketrans({

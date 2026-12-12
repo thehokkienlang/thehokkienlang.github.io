@@ -359,7 +359,20 @@ for (const [after, reading] of [
     .filter(key => key === key.toLowerCase()).sort(), 'Every unshifted Hangul key takes part');
   assert.equal(hangul.readingKeys('긴아띧'), 'rlsdkEle');
   assert.equal(hangul.readingKeys('긴이띧'), 'rlsdlEle');
-  assert.equal(hangul.readingKeys('ᄀᅷᅙᅡ’'), 'rknGk’', 'Special jamo split into their keys');
+  assert.equal(hangul.readingKeys('ᄀᅷᅌᅡ’'), 'rknDk’', 'Special jamo split into their keys');
+  const typed = keys => {
+    const composer = new hangul.Composer();
+    for (const key of keys) composer.processChar(key);
+    return composer.text();
+  };
+  assert.equal(typed('D'), 'ㆁ', 'Shift+D types yesieung');
+  assert.equal(typed('Dk'), 'ᅌᅡ');
+  assert.equal(typed('d'), 'ㅇ');
+  assert.equal(typed('G'), 'ㅎ', 'Shift+G is its plain letter');
+  assert.equal(typed('A'), 'ㅁ', 'Shift+A is unchanged');
+  // The letters yesieung replaced are still read, and only the new ones are written.
+  assert.equal(hangul.readingKeys('\u1159ᅡ'), 'Dk');
+  assert.equal(hangul.normalizeReadingBase('\u1159ᅡ1\u3186'), 'ᅌᅡㆁ');
   assert.equal(hangul.readingKeys('걔'), null, 'This layout has no key for ㅒ');
   assert.equal(hangul.readingKeys('A'), null);
   const variants = Array.from(core.slipVariants('Rk', 'physical'));
@@ -519,7 +532,7 @@ assert.deepEqual(Array.from(type(controller(), '귀셔ㅅ'), c => [c.entry.hanri
 }
 
 // Picking a correction again and again never lifts it above a choice spelled as typed.
-for (const [typed, pick] of [['거끼', '故意'], ['감샤', null], ['긴이띧', '今仔日']]) {
+for (const [typed, pick] of [['귀셔ㅅ', '歸宿'], ['감샤', null], ['긴이띧', '今仔日']]) {
   const ime = controller();
   const before = type(controller(), typed);
   const target = pick || before.find(c => c.correction)?.entry.hanri;
@@ -535,8 +548,8 @@ for (const [typed, pick] of [['거끼', '故意'], ['감샤', null], ['긴이띧
   const typedChoices = list => Array.from(list.filter(c => !c.correction), c => c.entry.hanri);
   assert.deepEqual(typedChoices(after), typedChoices(before), `choices spelled as typed do not move: ${typed}`);
   assert.equal(after.findIndex(c => c.correction), before.findIndex(c => c.correction), typed);
-  if (typed === '거끼') {
-    assert.equal(after.find(c => c.correction).entry.hanri, '故意', 'Learning reorders corrections among themselves');
+  if (typed === '귀셔ㅅ') {
+    assert.equal(after.find(c => c.correction).entry.hanri, '歸宿', 'Learning reorders corrections among themselves');
   }
   ime.preferences.reset();
 }
