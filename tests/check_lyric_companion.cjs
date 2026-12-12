@@ -247,6 +247,7 @@ async function editorClickChecks() {
     TliLyricPlayer: require('../shared/web-lyric-player.js'),
     TliLyricCompanion: {connect: (video, onTime) => { tick = onTime; return player; }},
   };
+  vm.runInNewContext(read('shared/web-shift-shortcut.js'), context);
   vm.runInNewContext(read('desktop/website_editor_ui/lyric-timing.js'), context);
   await new Promise(resolve => setImmediate(resolve));
   const rows = get('cueRows').children;

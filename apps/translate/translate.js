@@ -309,7 +309,14 @@
   document.querySelector("#clearHokkien").addEventListener("click", () => { ime.clear(); updateCounts(); if (state.direction === "hok-en") performTranslation(); });
   document.querySelector("#copyEnglish").addEventListener("click", () => copy(englishText.value).catch(() => showToast("Could not copy")));
   document.querySelector("#copyHokkien").addEventListener("click", () => copy(hokkienText.value).catch(() => showToast("Could not copy")));
-  audioButton.addEventListener("click", playHokkien); keyboardToggle.addEventListener("change", () => hokkienText.focus());
+  audioButton.addEventListener("click", playHokkien);
+  keyboardToggle.addEventListener("change", () => {
+    ime.setEnabled();
+    hokkienText.focus();
+  });
+  window.TliShiftShortcut.bind(hokkienText, () => keyboardToggle.click());
+  window.TliShiftShortcut.bind(keyboardToggle, () => keyboardToggle.click());
+  window.TliShiftShortcut.bindPlain(englishText);
   new ResizeObserver(updateToneOverlay).observe(hokkienText);
   loadShareableInput(); updateCounts(); updateDirection(); loadDictionary();
 })();

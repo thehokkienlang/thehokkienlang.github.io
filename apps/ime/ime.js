@@ -50,11 +50,10 @@ const candidatePopup = imeCore.createCandidatePopupPositioner({
   boundary: textWrap,
   placement: "caret",
 });
-const imeController = imeCore.createTextImeController({
+const imeController = window.TliShiftShortcut.createController({
   control: imeText,
   candidateContainer: candidateBar,
   normalizationContainer: document.querySelector("#normalizationSuggestions"),
-  enabled: () => true,
   onUpdate: updateImePresentation,
   onCandidatesChanged: candidatePopup.schedule,
   enterBehavior: "newline",

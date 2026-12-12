@@ -83,7 +83,7 @@ async function loadApp(route, script, page = {}) {
     },
   });
   context.window = context;
-  const files = ['shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js'];
+  const files = ['shared/web-shift-shortcut.js', 'shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js'];
   if (route === 'ime') files.push('shared/web-phonetic-output.js');
   if (route === 'dictionary') files.push('shared/web-phonetic-output.js', 'shared/web-search-box.js');
   files.push(path.posix.join(appRoot, route, script));

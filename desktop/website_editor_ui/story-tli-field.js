@@ -112,9 +112,9 @@
     const popup=core.createCandidatePopupPositioner({control:input,container:menu,boundary:textWrap});
     let controller;
     const notify=()=>{if(loading||disposed)return;revision++;feedback.textContent='';refresh();onUpdate();};
-    controller=core.createTextImeController({control:input,candidateContainer:menu,entries,dictionaryIndex:index,
+    controller=root.TliShiftShortcut.createController({control:input,candidateContainer:menu,entries,dictionaryIndex:index,
       onUpdate:notify,onCandidatesChanged:()=>popup.schedule(),enterBehavior:'none',toneInputStyle:'hidden',typoLayout:null});
-    const readingIme=core.createTextImeController({control:ruby,candidateContainer:null,entries:[],dictionaryIndex:null,
+    const readingIme=root.TliShiftShortcut.createController({control:ruby,candidateContainer:null,entries:[],dictionaryIndex:null,
       enterBehavior:'none',toneInputStyle:'symbols',typoLayout:null,onUpdate:applyReading});
     controller.composer.setText(initial.text,initial.text.length);controller.rememberedTextSnapshot=initial.text;
     function remember(span) {
@@ -216,7 +216,7 @@
       // Checked: the typed tone is the dictionary tone, even where the story puts the word in sandhi position.
       const dictionaryToneLabel=element('label','story-dictionary-tone'),dictionaryTone=element('input');dictionaryTone.type='checkbox';
       dictionaryToneLabel.append(dictionaryTone,document.createTextNode('Dictionary tone'));readingBox.append(dictionaryToneLabel);
-      detailIme=core.createTextImeController({control:reading,candidateContainer:null,entries:[],dictionaryIndex:null,enterBehavior:'none',toneInputStyle:'symbols',typoLayout:null});
+      detailIme=root.TliShiftShortcut.createController({control:reading,candidateContainer:null,entries:[],dictionaryIndex:null,enterBehavior:'none',toneInputStyle:'symbols',typoLayout:null});
       const toneStrip=element('div','story-tone-strip');toneStrip.append(element('span',null,'Set tone'));
       for(const tone of ['1','2','3','4','5']) {
         const toneButton=element('button',null,tone==='3'?'3 · plain':`${tone} · ${marks[tone]}`);toneButton.type='button';

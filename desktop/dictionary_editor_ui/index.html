@@ -39,7 +39,7 @@
       </div>
       <nav class="pagination" aria-label="Entry pages"><button id="previous" type="button" aria-label="Previous page">Previous</button><span id="pageLabel"></span><button id="next" type="button" aria-label="Next page">Next</button></nav>
     </section>
-    <section class="entry-detail" aria-labelledby="formTitle">
+    <section class="entry-detail" aria-labelledby="formTitle" data-no-shift-shortcut>
       <div class="detail-heading"><h2 id="formTitle">New entry</h2><span id="unsaved" class="muted" hidden>Unsaved changes</span></div>
       <p id="saveFeedback" class="save-feedback" role="status" aria-live="polite" data-closable-message hidden></p>
       <p id="entryStatus" class="muted" hidden></p>
@@ -79,6 +79,7 @@
   </dialog>
   <script src="/shared/web-hangul-ime.js"></script>
   <script src="/shared/web-ime-core.js"></script>
+  <script src="/shared/web-shift-shortcut.js" data-editor></script>
   <script src="/shared/web-audio-player.js"></script>
   <script src="editor.js"></script>
 </body>

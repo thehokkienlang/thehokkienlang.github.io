@@ -13,11 +13,6 @@
 
   const KEYBOARD_PREFERENCE_KEY = 'tli-search-hangul';
   const mountedKeyboards = new Map();
-  let pendingShiftTap = null;
-  const cancelShiftTap = () => { pendingShiftTap = null; };
-  root.addEventListener?.('blur', cancelShiftTap);
-  root.addEventListener?.('pointerdown', cancelShiftTap, true);
-  root.addEventListener?.('wheel', cancelShiftTap, {capture: true, passive: true});
   let storage;
   let preferredKeyboard = false;
   try {
@@ -279,28 +274,12 @@
       }
       input.focus();
     });
-    // Catch chords before the input controller handles their printable keys.
-    const canToggleWithShift = event => (event.target === input || event.target === toggle) &&
-      !event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey;
-    box.addEventListener('keydown', event => {
-      if (event.key === 'Shift' && event.repeat) return;
-      if (event.key !== 'Shift' || pendingShiftTap || !canToggleWithShift(event)) {
-        cancelShiftTap();
-        return;
-      }
-      pendingShiftTap = {target: event.target, code: event.code};
-    }, true);
-    box.addEventListener('keyup', event => {
-      const shouldToggle = event.key === 'Shift' && !event.shiftKey &&
-        pendingShiftTap?.target === event.target && pendingShiftTap.code === event.code &&
-        canToggleWithShift(event);
-      cancelShiftTap();
-      if (!shouldToggle) return;
+    const switchKeyboard = () => {
       if (toggle) toggle.click();
       else saveKeyboardPreference(!enabled);
-    });
-    box.addEventListener('focusout', cancelShiftTap);
-    box.addEventListener('compositionstart', cancelShiftTap);
+    };
+    root.TliShiftShortcut.bind(input, switchKeyboard);
+    if (toggle) root.TliShiftShortcut.bind(toggle, switchKeyboard);
 
     const api = {
       input,

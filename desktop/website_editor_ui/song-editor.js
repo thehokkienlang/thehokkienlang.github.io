@@ -414,7 +414,7 @@
     const popup = window.TangliengimImeCore.createCandidatePopupPositioner({
       control, container: menu, boundary: control.parentElement,
     });
-    const controller = window.TangliengimImeCore.createTextImeController({
+    const controller = window.TliShiftShortcut.createController({
       control, candidateContainer: menu, entries: state.dictionary,
       dictionaryIndex: state.dictionaryIndex, onUpdate, onCandidatesChanged: () => {
         popup.schedule();
@@ -451,7 +451,7 @@
     });
   }
   function attachRubyIme(control, onUpdate) {
-    const controller = window.TangliengimImeCore.createTextImeController({
+    const controller = window.TliShiftShortcut.createController({
       control,
       candidateContainer: null,
       entries: [],

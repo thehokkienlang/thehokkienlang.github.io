@@ -496,6 +496,10 @@
     core.createTextImeController({ control: $("reading"), candidateContainer: $("readingCandidates"), typoLayout: null,
       enabled: () => $("keyboard").checked && !state.selectedDefunct, onUpdate: () => { if (!generatingReading) readingManual = Boolean($("reading").value); setDirty(true); scheduleSimplifiedFields(); }, enterBehavior: "commit", toneInputStyle: "digits" }),
   ];
+  window.TliShiftShortcut.bind($("search"), () => $("searchKeyboardToggle").click());
+  $("keyboard").addEventListener("change", () => {
+    for (const composer of composers) composer.setEnabled();
+  });
   async function refreshComposers() {
     const response = await fetch("/public/data/hokkien-hanri-dict.json", { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!response.ok) return;

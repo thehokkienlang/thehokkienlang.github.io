@@ -17,6 +17,8 @@
     "Open IME": ["開啟輸入法", "打开输入法"], "Songs": ["歌曲", "歌曲"],
     "Hanri-Hangul mixed script": ["漢諺混寫", "汉谚混写"],
     "Skip to content": ["跳至內容", "跳至内容"], "Search": ["搜尋", "搜索"],
+    "Hangul keyboard on": ["諺文鍵盤已開啟", "谚文键盘已开启"],
+    "Hangul keyboard off": ["諺文鍵盤已關閉", "谚文键盘已关闭"],
     "Enable Hangul keyboard": ["啟用諺文鍵盤", "启用谚文键盘"],
     "Browse:": ["分類：", "分类："], "Food": ["飲食", "饮食"], "Place names": ["地名", "地名"],
     "Password": ["密碼", "密码"],

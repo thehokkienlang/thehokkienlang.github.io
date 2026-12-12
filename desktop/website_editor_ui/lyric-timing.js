@@ -133,6 +133,7 @@
   }
   $('songSearch').addEventListener('input', filterSongs);
   $('songSearch').addEventListener('focus', filterSongs);
+  window.TliShiftShortcut.bind($('songSearch'), () => $('songHangulToggle').click());
   $('songHangulToggle').onclick = () => {
     hangulEnabled = !hangulEnabled;
     $('songHangulToggle').setAttribute('aria-pressed', String(hangulEnabled));
