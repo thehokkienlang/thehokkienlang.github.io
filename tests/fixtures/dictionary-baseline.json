@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "87f93b0b33766b8781bf0c99617cc123d322854740d2de60ddf0eae82d894e1f",
+    "sourceSha256": "d2623fbe84d282a91cefecc456bc3af7e517ff19c0f5d93b96d68a8631a77106",
     "categorySourceSha256": "00f9f536aa2a4ccf9b27b77268b635d4604db51ed61a2d80a0ba6e5261192826",
-    "entryCount": 6384
+    "entryCount": 6386
   },
   "jsonSections": {
-    "entries": "e504e58cfb67edbf06b59f5bc10cb2e1a64680266709aeda1ae080bb5d1b9bdb",
-    "entryIdentity": "fcb93a7d31aaae5a5bcc1e880a09ca9cce0b61c224788a7ff69317a3712f5a4b",
-    "indexes": "caea57f45ae5a6a1da2ee4c1106656513f367753d50481cd7285340f755704c4",
+    "entries": "ad9b3c635ff6f3114d532b6784d2f601e44ae73953f1c40d388360825e5a2d9a",
+    "entryIdentity": "1a15f67ac2b2d3d4249ebb7389b95e646cc181a842191e400f1609856a8b783c",
+    "indexes": "3f1e139dfd0963f26d19280385a55477bd15f860f825c3143e1b530f353ba07f",
     "categories": "ba02aac326a2f65fc62a560f826a652df0486a5c4c23b13cd276dec8bfc16b42",
     "runtime": "5b389a29e91d60c50451f20433137f40bbfb10d814041ad0d66ce2451479d229",
-    "counts": "2b6f4fec28d546dca4384f423de5be551ffa9eb7733654cbba94b1679d9a1ba1",
+    "counts": "ff986cd60c8f181234f3b3f8af57830b79aee8aac9be0709c38c3749d3615fa7",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "ec708275cc4bf230e689d5872a45574bee3691d130728e1bf9348552c7974d63",
-    "staticRanking": "145d94bf0dd490e16ddfb2fb95a2b87e735f8c11b125764f5abbf611857503a1"
+    "lookupMetadata": "445d56ae7a75347824163f9af9ae4ccd6f8991f9e27db2b0e7fa9a0ce7ec539f",
+    "staticRanking": "8c2fe0bddd4e2f3f08a62ce24543bb70fd058b018fe8053d77503db4001531fe"
   },
   "candidateOrder": [
     [
@@ -8518,6 +8518,13 @@
       [
         "U+660E_U+4ED4_U+65E5_00",
         "U+660E_U+4ED4_U+65E5_00-sandhi"
+      ]
+    ],
+    [
+      "삔아자",
+      [
+        "U+660E_U+4ED4_U+65E9_00",
+        "U+660E_U+4ED4_U+65E9_00-sandhi"
       ]
     ],
     [
@@ -38676,12 +38683,37 @@
       ]
     ],
     [
+      "삔아자",
+      [
+        [
+          "U+660E_U+4ED4_U+65E9_00",
+          "明仔早",
+          "삔아1자2"
+        ],
+        [
+          "U+660E_U+4ED4_U+8F09_00",
+          "明仔載",
+          "삔아1재"
+        ],
+        [
+          "fallback",
+          "삔아자",
+          "삔아자"
+        ]
+      ]
+    ],
+    [
       "삔아재",
       [
         [
           "U+660E_U+4ED4_U+8F09_00",
           "明仔載",
           "삔아1재"
+        ],
+        [
+          "U+660E_U+4ED4_U+65E9_00",
+          "明仔早",
+          "삔아1자2"
         ],
         [
           "fallback",
