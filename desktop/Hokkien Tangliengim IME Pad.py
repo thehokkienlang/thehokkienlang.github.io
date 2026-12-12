@@ -1284,7 +1284,7 @@ LOMARI_KEY_STYLE_ALIASES = {
     LOMARI_KEY_STYLE_POJ: [
         ('chh', 'ch'),
         ('ch', 'j'),
-        ('js', 'js'),
+        ('z', 'z'),
         ('j', 'r'),
         ('ioo', 'ior'),
         ('ir', 'U'),
@@ -1300,7 +1300,7 @@ LOMARI_KEY_STYLE_ALIASES = {
     LOMARI_KEY_STYLE_TAILO: [
         ('tsh', 'ch'),
         ('ts', 'j'),
-        ('js', 'js'),
+        ('z', 'z'),
         ('j', 'r'),
         ('uai', 'oai'),
         ('ua', 'oa'),

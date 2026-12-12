@@ -4162,16 +4162,16 @@ def is_initial_jamo(ch: str) -> bool:
 #   w/y are reserved for intuitive glide aliases such as we/ya/yor/yo/yu;
 #   uppercase consonants fall back to lowercase.
 # There is no x null-initial marker and no obsolete uor/wor compound-vowel input.
-# Aspirates can be typed by Lomari digraphs kh/ph/th/ch, or by z/v/x/c shortcuts.
+# Aspirates can be typed by Lomari digraphs kh/ph/th/ch, or by v/x/c shortcuts.
+# z is the Lomari spelling of ㅉ, so it is no longer an aspirate shortcut.
 LOMARI_INITIAL_TO_L = {
-    'kh': 'ᄏ', 'th': 'ᄐ', 'ph': 'ᄑ', 'ch': 'ᄎ', 'js': 'ᄍ',
+    'kh': 'ᄏ', 'th': 'ᄐ', 'ph': 'ᄑ', 'ch': 'ᄎ', 'z': 'ᄍ',
     'k': 'ᄀ', 'g': 'ᄁ', 'n': 'ᄂ', 't': 'ᄃ', 'r': 'ᄄ', 'l': 'ᄅ',
     'm': 'ᄆ', 'p': 'ᄇ', 'b': 'ᄈ', 's': 'ᄉ', 'j': 'ᄌ', 'h': 'ᄒ',
 }
 
 
 LOMARI_SHORTCUT_INITIALS = {
-    'z': 'ᄏ',
     'x': 'ᄐ',
     'c': 'ᄎ',
     'v': 'ᄑ',
@@ -4438,7 +4438,7 @@ PREVIEW_CHOSEONG_TO_LOMARI = {
     'ᄆ': 'm',
     'ᄇ': 'p', 'ᄈ': 'b',
     'ᄉ': 's',
-    'ᄌ': 'j', 'ᄍ': 'js',
+    'ᄌ': 'j', 'ᄍ': 'z',
     'ᄎ': 'ch',
     'ᄏ': 'kh',
     'ᄐ': 'th',

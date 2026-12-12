@@ -18,7 +18,7 @@ const TangliengimPhoneticOutput = (() => {
   const INITIAL_ROMAN = {
     "\u110b": "", "\u1100": "k", "\u1101": "g", "\u1102": "n", "\u1103": "t",
     "\u1104": "r", "\u1105": "l", "\u1106": "m", "\u1107": "p", "\u1108": "b",
-    "\u1109": "s", "\u110c": "j", "\u110d": "js", "\u110e": "ch", "\u110f": "kh",
+    "\u1109": "s", "\u110c": "j", "\u110d": "z", "\u110e": "ch", "\u110f": "kh",
     "\u1110": "th", "\u1111": "ph", "\u1112": "h", "\u114c": "ng",
   };
   const MEDIAL_ROMAN = {
