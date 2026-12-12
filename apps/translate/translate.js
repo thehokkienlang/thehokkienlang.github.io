@@ -316,7 +316,6 @@
   });
   window.TliShiftShortcut.bind(hokkienText, () => keyboardToggle.click());
   window.TliShiftShortcut.bind(keyboardToggle, () => keyboardToggle.click());
-  window.TliShiftShortcut.bindPlain(englishText);
   new ResizeObserver(updateToneOverlay).observe(hokkienText);
   loadShareableInput(); updateCounts(); updateDirection(); loadDictionary();
 })();

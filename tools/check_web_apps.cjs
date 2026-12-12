@@ -83,9 +83,8 @@ async function loadApp(route, script, page = {}) {
     },
   });
   context.window = context;
-  const files = ['shared/web-shift-shortcut.js', 'shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js'];
-  if (route === 'ime') files.push('shared/web-phonetic-output.js');
-  if (route === 'dictionary') files.push('shared/web-phonetic-output.js', 'shared/web-search-box.js');
+  const files = ['shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js', 'shared/web-phonetic-output.js'];
+  if (route === 'dictionary') files.push('shared/web-shift-shortcut.js', 'shared/web-search-box.js');
   files.push(path.posix.join(appRoot, route, script));
   for (const file of files) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
@@ -126,6 +125,12 @@ async function loadApp(route, script, page = {}) {
       })()`, context);
       assert.deepEqual(Array.from(actual), expected, `Keyboard romanisation: ${key}`);
     }
+    assert.equal(vm.runInContext(`(() => {
+      imeController.handleKeydown({ key: 'D', shiftKey: true, preventDefault() {} });
+      const typed = imeText.value;
+      imeController.clear();
+      return typed;
+    })()`, context), 'ㆁ', 'Shift+D must still type yesieung in the Web IME');
     assert.equal(vm.runInContext('keyboardRomanisationHints.checked === true', context), false);
     for (const key of ['1', '2', '4', '5', 'Space', 'Shift', 'Backspace', '’']) {
       assert.equal(vm.runInContext(`phoneticCore.keyboardGuideRomanisation(guideOutputForKey(${JSON.stringify(key)}))`, context), '');
