@@ -5546,15 +5546,15 @@
     },
     {
       "key": "山",
-      "id": "U+5C71_00",
+      "id": "U+5C71_01",
       "hanri": "山",
-      "reading": "솰1"
+      "reading": "산1"
     },
     {
       "key": "山易改",
-      "id": "U+5C71_00",
+      "id": "U+5C71_01",
       "hanri": "山",
-      "reading": "솰1"
+      "reading": "산1"
     },
     {
       "key": "山盟海誓",
@@ -5564,9 +5564,9 @@
     },
     {
       "key": "山萬水",
-      "id": "U+5C71_00",
+      "id": "U+5C71_01",
       "hanri": "山",
-      "reading": "솰1"
+      "reading": "산1"
     },
     {
       "key": "山頂",
@@ -14318,9 +14318,9 @@
     },
     {
       "key": "薩",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+85A9_00",
+      "hanri": "薩",
+      "reading": "삳"
     },
     {
       "key": "薪水",
