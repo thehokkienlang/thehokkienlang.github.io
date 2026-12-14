@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 JAVASCRIPT_FILES = (
     "apps/content-site/site.js",
+    "apps/content-site/tone-sandhi-lesson.js",
     "apps/search/search.js",
     "shared/web-site-language.js",
     "shared/web-site-navigation.js",

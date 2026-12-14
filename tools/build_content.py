@@ -1017,7 +1017,26 @@ def related_stories_html(record, story_data):
         f'<div class="home-literature-grid read-story-grid related-story-grid">{"".join(cards)}</div>')
 
 
-def document(root, title, route, body, content_type="index", source_url=None, heading_html=None, related=""):
+def lesson_template(template):
+    """The page shell for an interactive lesson, which brings its own heading, layout and script.
+
+    site.js and web-ruby-selection.js are left out: they rewrite ruby and take its clicks, and the lesson
+    plays its recordings from them.
+    """
+    template, count = re.subn(r'<main id="main".*?</main>', '<main id="main" class="tone-lesson">__BODY__</main>', template, flags=re.S)
+    if count != 1:
+        raise ValueError("page.html must have one <main id=\"main\">")
+    for script in ("/shared/web-ruby-selection.js", "/shared/web-sandhi-display.js", "/assets/content-site/site.js"):
+        line = f'  <script src="{script}" defer></script>\n'
+        if line not in template:
+            raise ValueError(f"page.html no longer loads {script}")
+        template = template.replace(line, "")
+    template = template.replace("__PAGESTYLES__", '<link rel="stylesheet" href="/assets/content-site/tone-sandhi-lesson.css">')
+    return template.replace("__PAGESCRIPTS__", '<script src="/shared/web-audio-player.js" defer></script>'
+                            '<script src="/assets/content-site/tone-sandhi-lesson.js" defer></script>')
+
+
+def document(root, title, route, body, content_type="index", source_url=None, heading_html=None, related="", lesson=False):
     language = language_for_route(route)
     navigation = navigation_links(route)
     home_headings = {"en": "A written voice for Hokkien.", "zh-Hant": "記錄著屬於閩南語的聲音。", "zh-Hans": "记录着属于闽南语的声音。"}
@@ -1043,6 +1062,8 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     if any("?" in (language_url(route, code) or "") for code in LANGUAGES):
         alternates = ""
     template = (root / "apps/content-site/page.html").read_text(encoding="utf-8")
+    if lesson:
+        template = lesson_template(template)
     section = base_route(route).strip("/").split("/")[0] or "home"
     is_search = base_route(route) == "/search/"
     heading_markup = (heading_html if heading_html is not None else
@@ -1075,7 +1096,8 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     values["META"] = meta_tags(title, route, page_description(
         title, base_route(route), body, content_type, language, home_introductions[language],
         localized(story_settings(root, story_slug({'route': route})).get('description', {}), language)
-        if content_type == 'stories' else None), language)
+        if content_type == 'stories' else
+        next(summary[language] for path, _track, summary in LEARN_PATH if path == base_route(route)) if lesson else None), language)
     # One pass prevents source content resembling a placeholder from becoming executable template markup.
     return re.sub(r"__([A-Z]+)__", lambda match: values[match[1]], template)
 
@@ -1199,9 +1221,13 @@ def build_content(root: Path, output: Path):
             body = song_version_tabs(rendered_versions)
         else:
             heading_html, body = song_title(record) if record["type"] == "songs" else (None, record["body"])
+        # An interactive lesson is written by hand in its own file and published as it is.
+        lesson = record.get("lesson")
         if record["type"] == "songs" and route not in versions_by_route:
             body = split_song_notes(song_script_heading(body))
-        if not (record["type"] == "songs" and route in versions_by_route):
+        if lesson:
+            body = (root / lesson).read_text(encoding="utf-8")
+        elif not (record["type"] == "songs" and route in versions_by_route):
             body = PresentationHTML(record).render(remove_leading_language_switcher(body))
         if record['type'] == 'songs' and route not in versions_by_route:
             body = song_meta_html(root, str(record.get("singer", "")).strip(), route) + decorate_lyrics(root, record, body)
@@ -1214,11 +1240,17 @@ def build_content(root: Path, output: Path):
         if record["type"] == "guides":
             body = expand_listen_tokens(root, record["language"], body)
         body = describe_images(body, record["language"])
-        page_body = body + learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else body
+        next_link = learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else ""
+        if lesson:
+            page_body = body.replace("__LEARN_NEXT__", next_link)
+            # Search reads the lesson's pages, not its contents menu and page buttons.
+            body = body[body.index('<div class="lesson-pages">'):body.index('<nav id="turns"')].replace("__LEARN_NEXT__", "")
+        else:
+            page_body = body + next_link
         # Under the article, not in it: the picks are not part of the page's text or search entry.
         related = (related_songs_html(root, route, related_song_pool) if record["type"] == "songs"
                    else related_stories_html(record, story_data) if record["type"] == "stories" else "")
-        target.write_text(document(root, page_title, route, page_body, record["type"], record["sourceUrl"], heading_html, related),
+        target.write_text(document(root, page_title, route, page_body, record["type"], record["sourceUrl"], heading_html, related, bool(lesson)),
                           encoding="utf-8")
         indexed_languages = LANGUAGES if record["type"] == "songs" else (record["language"],)
         for indexed_language in indexed_languages:
@@ -1475,7 +1507,7 @@ def build_content(root: Path, output: Path):
         json.dumps(song_search_index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     target = output / "assets/content-site"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "site.js"):
+    for name in ("site.css", "site.js", "tone-sandhi-lesson.css", "tone-sandhi-lesson.js"):
         shutil.copy2(root / "apps/content-site" / name, target / name)
     for old_route, new_route in (*SONG_REDIRECTS, *story_redirects.items()):
         if old_route in paths or new_route not in paths:

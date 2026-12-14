@@ -233,7 +233,7 @@ class SiteLanguageTests(unittest.TestCase):
     def test_tone_sandhi_guide_follows_the_sandhi_preference(self):
         import image_descriptions
         from build_content import expand_listen_tokens
-        for folder, language in (("content/guides", "en"), ("content/zh-hant/guides", "zh-Hant"), ("content/zh-hans/guides", "zh-Hans")):
+        for folder, language in (("content/zh-hant/guides", "zh-Hant"), ("content/zh-hans/guides", "zh-Hans")):
             body = json.loads((ROOT / folder / "tone-sandhi.json").read_text(encoding="utf-8"))["body"]
             with self.subTest(language=language):
                 # Both versions of the pattern diagram are there; the page shows the one for the preference.
@@ -249,6 +249,21 @@ class SiteLanguageTests(unittest.TestCase):
                 self.assertNotIn("[[tli-listen", playable)
                 self.assertIn('class="tli-listen" data-tli-audio=', playable)
                 self.assertNotIn("data-tli-audio-singapore", playable, "心內 sounds the same in both")
+        # The English guide is an interactive lesson: one diagram with a button for each pattern, which starts
+        # on the preference.
+        lesson = (ROOT / "content/guides/tone-sandhi.lesson.html").read_text(encoding="utf-8")
+        script = (ROOT / "apps/content-site/tone-sandhi-lesson.js").read_text(encoding="utf-8")
+        for name in ("taipei", "singapore"):
+            self.assertEqual(lesson.count(f'data-pattern="{name}"'), 1)
+        self.assertIn("showPattern(preference.get())", script)
+        self.assertIn("preference.onChange(showPattern)", script)
+        # Every page is in the contents menu, and every recording the script names is in the repository.
+        pages = re.findall(r'<section class="lesson-page" aria-labelledby="([^"]+)"', lesson)
+        self.assertEqual(re.findall(r'href="#([^"]+)"', lesson[:lesson.index("</nav>")]), pages)
+        recordings = re.findall(r'"(/(?:assets|public)/audio/[^"]+)"', script)
+        self.assertTrue(recordings)
+        for recording in recordings:
+            self.assertTrue((ROOT / recording.lstrip("/")).is_file(), recording)
         # The Singapore diagram's text version differs from the Taipei one in one row: Falling goes to Rising.
         for language in ("en", "zh-Hant", "zh-Hans"):
             rows = dict((tone, after) for tone, _example, after in image_descriptions._SANDHI_ROWS[language])
