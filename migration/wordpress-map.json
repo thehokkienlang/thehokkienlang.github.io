@@ -655,6 +655,18 @@
       "sourceUrl": "https://thehokkienlang.github.io/zh-hant/read/stories/letters-from-nanyang/",
       "route": "/zh-hant/stories/letters-from-nanyang/",
       "file": "content/zh-hant/stories/letters-from-nanyang.json"
+    },
+    {
+      "sourceId": 11551,
+      "sourceUrl": "https://thehokkienlang.github.io/stories/pulau-ubin/",
+      "route": "/stories/pulau-ubin/",
+      "file": "content/stories/pulau-ubin.json"
+    },
+    {
+      "sourceId": 11552,
+      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/stories/pulau-ubin/",
+      "route": "/zh-hant/stories/pulau-ubin/",
+      "file": "content/zh-hant/stories/pulau-ubin.json"
     }
   ],
   "deferred": {

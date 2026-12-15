@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "songId": "pulau-ubin",
+  "videoId": "Jyt2H3EIxC4",
+  "status": "draft",
+  "cues": [
+    {
+      "id": "line-001",
+      "fingerprint": "dcdd91cd0e5fb224ff852ecd569591ac2e68b53f334d0b83726ebd4cd4a6db2e",
+      "start": 6.847,
+      "end": 23.042
+    },
+    {
+      "id": "line-002",
+      "fingerprint": "a3cfdce30bc1bd26f777b8dc53ca89e7b5df67b118dcc1ce393e911fc0214a57",
+      "start": 23.142,
+      "end": 35.8
+    },
+    {
+      "id": "line-003",
+      "fingerprint": "92874cdd67e096f7d3356f4ecac1d89d8a786eaf620aa0743a96b7758e82a59d",
+      "start": 35.9,
+      "end": 43.481
+    },
+    {
+      "id": "line-004",
+      "fingerprint": "83104d61a688114be022e891338f535acd857c3a313f032a9bd5912e2e9e9e6e",
+      "start": 43.581,
+      "end": 55.282
+    },
+    {
+      "id": "line-005",
+      "fingerprint": "1d10c7d53f5c21333b24b496f485cf114015dd32c569a089b73433ff6f657232",
+      "start": 55.382,
+      "end": 64.7
+    },
+    {
+      "id": "line-006",
+      "fingerprint": "66110548c47002418547d0247253ac69a99b38ed95174bd48c12f205251c503a",
+      "start": 64.8,
+      "end": 70.15
+    },
+    {
+      "id": "line-007",
+      "fingerprint": "72963db6212f4f29e70f8a7bbd36f17cec0afeb4b9a3055bba89f28f85c8a2b5",
+      "start": 70.25,
+      "end": 71.6
+    },
+    {
+      "id": "line-008",
+      "fingerprint": "5b1628e28d4db4b1ebe2d4931bc07a5fc82f6f1a96152c2c5de458fd7dc5a87a",
+      "start": 71.7,
+      "end": 91.189
+    },
+    {
+      "id": "line-009",
+      "fingerprint": "186f3895161fd7d38a0772c9f248ca23ef570204ceb11be9535587f761c3e22b",
+      "start": 91.289,
+      "end": 105.6
+    },
+    {
+      "id": "line-010",
+      "fingerprint": "d25ebe72d8959ea9c709158a691ecb4ca6e5455a70a8ee8e631c2b12025a1d8d",
+      "start": 105.7,
+      "end": 116.715
+    },
+    {
+      "id": "line-011",
+      "fingerprint": "d0051d83d66d663ac5bd9f963c0330550c29eb69995cf98b2193425423fe25c2",
+      "start": 116.815,
+      "end": 121.864
+    },
+    {
+      "id": "line-012",
+      "fingerprint": "2977f748cdaf7e40fa04a255cbe38edc3b82698b7ed7fef4fa57bb76167f2245",
+      "start": 121.964,
+      "end": 130.277
+    },
+    {
+      "id": "line-013",
+      "fingerprint": "0fb17e3229a03c2fa53b337d9ba02fd2938377e283bc8bd3249d54ff52b3278a",
+      "start": 130.377,
+      "end": 136.28
+    },
+    {
+      "id": "line-014",
+      "fingerprint": "62b8fba0c2694be36a38a4e7f8f0ca9952cb47f57ec07a10254fdd0afd77a203",
+      "start": 136.38,
+      "end": 145.931
+    },
+    {
+      "id": "line-015",
+      "fingerprint": "0fadf7726e62041f5e4c4284e536703638c65bbdfb067da47de0ddca361878cb",
+      "start": 146.031,
+      "end": 156.6
+    },
+    {
+      "id": "line-016",
+      "fingerprint": "4c1c0fbf661b8bf72f67420678d65e738b01703d1552b35ca1ceab7e5cfb011e",
+      "start": 156.7,
+      "end": 162.596
+    },
+    {
+      "id": "line-017",
+      "fingerprint": "8009fb8545e8e9b060acdc8d798c158bc8a107d65e8bded758c0373bd0cd7be2",
+      "start": 162.696,
+      "end": 175.248
+    },
+    {
+      "id": "line-018",
+      "fingerprint": "800c80a19ca10dda69a0a1ed9510774f734998e0cff403d3292aa2a1c1206f14",
+      "start": 175.348,
+      "end": 185.7
+    },
+    {
+      "id": "line-019",
+      "fingerprint": "c9d4bf1626e891d79b78a11b1c8f88d5e060ece18c63d8c9b046c8c4eefe0787",
+      "start": 185.8,
+      "end": 191.973
+    },
+    {
+      "id": "line-020",
+      "fingerprint": "6aa29f9cbac1c0ca76bde469b52c1451595ebb2a685a19ef7b0e8958a136ed01",
+      "start": 192.073,
+      "end": 212.029
+    },
+    {
+      "id": "line-021",
+      "fingerprint": "dc86ebef6acbca71b31a68b1772c7b1afa10901bb07d30316391d35d3bbf2893",
+      "start": 212.129,
+      "end": 222.757
+    },
+    {
+      "id": "line-022",
+      "fingerprint": "205bfbee98b9b80d825ef9dfb267fe947bf5159725dafd390404c5474df27ea7",
+      "start": 222.857,
+      "end": 238.4
+    },
+    {
+      "id": "line-023",
+      "fingerprint": "f7e759e1244128c50ccc5ae692c9011598fb2f004349f837d161feb8c5a4c1b1",
+      "start": 238.5,
+      "end": 252.138
+    }
+  ]
+}
