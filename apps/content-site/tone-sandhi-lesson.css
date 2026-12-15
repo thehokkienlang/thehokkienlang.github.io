@@ -1,27 +1,26 @@
 /* The interactive tone-sandhi lesson at /learn/tone-sandhi/ (tone-sandhi-lesson.js, content/guides/tone-sandhi.lesson.html).
    Loaded on that page only, between the site's header and footer. */
-body { background:#fcfcf8; }
-.tone-lesson { --ink:#182f37; --muted:#486269; --line:#cbdad6; --jade:#066356; --bg:#fcfcf8; --body:"TLI Western Punctuation","Tangliengim Hangul","Segoe UI",system-ui,"TLI Extended Hanri","TLI Rare Hanri","TLI Hanri","Microsoft JhengHei",sans-serif; --serif:Georgia,serif; --warm:#8c400d; }
+.tone-lesson { --ink:#182f37; --muted:#486269; --line:#cbdad6; --jade:#066356; --bg:var(--site-background,#f5f8f7); --body:"TLI Western Punctuation","TLI Extended Hanri","TLI Rare Hanri","TLI Hanri SC","TLI Hanri","Tangliengim Hangul","Noto Sans KR","Noto Sans CJK KR",Calibri,"Segoe UI",sans-serif; --warm:#8c400d; }
 .tone-lesson * { box-sizing:border-box; }
 .tone-lesson { margin:0; color:var(--ink); font:18px/1.72 var(--body); background:var(--bg); }
 .tone-lesson .lesson-bar, .tone-lesson .lesson-pages { width:min(810px,90%); margin:auto; }
 .tone-lesson .lesson-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:15px; }
 .tone-lesson .lesson-bar { border-bottom:1px solid var(--line); padding:20px 0; }
-.tone-lesson .label { color:var(--jade); font:700 12px/1.4 "Segoe UI",sans-serif; letter-spacing:.13em; text-transform:uppercase; }
+.tone-lesson .label { color:var(--jade); font:700 12px/1.4 var(--body); letter-spacing:.13em; text-transform:uppercase; }
 .tone-lesson nav { display:flex; gap:16px; flex-wrap:wrap; }
 .tone-lesson a, .tone-lesson summary { color:var(--jade); text-underline-offset:4px; }
 .tone-lesson a:hover, .tone-lesson summary:hover { color:var(--warm); }
-.tone-lesson h1, .tone-lesson h2 { font:400 clamp(39px,6vw,65px)/1.12 var(--serif); letter-spacing:-.036em; text-wrap:balance; }
+.tone-lesson h1, .tone-lesson h2 { font:700 32px/1.4 var(--body); text-wrap:balance; }
 .tone-lesson h1 { margin:41px 0 18px; }
 .tone-lesson h1+p { font-size:1.15em; margin:0 0 26px; }
-.tone-lesson h2 { margin:54px 0 22px; border-top:1px solid var(--line); padding-top:32px; font-size:clamp(32px,4vw,43px); scroll-margin:10px; }
-.tone-lesson h3 { font-size:1.22em; line-height:1.35; letter-spacing:-.015em; margin:31px 0 10px; }
+.tone-lesson h2 { margin:54px 0 22px; border-top:1px solid var(--line); padding-top:32px; scroll-margin:10px; }
+.tone-lesson h3 { font-size:1.22em; line-height:1.35; margin:31px 0 10px; }
 .tone-lesson p, .tone-lesson li { margin:0 0 15px; }
 .tone-lesson ul, .tone-lesson ol { padding-left:1.4em; }
 .tone-lesson li { padding-left:4px; margin-bottom:7px; }
 .tone-lesson li::marker { color:var(--jade); font-weight:600; }
 .tone-lesson strong, .tone-lesson b { font-weight:650; }
-.tone-lesson strong { word-spacing:.16em; }
+.tone-lesson strong:has(ruby) { word-spacing:.16em; }
 .tone-lesson blockquote { margin:20px 0 24px; background:#e6f3ed; padding:18px 24px; border-left:4px solid var(--jade); border-radius:0 10px 10px 0; }
 .tone-lesson blockquote p:last-child { margin:0; }
 .tone-lesson #reading+blockquote { font-size:1.16em; }
@@ -46,7 +45,8 @@ body { background:#fcfcf8; }
 .tone-lesson table { width:100%; border-collapse:collapse; text-align:left; margin:20px 0 24px; font-size:17px; line-height:1.53; }
 .tone-lesson th, .tone-lesson td { padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:middle; }
 .tone-lesson th { background:#e7f1ed; color:#164e45; font-weight:650; }
-.tone-lesson td:first-child { font-weight:600; word-spacing:.17em; }
+.tone-lesson td:first-child { font-weight:600; }
+.tone-lesson td:first-child:has(ruby) { word-spacing:.17em; }
 .tone-lesson #tones td:nth-child(4) { font-size:1.17em; }
 .tone-lesson #compare td:first-child { white-space:nowrap; }
 .tone-lesson #patterns { table-layout:fixed; }
@@ -219,9 +219,8 @@ body { background:#fcfcf8; }
 }
 .tone-lesson .lesson-page { display:flow-root; }
 .tone-lesson .lesson-page> :first-child { border:none; margin:27px 0 19px; padding:0; outline:none; }
-.tone-lesson .lesson-page>h3:first-child { font:400 clamp(31px,4vw,42px)/1.12 var(--serif); letter-spacing:-.025em; }
+.tone-lesson .lesson-page>h3:first-child { font:700 32px/1.4 var(--body); letter-spacing:normal; }
 .tone-lesson .lesson-page> :last-child { margin-bottom:0; }
-.tone-lesson .lesson-page>h1 { font-size:clamp(37px,5.3vw,57px); }
 .tone-lesson .lesson-page>h3:not(:first-child) { margin-top:22px; }
 .tone-lesson .lesson-page>p:has(ruby) { line-height:1.95; }
 .tone-lesson #endings~p:last-child { line-height:2.45; }
@@ -238,7 +237,7 @@ body { background:#fcfcf8; }
   .tone-lesson .lesson-page .example:not(.opening .example) { padding:11px; }
   .tone-lesson .lesson-page>p { line-height:1.58; }
   .tone-lesson .lesson-page>p:has(ruby) { line-height:1.92; }
-  .tone-lesson .lesson-page>h1 { font-size:clamp(30px,8.6vw,38px); }
+  .tone-lesson .lesson-page>:is(h1,h2,h3):first-child { font-size:26px; }
 }
 .tone-lesson #book-menu { position:relative; margin:0; padding:0; border:none; font-size:15px; }
 .tone-lesson #book-menu summary { display:flex; align-items:center; gap:10px; list-style:none; border:1px solid #a6c8bf; padding:8px 14px; border-radius:9px; background:#fff; }
@@ -322,7 +321,7 @@ body { background:#fcfcf8; }
 .tone-lesson .regional-readings strong { font-size:16px; }
 .tone-lesson .regional-readings .word { display:grid; grid-template-columns:repeat(3,1.3em); justify-content:center; font-size:24px; font-weight:500; line-height:1.3; padding-top:20px; }
 .tone-lesson .regional-readings .pitch::before { content:"↑"; display:block; font:18px/1.15 system-ui; }
-.tone-lesson .tone-map svg { display:block; width:100%; height:auto; font-family:Arial,"Microsoft JhengHei",sans-serif; }
+.tone-lesson .tone-map svg { display:block; width:100%; height:auto; font-family:var(--body); }
 .tone-lesson .tone-map .phonetic { font-family:var(--body); }
 .tone-lesson .figure:has([data-pattern="taipei"][aria-pressed="true"]) .sg-arrow, .tone-lesson .figure:has([data-pattern="singapore"][aria-pressed="true"]) .tp-arrow { display:none; }
 @media print {
@@ -330,7 +329,7 @@ body { background:#fcfcf8; }
 }
 
 /* Dark mode: the same roles in the site's dark palette. The tone diagram keeps its own light card. */
-:root[data-theme="dark"] .tone-lesson { --ink:#e3ecee; --muted:#9db0b5; --line:#2c3d41; --jade:#5cc9b4; --bg:#0f1719; --warm:#f0b48a; }
+:root[data-theme="dark"] .tone-lesson { --ink:#e3ecee; --muted:#9db0b5; --line:#2c3d41; --jade:#5cc9b4; --warm:#f0b48a; }
 :root[data-theme="dark"] .tone-lesson a:hover { color:var(--warm); }
 :root[data-theme="dark"] .tone-lesson :is(blockquote, #gap-help) { background:#163238; }
 :root[data-theme="dark"] .tone-lesson .exercise .solution { background:#163238; }
