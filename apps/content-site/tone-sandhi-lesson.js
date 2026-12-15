@@ -148,8 +148,8 @@ next.onclick=()=>{
 for(const task of questions){
  const prompt=task.querySelector('.prompt'), reveal=task.querySelector('details')
  const answer=task.querySelector('.reading').cloneNode(true)
- answer.querySelectorAll('rt').forEach(el=>el.remove())
- const syllables=Array.from(prompt.querySelectorAll('ruby'))
+ answer.querySelectorAll('.lesson-rt').forEach(el=>el.remove())
+ const syllables=Array.from(prompt.querySelectorAll('.lesson-ruby'))
  const letters=syllables.map(ruby=>ruby.firstChild.textContent)
  const period=prompt.textContent.endsWith('.')
  const target=answer.textContent.replace(/\.$/,'')
@@ -379,10 +379,10 @@ clip.onerror=fail
  }
  // The Listen button is the only audio control in a recorded example.
  const recordedExample='.example:has(.play)'
- for(const ruby of main.querySelectorAll('ruby')){
+ for(const ruby of main.querySelectorAll('.lesson-ruby')){
    if(ruby.closest('button,#tones,'+recordedExample))continue
    const letter=ruby.firstChild.textContent
-   const reading=ruby.querySelector('rt').textContent
+   const reading=ruby.querySelector('.lesson-rt').textContent
    sounds.set(ruby,stems[letter]+(marks[reading.at(-1)]||3))
  }
  const pattern=new RegExp(Object.keys(plain).sort((a,b)=>b.length-a.length).join('|'),'gu')
@@ -406,7 +406,7 @@ clip.onerror=fail
  const nodes=[]
  while(walker.nextNode()){
    const node=walker.currentNode
-   if(!node.parentElement.closest('ruby,button,script,a,style,svg,'+recordedExample))nodes.push(node)
+   if(!node.parentElement.closest('.lesson-ruby,button,script,a,style,svg,'+recordedExample))nodes.push(node)
  }
  for(const node of nodes)annotate(node)
  // Combine joined syllables into one Web Audio buffer, keyed by pronunciation.
@@ -433,7 +433,7 @@ clip.onerror=fail
    bindClip(el,phraseTrack(keys),label)
  }
  // In prose and answers, keep spaces, punctuation and quiz gaps as boundaries.
- for(const first of main.querySelectorAll('ruby,span')){
+ for(const first of main.querySelectorAll('span')){
    if(!sounds.has(first))continue
    const key=sounds.get(first)
    const units=[first]
@@ -463,7 +463,7 @@ clip.onerror=fail
      const parts=node.data.split(/([一-鿿가-힣])/u)
      if(parts.length===1)return
      node.replaceWith(...parts.map(char=>{
-       const source=[...prompt.querySelectorAll('ruby')].find(r=>r.firstChild.textContent===char)
+       const source=[...prompt.querySelectorAll('.lesson-ruby')].find(r=>r.firstChild.textContent===char)
        if(!source)return char
        const span=document.createElement('span')
        span.textContent=char

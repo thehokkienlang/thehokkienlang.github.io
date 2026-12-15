@@ -1017,6 +1017,15 @@ def related_stories_html(record, story_data):
         f'<div class="home-literature-grid read-story-grid related-story-grid">{"".join(cards)}</div>')
 
 
+def lesson_ruby(markup):
+    """A lesson's ruby as plain boxes, which tone-sandhi-lesson.css places at one height in every browser."""
+    for tag, name in (("ruby", "lesson-ruby"), ("rt", "lesson-rt")):
+        markup = re.sub(rf'<{tag}(?: class="([^"]*)")?>',
+                        lambda match: f'<span class="{" ".join(filter(None, (name, match[1])))}">', markup)
+        markup = markup.replace(f"</{tag}>", "</span>")
+    return markup
+
+
 def lesson_template(template):
     """The page shell for an interactive lesson, which brings its own heading, layout and script.
 
@@ -1242,7 +1251,7 @@ def build_content(root: Path, output: Path):
         body = describe_images(body, record["language"])
         next_link = learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else ""
         if lesson:
-            page_body = body.replace("__LEARN_NEXT__", next_link)
+            page_body = lesson_ruby(body).replace("__LEARN_NEXT__", next_link)
             # Search reads the lesson's pages, not its contents menu and page buttons.
             body = body[body.index('<div class="lesson-pages">'):body.index('<nav id="turns"')].replace("__LEARN_NEXT__", "")
         else:
