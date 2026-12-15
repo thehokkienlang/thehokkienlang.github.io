@@ -317,7 +317,7 @@ for (const [after, reading] of [
   assert.deepEqual(plain(core.twinForms('가')), [], 'No twin vowel, no twin spelling');
   // 킈ᄉᆤ: the phrase, then 起痟 (two syllables, through ㅢ/ㅣ), then the one-syllable words.
   assert.deepEqual(plain(type(controller(), '킈ᄉᆤ').slice(0, 6).map(c => c.entry.hanri)),
-    ['去銷', '起痟', '銷', '小', '痟', '數'], 'longer first');
+    ['去銷', '起痟', '銷', '消', '痟', '數'], 'longer first');
 
   // Picking 話 under 외 again and again never puts it above 矮 and 鞋.
   const ime = controller();

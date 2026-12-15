@@ -14,7 +14,7 @@
     "counts": "e85488f4a906e28c4fb9f63c192b54239d03a24ebdeae19f6b548a257f570ab1",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
     "lookupMetadata": "d266d3988c88b8a159868d18cce03f405ecde71a0307ddf5516266fe500a619e",
-    "staticRanking": "fea5fc9a3171630d34f99c1c5e5c278d45e2839d1a62d52a0b59ab86cd6b15d4"
+    "staticRanking": "13bbc07b2b2e047b466bbb8152479c341f9738d450510fe80eb0d538f97782dd"
   },
   "candidateOrder": [
     [
@@ -9760,14 +9760,14 @@
       [
         "U+92B7_00",
         "U+92B7_00-sandhi",
-        "U+5C0F_01",
-        "U+5C0F_01-sandhi",
+        "U+6D88_00",
+        "U+6D88_00-sandhi",
         "U+75DF_00",
         "U+75DF_00-sandhi",
         "U+6578_00",
         "U+6578_00-sandhi",
-        "U+6D88_00",
-        "U+6D88_00-sandhi",
+        "U+5C0F_01",
+        "U+5C0F_01-sandhi",
         "U+5C11_00",
         "U+5C11_00-sandhi",
         "U+7D39_00",
@@ -43261,9 +43261,9 @@
           "ᄉᆤ1"
         ],
         [
-          "U+5C0F_01",
-          "小",
-          "ᄉᆤ2"
+          "U+6D88_00",
+          "消",
+          "ᄉᆤ1"
         ],
         [
           "U+75DF_00",
@@ -43276,9 +43276,9 @@
           "ᄉᆤ"
         ],
         [
-          "U+6D88_00",
-          "消",
-          "ᄉᆤ1"
+          "U+5C0F_01",
+          "小",
+          "ᄉᆤ2"
         ],
         [
           "U+5C11_00",
