@@ -119,18 +119,6 @@ function entryPath(id) {
   return `/dictionary/${headword}/${ordinal ? `${String(ordinal).padStart(2, "0")}/` : ""}`;
 }
 
-function visibleKind(kind) {
-  const names = {
-    plain_hanri: "Hanri",
-    mixed_hanri: "Mixed",
-    hangul_override: "Hangul",
-    numeric_override: "Number",
-    other: "Other",
-  };
-  return names[kind] || kind;
-}
-
-
 function groupKeyForEntry(entry) {
   const headword = entry.hanri || entry.reading;
   const reading = normalizeText(entry.readingBase || entry.reading || headword);
@@ -771,18 +759,50 @@ function writeAddress() {
   if (url.href !== location.href) history.replaceState(history.state, "", url);
 }
 
-function entrySection(title, ...content) {
-  const section = makeElement("section", "entry-section");
+function entrySection(kind, title, ...content) {
+  const section = makeElement("section", `entry-section entry-${kind}-section`);
   section.append(makeElement("h3", "entry-section-title", siteText(title)), ...content);
   return section;
 }
 
-function addDetail(list, term, ...values) {
-  const shown = values.filter(Boolean);
-  if (!shown.length) return;
-  const value = makeElement("dd");
-  value.append(...shown);
-  list.append(makeElement("dt", "", siteText(term)), value);
+function writtenForms(group, entry) {
+  const rows = [];
+  if (group.kind !== "hangul_override") rows.push(["Hokkien", group.hanri, entry.simplified]);
+  if (entry.mandarin_trad) rows.push(["Mandarin", entry.mandarin_trad, entry.mandarin_simp]);
+  const split = rows.some(([, trad, simp]) => simp && simp !== trad);
+  if (rows.length === 2 && rows[0][1] === rows[1][1] && rows[0][2] === rows[1][2]) {
+    rows.pop();
+    rows[0][0] = "Hokkien and Mandarin";
+  }
+  if (!rows.length || (rows.length === 1 && rows[0][0] === "Hokkien" && !split)) return null;
+
+  const table = makeElement("table", "entry-forms");
+  table.setAttribute("aria-label", siteText("Written forms"));
+  if (split) {
+    const header = makeElement("tr");
+    header.append(makeElement("td"));
+    for (const label of ["Traditional", "Simplified"]) {
+      const column = makeElement("th", "", siteText(label));
+      column.scope = "col";
+      header.append(column);
+    }
+    table.append(header);
+  }
+  for (const [name, trad, simp] of rows) {
+    const row = makeElement("tr");
+    const label = makeElement("th", "", siteText(name));
+    label.scope = "row";
+    row.append(label);
+    const forms = split && simp && simp !== trad ? [trad, simp] : [trad];
+    for (const form of forms) {
+      const cell = makeElement("td");
+      if (split && forms.length === 1 && simp === trad) cell.colSpan = 2;
+      cell.append(displayTextNode(form));
+      row.append(cell);
+    }
+    table.append(row);
+  }
+  return entrySection("details", "Written forms", table);
 }
 
 // Everything about one entry, with its audio: headword and Lomari with Listen and Copy, meanings,
@@ -800,12 +820,24 @@ function renderEntryDetail(group, entry) {
   article.append(head);
 
   const meanings = String(entry.english || "").split(/\s*;\s*/).filter(Boolean);
+  const meaning = entrySection("meaning", meanings.length > 1 ? "Meanings" : "Meaning");
   if (meanings.length > 1) {
     const list = makeElement("ol", "entry-meanings");
     list.append(...meanings.map(meaning => makeElement("li", "", meaning)));
-    article.append(entrySection("Meanings", list));
+    meaning.append(list);
   } else if (meanings.length) {
-    article.append(entrySection("Meaning", makeElement("p", "entry-meaning", meanings[0])));
+    meaning.append(makeElement("p", "entry-meaning", meanings[0]));
+  }
+  if (meanings.length) article.append(meaning);
+  if (entry.categories?.length) {
+    const categories = makeElement("div", "entry-categories");
+    categories.setAttribute("aria-label", siteText("Categories"));
+    for (const id of entry.categories) {
+      const chip = makeElement("a", "category-chip", categoryLabel(id));
+      chip.href = siteHref(`/dictionary/?category=${encodeURIComponent(id)}`);
+      categories.append(chip);
+    }
+    (meanings.length ? meaning : head).append(categories);
   }
 
   if (group.readings.length > 1) {
@@ -818,31 +850,41 @@ function renderEntryDetail(group, entry) {
       }
       return row;
     }));
-    article.append(entrySection("Readings", readings));
+    article.append(entrySection("readings", "Readings", readings));
   }
 
-  const details = makeElement("dl", "entry-details");
-  const mandarin = entry.mandarin_simp && entry.mandarin_simp !== entry.mandarin_trad
-    ? `${entry.mandarin_trad} (${entry.mandarin_simp})` : entry.mandarin_trad;
-  addDetail(details, "Mandarin", mandarin && displayTextNode(mandarin));
-  addDetail(details, "Simplified", entry.simplified && entry.simplified !== group.hanri && displayTextNode(entry.simplified));
+  const forms = writtenForms(group, entry);
+  if (forms) article.append(forms);
   // A former spelling's address redirects to this entry (tools/dictionary_pages.py).
-  addDetail(details, "Formerly written", ...(entry.headwordAliases || []).map((alias, index) => {
-    const span = makeElement("span");
-    if (index) span.append(siteText(", "));
-    const link = makeElement("a", "", alias);
-    link.href = siteHref(`/dictionary/${encodeURIComponent(alias)}/`);
-    span.append(link);
-    return span;
-  }));
-  addDetail(details, "Categories", ...(entry.categories || []).map(id => {
-    const chip = makeElement("a", "category-chip", categoryLabel(id));
-    chip.href = siteHref(`/dictionary/?category=${encodeURIComponent(id)}`);
-    return chip;
-  }));
-  addDetail(details, "Type", siteText(visibleKind(group.kind)));
-  if (details.children.length) article.append(entrySection("Details", details));
+  if (entry.headwordAliases?.length) {
+    const aliases = makeElement("p", "entry-former", siteText("Formerly written") + " ");
+    entry.headwordAliases.forEach((alias, index) => {
+      if (index) aliases.append(siteText(", "));
+      const link = makeElement("a", "", alias);
+      link.href = siteHref(`/dictionary/${encodeURIComponent(alias)}/`);
+      aliases.append(link);
+    });
+    if (forms) forms.append(aliases);
+    else article.append(entrySection("details", "Written forms", aliases));
+  }
   return article;
+}
+
+// Offer links by spelling only. A character's standalone reading can differ from its
+// reading in a word, so link to all its entries without assigning it a pronunciation.
+function renderWordLinks(group) {
+  if (group.kind !== "plain_hanri") return;
+  const characters = [...group.hanri];
+  const single = characters.length === 1;
+  const matches = single
+    ? state.groups.filter(item => item.hanri !== group.hanri && item.hanri.includes(group.hanri))
+    : [...new Set(characters)].flatMap(char => state.groups.filter(item => item.hanri === char));
+  if (!matches.length) return;
+  const section = makeElement("section", "related-entries");
+  const heading = single ? `Words containing ${group.hanri}` : "Individual characters";
+  section.append(makeElement("h2", "related-title", siteText(heading)),
+    renderResultList(single ? matches.slice(0, 3) : matches));
+  results.append(section);
 }
 
 // An entry page: a link back to the results it came from, the entry, then the other entries written
@@ -875,10 +917,13 @@ function renderEntryPage(entryId = pageEntryId) {
 
   const base = entryIdParts(entryId).base;
   const others = state.groups.filter(item => item !== group && item.readings.some(reading => entryIdParts(reading.id).base === base));
-  if (!others.length) return;
-  const related = makeElement("section", "related-entries");
-  related.append(makeElement("h2", "related-title", siteText(`Other entries for ${headword}`)), renderResultList(others));
-  results.append(related);
+  if (others.length) {
+    const related = makeElement("section", "related-entries");
+    related.append(makeElement("h2", "related-title", siteText(`Other entries for ${headword}`)), renderResultList(others));
+    results.append(related);
+  } else {
+    renderWordLinks(group);
+  }
 }
 
 function renderResults() {
@@ -947,11 +992,13 @@ async function loadDictionary() {
     resolveDictionary({ entries: state.entries, index: state.dictionaryIndex });
     state.loaded = true;
     dataStatus.textContent = siteText(`${data.counts?.active_entries || state.entries.length} active TSV entries`);
+    if (pageEntryId) dataStatus.hidden = true;
     renderCategoryFilters();
     renderResults();
   } catch (error) {
     resolveDictionary({ entries: [], index: null });
     state.loaded = true;
+    dataStatus.hidden = false;
     dataStatus.textContent = siteText("Dictionary failed to load");
     summaryBar.hidden = false;
     pagination.hidden = true;

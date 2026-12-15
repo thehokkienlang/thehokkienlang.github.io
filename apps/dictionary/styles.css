@@ -347,144 +347,303 @@ h1 {
   font-weight: 750;
 }
 
-/* An entry page */
-.back-link {
-  justify-self: start;
-  color: var(--accent-strong);
-  font-weight: 700;
-  text-decoration: none;
+/* Entry pages share the search box and result rows with the dictionary index. */
+body[data-entry-id] {
+  --entry-tint: #e6f3f0;
+  --entry-rule: color-mix(in srgb, var(--line) 65%, transparent);
+  --entry-pad: clamp(22px, 4vw, 46px);
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Noto Sans", sans-serif;
 }
 
-.back-link:hover,
-.back-link:focus-visible {
-  text-decoration: underline;
+:root[data-theme="dark"] body[data-entry-id] { --entry-tint: #173439; }
+
+/* Keep the harbour in the page margins, outside the dictionary content. */
+[data-entry-id] #dictionaryRoot {
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+}
+[data-entry-id] #dictionaryRoot::before,
+[data-entry-id] #dictionaryRoot::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  width: 50%;
+  height: 100%;
+  opacity: .19;
+  background: url("/dictionary/harbour.svg") no-repeat;
+  background-size: auto 100%;
+  max-height: clamp(300px, 30vw, 540px);
+  mask-image: linear-gradient(black 65%, transparent), linear-gradient(90deg, black 20%, transparent 52%);
+  mask-composite: intersect;
+}
+[data-entry-id] #dictionaryRoot::before { left: 0; background-position: left -24vw top; }
+[data-entry-id] #dictionaryRoot::after {
+  top: 54px;
+  right: 0;
+  background-position: right -6vw top;
+  mask-image: linear-gradient(black 65%, transparent), linear-gradient(270deg, black 22%, transparent 55%);
+}
+:root[data-theme="dark"] [data-entry-id] #dictionaryRoot::after { filter: brightness(1.5); }
+
+[data-entry-id] .app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(65%, 660px);
+  gap: 22px 18px;
+  width: min(960px, 100% - 48px);
+  margin: 26px auto;
+}
+
+[data-entry-id] .results { display: contents; }
+[data-entry-id] .app-shell > :not(.search-panel),
+[data-entry-id] .results > :not(.back-link) { grid-column: 1 / -1; }
+
+.back-link {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: start;
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--accent-strong);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.back-link:is(:hover, :focus-visible) { text-decoration: underline; }
+
+[data-entry-id] .search-panel {
+  grid-area: 1 / 2;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+[data-entry-id] .search-panel .tli-search {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+[data-entry-id] .search-panel .tli-search-heading { grid-area: 1 / 2; }
+[data-entry-id] .tli-search-heading label {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+[data-entry-id] .search-panel .tli-search-input {
+  height: 44px;
+  padding: 0 42px;
+  border-radius: 12px;
+  border-color: var(--line);
+  font-size: 1rem;
+}
+[data-entry-id] .search-panel .tli-search-input-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 12px auto auto 14px;
+  width: 19px;
+  height: 19px;
+  pointer-events: none;
+  background: var(--muted);
+  mask: url("/assets/icons/search.svg") center / contain no-repeat;
+}
+[data-entry-id] .search-panel .tli-search-clear { top: 3px; right: 3px; }
+[data-entry-id] .search-panel .hangul-keyboard-toggle { font-size: .82rem; font-weight: 400; }
+[data-entry-id] .category-browser { margin: 4px 0 0; }
+body[data-entry-id] .app-shell .construction-notice {
+  padding: 0;
+  margin: -6px 0 0;
+  border: 0;
+  color: var(--muted);
+  background: none;
+  font-size: .82rem;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 .entry-detail {
   display: grid;
-  gap: 22px;
+  grid-template-columns: 1.05fr 1fr;
   min-width: 0;
-  padding: 26px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
   background: var(--surface);
-}
-
-.entry-detail-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.entry-detail-title {
-  min-width: 0;
-}
-
-.entry-detail-headword {
-  font-size: 56px;
-}
-
-.entry-detail-lomari {
-  margin: 10px 0 0;
-  font-family: "TLI Western Punctuation", "TLI Noto Sans", sans-serif;
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-
-.entry-section {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.entry-section-title {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.entry-meanings {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-left: 1.4em;
-  font-size: 1.1rem;
-}
-
-.entry-meaning {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.reading.current {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.entry-details {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 22px;
-  margin: 0;
-}
-
-.entry-details dt {
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.entry-details dd {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans", sans-serif;
-}
-
-.entry-details a {
-  color: var(--accent-strong);
-}
-
-.category-chip {
-  padding: 2px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  text-decoration: none;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px #16393f06;
 }
-
-.category-chip:hover,
-.category-chip:focus-visible {
-  border-color: var(--accent);
-  background: var(--surface-soft);
+.entry-detail-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0 var(--entry-pad);
+  padding: 34px 0 40px;
+  border-bottom: 1px solid var(--entry-rule);
 }
-
-.hanri {
+.entry-detail-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  min-width: 0;
+}
+.hanri.entry-detail-headword {
   margin: 0;
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans", sans-serif;
-  font-size: 34px;
-  font-weight: 800;
+  padding-top: .52em;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "TLI Noto Sans", sans-serif;
+  font-size: clamp(42px, 6vw, 74px);
+  color: var(--text);
+  font-weight: 700;
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
+.entry-detail-lomari {
+  margin: .6em 0 0;
+  font-family: "TLI Western Punctuation", "TLI Noto Sans", sans-serif;
+  font-size: 1.85rem;
+  color: var(--accent-strong);
+  overflow-wrap: anywhere;
+}
+.entry-section {
+  min-width: 0;
+  margin: 32px 0 36px;
+  padding: 0 var(--entry-pad);
+}
+.entry-details-section {
+  grid-column: 2;
+  grid-row: 2;
+  border-left: 1px solid var(--entry-rule);
+}
+.entry-details-section:nth-child(2) { grid-column: 1 / -1; border: none; }
+.entry-readings-section {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin-top: 0;
+}
+.entry-section-title, .related-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.entry-section-title::before, .related-title::before, .reading-actions button::before {
+  content: "";
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  background: var(--accent);
+  mask: var(--icon) center / contain no-repeat;
+}
+.entry-meaning-section {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'/%3E%3C/svg%3E");
+}
+.entry-details-section {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1'/%3E%3C/svg%3E");
+}
+.entry-meanings, .entry-meaning {
+  margin: 0;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.entry-meanings { display: grid; gap: 15px; counter-reset: meaning; }
+.entry-meanings li { display: flex; align-items: baseline; gap: 14px; counter-increment: meaning; }
+.entry-meanings li::before {
+  content: counter(meaning);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--entry-tint);
+  color: var(--accent-strong);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.reading.current { box-shadow: inset 3px 0 0 var(--accent); }
+.entry-forms {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.entry-forms th {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: .92rem;
+}
+.entry-forms th[scope="row"] { text-align: left; width: 34%; }
+.entry-forms th[scope="col"] { padding-bottom: 9px; font-size: .85rem; }
+.entry-forms td {
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "TLI Noto Sans", sans-serif;
+  font-size: 1.3rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 10px 4px;
+}
+.entry-forms tr + tr { border-top: 1px solid var(--entry-rule); }
+.entry-forms tr:only-child th { width: 64%; }
+.entry-forms tr:only-child td { font-size: 1.7rem; }
+.entry-categories { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.entry-former { margin: 14px 0 0; font-size: .92rem; color: var(--muted); }
+.entry-former a, .category-chip { color: var(--accent-strong); }
+.entry-meaning-section:last-child { grid-column: 1 / -1; }
+@media (max-width: 435px) {
+  .entry-forms th[scope="col"] { font-size: .78rem; }
+  .entry-forms th[scope="row"] { font-size: .85rem; }
+  .entry-forms td { font-size: 1.18rem; }
+  .entry-categories { margin-top: 16px; }
+}
+
+.category-chip {
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: .87rem;
+  font-weight: 700;
+  background: var(--entry-tint);
+  text-decoration: none;
+}
+.category-chip:is(:hover, :focus-visible) { text-decoration: underline; }
 
 .related-entries {
-  display: grid;
-  gap: 8px;
-  margin-top: 6px;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E");
+  min-width: 0;
+  margin-top: 8px;
 }
+.related-title { margin-bottom: 14px; }
+.related-entries .result-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 266px), 1fr));
+  gap: 14px;
+}
+.related-entries .result-row {
+  padding: 20px 42px 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.related-entries .result-row::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--accent);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+.related-entries .result-row:is(:hover, :focus-within) { border-color: var(--accent); }
+.related-entries .result-title::after { border-radius: 14px; }
+.related-entries .result-lomari { overflow-wrap: anywhere; }
+.related-entries .result-gloss { margin-top: 6px; white-space: normal; overflow-wrap: anywhere; }
 
-.related-title {
-  margin: 0;
-  padding: 0 2px;
-  color: var(--muted);
-  font-size: 0.92rem;
-  font-weight: 750;
-}
 
 .entry-headword-ruby {
   white-space: nowrap;
@@ -590,39 +749,114 @@ h1 {
 .reading-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
 }
-
-.audio-reading,
+.entry-readings-section, .audio-reading {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14'/%3E%3C/svg%3E");
+}
 .copy-reading {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid #cbd6e2;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #475569;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1'/%3E%3C/svg%3E");
+}
+.reading-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent-strong);
   cursor: pointer;
-  font-size: 0.82rem;
   font-weight: 700;
+  font-size: .94rem;
+}
+.reading-actions button::before { background: currentColor; }
+body[data-entry-id] .reading-actions .audio-reading {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: transparent;
+}
+.reading-actions button:hover:enabled { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+.reading-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.reading-actions .audio-reading.playing { opacity: .85; cursor: progress; }
+.readings .reading-actions button { padding: 0 12px; }
+
+@media (max-width: 960px) {
+  [data-entry-id] .app-shell { grid-template-columns: minmax(0, 1fr) min(70%, 580px); }
+  [data-entry-id] .search-panel .tli-search { gap: 10px; }
+  .entry-detail { grid-template-columns: .95fr 1.05fr; }
+}
+@media (max-width: 920px) {
+  [data-entry-id] .search-panel .tli-search { display: block; }
+  [data-entry-id] .search-panel .tli-search-heading {
+    width: auto;
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    z-index: 1;
+  }
+  [data-entry-id] .search-panel .toggle-label { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  [data-entry-id] .search-panel .tli-search-input { padding-right: 91px; }
+  [data-entry-id] .search-panel .tli-search-clear { right: 56px; }
+  .readings .reading { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (max-width: 640px) {
+  [data-entry-id] .site-app-header { padding: 12px 16px; }
+  [data-entry-id] .site-app-nav { gap: 4px 12px; }
+  [data-entry-id] .site-app-nav > .site-header-search { flex: 1 1 158px; }
+}
+@media (max-width: 720px) {
+  [data-entry-id] .app-shell { width: calc(100% - 32px); gap: 14px; margin-top: 10px; }
+  .entry-detail { display: block; border-radius: 16px; }
+  .entry-detail-head { padding: 26px 0 24px; gap: 18px; }
+  .entry-detail-title { column-gap: 20px; }
+  .hanri.entry-detail-headword { font-size: clamp(38px, 11vw, 52px); }
+  .entry-detail-lomari { font-size: 1.3rem; }
+  .entry-section { margin: 0 var(--entry-pad); padding: 22px 0; }
+  .entry-section + .entry-section { border-top: 1px solid var(--entry-rule); }
+  .entry-details-section { border-left: 0; }
+  .entry-section-title, .related-title { font-size: 1.06rem; margin-bottom: 14px; }
+  .entry-meanings, .entry-meaning { font-size: 1.08rem; }
+  .entry-meanings { gap: 10px; }
+  .related-entries .result-list { gap: 10px; }
+  .related-entries .result-row { padding: 16px 36px 14px 18px; }
+  [data-entry-id] .category-browser { flex-direction: row; align-items: center; }
+}
+@media (max-width: 600px) {
+  [data-entry-id] .app-shell { grid-template-columns: minmax(0, 1fr); }
+  [data-entry-id] .search-panel { grid-area: auto; order: 1; }
+  [data-entry-id] :is(.category-browser, .construction-notice) { order: 2; }
+  [data-entry-id] .app-shell .construction-notice { margin-top: 0; }
+  [data-entry-id] #dictionaryRoot::before { display: none; }
+  [data-entry-id] #dictionaryRoot::after {
+    top: 0;
+    width: 100%;
+    max-height: 138px;
+    background-position: right top;
+    mask-image: linear-gradient(black 65%, transparent), linear-gradient(270deg, black 32%, transparent 75%);
+  }
+  .entry-detail-head, .entry-detail-title { flex-direction: column; text-align: center; }
+  .entry-detail-title { gap: 8px; }
+  .entry-detail-lomari { margin: 0; }
+  .hanri.entry-detail-headword { font-size: clamp(36px, 13vw, 56px); }
+  .reading-actions button { padding: 0 12px; font-size: .87rem; gap: 6px; }
+}
+@media (max-width: 435px) {
+  [data-entry-id] .search-panel .tli-search { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  [data-entry-id] .search-panel .tli-search-heading {
+    position: static;
+    grid-area: auto;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  [data-entry-id] .search-panel .toggle-label { position: static; clip-path: none; width: auto; }
+  [data-entry-id] .search-panel .tli-search-input { padding-right: 38px; }
+  [data-entry-id] .search-panel .tli-search-clear { right: 3px; }
+  [data-entry-id] .search-panel .tli-search-input::placeholder { font-size: min(4vw, 1rem); }
 }
 
-.audio-reading:hover,
-.copy-reading:hover {
-  border-color: rgba(15, 118, 110, 0.5);
-  color: var(--accent-strong);
-}
-
-.audio-reading:disabled {
-  border-color: #e2e8f0;
-  color: #a8b3c2;
-  cursor: not-allowed;
-}
-
-.audio-reading.playing {
-  border-color: rgba(15, 118, 110, 0.5);
-  color: var(--accent-strong);
-}
 
 .empty-state {
   padding: 18px;
@@ -710,36 +944,8 @@ h1 {
     gap: 7px;
   }
 
-  .reading {
-    grid-template-columns: 1fr;
-  }
-
-  .entry-detail {
-    gap: 18px;
-    padding: 16px;
-  }
-
-  .entry-detail-headword { font-size: 44px; }
-
-  .entry-details {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-
-  .entry-details dd {
-    margin-bottom: 8px;
-  }
-
   .result-row {
     padding: 9px 10px;
-  }
-
-  .reading {
-    gap: 8px;
-  }
-
-  .reading-actions {
-    justify-content: space-between;
   }
 
   .site-footer {

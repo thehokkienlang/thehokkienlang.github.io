@@ -59,6 +59,9 @@
     "There is an entry for": ["詞典有此詞條：", "词典有此词条："], "There are entries for": ["詞典有這些詞條：", "词典有这些词条："],
     ", ": ["、", "、"],
     "Meaning": ["釋義", "释义"], "Meanings": ["釋義", "释义"], "Readings": ["讀音", "读音"], "Details": ["詳細資料", "详细资料"],
+    "Individual characters": ["單字", "单字"],
+    "Written forms": ["書寫形式", "书写形式"], "Traditional": ["繁體", "繁体"],
+    "Hokkien": ["閩南語", "闽南语"], "Hokkien and Mandarin": ["閩南語與華語", "闽南语与华语"],
     "Mandarin": ["華語", "华语"], "Simplified": ["簡體", "简体"], "Formerly written": ["之前寫作", "之前写作"],
     "Categories": ["分類", "分类"], "Type": ["類型", "类型"], "Search the dictionary": ["搜尋詞典", "搜索词典"],
   };
@@ -72,6 +75,7 @@
     if ((match = /^(\d+) items$/.exec(value))) return simplified ? `每页 ${match[1]} 项` : `每頁 ${match[1]} 項`;
     if ((match = /^Results for “(.*)”$/.exec(value))) return simplified ? `“${match[1]}”的搜索结果` : `「${match[1]}」的搜尋結果`;
     if ((match = /^Other entries for (.+)$/.exec(value))) return `${simplified ? "其他词条" : "其他詞條"}：${match[1]}`;
+    if ((match = /^Words containing (.+)$/.exec(value))) return simplified ? `含“${match[1]}”的词条` : `含「${match[1]}」的詞條`;
     if ((match = /^No entries in (.*) match this search\.$/.exec(value))) return `${text(match[1])}：${simplified ? "找不到匹配词条" : "找不到相符詞條"}`;
     return value;
   };

@@ -32,7 +32,15 @@
     try {
       const response = await fetch("/dictionary/dictionary-view.html", { cache: "no-cache" });
       if (!response.ok) throw new Error(`Dictionary view returned ${response.status}`);
-      dictionaryRoot.innerHTML = await response.text();
+      const view = document.createElement("template");
+      view.innerHTML = await response.text();
+      if (document.body.dataset.entryId) {
+        // Opening an entry should not focus the search field or summon a phone keyboard.
+        view.content.querySelector("#searchInput").removeAttribute("autofocus");
+        const main = view.content.querySelector("main");
+        main.append(main.querySelector(".category-browser"), main.querySelector(".construction-notice"));
+      }
+      dictionaryRoot.replaceChildren(view.content);
       window.TliSiteLanguage?.apply(dictionaryRoot);
       window.TliSiteNavigation?.mountFooters(dictionaryRoot);
       for (const source of APP_SCRIPTS) await loadScript(source);
