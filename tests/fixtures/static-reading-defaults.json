@@ -776,9 +776,9 @@
     },
     {
       "key": "乾",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4E7E_00",
+      "hanri": "乾",
+      "reading": "괄1"
     },
     {
       "key": "亂",
@@ -896,15 +896,15 @@
     },
     {
       "key": "亞",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4E9E_00",
+      "hanri": "亞",
+      "reading": "아1"
     },
     {
       "key": "亞人",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4E9E_00",
+      "hanri": "亞",
+      "reading": "아1"
     },
     {
       "key": "亡魂",
@@ -1064,15 +1064,15 @@
     },
     {
       "key": "仁",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4EC1_00",
+      "hanri": "仁",
+      "reading": "띤4"
     },
     {
       "key": "仇",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4EC7_00",
+      "hanri": "仇",
+      "reading": "슈4"
     },
     {
       "key": "今",
@@ -1172,9 +1172,9 @@
     },
     {
       "key": "他",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4ED6_01",
+      "hanri": "他",
+      "reading": "타1"
     },
     {
       "key": "他鄉",
@@ -1190,9 +1190,9 @@
     },
     {
       "key": "仙",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4ED9_00",
+      "hanri": "仙",
+      "reading": "셴1"
     },
     {
       "key": "仙女",
@@ -1244,9 +1244,9 @@
     },
     {
       "key": "仰",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4EF0_00",
+      "hanri": "仰",
+      "reading": "꼉2"
     },
     {
       "key": "件",
@@ -1256,33 +1256,33 @@
     },
     {
       "key": "任",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4EFB_00",
+      "hanri": "任",
+      "reading": "띰5"
     },
     {
       "key": "份",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4EFD_00",
+      "hanri": "份",
+      "reading": "훈5"
     },
     {
       "key": "伏",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4F0F_00",
+      "hanri": "伏",
+      "reading": "헉1"
     },
     {
       "key": "伙",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4F19_00",
+      "hanri": "伙",
+      "reading": "훼2"
     },
     {
       "key": "伨",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4F28_00",
+      "hanri": "伨",
+      "reading": "틴5"
     },
     {
       "key": "伴",
@@ -1292,9 +1292,9 @@
     },
     {
       "key": "似",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4F3C_00",
+      "hanri": "似",
+      "reading": "새5"
     },
     {
       "key": "但",
@@ -1424,9 +1424,9 @@
     },
     {
       "key": "依為命",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4F9D_00",
+      "hanri": "依",
+      "reading": "이1"
     },
     {
       "key": "便所",
@@ -1442,9 +1442,9 @@
     },
     {
       "key": "係",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4FC2_00",
+      "hanri": "係",
+      "reading": "헤5"
     },
     {
       "key": "俊",
@@ -1484,15 +1484,15 @@
     },
     {
       "key": "修羅",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4FEE_00",
+      "hanri": "修",
+      "reading": "슈1"
     },
     {
       "key": "俳",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+4FF3_00",
+      "hanri": "俳",
+      "reading": "배1"
     },
     {
       "key": "個",
@@ -1532,9 +1532,9 @@
     },
     {
       "key": "倚",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+501A_00",
+      "hanri": "倚",
+      "reading": "와2"
     },
     {
       "key": "借",
@@ -1562,9 +1562,9 @@
     },
     {
       "key": "偏",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+504F_00",
+      "hanri": "偏",
+      "reading": "폔1"
     },
     {
       "key": "偏偏",
@@ -1682,9 +1682,9 @@
     },
     {
       "key": "備",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5099_00",
+      "hanri": "備",
+      "reading": "비5"
     },
     {
       "key": "催",
@@ -1754,9 +1754,9 @@
     },
     {
       "key": "儉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5109_00",
+      "hanri": "儉",
+      "reading": "캼5"
     },
     {
       "key": "兄",
@@ -2348,9 +2348,9 @@
     },
     {
       "key": "切",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5207_00",
+      "hanri": "切",
+      "reading": "체"
     },
     {
       "key": "切斷",
@@ -2396,9 +2396,9 @@
     },
     {
       "key": "判",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5224_00",
+      "hanri": "判",
+      "reading": "퐐"
     },
     {
       "key": "別",
@@ -2414,9 +2414,9 @@
     },
     {
       "key": "利",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5229_00",
+      "hanri": "利",
+      "reading": "리5"
     },
     {
       "key": "到尾仔",
@@ -2432,9 +2432,9 @@
     },
     {
       "key": "制",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5236_00",
+      "hanri": "制",
+      "reading": "제"
     },
     {
       "key": "刺",
@@ -2462,9 +2462,9 @@
     },
     {
       "key": "削",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+524A_00",
+      "hanri": "削",
+      "reading": "샿"
     },
     {
       "key": "前",
@@ -2498,9 +2498,9 @@
     },
     {
       "key": "剎",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+524E_00",
+      "hanri": "剎",
+      "reading": "삳"
     },
     {
       "key": "創",
@@ -2546,9 +2546,9 @@
     },
     {
       "key": "劍",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+528D_00",
+      "hanri": "劍",
+      "reading": "걈"
     },
     {
       "key": "力",
@@ -2558,9 +2558,9 @@
     },
     {
       "key": "功",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+529F_00",
+      "hanri": "功",
+      "reading": "겅1"
     },
     {
       "key": "功德",
@@ -2660,9 +2660,9 @@
     },
     {
       "key": "勢",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+52E2_00",
+      "hanri": "勢",
+      "reading": "세"
     },
     {
       "key": "勤儉",
@@ -2672,9 +2672,9 @@
     },
     {
       "key": "勸",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+52F8_00",
+      "hanri": "勸",
+      "reading": "킁"
     },
     {
       "key": "包",
@@ -2684,9 +2684,9 @@
     },
     {
       "key": "化",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5316_00",
+      "hanri": "化",
+      "reading": "화"
     },
     {
       "key": "北",
@@ -2738,9 +2738,9 @@
     },
     {
       "key": "匙",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5319_00",
+      "hanri": "匙",
+      "reading": "시4"
     },
     {
       "key": "區",
@@ -2864,9 +2864,9 @@
     },
     {
       "key": "卒",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5352_00",
+      "hanri": "卒",
+      "reading": "줃"
     },
     {
       "key": "南",
@@ -2936,15 +2936,15 @@
     },
     {
       "key": "卦",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5366_00",
+      "hanri": "卦",
+      "reading": "과"
     },
     {
       "key": "印",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5370_00",
+      "hanri": "印",
+      "reading": "인"
     },
     {
       "key": "印度",
@@ -3014,9 +3014,9 @@
     },
     {
       "key": "原",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+539F_00",
+      "hanri": "原",
+      "reading": "꽌4"
     },
     {
       "key": "原來",
@@ -3038,9 +3038,9 @@
     },
     {
       "key": "參",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+53C3_00",
+      "hanri": "參",
+      "reading": "심1"
     },
     {
       "key": "又",
@@ -3266,9 +3266,9 @@
     },
     {
       "key": "司",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+53F8_00",
+      "hanri": "司",
+      "reading": "시1"
     },
     {
       "key": "各",
@@ -3284,15 +3284,15 @@
     },
     {
       "key": "吋",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+540B_00",
+      "hanri": "吋",
+      "reading": "춘"
     },
     {
       "key": "同",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+540C_00",
+      "hanri": "同",
+      "reading": "당4"
     },
     {
       "key": "同學",
@@ -3332,9 +3332,9 @@
     },
     {
       "key": "后",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+540E_00",
+      "hanri": "后",
+      "reading": "허5"
     },
     {
       "key": "吐",
@@ -3458,9 +3458,9 @@
     },
     {
       "key": "呼",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+547C_00",
+      "hanri": "呼",
+      "reading": "허1"
     },
     {
       "key": "命",
@@ -3506,9 +3506,9 @@
     },
     {
       "key": "員",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+54E1_00",
+      "hanri": "員",
+      "reading": "완4"
     },
     {
       "key": "哪",
@@ -3638,9 +3638,9 @@
     },
     {
       "key": "喉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5589_00",
+      "hanri": "喉",
+      "reading": "ᄋᅷ4"
     },
     {
       "key": "喘",
@@ -3722,21 +3722,21 @@
     },
     {
       "key": "嗦",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+55E6_00",
+      "hanri": "嗦",
+      "reading": "소1"
     },
     {
       "key": "嗽",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+55FD_00",
+      "hanri": "嗽",
+      "reading": "ᄉᅷ"
     },
     {
       "key": "嘆",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5606_00",
+      "hanri": "嘆",
+      "reading": "탄"
     },
     {
       "key": "嘉義",
@@ -3926,9 +3926,9 @@
     },
     {
       "key": "園",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5712_00",
+      "hanri": "園",
+      "reading": "흥4"
     },
     {
       "key": "圓",
@@ -3980,15 +3980,15 @@
     },
     {
       "key": "坎",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+574E_00",
+      "hanri": "坎",
+      "reading": "캄2"
     },
     {
       "key": "坎刻刻",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+574E_00",
+      "hanri": "坎",
+      "reading": "캄2"
     },
     {
       "key": "坎坎刻刻",
@@ -4028,21 +4028,21 @@
     },
     {
       "key": "坑",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5751_00",
+      "hanri": "坑",
+      "reading": "킬1"
     },
     {
       "key": "坡",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5761_00",
+      "hanri": "坡",
+      "reading": "보1"
     },
     {
       "key": "坡人",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5761_00",
+      "hanri": "坡",
+      "reading": "보1"
     },
     {
       "key": "坡底",
@@ -4058,39 +4058,39 @@
     },
     {
       "key": "坷",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5777_00",
+      "hanri": "坷",
+      "reading": "켿1"
     },
     {
       "key": "坷坷",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5777_00",
+      "hanri": "坷",
+      "reading": "켿1"
     },
     {
       "key": "垢",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+57A2_00",
+      "hanri": "垢",
+      "reading": "ᄀᅷ"
     },
     {
       "key": "垢味",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+57A2_00",
+      "hanri": "垢",
+      "reading": "ᄀᅷ"
     },
     {
       "key": "垢垢",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+57A2_00",
+      "hanri": "垢",
+      "reading": "ᄀᅷ"
     },
     {
       "key": "城",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+57CE_00",
+      "hanri": "城",
+      "reading": "샬4"
     },
     {
       "key": "城市",
@@ -4100,9 +4100,9 @@
     },
     {
       "key": "培",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+57F9_00",
+      "hanri": "培",
+      "reading": "붸4"
     },
     {
       "key": "堂",
@@ -4130,9 +4130,9 @@
     },
     {
       "key": "堆",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5806_00",
+      "hanri": "堆",
+      "reading": "뒤1"
     },
     {
       "key": "堪",
@@ -4154,21 +4154,21 @@
     },
     {
       "key": "場",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5834_00",
+      "hanri": "場",
+      "reading": "듈4"
     },
     {
       "key": "塗",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5857_00",
+      "hanri": "塗",
+      "reading": "터4"
     },
     {
       "key": "塗時",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5857_00",
+      "hanri": "塗",
+      "reading": "터4"
     },
     {
       "key": "塗跤",
@@ -4184,9 +4184,9 @@
     },
     {
       "key": "墘",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5898_00",
+      "hanri": "墘",
+      "reading": "길4"
     },
     {
       "key": "墜落",
@@ -4202,9 +4202,9 @@
     },
     {
       "key": "壇",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+58C7_00",
+      "hanri": "壇",
+      "reading": "돨4"
     },
     {
       "key": "士",
@@ -4214,9 +4214,9 @@
     },
     {
       "key": "壽",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+58FD_00",
+      "hanri": "壽",
+      "reading": "슈5"
     },
     {
       "key": "夏秋冬",
@@ -4502,9 +4502,9 @@
     },
     {
       "key": "央",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+592E_00",
+      "hanri": "央",
+      "reading": "응1"
     },
     {
       "key": "夯枷",
@@ -4592,9 +4592,9 @@
     },
     {
       "key": "女",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5973_00",
+      "hanri": "女",
+      "reading": "루2"
     },
     {
       "key": "女兒",
@@ -4724,9 +4724,9 @@
     },
     {
       "key": "妄",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5984_00",
+      "hanri": "妄",
+      "reading": "뻥5"
     },
     {
       "key": "妖孽",
@@ -4766,15 +4766,15 @@
     },
     {
       "key": "始",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+59CB_00",
+      "hanri": "始",
+      "reading": "시2"
     },
     {
       "key": "姐",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+59D0_00",
+      "hanri": "姐",
+      "reading": "쟈2"
     },
     {
       "key": "姓",
@@ -4820,9 +4820,9 @@
     },
     {
       "key": "娜",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5A1C_00",
+      "hanri": "娜",
+      "reading": "너2"
     },
     {
       "key": "婀娜",
@@ -4838,21 +4838,21 @@
     },
     {
       "key": "婚",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5A5A_00",
+      "hanri": "婚",
+      "reading": "훈1"
     },
     {
       "key": "婦",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5A66_00",
+      "hanri": "婦",
+      "reading": "부5"
     },
     {
       "key": "婿",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5A7F_00",
+      "hanri": "婿",
+      "reading": "새"
     },
     {
       "key": "媠",
@@ -4910,9 +4910,9 @@
     },
     {
       "key": "孔",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5B54_00",
+      "hanri": "孔",
+      "reading": "캉2"
     },
     {
       "key": "字",
@@ -4934,9 +4934,9 @@
     },
     {
       "key": "孝",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5B5D_00",
+      "hanri": "孝",
+      "reading": "ᄒᅷ"
     },
     {
       "key": "孤",
@@ -5006,9 +5006,9 @@
     },
     {
       "key": "孽",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5B7D_00",
+      "hanri": "孽",
+      "reading": "꼗1"
     },
     {
       "key": "孽緣",
@@ -5096,21 +5096,21 @@
     },
     {
       "key": "宗",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5B97_00",
+      "hanri": "宗",
+      "reading": "정1"
     },
     {
       "key": "官",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5B98_00",
+      "hanri": "官",
+      "reading": "괄1"
     },
     {
       "key": "宙",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5B99_00",
+      "hanri": "宙",
+      "reading": "듀5"
     },
     {
       "key": "定",
@@ -5144,9 +5144,9 @@
     },
     {
       "key": "室",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5BA4_00",
+      "hanri": "室",
+      "reading": "셱"
     },
     {
       "key": "害",
@@ -5186,21 +5186,21 @@
     },
     {
       "key": "容",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5BB9_00",
+      "hanri": "容",
+      "reading": "영4"
     },
     {
       "key": "容月貌",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5BB9_00",
+      "hanri": "容",
+      "reading": "영4"
     },
     {
       "key": "宿",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5BBF_00",
+      "hanri": "宿",
+      "reading": "셕"
     },
     {
       "key": "寂寞",
@@ -5216,9 +5216,9 @@
     },
     {
       "key": "密",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5BC6_00",
+      "hanri": "密",
+      "reading": "삗1"
     },
     {
       "key": "寒",
@@ -5240,9 +5240,9 @@
     },
     {
       "key": "寞",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5BDE_00",
+      "hanri": "寞",
+      "reading": "뻑1"
     },
     {
       "key": "寡",
@@ -5450,9 +5450,9 @@
     },
     {
       "key": "尤",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5C24_00",
+      "hanri": "尤",
+      "reading": "유4"
     },
     {
       "key": "尤人",
@@ -5486,9 +5486,9 @@
     },
     {
       "key": "局",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5C40_00",
+      "hanri": "局",
+      "reading": "격1"
     },
     {
       "key": "屁",
@@ -5498,9 +5498,9 @@
     },
     {
       "key": "屈",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5C48_00",
+      "hanri": "屈",
+      "reading": "쿧"
     },
     {
       "key": "屎",
@@ -5534,9 +5534,9 @@
     },
     {
       "key": "屬",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5C6C_00",
+      "hanri": "屬",
+      "reading": "셕1"
     },
     {
       "key": "屬於",
@@ -5594,15 +5594,15 @@
     },
     {
       "key": "川",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5DDD_00",
+      "hanri": "川",
+      "reading": "층1"
     },
     {
       "key": "州",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5DDE_00",
+      "hanri": "州",
+      "reading": "쥬1"
     },
     {
       "key": "州府",
@@ -5612,9 +5612,9 @@
     },
     {
       "key": "州話",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5DDE_00",
+      "hanri": "州",
+      "reading": "쥬1"
     },
     {
       "key": "工",
@@ -5630,9 +5630,9 @@
     },
     {
       "key": "己",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5DF1_00",
+      "hanri": "己",
+      "reading": "기5"
     },
     {
       "key": "已",
@@ -5654,9 +5654,9 @@
     },
     {
       "key": "巴窯",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5DF4_00",
+      "hanri": "巴",
+      "reading": "바1"
     },
     {
       "key": "巷",
@@ -5666,9 +5666,9 @@
     },
     {
       "key": "巾",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5DFE_00",
+      "hanri": "巾",
+      "reading": "긘1"
     },
     {
       "key": "市",
@@ -5708,15 +5708,15 @@
     },
     {
       "key": "帝",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E1D_00",
+      "hanri": "帝",
+      "reading": "데"
     },
     {
       "key": "師",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E2B_00",
+      "hanri": "師",
+      "reading": "수1"
     },
     {
       "key": "帶",
@@ -5732,9 +5732,9 @@
     },
     {
       "key": "幕",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E55_00",
+      "hanri": "幕",
+      "reading": "뻐5"
     },
     {
       "key": "平",
@@ -5834,15 +5834,15 @@
     },
     {
       "key": "庇",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E87_00",
+      "hanri": "庇",
+      "reading": "비"
     },
     {
       "key": "床",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E8A_00",
+      "hanri": "床",
+      "reading": "층4"
     },
     {
       "key": "序大",
@@ -5906,33 +5906,33 @@
     },
     {
       "key": "府",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E9C_00",
+      "hanri": "府",
+      "reading": "후2"
     },
     {
       "key": "府人",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E9C_00",
+      "hanri": "府",
+      "reading": "후2"
     },
     {
       "key": "府話",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5E9C_00",
+      "hanri": "府",
+      "reading": "후2"
     },
     {
       "key": "度",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5EA6_00",
+      "hanri": "度",
+      "reading": "더5"
     },
     {
       "key": "度人",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5EA6_00",
+      "hanri": "度",
+      "reading": "더5"
     },
     {
       "key": "度過",
@@ -6164,9 +6164,9 @@
     },
     {
       "key": "律",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5F8B_00",
+      "hanri": "律",
+      "reading": "룯1"
     },
     {
       "key": "後",
@@ -6254,9 +6254,9 @@
     },
     {
       "key": "徨",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5FA8_00",
+      "hanri": "徨",
+      "reading": "헝4"
     },
     {
       "key": "微",
@@ -6386,15 +6386,15 @@
     },
     {
       "key": "必",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5FC5_00",
+      "hanri": "必",
+      "reading": "빋"
     },
     {
       "key": "忍",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5FCD_00",
+      "hanri": "忍",
+      "reading": "띰2"
     },
     {
       "key": "忍心",
@@ -6422,9 +6422,9 @@
     },
     {
       "key": "忘",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+5FD8_00",
+      "hanri": "忘",
+      "reading": "뻥5"
     },
     {
       "key": "快",
@@ -6620,15 +6620,15 @@
     },
     {
       "key": "息",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+606F_01",
+      "hanri": "息",
+      "reading": "셱"
     },
     {
       "key": "悄",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6084_00",
+      "hanri": "悄",
+      "reading": "ᄎᆤ1"
     },
     {
       "key": "悄悄",
@@ -6638,15 +6638,15 @@
     },
     {
       "key": "悔",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6094_00",
+      "hanri": "悔",
+      "reading": "훼2"
     },
     {
       "key": "悲",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+60B2_00",
+      "hanri": "悲",
+      "reading": "비1"
     },
     {
       "key": "悲傷",
@@ -6764,9 +6764,9 @@
     },
     {
       "key": "惰",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+60F0_00",
+      "hanri": "惰",
+      "reading": "돨5"
     },
     {
       "key": "惱",
@@ -6800,15 +6800,15 @@
     },
     {
       "key": "惶",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+60F6_00",
+      "hanri": "惶",
+      "reading": "햘4"
     },
     {
       "key": "愁",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6101_00",
+      "hanri": "愁",
+      "reading": "츄4"
     },
     {
       "key": "愈",
@@ -6908,9 +6908,9 @@
     },
     {
       "key": "態",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+614B_00",
+      "hanri": "態",
+      "reading": "태"
     },
     {
       "key": "態度",
@@ -6950,9 +6950,9 @@
     },
     {
       "key": "慘",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6158_00",
+      "hanri": "慘",
+      "reading": "참2"
     },
     {
       "key": "慢",
@@ -6968,9 +6968,9 @@
     },
     {
       "key": "慰",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6170_00",
+      "hanri": "慰",
+      "reading": "위5"
     },
     {
       "key": "憂",
@@ -7004,9 +7004,9 @@
     },
     {
       "key": "憾",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+61BE_00",
+      "hanri": "憾",
+      "reading": "함5"
     },
     {
       "key": "應",
@@ -7172,9 +7172,9 @@
     },
     {
       "key": "扮",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+626E_00",
+      "hanri": "扮",
+      "reading": "반5"
     },
     {
       "key": "批",
@@ -7232,9 +7232,9 @@
     },
     {
       "key": "拋走",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+62CB_00",
+      "hanri": "拋",
+      "reading": "파1"
     },
     {
       "key": "拍",
@@ -7376,9 +7376,9 @@
     },
     {
       "key": "持",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6301_01",
+      "hanri": "持",
+      "reading": "디4"
     },
     {
       "key": "指",
@@ -7640,9 +7640,9 @@
     },
     {
       "key": "擇",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+64C7_00",
+      "hanri": "擇",
+      "reading": "뎩1"
     },
     {
       "key": "擋恬",
@@ -7796,9 +7796,9 @@
     },
     {
       "key": "敗",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6557_00",
+      "hanri": "敗",
+      "reading": "배"
     },
     {
       "key": "教",
@@ -7994,9 +7994,9 @@
     },
     {
       "key": "斷",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+65B7_00",
+      "hanri": "斷",
+      "reading": "등5"
     },
     {
       "key": "方",
@@ -8006,9 +8006,9 @@
     },
     {
       "key": "於",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+65BC_00",
+      "hanri": "於",
+      "reading": "의4"
     },
     {
       "key": "施",
@@ -8204,15 +8204,15 @@
     },
     {
       "key": "映",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6620_00",
+      "hanri": "映",
+      "reading": "얄"
     },
     {
       "key": "映映",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6620_00",
+      "hanri": "映",
+      "reading": "얄"
     },
     {
       "key": "春",
@@ -8330,9 +8330,9 @@
     },
     {
       "key": "晝",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+665D_00",
+      "hanri": "晝",
+      "reading": "ᄃᅷ"
     },
     {
       "key": "晟",
@@ -8348,9 +8348,9 @@
     },
     {
       "key": "晡",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6661_00",
+      "hanri": "晡",
+      "reading": "버1"
     },
     {
       "key": "普",
@@ -8366,9 +8366,9 @@
     },
     {
       "key": "景",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+666F_00",
+      "hanri": "景",
+      "reading": "곙2"
     },
     {
       "key": "景色",
@@ -8378,9 +8378,9 @@
     },
     {
       "key": "晶",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6676_00",
+      "hanri": "晶",
+      "reading": "질1"
     },
     {
       "key": "暖",
@@ -8666,9 +8666,9 @@
     },
     {
       "key": "束",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+675F_00",
+      "hanri": "束",
+      "reading": "석"
     },
     {
       "key": "束縛",
@@ -8786,9 +8786,9 @@
     },
     {
       "key": "果",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+679C_00",
+      "hanri": "果",
+      "reading": "고2"
     },
     {
       "key": "果子",
@@ -8804,9 +8804,9 @@
     },
     {
       "key": "枝",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+679D_00",
+      "hanri": "枝",
+      "reading": "기1"
     },
     {
       "key": "枵鬼",
@@ -8816,21 +8816,21 @@
     },
     {
       "key": "枷",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+67B7_00",
+      "hanri": "枷",
+      "reading": "게4"
     },
     {
       "key": "柔",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+67D4_00",
+      "hanri": "柔",
+      "reading": "뜌4"
     },
     {
       "key": "格",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+683C_00",
+      "hanri": "格",
+      "reading": "겧"
     },
     {
       "key": "栽培",
@@ -8858,9 +8858,9 @@
     },
     {
       "key": "桑",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6851_00",
+      "hanri": "桑",
+      "reading": "성1"
     },
     {
       "key": "梅花",
@@ -8900,9 +8900,9 @@
     },
     {
       "key": "椒",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6912_00",
+      "hanri": "椒",
+      "reading": "죠1"
     },
     {
       "key": "楊",
@@ -8912,21 +8912,21 @@
     },
     {
       "key": "楚",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+695A_01",
+      "hanri": "楚",
+      "reading": "처2"
     },
     {
       "key": "業",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+696D_00",
+      "hanri": "業",
+      "reading": "꺕1"
     },
     {
       "key": "槌",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+69CC_00",
+      "hanri": "槌",
+      "reading": "튀4"
     },
     {
       "key": "槌槌",
@@ -8996,9 +8996,9 @@
     },
     {
       "key": "橋",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6A4B_00",
+      "hanri": "橋",
+      "reading": "교4"
     },
     {
       "key": "機",
@@ -9038,9 +9038,9 @@
     },
     {
       "key": "檔",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6A94_00",
+      "hanri": "檔",
+      "reading": "덩2"
     },
     {
       "key": "櫥",
@@ -9056,9 +9056,9 @@
     },
     {
       "key": "欉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6B09_00",
+      "hanri": "欉",
+      "reading": "장4"
     },
     {
       "key": "欠",
@@ -9080,9 +9080,9 @@
     },
     {
       "key": "欹",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6B39_00",
+      "hanri": "欹",
+      "reading": "캬1"
     },
     {
       "key": "款",
@@ -9152,9 +9152,9 @@
     },
     {
       "key": "止",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6B62_00",
+      "hanri": "止",
+      "reading": "지2"
     },
     {
       "key": "正",
@@ -9200,9 +9200,9 @@
     },
     {
       "key": "歷",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6B77_00",
+      "hanri": "歷",
+      "reading": "롁1"
     },
     {
       "key": "歸",
@@ -9470,9 +9470,9 @@
     },
     {
       "key": "汕話",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6C55_00",
+      "hanri": "汕",
+      "reading": "솰"
     },
     {
       "key": "汕頭",
@@ -9488,9 +9488,9 @@
     },
     {
       "key": "江",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6C5F_00",
+      "hanri": "江",
+      "reading": "강1"
     },
     {
       "key": "江山易改",
@@ -9500,9 +9500,9 @@
     },
     {
       "key": "池",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6C60_00",
+      "hanri": "池",
+      "reading": "디4"
     },
     {
       "key": "決定",
@@ -9530,9 +9530,9 @@
     },
     {
       "key": "沓仔",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6C93_00",
+      "hanri": "沓",
+      "reading": "ᄃᅷᇂ1"
     },
     {
       "key": "沓沓仔",
@@ -9602,9 +9602,9 @@
     },
     {
       "key": "治",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6CBB_00",
+      "hanri": "治",
+      "reading": "디5"
     },
     {
       "key": "泅水",
@@ -9698,9 +9698,9 @@
     },
     {
       "key": "泰",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6CF0_01",
+      "hanri": "泰",
+      "reading": "태"
     },
     {
       "key": "泰國",
@@ -9782,9 +9782,9 @@
     },
     {
       "key": "浦",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6D66_00",
+      "hanri": "浦",
+      "reading": "퍼2"
     },
     {
       "key": "浪",
@@ -9890,9 +9890,9 @@
     },
     {
       "key": "液",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6DB2_00",
+      "hanri": "液",
+      "reading": "옉1"
     },
     {
       "key": "淋",
@@ -10064,9 +10064,9 @@
     },
     {
       "key": "溪",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6EAA_00",
+      "hanri": "溪",
+      "reading": "쾨1"
     },
     {
       "key": "溫",
@@ -10112,9 +10112,9 @@
     },
     {
       "key": "滓",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6ED3_00",
+      "hanri": "滓",
+      "reading": "새2"
     },
     {
       "key": "滴",
@@ -10178,9 +10178,9 @@
     },
     {
       "key": "漆",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6F06_00",
+      "hanri": "漆",
+      "reading": "찯"
     },
     {
       "key": "漏",
@@ -10196,9 +10196,9 @@
     },
     {
       "key": "演",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6F14_00",
+      "hanri": "演",
+      "reading": "옌2"
     },
     {
       "key": "漢",
@@ -10214,15 +10214,15 @@
     },
     {
       "key": "漫",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6F2B_00",
+      "hanri": "漫",
+      "reading": "빤5"
     },
     {
       "key": "漳",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6F33_00",
+      "hanri": "漳",
+      "reading": "쟝1"
     },
     {
       "key": "漳州",
@@ -10238,15 +10238,15 @@
     },
     {
       "key": "漳話",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6F33_00",
+      "hanri": "漳",
+      "reading": "쟝1"
     },
     {
       "key": "漸",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6F38_00",
+      "hanri": "漸",
+      "reading": "쟘5"
     },
     {
       "key": "漸漸",
@@ -10310,27 +10310,27 @@
     },
     {
       "key": "濟",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+6FDF_00",
+      "hanri": "濟",
+      "reading": "제"
     },
     {
       "key": "灣",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7063_01",
+      "hanri": "灣",
+      "reading": "완1"
     },
     {
       "key": "灣人",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7063_01",
+      "hanri": "灣",
+      "reading": "완1"
     },
     {
       "key": "灣話",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7063_01",
+      "hanri": "灣",
+      "reading": "완1"
     },
     {
       "key": "火",
@@ -10580,9 +10580,9 @@
     },
     {
       "key": "煙",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7159_00",
+      "hanri": "煙",
+      "reading": "옌1"
     },
     {
       "key": "煞",
@@ -10760,9 +10760,9 @@
     },
     {
       "key": "父",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7236_00",
+      "hanri": "父",
+      "reading": "후5"
     },
     {
       "key": "爸",
@@ -10790,9 +10790,9 @@
     },
     {
       "key": "爺",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+723A_00",
+      "hanri": "爺",
+      "reading": "야4"
     },
     {
       "key": "爽",
@@ -10892,9 +10892,9 @@
     },
     {
       "key": "牲",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7272_00",
+      "hanri": "牲",
+      "reading": "솅1"
     },
     {
       "key": "牽",
@@ -10904,9 +10904,9 @@
     },
     {
       "key": "犁",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7281_00",
+      "hanri": "犁",
+      "reading": "레4"
     },
     {
       "key": "犁犁",
@@ -10922,15 +10922,15 @@
     },
     {
       "key": "狂",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+72C2_00",
+      "hanri": "狂",
+      "reading": "겅4"
     },
     {
       "key": "狂火著",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+72C2_00",
+      "hanri": "狂",
+      "reading": "겅4"
     },
     {
       "key": "狗",
@@ -10964,9 +10964,9 @@
     },
     {
       "key": "狽",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+72FD_00",
+      "hanri": "狽",
+      "reading": "붸5"
     },
     {
       "key": "猛",
@@ -11000,9 +11000,9 @@
     },
     {
       "key": "獄",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7344_00",
+      "hanri": "獄",
+      "reading": "꼑1"
     },
     {
       "key": "獄城",
@@ -11012,9 +11012,9 @@
     },
     {
       "key": "獅",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7345_00",
+      "hanri": "獅",
+      "reading": "새1"
     },
     {
       "key": "獨夜",
@@ -11156,27 +11156,27 @@
     },
     {
       "key": "琶",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7436_00",
+      "hanri": "琶",
+      "reading": "베4"
     },
     {
       "key": "瑯",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+746F_00",
+      "hanri": "瑯",
+      "reading": "렁1"
     },
     {
       "key": "璃",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7483_00",
+      "hanri": "璃",
+      "reading": "레4"
     },
     {
       "key": "璃杯",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7483_00",
+      "hanri": "璃",
+      "reading": "레4"
     },
     {
       "key": "環",
@@ -11312,15 +11312,15 @@
     },
     {
       "key": "由",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7531_00",
+      "hanri": "由",
+      "reading": "유4"
     },
     {
       "key": "由自在",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7531_00",
+      "hanri": "由",
+      "reading": "유4"
     },
     {
       "key": "男",
@@ -11348,9 +11348,9 @@
     },
     {
       "key": "界",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+754C_00",
+      "hanri": "界",
+      "reading": "개"
     },
     {
       "key": "留",
@@ -11444,15 +11444,15 @@
     },
     {
       "key": "痀橋",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+75C0_00",
+      "hanri": "痀",
+      "reading": "구1"
     },
     {
       "key": "病",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+75C5_00",
+      "hanri": "病",
+      "reading": "벨5"
     },
     {
       "key": "痕",
@@ -11468,9 +11468,9 @@
     },
     {
       "key": "痛",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+75DB_00",
+      "hanri": "痛",
+      "reading": "탕"
     },
     {
       "key": "痟",
@@ -11510,9 +11510,9 @@
     },
     {
       "key": "癮",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+766E_00",
+      "hanri": "癮",
+      "reading": "꼔"
     },
     {
       "key": "癮頭",
@@ -11522,9 +11522,9 @@
     },
     {
       "key": "登記",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+767B_00",
+      "hanri": "登",
+      "reading": "뎽1"
     },
     {
       "key": "發",
@@ -11630,9 +11630,9 @@
     },
     {
       "key": "的",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7684_00",
+      "hanri": "的",
+      "reading": "뎩1"
     },
     {
       "key": "皇帝",
@@ -11834,9 +11834,9 @@
     },
     {
       "key": "眉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7709_00",
+      "hanri": "眉",
+      "reading": "빼4"
     },
     {
       "key": "看",
@@ -11960,15 +11960,15 @@
     },
     {
       "key": "督",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7763_00",
+      "hanri": "督",
+      "reading": "덕"
     },
     {
       "key": "睭",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+776D_00",
+      "hanri": "睭",
+      "reading": "쥬1"
     },
     {
       "key": "知",
@@ -12044,9 +12044,9 @@
     },
     {
       "key": "碌",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+788C_00",
+      "hanri": "碌",
+      "reading": "럭1"
     },
     {
       "key": "碗",
@@ -12092,15 +12092,15 @@
     },
     {
       "key": "磨",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+78E8_00",
+      "hanri": "磨",
+      "reading": "뽜4"
     },
     {
       "key": "礙",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7919_00",
+      "hanri": "礙",
+      "reading": "깨5"
     },
     {
       "key": "社會",
@@ -12284,15 +12284,15 @@
     },
     {
       "key": "程",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7A0B_00",
+      "hanri": "程",
+      "reading": "뎽4"
     },
     {
       "key": "稚",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7A1A_00",
+      "hanri": "稚",
+      "reading": "디5"
     },
     {
       "key": "種",
@@ -12380,15 +12380,15 @@
     },
     {
       "key": "窯",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7AAF_00",
+      "hanri": "窯",
+      "reading": "요4"
     },
     {
       "key": "立",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7ACB_00",
+      "hanri": "立",
+      "reading": "립1"
     },
     {
       "key": "站",
@@ -12410,9 +12410,9 @@
     },
     {
       "key": "竹",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7AF9_00",
+      "hanri": "竹",
+      "reading": "뎩"
     },
     {
       "key": "笑",
@@ -12494,9 +12494,9 @@
     },
     {
       "key": "筊",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7B4A_00",
+      "hanri": "筊",
+      "reading": "ᄀᆤ2"
     },
     {
       "key": "答應",
@@ -12530,9 +12530,9 @@
     },
     {
       "key": "箬",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7BAC_00",
+      "hanri": "箬",
+      "reading": "훃1"
     },
     {
       "key": "節",
@@ -12812,9 +12812,9 @@
     },
     {
       "key": "紋",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7D0B_00",
+      "hanri": "紋",
+      "reading": "뿐4"
     },
     {
       "key": "純情",
@@ -12824,9 +12824,9 @@
     },
     {
       "key": "紗",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7D17_00",
+      "hanri": "紗",
+      "reading": "세1"
     },
     {
       "key": "紙",
@@ -12842,15 +12842,15 @@
     },
     {
       "key": "紛",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7D1B_01",
+      "hanri": "紛",
+      "reading": "훈1"
     },
     {
       "key": "紛紛",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7D1B_01",
+      "hanri": "紛",
+      "reading": "훈1"
     },
     {
       "key": "紛飛",
@@ -12908,9 +12908,9 @@
     },
     {
       "key": "紹",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7D39_00",
+      "hanri": "紹",
+      "reading": "ᄉᆤ5"
     },
     {
       "key": "終歸",
@@ -12956,9 +12956,9 @@
     },
     {
       "key": "統",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7D71_00",
+      "hanri": "統",
+      "reading": "텅2"
     },
     {
       "key": "絲",
@@ -13064,9 +13064,9 @@
     },
     {
       "key": "緻",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7DFB_00",
+      "hanri": "緻",
+      "reading": "디"
     },
     {
       "key": "縒",
@@ -13130,15 +13130,15 @@
     },
     {
       "key": "續",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7E8C_00",
+      "hanri": "續",
+      "reading": "셕1"
     },
     {
       "key": "纏",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7E8F_00",
+      "hanri": "纏",
+      "reading": "딜4"
     },
     {
       "key": "罪",
@@ -13154,9 +13154,9 @@
     },
     {
       "key": "羅",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+7F85_00",
+      "hanri": "羅",
+      "reading": "로4"
     },
     {
       "key": "羅馬字",
@@ -13310,9 +13310,9 @@
     },
     {
       "key": "耐",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8010_00",
+      "hanri": "耐",
+      "reading": "내5"
     },
     {
       "key": "耳",
@@ -13352,9 +13352,9 @@
     },
     {
       "key": "聞",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+805E_00",
+      "hanri": "聞",
+      "reading": "뿐4"
     },
     {
       "key": "聲",
@@ -13376,9 +13376,9 @@
     },
     {
       "key": "職",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8077_00",
+      "hanri": "職",
+      "reading": "짇"
     },
     {
       "key": "聽",
@@ -13466,9 +13466,9 @@
     },
     {
       "key": "肚",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+809A_00",
+      "hanri": "肚",
+      "reading": "더2"
     },
     {
       "key": "肝",
@@ -13490,21 +13490,21 @@
     },
     {
       "key": "育",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+80B2_00",
+      "hanri": "育",
+      "reading": "역1"
     },
     {
       "key": "育部",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+80B2_00",
+      "hanri": "育",
+      "reading": "역1"
     },
     {
       "key": "背",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+80CC_00",
+      "hanri": "背",
+      "reading": "붸5"
     },
     {
       "key": "背影",
@@ -13544,9 +13544,9 @@
     },
     {
       "key": "能",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+80FD_00",
+      "hanri": "能",
+      "reading": "롕4"
     },
     {
       "key": "能力",
@@ -13562,27 +13562,27 @@
     },
     {
       "key": "脊",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+810A_00",
+      "hanri": "脊",
+      "reading": "쟣"
     },
     {
       "key": "脞",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+811E_00",
+      "hanri": "脞",
+      "reading": "초"
     },
     {
       "key": "脞麵",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+811E_00",
+      "hanri": "脞",
+      "reading": "초"
     },
     {
       "key": "脣",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8123_00",
+      "hanri": "脣",
+      "reading": "둔4"
     },
     {
       "key": "脾氣",
@@ -13592,21 +13592,21 @@
     },
     {
       "key": "腐",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8150_00",
+      "hanri": "腐",
+      "reading": "후5"
     },
     {
       "key": "腦",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8166_00",
+      "hanri": "腦",
+      "reading": "ᄂᅷ2"
     },
     {
       "key": "腰",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8170_00",
+      "hanri": "腰",
+      "reading": "요1"
     },
     {
       "key": "腰懸",
@@ -13634,15 +13634,15 @@
     },
     {
       "key": "腿",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+817F_00",
+      "hanri": "腿",
+      "reading": "튀2"
     },
     {
       "key": "膚",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+819A_00",
+      "hanri": "膚",
+      "reading": "후1"
     },
     {
       "key": "膨風",
@@ -13652,9 +13652,9 @@
     },
     {
       "key": "膩",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+81A9_00",
+      "hanri": "膩",
+      "reading": "띠5"
     },
     {
       "key": "膽",
@@ -13796,9 +13796,9 @@
     },
     {
       "key": "般",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+822C_00",
+      "hanri": "般",
+      "reading": "봘1"
     },
     {
       "key": "船",
@@ -13814,9 +13814,9 @@
     },
     {
       "key": "舺",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+823A_00",
+      "hanri": "舺",
+      "reading": "갛"
     },
     {
       "key": "艋舺",
@@ -13868,9 +13868,9 @@
     },
     {
       "key": "芒",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8292_00",
+      "hanri": "芒",
+      "reading": "빵4"
     },
     {
       "key": "芡芳",
@@ -14042,9 +14042,9 @@
     },
     {
       "key": "莉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8389_00",
+      "hanri": "莉",
+      "reading": "니5"
     },
     {
       "key": "菅芒",
@@ -14216,9 +14216,9 @@
     },
     {
       "key": "葉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8449_00",
+      "hanri": "葉",
+      "reading": "훃1"
     },
     {
       "key": "著",
@@ -14258,15 +14258,15 @@
     },
     {
       "key": "蕊",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+854A_00",
+      "hanri": "蕊",
+      "reading": "뤼2"
     },
     {
       "key": "蕩",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8569_00",
+      "hanri": "蕩",
+      "reading": "덩5"
     },
     {
       "key": "薄",
@@ -14288,9 +14288,9 @@
     },
     {
       "key": "薇",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8587_00",
+      "hanri": "薇",
+      "reading": "삐4"
     },
     {
       "key": "薑",
@@ -14360,9 +14360,9 @@
     },
     {
       "key": "蘭",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+862D_00",
+      "hanri": "蘭",
+      "reading": "란4"
     },
     {
       "key": "虎",
@@ -14372,15 +14372,15 @@
     },
     {
       "key": "處",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8655_00",
+      "hanri": "處",
+      "reading": "추"
     },
     {
       "key": "虛",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+865B_00",
+      "hanri": "虛",
+      "reading": "희1"
     },
     {
       "key": "號",
@@ -14390,9 +14390,9 @@
     },
     {
       "key": "虧",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8667_00",
+      "hanri": "虧",
+      "reading": "퀴1"
     },
     {
       "key": "虼蚻",
@@ -14432,9 +14432,9 @@
     },
     {
       "key": "蚻",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+86BB_00",
+      "hanri": "蚻",
+      "reading": "좧1"
     },
     {
       "key": "蚼蟻",
@@ -14468,9 +14468,9 @@
     },
     {
       "key": "螺",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+87BA_00",
+      "hanri": "螺",
+      "reading": "레4"
     },
     {
       "key": "蟮",
@@ -14498,9 +14498,9 @@
     },
     {
       "key": "蟻",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+87FB_00",
+      "hanri": "蟻",
+      "reading": "햐5"
     },
     {
       "key": "血",
@@ -14612,21 +14612,21 @@
     },
     {
       "key": "衷",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8877_00",
+      "hanri": "衷",
+      "reading": "졍1"
     },
     {
       "key": "袋",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+888B_00",
+      "hanri": "袋",
+      "reading": "데5"
     },
     {
       "key": "袍",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+888D_00",
+      "hanri": "袍",
+      "reading": "ᄑᅷ"
     },
     {
       "key": "被單",
@@ -14642,9 +14642,9 @@
     },
     {
       "key": "裡",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+88E1_00",
+      "hanri": "裡",
+      "reading": "리2"
     },
     {
       "key": "製",
@@ -14804,15 +14804,15 @@
     },
     {
       "key": "視",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8996_00",
+      "hanri": "視",
+      "reading": "시5"
     },
     {
       "key": "視機",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8996_00",
+      "hanri": "視",
+      "reading": "시5"
     },
     {
       "key": "親",
@@ -14864,9 +14864,9 @@
     },
     {
       "key": "觀",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+89C0_00",
+      "hanri": "觀",
+      "reading": "관1"
     },
     {
       "key": "觀世音",
@@ -14882,9 +14882,9 @@
     },
     {
       "key": "解",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+89E3_00",
+      "hanri": "解",
+      "reading": "개2"
     },
     {
       "key": "解說",
@@ -14906,15 +14906,15 @@
     },
     {
       "key": "言",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8A00_00",
+      "hanri": "言",
+      "reading": "꼔4"
     },
     {
       "key": "計",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8A08_00",
+      "hanri": "計",
+      "reading": "게"
     },
     {
       "key": "計較",
@@ -14990,9 +14990,9 @@
     },
     {
       "key": "該",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8A72_00",
+      "hanri": "該",
+      "reading": "개1"
     },
     {
       "key": "詳細",
@@ -15002,9 +15002,9 @@
     },
     {
       "key": "詼",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8A7C_00",
+      "hanri": "詼",
+      "reading": "퀘1"
     },
     {
       "key": "誌",
@@ -15056,9 +15056,9 @@
     },
     {
       "key": "誤",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8AA4_00",
+      "hanri": "誤",
+      "reading": "꺼5"
     },
     {
       "key": "說",
@@ -15074,9 +15074,9 @@
     },
     {
       "key": "課",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8AB2_00",
+      "hanri": "課",
+      "reading": "코"
     },
     {
       "key": "談",
@@ -15098,9 +15098,9 @@
     },
     {
       "key": "諒",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8AD2_00",
+      "hanri": "諒",
+      "reading": "령5"
     },
     {
       "key": "論",
@@ -15170,9 +15170,9 @@
     },
     {
       "key": "證",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8B49_00",
+      "hanri": "證",
+      "reading": "졩"
     },
     {
       "key": "譜",
@@ -15326,9 +15326,9 @@
     },
     {
       "key": "貌",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8C8C_00",
+      "hanri": "貌",
+      "reading": "ᄆᅷ5"
     },
     {
       "key": "貓",
@@ -15356,15 +15356,15 @@
     },
     {
       "key": "貪",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8CAA_00",
+      "hanri": "貪",
+      "reading": "탐1"
     },
     {
       "key": "責任",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8CAC_00",
+      "hanri": "責",
+      "reading": "졕"
     },
     {
       "key": "貴",
@@ -15392,15 +15392,15 @@
     },
     {
       "key": "賄",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8CC4_00",
+      "hanri": "賄",
+      "reading": "훼2"
     },
     {
       "key": "賊",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8CCA_00",
+      "hanri": "賊",
+      "reading": "찯1"
     },
     {
       "key": "賣",
@@ -15434,9 +15434,9 @@
     },
     {
       "key": "賽",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8CFD_00",
+      "hanri": "賽",
+      "reading": "새"
     },
     {
       "key": "贏",
@@ -15530,21 +15530,21 @@
     },
     {
       "key": "趖",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8D96_00",
+      "hanri": "趖",
+      "reading": "소4"
     },
     {
       "key": "趖趖",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8D96_00",
+      "hanri": "趖",
+      "reading": "소4"
     },
     {
       "key": "趣",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8DA3_00",
+      "hanri": "趣",
+      "reading": "추"
     },
     {
       "key": "趣味",
@@ -15566,9 +15566,9 @@
     },
     {
       "key": "趺",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8DBA_00",
+      "hanri": "趺",
+      "reading": "우1"
     },
     {
       "key": "跋",
@@ -15590,15 +15590,15 @@
     },
     {
       "key": "跑",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8DD1_00",
+      "hanri": "跑",
+      "reading": "ᄑᅷ4"
     },
     {
       "key": "跡",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8DE1_00",
+      "hanri": "跡",
+      "reading": "떃"
     },
     {
       "key": "跤",
@@ -15698,9 +15698,9 @@
     },
     {
       "key": "踱",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8E31_00",
+      "hanri": "踱",
+      "reading": "톻1"
     },
     {
       "key": "蹛",
@@ -15818,9 +15818,9 @@
     },
     {
       "key": "載",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8F09_00",
+      "hanri": "載",
+      "reading": "재"
     },
     {
       "key": "輕",
@@ -15860,15 +15860,15 @@
     },
     {
       "key": "輦",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8F26_00",
+      "hanri": "輦",
+      "reading": "롄2"
     },
     {
       "key": "輪聖王",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8F2A_00",
+      "hanri": "輪",
+      "reading": "룬4"
     },
     {
       "key": "輸",
@@ -15938,9 +15938,9 @@
     },
     {
       "key": "辭",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8FAD_00",
+      "hanri": "辭",
+      "reading": "시4"
     },
     {
       "key": "辭職",
@@ -15956,9 +15956,9 @@
     },
     {
       "key": "迎",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+8FCE_00",
+      "hanri": "迎",
+      "reading": "꼥4"
     },
     {
       "key": "迷",
@@ -16076,9 +16076,9 @@
     },
     {
       "key": "造",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9020_00",
+      "hanri": "造",
+      "reading": "조5"
     },
     {
       "key": "造成",
@@ -16088,9 +16088,9 @@
     },
     {
       "key": "逢",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9022_00",
+      "hanri": "逢",
+      "reading": "헝4"
     },
     {
       "key": "連",
@@ -16106,9 +16106,9 @@
     },
     {
       "key": "進",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9032_00",
+      "hanri": "進",
+      "reading": "진"
     },
     {
       "key": "逼",
@@ -16124,9 +16124,9 @@
     },
     {
       "key": "遊四海",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+904A_00",
+      "hanri": "遊",
+      "reading": "유4"
     },
     {
       "key": "運",
@@ -16232,9 +16232,9 @@
     },
     {
       "key": "遣",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9063_00",
+      "hanri": "遣",
+      "reading": "켼2"
     },
     {
       "key": "遮",
@@ -16310,9 +16310,9 @@
     },
     {
       "key": "郎",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+90CE_00",
+      "hanri": "郎",
+      "reading": "렁4"
     },
     {
       "key": "郎君",
@@ -16346,9 +16346,9 @@
     },
     {
       "key": "鄉",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9109_00",
+      "hanri": "鄉",
+      "reading": "형1"
     },
     {
       "key": "酆都",
@@ -16358,9 +16358,9 @@
     },
     {
       "key": "酌",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+914C_00",
+      "hanri": "酌",
+      "reading": "젹"
     },
     {
       "key": "配",
@@ -16454,9 +16454,9 @@
     },
     {
       "key": "醒",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9192_01",
+      "hanri": "醒",
+      "reading": "첼2"
     },
     {
       "key": "醫",
@@ -16466,9 +16466,9 @@
     },
     {
       "key": "里",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+91CC_00",
+      "hanri": "里",
+      "reading": "리2"
     },
     {
       "key": "重",
@@ -16502,9 +16502,9 @@
     },
     {
       "key": "量",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+91CF_00",
+      "hanri": "量",
+      "reading": "령5"
     },
     {
       "key": "金",
@@ -16574,9 +16574,9 @@
     },
     {
       "key": "錐",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9310_00",
+      "hanri": "錐",
+      "reading": "쥐1"
     },
     {
       "key": "錢",
@@ -16610,27 +16610,27 @@
     },
     {
       "key": "鏈",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+93C8_00",
+      "hanri": "鏈",
+      "reading": "롄5"
     },
     {
       "key": "鏡",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+93E1_00",
+      "hanri": "鏡",
+      "reading": "걀"
     },
     {
       "key": "鏡台",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+93E1_00",
+      "hanri": "鏡",
+      "reading": "걀"
     },
     {
       "key": "鏡記",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+93E1_00",
+      "hanri": "鏡",
+      "reading": "걀"
     },
     {
       "key": "鐘",
@@ -17036,9 +17036,9 @@
     },
     {
       "key": "雄",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+96C4_00",
+      "hanri": "雄",
+      "reading": "형4"
     },
     {
       "key": "雄雄",
@@ -17324,9 +17324,9 @@
     },
     {
       "key": "霧",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9727_00",
+      "hanri": "霧",
+      "reading": "뿌5"
     },
     {
       "key": "露",
@@ -17444,9 +17444,9 @@
     },
     {
       "key": "鞭",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+97AD_00",
+      "hanri": "鞭",
+      "reading": "미1"
     },
     {
       "key": "韓國",
@@ -17546,9 +17546,9 @@
     },
     {
       "key": "頓",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9813_01",
+      "hanri": "頓",
+      "reading": "둔"
     },
     {
       "key": "頭",
@@ -17642,9 +17642,9 @@
     },
     {
       "key": "頸",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9838_00",
+      "hanri": "頸",
+      "reading": "군2"
     },
     {
       "key": "顆",
@@ -17660,9 +17660,9 @@
     },
     {
       "key": "額",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+984D_00",
+      "hanri": "額",
+      "reading": "꺟1"
     },
     {
       "key": "願",
@@ -17756,9 +17756,9 @@
     },
     {
       "key": "颱",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+98B1_00",
+      "hanri": "颱",
+      "reading": "태1"
     },
     {
       "key": "飄",
@@ -17912,9 +17912,9 @@
     },
     {
       "key": "養",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+990A_00",
+      "hanri": "養",
+      "reading": "영2"
     },
     {
       "key": "館",
@@ -18014,9 +18014,9 @@
     },
     {
       "key": "驗",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9A57_00",
+      "hanri": "驗",
+      "reading": "꺔5"
     },
     {
       "key": "驚",
@@ -18128,9 +18128,9 @@
     },
     {
       "key": "鬧",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9B27_00",
+      "hanri": "鬧",
+      "reading": "ᄂᅷ5"
     },
     {
       "key": "鬧熱",
@@ -18140,9 +18140,9 @@
     },
     {
       "key": "鬧鬧",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9B27_00",
+      "hanri": "鬧",
+      "reading": "ᄂᅷ5"
     },
     {
       "key": "鬱卒",
@@ -18164,9 +18164,9 @@
     },
     {
       "key": "魄",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9B44_00",
+      "hanri": "魄",
+      "reading": "폑"
     },
     {
       "key": "魚",
@@ -18182,15 +18182,15 @@
     },
     {
       "key": "鮮",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9BAE_00",
+      "hanri": "鮮",
+      "reading": "셴2"
     },
     {
       "key": "鰡鼓",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9C21_00",
+      "hanri": "鰡",
+      "reading": "류1"
     },
     {
       "key": "鱉",
@@ -18290,9 +18290,9 @@
     },
     {
       "key": "麗",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9E97_00",
+      "hanri": "麗",
+      "reading": "레5"
     },
     {
       "key": "麵",
@@ -18410,9 +18410,9 @@
     },
     {
       "key": "鼓",
-      "id": null,
-      "hanri": null,
-      "reading": null
+      "id": "U+9F13_00",
+      "hanri": "鼓",
+      "reading": "거2"
     },
     {
       "key": "鼠",

@@ -296,8 +296,10 @@ for (const [after, reading] of [
 // as typed unless they cover more of the text, and learning never moves a twin word past them.
 {
   for (const [typed, covers, ids] of twins) {
-    const ime = controller();
+    // Check all twin matches, including those beyond the first nine visible choices.
+    const ime = controller({ candidateLimit: data.entries.length });
     const list = type(ime, typed);
+    assert.deepEqual(menu(type(controller(), typed)), menu(list.slice(0, 9)), 'first page for ' + typed);
     const found = list.filter(c => c.twin);
     assert.deepEqual(plain(found.map(c => c.entry.id)), ids, `twin words: ${typed}`);
     if (covers) assert.equal(ime.control.value.slice(found[0].start, found[0].end), covers, `twin span: ${typed}`);
@@ -388,13 +390,15 @@ const toneless = text => text.replace(/[1-5]/g, '');
 for (const [typed, covers, ids, certain, only] of corrections) {
   for (const typoLayout of only ? [only] : ['touch', 'physical']) {
     const label = `${typoLayout}: ${typed}`;
-    const ime = controller({ typoLayout });
+    // Uncertain corrections can fall beyond the first page when a syllable has many readings.
+    const ime = controller({ typoLayout, candidateLimit: data.entries.length });
     const list = type(ime, typed);
+    assert.deepEqual(menu(type(controller({ typoLayout }), typed)), menu(list.slice(0, 9)), 'first page for ' + label);
     const found = list.filter(c => c.correction);
     assert.deepEqual(plain(found.map(c => c.entry.id)), ids, `corrections: ${label}`);
     // Without corrections, no phrase uses one and the rest of the menu is the same, but for
     // the typed Hangul a correction brings forward.
-    const without = type(controller({ typoLayout: null }), typed);
+    const without = type(controller({ typoLayout: null, candidateLimit: data.entries.length }), typed);
     assert.ok(!without.some(c => c.correction || c.segments?.some(s => s.correction)), `off: ${label}`);
     const kept = menu(list.filter(c => !c.correction && c.entry.kind !== 'phrase')).map(JSON.stringify);
     for (const item of menu(without.filter(c => c.entry.kind !== 'phrase')).slice(0, kept.length)) {
