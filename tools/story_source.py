@@ -98,7 +98,13 @@ def render_story_block(block, converter=None):
         # Match the complete first annotation, preserving any nowrap span the converter supplies.
         match = re.match(r'(\s*)((?:<span\b[^>]*>.*?</span>)|(?:<a\b[^>]*>.*?</a>)|(?:<ruby\b[^>]*>.*?</ruby>)|[^<])', converted, re.S)
         if match:
-            converted = converted[:match.start(2)] + '<span class="story-initial">' + match[2] + '</span>' + converted[match.end(2):]
+            # A word annotated as one ruby (such as 以前) enlarges only its first character.
+            word = re.search(r'(<ruby\b[^>]*>)([^<]{2,})(?=<rt\b)', match[2])
+            if word:
+                big = word[1] + '<span class="story-initial">' + word[2][0] + '</span>' + word[2][1:]
+                converted = converted[:match.start(2) + word.start()] + big + converted[match.start(2) + word.end():]
+            else:
+                converted = converted[:match.start(2)] + '<span class="story-initial">' + match[2] + '</span>' + converted[match.end(2):]
     classes = ' '.join(filter(None, ['indent-2em', LAYOUTS[layout]]))
     return f'<p class="{classes}">\n' + converted + '\n</p>'
 

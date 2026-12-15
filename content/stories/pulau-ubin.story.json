@@ -16,7 +16,23 @@
     }
   },
   "recording": "https://www.youtube.com/watch?v=Jyt2H3EIxC4",
-  "home": null,
+  "home": {
+    "kind": {
+      "en": "Tale",
+      "zh-Hant": "傳說",
+      "zh-Hans": "传说"
+    },
+    "title": {
+      "en": "The Legend of Pulau Ubin",
+      "zh-Hant": "《烏敏島的傳說》",
+      "zh-Hans": "《乌敏岛的传说》"
+    },
+    "note": {
+      "en": "How an elephant, a frog and a pig became Pulau Ubin.",
+      "zh-Hant": "大象、青蛙和小豬變成烏敏島的傳說。",
+      "zh-Hans": "大象、青蛙和小猪变成乌敏岛的传说。"
+    }
+  },
   "order": 3,
   "allowRetype": true,
   "blocks": [
@@ -137,6 +153,6 @@
       "text": "就按呢, 非薩, 伊山 佮佩珠, 就變成’ᄅᆤ 充滿各種奇妙, 為所有來𨑨迌’에 人 帶來歡樂’에 魔幻島嶼."
     }
   ],
-  "renderedHtmlSha256": "e58f263dce26090968dc3eb646dca874718846e8b5477a1bc49b54813ec854ff",
+  "renderedHtmlSha256": "a6beab9568731c50d7ebf59e53b7d87485e9355ae5e6e0a96264d77a73d20405",
   "lockedHtmlIds": []
 }
