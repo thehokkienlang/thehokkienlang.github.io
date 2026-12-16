@@ -194,6 +194,40 @@ const TangliengimEngine = (() => {
     return [...variants];
   }
 
+  // A dictionary search typed in Hangul with tone marks (or tone digits), as a matcher of the
+  // stored readings, or null when the query has no tone or holds anything but Hangul. Readings keep
+  // Taipei digits, so marks become digits and a Singapore open sandhi tone 4 is read as Taipei's 1,
+  // as typedSandhiToTaipei does for the IME. A syllable typed without a mark finds every tone; a
+  // typed tone finds only that tone (3 also finds a syllable stored without a digit). The matcher
+  // tests a reading in normalizeText() form: {whole} the whole reading, {start} its start.
+  function readingToneQuery(rawQuery) {
+    const text = typedSandhiToTaipei(normalizeApostrophes(String(rawQuery || "")).normalize("NFC"));
+    const syllables = [];
+    for (let index = 0; index < text.length;) {
+      const unit = readingUnitAt(text, index);
+      if (!unit) break;
+      if (unit.canCarryTone) syllables.push({ text: unit.text, tone: "" });
+      else if (isToneMark(unit.text)) {
+        if (!syllables.length || syllables.at(-1).tone) return null;
+        syllables.at(-1).tone = inputToneDigit(unit.text);
+      } else if (/[\p{Letter}\p{Number}]/u.test(unit.text)) return null;
+      index = unit.end;
+    }
+    if (!syllables.some(syllable => syllable.tone)) return null;
+    const source = syllables.map(({ text: syllable, tone }) =>
+      normalizeText(syllable) + (!tone ? "[1-5]?" : tone === "3" ? "3?" : tone)).join("");
+    const patterns = {
+      anywhere: new RegExp(source, "u"),
+      start: new RegExp(`^${source}`, "u"),
+      whole: new RegExp(`^${source}$`, "u"),
+    };
+    return {
+      test(reading, { whole = false, start = false } = {}) {
+        return (whole ? patterns.whole : start ? patterns.start : patterns.anywhere).test(reading);
+      },
+    };
+  }
+
   function searchableEntry(entry) {
     return entry.active && entry.kind !== "numeric_override";
   }
@@ -1491,6 +1525,7 @@ const TangliengimEngine = (() => {
     LEGACY_INLINE_TONE_MARKS, COMMITTED_INPUT_TYPES, CHECKED_FINAL_JAMO, OPEN_TAIPEI_SANDHI,
     CHECKED_TAIPEI_SANDHI, LATIN_WIDTH_APOSTROPHES, AMERICAN_TO_BRITISH_ENGLISH, normalizeApostrophes,
     normalizeText, normalizeEnglishSearch, normalizeNasalAlias, normalizeLomariSearchAliases, queryVariants,
+    readingToneQuery,
     searchableEntry, stripLegacyInlineToneMarks, isToneMark, inputToneDigit, isPrecomposedHangul,
     isInitialJamo, isVowelJamo, isFinalJamo, hangulFinalJamo, citationToTaipeiSandhiTone,
     citationReadingToTaipeiSandhi, isCheckedFinalUnit,
@@ -1515,7 +1550,7 @@ const TangliengimImeCore = (() => {
   const {
     HANGUL_TONE_MARKS, UPPER_HANGUL_TONE_MARKS, COMMITTED_INPUT_TYPES, CHECKED_FINAL_JAMO,
     OPEN_TAIPEI_SANDHI, CHECKED_TAIPEI_SANDHI, LATIN_WIDTH_APOSTROPHES, normalizeApostrophes, normalizeText,
-    normalizeEnglishSearch, normalizeLomariSearchAliases, queryVariants, searchableEntry,
+    normalizeEnglishSearch, normalizeLomariSearchAliases, queryVariants, readingToneQuery, searchableEntry,
     stripLegacyInlineToneMarks, isToneMark, inputToneDigit, citationToTaipeiSandhiTone,
     citationReadingToTaipeiSandhi, isCheckedFinalUnit,
     singaporeTone1AudioReplacement, typedSandhiToTaipei, taipeiSandhiToSingapore, typedSandhiDialect,
@@ -3574,6 +3609,7 @@ const TangliengimImeCore = (() => {
     normalizeLomariSearchAliases,
     normalizeText,
     queryVariants,
+    readingToneQuery,
     readingUnitAt,
     readingUnitToneEnd,
     renderInlineUpperToneReading,

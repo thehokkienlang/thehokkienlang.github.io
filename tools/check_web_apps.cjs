@@ -423,6 +423,21 @@ async function loadApp(route, script, page = {}) {
   assert.equal(resultPage.page.summary, `Results 51 – 100 of ${resultPage.page.total.toLocaleString('en')}`);
   assert.equal(new URL(resultPage.page.address).search, '?limit=50&offset=50', 'The address must keep the page of results');
   assert.equal(new URL(resultPage.cleared).search, '', 'Default paging must stay out of the address');
+  // A Hangul query with tone marks finds the readings with those tones; an unmarked syllable
+  // takes any tone, and a Singapore open sandhi 4 finds Taipei's stored 1.
+  const toneSearch = query => vm.runInContext(`(() => {
+    const queries = queryVariants(${JSON.stringify(query)});
+    const toneQuery = readingToneQuery(${JSON.stringify(query)});
+    const found = state.groups.filter(group => scoreGroup(group, queries, 'hanri-hangul', toneQuery) > 0);
+    return { found: found.map(group => group.hanri), exact: exactMatches(found, queries, toneQuery).map(group => group.hanri) };
+  })()`, dictionary.context);
+  for (const query of ['당ˉ롕임ˆ', '당ˉ롕임', '당롕임ˆ', '당5롕임1']) {
+    assert.ok(toneSearch(query).exact.includes('東寧音'), `${query} must find 東寧音`);
+  }
+  assert.ok(!toneSearch('당ˊ롕임').found.includes('東寧音'), 'A typed tone must find only that tone');
+  assert.ok(toneSearch('간ˊ단ˆ').exact.includes('簡單'), 'Singapore sandhi must find the Taipei reading');
+  assert.ok(toneSearch('랑ˊ').found.includes('人') && !toneSearch('랑ˊ').found.includes('弄'));
+  assert.equal(vm.runInContext('readingToneQuery("랑")', dictionary.context), null, 'A toneless query keeps the usual search');
   assert.equal(
     vm.runInContext('TangliengimImeCore.normalizeEnglishSearch("neighbors")', dictionary.context),
     'neighbours',

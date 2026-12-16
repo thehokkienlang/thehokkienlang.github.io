@@ -27,6 +27,7 @@ const {
   normalizeLomariSearchAliases,
   normalizeText,
   queryVariants,
+  readingToneQuery,
   readingUnitAt,
   readingUnitToneEnd,
   renderInlineUpperToneReading,
@@ -220,7 +221,26 @@ function scoreMixedScriptPair(traditional, simplified, query, boost) {
   return 0;
 }
 
-function scoreGroup(group, queries, mode) {
+// The readings of a group a toned Hangul query is matched against, in normalizeText() form.
+function groupToneReadings(group) {
+  return group.toneReadings ||= group.readings.flatMap(entry =>
+    [entry.reading, ...(entry.readingAliases || []), entry.correctedFrom].filter(Boolean).map(normalizeText));
+}
+
+// A query typed in Hangul with tone marks, scored by its tones (readingToneQuery).
+function scoreToneQuery(group, toneQuery, mode) {
+  if (!toneQuery) return 0;
+  const boost = mode === "hanri-hangul" ? 6 : 0;
+  let best = 0;
+  for (const reading of groupToneReadings(group)) {
+    if (toneQuery.test(reading, { whole: true })) return 100 + boost;
+    if (toneQuery.test(reading, { start: true })) best = Math.max(best, 80 + boost);
+    else if (toneQuery.test(reading)) best = Math.max(best, 55 + boost);
+  }
+  return best;
+}
+
+function scoreGroup(group, queries, mode, toneQuery = null) {
   if (!queries.length) {
     return 0;
   }
@@ -238,7 +258,7 @@ function scoreGroup(group, queries, mode) {
     { name: "english", boost: 0 },
   ];
 
-  let best = 0;
+  let best = scoreToneQuery(group, toneQuery, mode);
   for (const query of queries) {
     best = Math.max(best,
       scoreMixedScriptPair(group.search.hanri, group.search.simplified, query, mode === "hanri-hangul" ? 6 : 0),
@@ -258,12 +278,13 @@ function scoreGroup(group, queries, mode) {
 function searchGroups() {
   const rawQuery = searchInput.value.trim();
   const queries = queryVariants(rawQuery);
+  const toneQuery = readingToneQuery(rawQuery);
 
   const matches = state.groups
     .filter((group) => !state.activeCategory || group.categories.includes(state.activeCategory))
     .map((group) => ({
       group,
-      score: queries.length ? scoreGroup(group, queries, state.inputMode) : (state.activeCategory ? 1 : 0),
+      score: queries.length ? scoreGroup(group, queries, state.inputMode, toneQuery) : (state.activeCategory ? 1 : 0),
     }))
     .filter((item) => item.score > 0)
     .sort((a, b) =>
@@ -278,6 +299,7 @@ function searchGroups() {
   return {
     rawQuery,
     queries,
+    toneQuery,
     groups: matches.map((item) => item.group),
     shown: matches.slice(offset, offset + state.limit).map((item) => item.group),
     total,
@@ -287,8 +309,9 @@ function searchGroups() {
 
 // The groups whose headword is exactly the query, written in Hanri or Hangul, or its Lomari
 // ("There is an entry for 公", as on Wiktionary).
-function exactMatches(groups, queries) {
-  return groups.filter(group => group.readings.some(entry => queries.some(query =>
+function exactMatches(groups, queries, toneQuery = null) {
+  return groups.filter(group => groupToneReadings(group).some(reading => toneQuery?.test(reading, { whole: true }))
+    || group.readings.some(entry => queries.some(query =>
     query === group.search.hanri || query === group.search.simplified
     || query === normalizeText(entry.lomari || "") || query === entry.lomariKey
     || query === normalizeText(entry.reading || "") || query === normalizeText(entry.readingBase || "")
@@ -937,7 +960,7 @@ function renderResults() {
     return;
   }
 
-  const { rawQuery, queries, groups, shown, total, offset } = searchGroups();
+  const { rawQuery, queries, toneQuery, groups, shown, total, offset } = searchGroups();
   state.offset = offset;
   writeAddress();
 
@@ -964,7 +987,7 @@ function renderResults() {
     return;
   }
 
-  const exact = rawQuery ? exactMatches(groups, queries).slice(0, 5) : [];
+  const exact = rawQuery ? exactMatches(groups, queries, toneQuery).slice(0, 5) : [];
   if (exact.length) results.append(renderExactNote(exact));
   results.append(renderResultList(shown));
 
