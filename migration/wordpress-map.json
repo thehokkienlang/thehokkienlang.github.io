@@ -658,15 +658,15 @@
     },
     {
       "sourceId": 11551,
-      "sourceUrl": "https://thehokkienlang.github.io/stories/pulau-ubin/",
-      "route": "/stories/pulau-ubin/",
-      "file": "content/stories/pulau-ubin.json"
+      "sourceUrl": "https://thehokkienlang.github.io/stories/the-legend-of-pulau-ubin/",
+      "route": "/stories/the-legend-of-pulau-ubin/",
+      "file": "content/stories/the-legend-of-pulau-ubin.json"
     },
     {
       "sourceId": 11552,
-      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/stories/pulau-ubin/",
-      "route": "/zh-hant/stories/pulau-ubin/",
-      "file": "content/zh-hant/stories/pulau-ubin.json"
+      "sourceUrl": "https://thehokkienlang.github.io/zh-hant/stories/the-legend-of-pulau-ubin/",
+      "route": "/zh-hant/stories/the-legend-of-pulau-ubin/",
+      "file": "content/zh-hant/stories/the-legend-of-pulau-ubin.json"
     }
   ],
   "deferred": {

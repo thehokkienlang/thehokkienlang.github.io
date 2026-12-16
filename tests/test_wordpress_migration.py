@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_content import SONG_REDIRECTS, UNPUBLISHED_ROUTES, build_content, nasal_font_text, song_script_heading
+from build_content import SONG_REDIRECTS, STORY_REDIRECTS, UNPUBLISHED_ROUTES, build_content, nasal_font_text, song_script_heading
 from import_wordpress import ImportedHTML, PAGES
 from import_wordpress_final import approved_song_routes
 from site_languages import CHINESE_PAGES, LANGUAGES, base_route
@@ -123,7 +123,7 @@ class MigrationTests(unittest.TestCase):
             # redirects from the former song and story addresses.
             published = [row for row in manifest["records"] if base_route(row["route"]) not in UNPUBLISHED_ROUTES]
             simplified_stories = sum(row["route"].startswith("/zh-hant/stories/") for row in published)
-            story_redirects = sum("/read/" in route for route in routes)
+            story_redirects = sum(route in dict(STORY_REDIRECTS) for route in routes)
             self.assertEqual(len(routes) - story_redirects - len(SONG_REDIRECTS),
                              len(published) + 4 * len(LANGUAGES) + simplified_stories)
             # Letters from Nanyang is published in every language and listed with the other stories.

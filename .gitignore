@@ -14,6 +14,9 @@ public/data/hokkien-hanri-dict-runtime.json
 public/data/hokkien-hanri-dict-indexes.json
 migration/song-ime-data.js
 
+# Local record of changes not yet pushed (see AGENTS.md)
+/local_changes.md
+
 # C extensions
 *.so
 

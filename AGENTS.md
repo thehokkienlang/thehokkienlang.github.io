@@ -1,169 +1,101 @@
 # TheHokkienLang / Tangliengim: instructions for agents
 
-This is the one instruction file for every agent working in this repository.
-Codex reads it directly. Claude Code reads it through `CLAUDE.md`, which imports
-it. Put new rules here, never in `CLAUDE.md`.
+Website, dictionary, IME and translator for **Tangliengim (TLI, 東寧音)**, a
+Hangul-based writing system for **Hokkien**. Published at
+https://thehokkienlang.github.io/.
 
-This repository holds the website, dictionary, IME and translator for
-**Tangliengim (TLI, 東寧音)**, a Hangul-based writing system for **Hokkien**. It
-is published at https://thehokkienlang.github.io/.
+Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 
-## Read this first
+## Core rules
 
-- **The Hangul in this project spells Hokkien, not Korean.** Never read,
-  romanise, segment, sort or voice it as Korean. Readings follow TLI tones,
-  tone sandhi and Lomari, defined by the pronunciation engine in `desktop/`.
-- **No linguistic or dictionary-data changes without Haru's manual review.**
-  This covers readings, tones, glosses, Hanri choices, orthography, tone marks
-  and song or story text. Report suspected problems; don't edit them.
-- This checkout (`C:\Users\Asus\Documents\GitHub\thehokkienlang.github.io`) is
-  authoritative. These folders are reference only:
-  - `Documents\Tangliengim`
-  - the old `Hokkien Hangul IME` folder
-  - the OneDrive `Hokkien Hangul Project` folder
+- **The Hangul here spells Hokkien, not Korean.** Never read, romanise, segment,
+  sort or voice it as Korean. The pronunciation engine in `desktop/` defines the
+  readings, tones, tone sandhi and Lomari.
+- **Never change linguistic content without Haru's review.** This covers
+  readings, tones, tone marks, glosses, Hanri choices, orthography, and song or
+  story text. Report suspected problems instead of fixing them.
+- **Stored data always uses Taipei sandhi digits.** Singapore sandhi is derived
+  for display and audio only (`shared/web-sandhi-preference.js`). Never write
+  Singapore digits into readings, the TSV or song sources.
+- **This repository is authoritative.** Any other local copy is reference only,
+  including `Documents\Tangliengim`, the old `Hokkien Hangul IME` folder and the
+  OneDrive `Hokkien Hangul Project` folder.
+- **Never edit generated files:** `_site/` and `public/data/*.json`.
+
+## Recording and pushing changes
+
 - Commit or push only when asked. Pushing to `main` deploys the site.
-- **The Taipei/Singapore sandhi preference never changes stored data.** Readings,
-  the TSV, song sources and typed text keep Taipei sandhi digits. Singapore is
-  derived from them (an open sandhi tone 1 becomes 4) and only changes what a
-  reader hears and sees. Never write Singapore digits into data;
-  `tools/check_stored_sandhi_tones.py` fails on a non-final open tone 4. The
-  preference lives in `shared/web-sandhi-preference.js`
-  (see `docs/sandhi-toggle-plan.md`).
-
-## Push descriptions
-
-When describing a push, preserve song titles exactly as written in the
-repository. Never replace them with Pinyin or literal English translations.
+- Record each local change in `local_changes.md` (git-ignored): one short line
+  saying what changed and which files it touched.
+- Before every push, list the local changes for Haru and ask whether to push each
+  one. Check the list against `git status` and unpushed commits. Push only what
+  Haru approves, then remove it from `local_changes.md`.
+- Leave housekeeping (`AGENTS.md`, `CLAUDE.md`, `.gitignore`) out of both lists.
+  It goes out with the next approved push.
+- Write song titles exactly as they appear in the repository, never in Pinyin or
+  translated.
+- Never commit `.claude/`, caches or scratch files.
 
 ## Layout
 
-- `apps/`: public apps (`content-site/`, `dictionary/`, `ime/`, `search/`,
-  `translate/`).
-- `content/`: pages, guides, songs and stories (EN, `zh-hant/`, `zh-hans/`).
-- `data/hokkien_hanri_dict.tsv`: the only dictionary source. Beside it are the
-  priority, category, registry, redirect and defunct TSVs.
-- `desktop/`: the Python IME and editors.
-  - The GUI-free pronunciation engine is `tangliengim_engine.py`; the IME Pad
-    re-exports it.
-  - Tone-sandhi tables live in `shared/tli-sandhi.json` only. The browser copy
-    in `web-ime-core.js` is test-locked to it.
-- `shared/`: browser logic and styles.
-- `tools/`: build and release checks. `tests/`: automated tests.
-- Generated, never edit by hand: `_site/`, `public/data/*.json`.
-- The IME exists on the web, Android, the desktop Pad and the desktop web shell, as two
-  implementations of one set of rules. Read `docs/ime-platforms.md` before changing IME behaviour.
+- `apps/`: content site, dictionary, IME, search and translator.
+- `content/`: pages, guides, songs, stories and literature (EN, `zh-hant/`,
+  `zh-hans/`).
+- `data/`: `hokkien_hanri_dict.tsv`, the only dictionary source, and its
+  supporting TSVs.
+- `shared/`: browser engine, logic and styles. Tone-sandhi tables live in
+  `tli-sandhi.json`.
+- `desktop/`: Python pronunciation engine (`tangliengim_engine.py`), desktop IME
+  and local editors. `npm run editor` opens the editors.
+- `android/`, `windows/`: the Android keyboard and the Windows input method.
+- `tools/`, `tests/`: build scripts, release checks and automated tests.
+- `docs/`: start at `docs/README.md`.
 
-## Build and checks (Windows)
-
-```
-python -m pip install -r requirements-dev.txt
-python -X utf8 tools/check_release.py --source-only
-python -X utf8 tools/check_release.py
-```
-
-- The build uses the GUI-free engine and needs no Tkinter.
-- The full release gate also runs the desktop IME, which needs Tkinter. The
-  standard Windows Python installer includes it.
-- Release checks need Node.js on PATH.
-- A PyInstaller build of the desktop IME must bundle `tangliengim_engine.py` and
-  `shared/tli-sandhi.json` beside `hokkien_tone_marker_gui.py`.
+The browser and Python engines implement the same IME rules and must agree. Read
+`docs/ime-platforms.md` before changing IME behaviour.
 
 ## Release gate routine
 
-Use `python -X utf8 tools/check_release.py --changed --quiet` for local edits.
-Pushes and pull requests use the same two profiles for the complete change.
-CI builds and validates the published site after the selected source checks pass.
+Setup: `python -m pip install -r requirements-dev.txt`, with Node.js available.
+Checks that cover the desktop IME also need Tkinter.
 
-- **Website edits** such as pages, songs, navigation, styling in the content app,
-  and article images run website checks. Use `--website` to select them manually.
-- **Dictionary-sensitive edits** including data, ranking, shared engines, and
-  changes with unknown impact run the full checks. Mixed edits use this profile.
-  Follow the Dictionary Update SOP for dictionary data.
-- Markdown documentation under `docs/`, design previews under `docs/previews/`
-  and root project notes skip checks.
-  Manual workflow runs and the weekly source regression use full source checks.
-- After a failure, fix it, then restart at the failed section with
-  `--from "<section label>"` (an unknown label lists the valid ones).
-- Other flags: `--serial` (one section at a time, for debugging), `--jobs N`,
-  and `--no-cache` on `tools/compressed_audio.py` to decode every copy again.
-- Run long checks in the background with their output in a file. Read only the
-  result line, or the failing section if there is one.
-- Never rerun a check that passed when nothing has changed since.
-
-## Dictionary data rules
-
-- The TSVs are UTF-8, NFC and **CRLF**, with 9 columns in a fixed order
-  (`docs/dictionary-tsv-schema.md`).
-- Prefer the Dictionary Editor. It validates rows, allocates IDs, sorts, and
-  recaptures test baselines when publishing.
-- After any TSV edit, run `python tools/sort_dictionary_tsv.py`, then the
-  release gate.
+- After local edits, run
+  `python -X utf8 tools/check_release.py --changed --quiet`. It picks the website
+  or full checks from the changed files, and skips documentation.
+- For dictionary changes, follow the SOP below.
+- Run long checks in the background with output to a file, and read only the
+  result or the failing section.
+- After a failure, fix it and resume with `--from "<section label>"`. Don't rerun
+  checks that passed unless something they cover has changed.
 
 ## Dictionary Update SOP
 
-Follow this procedure whenever a task changes `data/hokkien_hanri_dict.tsv` or
-any related dictionary identity, ranking, category, redirect or registry file.
-Do not commit or push a partial dictionary update.
+Prefer the Dictionary Editor (`docs/dictionary-editor.md`): it validates,
+allocates IDs, sorts, and refreshes the snapshots when publishing. Follow these
+steps for any direct change to the dictionary TSVs in `data/`. They are UTF-8,
+NFC and **CRLF**; `docs/dictionary-tsv-schema.md` defines the columns.
 
-1. **Inspect before changing anything.** Run `git status --short` and preserve
-   all unrelated user or agent work. Confirm which dictionary rows and stable
-   IDs are meant to change.
-2. **Wait for local editor saves.** If the Dictionary Editor has an active
-   refresh job, wait for it to finish before rebuilding or staging files.
-3. **Validate source structure and ordering.** Run:
+1. Run `git status --short` and preserve unrelated work. Wait for any Dictionary
+   Editor save or refresh to finish.
+2. Edit only the intended rows and stable IDs.
+3. Sort, then validate:
+   - `python -X utf8 tools/sort_dictionary_tsv.py`
    - `python -X utf8 tools/validate_dictionary_tsv.py`
-   - `python -X utf8 tools/sort_dictionary_tsv.py --check`
-4. **Rebuild generated dictionary data.** Run
-   `python -X utf8 tools/build_dictionary_json.py`. Include every changed
-   generated dictionary file required by Git.
-5. **Review semantic changes before capturing expectations.** Check:
-   - entry counts and IDs
-   - candidate order and lookup metadata
-   - generated or runtime audio changes
-
-   Do not update snapshots merely to silence a failure.
-6. **Update all three reviewed expectations when the lexical change is
-   intentional.** After reviewing the generated diff, run:
+4. Rebuild the data: `python -X utf8 tools/build_dictionary_json.py`
+5. Review the effect on entry counts, IDs, candidate order, lookup metadata and
+   audio.
+6. If every difference is intended, recapture **all three** snapshots:
    - `node tools/check_dictionary_baseline.cjs --capture`
    - `node tools/check_adaptive_ranking.cjs --capture-static`
    - `python -X utf8 tools/check_adaptive_desktop.py --capture-static`
 
-   These snapshots protect, in order: dictionary semantics, Web cold-start
-   menus, and Local/Desktop cold-start menus. Updating only one or two of them
-   commonly causes deployment failure.
-7. **Run the exact GitHub source gate to completion.** Run
-   `python -X utf8 tools/check_release.py --source-only`. Do not stop after the
-   first successful section. Repair every reported stale generated file or
-   expectation, then rerun the whole command until it exits successfully.
-8. **Perform final Git checks.** Run `git diff --check` and
-   `git status --short`. Verify that the TSV, registry, generated JSON and
-   sidecars, and reviewed fixtures agree, and that no unintended IDs or rows
-   changed.
-9. **Stage project files, not local agent metadata.** Never commit any of
-   these:
-   - `.claude/`
-   - nested agent worktrees
-   - temporary launch configurations
-   - caches and build scratch directories
-   - machine-specific absolute paths
+   Then read `git diff tests/fixtures/dictionary-baseline.json`. Only reading keys
+   and menus that involve the edited entries should have changed.
+7. Run `python -X utf8 tools/check_release.py --source-only --quiet`. After any
+   fix, rerun it until one complete run passes.
+8. Run `git diff --check` and `git status --short`, and confirm that no
+   unintended rows, IDs or files changed. Keep the TSVs and snapshots in the same
+   commit.
 
-   Include project edits made by any collaborating agent.
-10. **Commit and push.** Push the current branch.
-
-### Baseline rule
-
-After an intentional dictionary edit, an expectation failure usually means the
-generated dictionary or one of the three reviewed snapshots is stale. It does
-**not** mean the check should be removed or weakened. Capture a new
-expectation only after confirming that the observed lexical, identity and
-candidate-order changes are intended.
-
-The dictionary baseline names entries by their stable entry IDs, not by row
-position. Adding or sorting rows changes only the reading keys and menus that
-involve the edited entries. A failure lists those keys; review exactly them.
-
-## Local editors
-
-- `npm run editor` or `Open Website Editor.cmd` opens the editor hub on a
-  localhost port picked at launch.
-- Local editors are never part of the public build.
+Never recapture a snapshot just to silence a failure, and never remove or weaken
+a check.

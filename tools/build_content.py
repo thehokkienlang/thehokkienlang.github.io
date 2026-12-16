@@ -44,6 +44,7 @@ STORY_REDIRECTS = tuple(
         ("/read/", "/stories/"),
         ("/read/stories/the-egg/", "/stories/the-egg/"),
         ("/read/stories/the-north-wind-and-the-sun/", "/stories/the-north-wind-and-the-sun/"),
+        ("/stories/pulau-ubin/", "/stories/the-legend-of-pulau-ubin/"),
     )
 )
 
