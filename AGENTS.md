@@ -29,7 +29,9 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
   saying what changed and which files it touched.
 - Before every push, list the local changes for Haru and ask whether to push each
   one. Check the list against `git status` and unpushed commits. Push only what
-  Haru approves, then remove it from `local_changes.md`.
+  Haru approves.
+- Once a push succeeds, remove the pushed changes from `local_changes.md`. Keep
+  the entries for anything not pushed.
 - Leave housekeeping (`AGENTS.md`, `CLAUDE.md`, `.gitignore`) out of both lists.
   It goes out with the next approved push.
 - Write song titles exactly as they appear in the repository, never in Pinyin or
