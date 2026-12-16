@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "06ce459d8cc74123c93d187efc6bb6aa5b3a9b81e7e5aa2849597d2fa1d24c7d",
+    "sourceSha256": "069dc829d6a2573df4149704bafd41cc5b02210f8de8f5fcb933bca22224c033",
     "categorySourceSha256": "00f9f536aa2a4ccf9b27b77268b635d4604db51ed61a2d80a0ba6e5261192826",
-    "entryCount": 7666
+    "entryCount": 7668
   },
   "jsonSections": {
-    "entries": "02ae0a73f22eca6f85d78401a5f2e01b290eb7d7f210b0435c70a56ca6f2b100",
-    "entryIdentity": "e745a0d3a30c13e07772c15b0f83e750037fce7ec372f2deeacbf009fc31d629",
-    "indexes": "5d452e5b4bcfd2967e748e5757157e0203802f808effaa7a4cba5c1c11ad65f7",
+    "entries": "110af594c25a352a9fcc4ba9fd4ef28fb7e15f606d966f08fdf2101270be1f08",
+    "entryIdentity": "a322370ef2f94090066bd1ea16c2cc3ac9298afde0dcdf094c2a84dfc6da6bf6",
+    "indexes": "6dce70ebcdcab0acbf2583be85eb64d217988e84650aff6a49e719386e2cb3b6",
     "categories": "ba02aac326a2f65fc62a560f826a652df0486a5c4c23b13cd276dec8bfc16b42",
-    "runtime": "4ca8fccac3a7d39a9703ef599ac724ee7f0a5c42725dde121f0556d314441904",
-    "counts": "e85488f4a906e28c4fb9f63c192b54239d03a24ebdeae19f6b548a257f570ab1",
+    "runtime": "589f9923f23396c9cc7d0b76011dc18c3afd3127f12447af8bff19b2d462a246",
+    "counts": "d6732a5c4de8526008970aa3c270dc00aa38b1d0321fd9fbb289074f44f454c0",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "d266d3988c88b8a159868d18cce03f405ecde71a0307ddf5516266fe500a619e",
-    "staticRanking": "13bbc07b2b2e047b466bbb8152479c341f9738d450510fe80eb0d538f97782dd"
+    "lookupMetadata": "727c7bc4ed80f23dd0ad707cfeb1760ffde0a934ce372eca9e513dd40761f67f",
+    "staticRanking": "7302cf332e502f4c80cfac53d6e91f42baf3c6a8ff35eb38f95e3c10d96b7027"
   },
   "candidateOrder": [
     [
@@ -10878,6 +10878,13 @@
       [
         "U+601D_U+6200_00",
         "U+601D_U+6200_00-sandhi"
+      ]
+    ],
+    [
+      "수뿓",
+      [
+        "U+4E8B_U+7269_00",
+        "U+4E8B_U+7269_00-sandhi"
       ]
     ],
     [
@@ -45839,6 +45846,21 @@
           "fallback",
           "수롼",
           "수롼"
+        ]
+      ]
+    ],
+    [
+      "수뿓",
+      [
+        [
+          "U+4E8B_U+7269_00",
+          "事物",
+          "수뿓1"
+        ],
+        [
+          "fallback",
+          "수뿓",
+          "수뿓"
         ]
       ]
     ],
