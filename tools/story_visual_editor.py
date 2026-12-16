@@ -131,6 +131,29 @@ def html_editor_model(source):
                      for key,node in links.items()}}
 
 
+def copy_html_paragraph(source):
+    """A paragraph's HTML for pasting elsewhere: the same ruby, links and hints, without what may occur once.
+
+    A footnote reference belongs to one place in the story and the large initial to its first paragraph.
+    """
+    cuts = []
+
+    def walk(node):
+        if node.tag == 'a' and re.fullmatch(r'_ftnref[1-9][0-9]*', node.attrs.get('id', '')):
+            cuts.append((node.start, node.end))
+            return
+        if node.tag == 'span' and node.attrs.get('class', '').split() == ['story-initial']:
+            start, end = inner_bounds(source, node)
+            cuts.extend([(node.start, start), (end, node.end)])
+        for child in node.children:
+            walk(child)
+
+    walk(SourceHTML(source).root)
+    for start, end in sorted(cuts, reverse=True):
+        source = source[:start] + source[end:]
+    return source
+
+
 def _attribute(source, node, name, value):
     end = source.index('>',node.start) + 1
     tag = source[node.start:end]

@@ -240,6 +240,13 @@ class StoryEditorTests(unittest.TestCase):
         opened=controller.dispatch('story-editor-story',{'slug':saved['slug']})
         self.assertEqual(opened['slug'],saved['slug'])
         self.assertEqual(opened['editorModels'],{})
+        listed=controller.dispatch('story-editor-snapshot',{})['stories'][0]
+        self.assertEqual(listed['routes']['en'],'/stories/'+saved['slug']+'/')
+        self.assertTrue(listed['hasSource'] and listed['titleText'] in listed['searchText'])
+        copied=controller.dispatch('copy-story-paragraphs',{'blocks':[{'kind':'html',
+            'html':'<p>a<a href="#_ftn1" id="_ftnref1">¹</a></p>','visualEdit':{'text':'b[^1]'}}]})['paragraphs']
+        self.assertEqual((copied[0]['html'],copied[0]['editorModel']['text']),('<p>b</p>','b'))
+        with self.assertRaises(WebsiteEditorError):controller.dispatch('copy-story-paragraphs',{'blocks':[{'kind':'tli','text':'릐'}]})
         for name in ('story-editor.html','story-editor.js','story-editor.css'):
             self.assertEqual(_safe_repo_file(ROOT,'/website-editor/'+name),ROOT/'desktop/website_editor_ui'/name)
         self.assertFalse(any(row['file'].endswith('.story.json') for row in self.service.pages()))

@@ -110,6 +110,8 @@ class WebsiteEditorController:
             return self.service.story_editor_snapshot()
         if action == "story-editor-story":
             return self.service.story_editor_story(payload.get("slug"))
+        if action == "copy-story-paragraphs":
+            return self.service.copy_story_paragraphs(payload.get("blocks"))
         if action == "render-story":
             if "block" in payload:
                 return self.service.render_story_block(payload.get("block"), editor=bool(payload.get("editor")))

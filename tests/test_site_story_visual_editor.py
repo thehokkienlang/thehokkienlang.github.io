@@ -9,7 +9,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from story_visual_editor import edit_html_paragraph, html_editor_model, utf16_length
+from story_visual_editor import copy_html_paragraph, edit_html_paragraph, html_editor_model, utf16_length
 from website_editor_service import WebsiteEditorService
 
 
@@ -32,6 +32,13 @@ class VisualStoryTests(unittest.TestCase):
                 model=html_editor_model(block['html'])
                 self.assertNotIn('<ruby',model['text'])
                 self.assertEqual(edit_html_paragraph(block['html'],model,self.converter),block['html'])
+
+    def test_copied_paragraph_keeps_links_and_hints_but_not_what_may_occur_once(self):
+        source=self.source()
+        copy=copy_html_paragraph(source)
+        self.assertEqual(copy,source.replace('<span class="story-initial"><ruby>릐<rt>ˎ</rt></ruby></span>','<ruby>릐<rt>ˎ</rt></ruby>')
+                         .replace('<a href="#_ftn1" id="_ftnref1">¹</a>',''))
+        self.assertEqual(copy_html_paragraph(copy),copy)
 
     def test_punctuation_change_preserves_links_ruby_hints_and_wrapping_spans(self):
         source=self.source();draft=html_editor_model(source)

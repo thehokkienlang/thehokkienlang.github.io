@@ -119,6 +119,22 @@ class StoryEditorMixin:
         return {block['id']: html_editor_model(block['html'])
                 for block in source.get('blocks', []) if block.get('kind') == 'html'}
 
+    def _story_listing(self, slug):
+        path = self._story_paths(slug)['source']
+        source = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+        return {'hasSource': bool(source), 'titleText': source.get('titleText', ''),
+                'searchText': ' '.join(filter(None, [source.get('titleText'), source.get('title'),
+                                                     *source.get('subtitles', {}).values()]))}
+
+    @editor_errors
+    def copy_story_paragraphs(self, blocks):
+        """Preserved paragraphs ready to paste, with the visual model for each copy."""
+        from story_visual_editor import copy_html_paragraph, html_editor_model
+        if not isinstance(blocks, list) or any(not isinstance(block, dict) or block.get('kind') != 'html' for block in blocks):
+            raise ValueError('Choose preserved HTML paragraphs to copy.')
+        copies = [copy_html_paragraph(render_story_block(block, self._tone_marker())) for block in blocks]
+        return {'ok': True, 'paragraphs': [{'html': value, 'editorModel': html_editor_model(value)} for value in copies]}
+
     @editor_errors
     def story_editor_snapshot(self):
         manifest = json.loads((self.repo / 'migration/wordpress-map.json').read_text(encoding='utf-8'))
@@ -130,8 +146,9 @@ class StoryEditorMixin:
                 continue
             slug = story_slug(record)
             entry = stories.setdefault(slug, {'slug': slug, 'titles': {}, 'languages': [],
-                                              'hasSource': self._story_paths(slug)['source'].exists()})
+                                              'routes': {}, **self._story_listing(slug)})
             entry['titles'][record['language']] = record['title']
+            entry['routes'][record['language']] = record['route']
             entry['languages'].append(record['language'])
         return {'ok': True, 'stories': sorted(stories.values(), key=lambda row: row['slug']),
                 'languages': [{'id': 'en', 'label': 'English'}, {'id': 'zh-Hant', 'label': '繁體中文'}],

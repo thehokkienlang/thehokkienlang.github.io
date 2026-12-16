@@ -1,7 +1,9 @@
 # Structured story editor
 
 Open **Story Editor** from **Tangliengim Editors** (`npm run editor`). Choose a
-story on the left or select **New story**. A saved slug is fixed; new slugs use
+story from **Find stories** or select **New**. The search accepts Hanri, Hangul (tone
+marks and spaces are ignored), English titles and slugs, and offers TLI candidates;
+the arrow keys and Enter choose a result. A saved slug is fixed; new slugs use
 lower-case ASCII letters, digits and single hyphens.
 
 The title and paragraphs use the Song Editor's compact typing interface:
@@ -12,7 +14,7 @@ notation behind them.
 
 Every paragraph is visible and editable in one continuous manuscript; there is
 no technical HTML/TLI paragraph choice in the interface. Select a word and
-choose its named edit button, or double-click it, to set its reading and tone. Tone buttons
+choose its named edit button in the paragraph's toolbar, or double-click it, to set its reading and tone. Tone buttons
 use the same 1–5 marks shown above the text. Existing link, gloss-hint and
 reading-hint fields are grouped under an advanced disclosure. The website
 preview stays beside the form and updates after typing pauses.
@@ -56,12 +58,21 @@ Text edits render the affected text, retaining surrounding markup. Opening and
 closing a paragraph without editing it preserves its source byte-for-byte.
 The editor never rebuilds an entire old paragraph from inferred citation tones.
 
-Add a paragraph or a plain/dotted section break, move items or remove them.
+Paragraphs are numbered rows with the Song Editor's tools. **Add paragraph** inserts one
+below the selected row. Drag **⠿** to reorder, or use **↑** and **↓**. **⧉** copies a paragraph
+and **⇲** pastes the copy over another one; **↵** inserts a plain or dotted section break above,
+and **×** removes the row. **Copy section** and **Paste section**, on the first paragraph after a
+break, do the same for every paragraph up to the next break. Copies can be pasted into another
+story opened in the same window. Removing or replacing a paragraph that has text asks first.
+A copy keeps its readings and layout and, in an imported paragraph, its links and hints.
+Footnote references and the large initial are left out, because a story may hold each only once.
+
 A typed paragraph's **Layout** can be a letter greeting, which starts at the margin, or a
 letter sign-off, which sits on the right with space above it; ordinary paragraphs are
 indented. Letters from Nanyang uses both. New
 paragraphs start without gloss links or a Lomari line. Only
-the first paragraph may be marked as the initial. The Egg's imported paragraphs
+the first paragraph may have the **Large initial**; when the order changes, it passes to the
+new first paragraph if that one is typed. The Egg's imported paragraphs
 remain HTML internally; editing them visually does not convert them to a new
 authoring format.
 
@@ -78,8 +89,9 @@ every enabled language. Every reference must have a note and every note must
 have a reference; a new footnote term receives its numbered backlink automatically.
 
 The complete website preview updates automatically, including the derived
-Simplified preview. **Update now** is available when an immediate refresh is
-useful. Story details and translated page records are collapsible so the shared
+Simplified preview. **Refresh preview** updates it at once. **Open built page** opens the
+page from the last local site build, in the previewed language. **Refresh dictionary** loads
+dictionary edits made elsewhere; returning to the window also does so. Story details and translated page records are collapsible so the shared
 Hokkien manuscript remains the main editing surface.
 
 **Save locally** validates and writes the shared source (`<slug>.story.json`),

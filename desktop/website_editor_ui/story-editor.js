@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   const token = document.querySelector('meta[name="editor-token"]').content;
   const state = {snapshot:null, draft:null, slug:'', fingerprints:{}, dirty:false, language:'en',
-    entries:[], index:null, titleField:null, blockFields:new Map(), editorModels:new Map(), previews:null, busy:false, generation:0, titleGeneration:0};
+    entries:[], index:null, titleField:null, blockFields:new Map(), editorModels:new Map(),
+    paragraphClipboard:null, sectionClipboard:null, searchController:null, searchOpen:false, visibleStories:[], activeStory:-1, dictionaryGeneration:null, previews:null, busy:false, generation:0, titleGeneration:0};
   const languages = [['en','English'],['zh-Hant','繁體中文']];
   const clone = value => JSON.parse(JSON.stringify(value));
   function node(tag, text, className) {
@@ -102,15 +103,58 @@
     },300);
   }
   function escapeHtml(value) { const element=node('div',value);return element.innerHTML; }
+  // Search ignores tone marks, digits, spaces and hyphens, as in the Song Editor.
+  const searchKey=value=>String(value||'').normalize('NFKD').toLocaleLowerCase().replace(/[̀-ͯˆˋˊˉˇꞈˎˏˍ`’'\s\-1-5\[\]()]/gu,'');
+  // The search box types Hangul, so "egg" arrives as ㄷㅎㅎ. These are the letter keys behind each jamo, so an
+  // English title is found without switching the keyboard.
+  const jamoKeys=new Map();
+  for(const [start,keys] of [[0x1100,'r R s e E f a q Q t T d w W c z x v g'],[0x1161,'k o i O j p u P h hk ho hl y n nj np nl b m ml l'],
+    [0x11a8,'r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g'],[0x114c,'d'],[0x1177,'kn'],[0x11a4,'in']])
+    keys.split(' ').forEach((key,offset)=>jamoKeys.set(String.fromCodePoint(start+offset),key.toLowerCase()));
+  const typedLetters=value=>searchKey([...String(value).normalize('NFKD')].map(char=>jamoKeys.get(char)||char).join(''));
   function renderStoryList() {
-    const parent=$('storyList');parent.replaceChildren();const query=$('storyFilter').value.toLowerCase();
-    for(const story of state.snapshot?.stories||[]) {
-      const titles=Object.values(story.titles).join(' · ');
-      if(!`${story.slug} ${titles}`.toLowerCase().includes(query))continue;
-      const item=button(titles||story.slug,()=>openStory(story.slug)); item.setAttribute('aria-current',String(story.slug===state.slug));
-      item.append(node('small',story.languages.join(' · ')+(story.hasSource?'':' · Import source first')));parent.append(item);
-    }
-    if(!parent.children.length)parent.append(node('p','No matching stories.'));
+    const parent=$('storyList'),stories=state.snapshot?.stories||[],query=searchKey($('storyFilter').value),letters=typedLetters($('storyFilter').value);
+    state.activeStory=-1;
+    state.visibleStories=stories.filter(story=>{
+      const text=searchKey([story.slug,story.searchText,...Object.values(story.titles)].join(' '));
+      return text.includes(query)||text.includes(letters);
+    });
+    if(!state.visibleStories.length)parent.replaceChildren(node('div',stories.length?'No matching stories.':'Stories created here will appear in this list.','story-list-empty'));
+    else parent.replaceChildren(...state.visibleStories.map((story,index)=>{
+      const titles=[...new Set(Object.values(story.titles))].join(' · '),item=button('',()=>chooseStory(index));
+      item.classList.toggle('current-story',story.slug===state.slug);item.setAttribute('role','option');item.setAttribute('aria-selected','false');
+      // Tone marks on bare Hangul are drawn above it, as on the site (web-title-reading.css).
+      const title=node('span',undefined,'title-reading');title.append(window.TangliengimImeCore.renderToneMarkedReading(story.titleText||titles||story.slug));
+      item.append(title,node('small',titles),node('small',`/stories/${story.slug}/ · ${story.languages.join(' · ')}${story.hasSource?'':' · Import source first'}`));
+      item.addEventListener('mousedown',event=>event.preventDefault());item.addEventListener('mousemove',()=>highlightStory(index));
+      return item;
+    }));
+    showStoryList();
+  }
+  // The list waits while the TLI candidate menu is open in the same place.
+  function showStoryList() {
+    const open=state.searchOpen&&$('storyFilterCandidates').hidden;
+    $('storyList').hidden=!open;$('storyFilter').setAttribute('aria-expanded',String(open));
+  }
+  function setSearchOpen(open) { state.searchOpen=open;if(open)renderStoryList();else showStoryList(); }
+  function highlightStory(index) {
+    const count=state.visibleStories.length;if(!count)return;
+    state.activeStory=(index+count)%count;
+    [...$('storyList').querySelectorAll('button')].forEach((item,position)=>{
+      const active=position===state.activeStory;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));
+      if(active)item.scrollIntoView({block:'nearest'});
+    });
+  }
+  function chooseStory(index) { const story=state.visibleStories[index];setSearchOpen(false);if(story)openStory(story.slug); }
+  function searchKeydown(event) {
+    if(!$('storyFilterCandidates').hidden||$('storyList').hidden||event.defaultPrevented||event.isComposing)return;
+    const previous=()=>highlightStory(state.activeStory<0?state.visibleStories.length-1:state.activeStory-1);
+    if(event.key==='ArrowDown'||event.key==='Tab'&&!event.shiftKey)highlightStory(state.activeStory+1);
+    else if(event.key==='ArrowUp'||event.key==='Tab')previous();
+    else if(event.key==='Enter'&&state.activeStory>=0)chooseStory(state.activeStory);
+    else if(event.key==='Escape')setSearchOpen(false);
+    else return;
+    event.preventDefault();
   }
   function renderLanguages() {
     const parent=$('languageFields');parent.replaceChildren();parent.setAttribute('aria-labelledby','tab-'+state.language);
@@ -142,60 +186,189 @@
       fields.footnotes.push({number,termHtml:'',noteHtml:''});markDirty();renderLanguages();
     }));
   }
-  function renderBlocks(focusId=null) {
-    const parent=$('blocks');state.blockFields.forEach(editor=>editor.destroy());state.blockFields.clear();parent.replaceChildren();
-    const blocks=state.draft.source.blocks;
-    const paragraphTotal=blocks.filter(block=>block.kind!=='break').length;$('blockCount').textContent=`${paragraphTotal} paragraph${paragraphTotal===1?'':'s'}`;
-    let paragraphNumber=0;
-    blocks.forEach((block,index)=>{
-      if(block.kind!=='break')paragraphNumber++;
-      const card=node('section',undefined,block.kind==='break'?'story-block story-break-block':'story-block');card.dataset.blockId=block.id;parent.append(card);
-      openBlock(card,block,index,state.editorModels.get(block.id)||null,paragraphNumber);
-    });
-    if(focusId)requestAnimationFrame(()=>parent.querySelector(`[data-block-id="${CSS.escape(focusId)}"] .story-text-input`)?.focus());
+  // Story text rows. Each card holds its source block (card.block); the page order is the story order.
+  // Rows move in place, as in the Song Editor, so an edit to one paragraph never rebuilds the others.
+  const cards=()=>[...$('blocks').children];
+  const isParagraph=card=>!!card&&card.block.kind!=='break';
+  // A paragraph whose field could not load counts as having text, so it is never replaced without asking.
+  const hasText=card=>isParagraph(card)&&(state.blockFields.get(card)?.control.value??'?').trim()!=='';
+  const plural=(count,name)=>`${count} ${name}${count===1?'':'s'}`;
+  function iconButton(label,title,action,className='') {
+    const result=button(label,action);result.title=title;result.setAttribute('aria-label',title);if(className)result.className=className;return result;
   }
-  function openBlock(card,block,index,model,paragraphNumber) {
-    const header=node('div',undefined,'story-block-header'),heading=node('strong',block.kind==='break'?'Section break':`Paragraph ${paragraphNumber}`);
-    const tools=node('div',undefined,'block-tools');header.append(heading,tools);card.append(header);
-    const wrapper=node('div',undefined,'block-editor');card.append(wrapper);
-    const blocks=state.draft.source.blocks;
-    const up=button('Move up',()=>moveBlock(index,-1)),down=button('Move down',()=>moveBlock(index,1));
-    up.disabled=index===0;down.disabled=index===blocks.length-1;tools.append(up,down,button('Remove',()=>{if(confirm(`Remove this ${block.kind==='break'?'break':'paragraph'}?`)){blocks.splice(index,1);normalizeInitial();markDirty();renderBlocks();}}));
-    if(block.kind!=='break') {
-      const label=node('label',undefined,'check-label'),check=node('input');check.type='checkbox';check.checked=!!block.initial || (block.kind==='html'&&block.html.includes('class="story-initial"'));
-      const first=blocks.findIndex(item=>item.kind!=='break');check.disabled=index!==first || block.kind==='html';
-      check.addEventListener('change',()=>{block.initial=check.checked;markDirty();});label.append(check,document.createTextNode('Initial paragraph'));tools.append(label);
+  function selectCard(card) {
+    for(const item of cards()){const selected=item===card;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',String(selected));}
+  }
+  function renderBlocks() {
+    state.blockFields.forEach(editor=>editor.destroy());state.blockFields.clear();$('blocks').replaceChildren();
+    for(const block of state.draft.source.blocks)addCard(block);
+    refreshCards();
+  }
+  function refreshCards() {
+    const all=cards(),first=all.find(isParagraph);let number=0;
+    $('blocks').querySelectorAll('.section-tools').forEach(tools=>tools.remove());
+    all.forEach((card,index)=>{
+      const previous=all[index-1];
+      card.querySelector('.block-up').disabled=index===0;card.querySelector('.block-down').disabled=index===all.length-1;
+      if(!isParagraph(card))return;
+      card.querySelector('.block-number').textContent=String(++number).padStart(2,'0');
+      card.querySelector('.block-break').disabled=!isParagraph(previous);
+      const initial=card.querySelector('.block-initial');initial.hidden=card!==first;
+      if(card.block.kind==='tli')initial.querySelector('input').checked=!!card.block.initial;
+      if(isParagraph(previous))return;
+      const tools=node('div',undefined,'section-tools');
+      tools.append(iconButton('Copy section','Copy every paragraph of this section',()=>copySection(card)),
+        iconButton('Paste section','Replace this section with the copied section',()=>pasteSection(card),'section-paste'));
+      card.prepend(tools);
+    });
+    $('blockCount').textContent=plural(number,'paragraph');updatePasteButtons();
+  }
+  function updatePasteButtons() {
+    $('blocks').querySelectorAll('.block-paste').forEach(item=>{item.disabled=!state.paragraphClipboard;});
+    $('blocks').querySelectorAll('.section-paste').forEach(item=>{item.disabled=!state.sectionClipboard;});
+  }
+  // After rows are added, moved or removed: read the order back from the page.
+  function blocksChanged() {
+    const source=state.draft.source,before=source.blocks[0],blocks=cards().map(card=>card.block),first=blocks[0];
+    // Imported blocks keep the blank lines before them; the first block's spacing stays at the top.
+    if(before!==first){const spacing=before.before;before.before=first.before;first.before=spacing;}
+    // The large initial belongs to whichever typed paragraph comes first.
+    const initial=blocks.some(block=>block.initial),opening=blocks.find(block=>block.kind!=='break');
+    for(const block of blocks)delete block.initial;
+    if(initial&&opening?.kind==='tli')opening.initial=true;
+    source.blocks=blocks;refreshCards();markDirty();
+  }
+  function addCard(block,before=null) {
+    const paragraph=block.kind!=='break',name=paragraph?'paragraph':'section break';
+    const card=node('section',undefined,paragraph?'story-block':'story-block story-break-block');
+    card.block=block;card.setAttribute('aria-selected','false');$('blocks').insertBefore(card,before);
+    card.addEventListener('pointerdown',()=>selectCard(card));card.addEventListener('focusin',()=>selectCard(card));
+    card.addEventListener('dragover',event=>dragOver(event,card));card.addEventListener('drop',event=>dropCard(event,card));
+    const header=node('div',undefined,'story-block-header'),tools=node('div',undefined,'block-tools');
+    const handle=iconButton('⠿',`Drag ${name} to reorder`,()=>{},'block-drag');handle.draggable=true;
+    handle.addEventListener('dragstart',event=>{
+      draggedCard=card;selectCard(card);card.classList.add('dragging');
+      if(event.dataTransfer){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','story-block');}
+    });
+    handle.addEventListener('dragend',clearDrag);
+    tools.append(handle,iconButton('↑',`Move ${name} up`,event=>moveCard(card,-1,event.currentTarget),'block-up'),
+      iconButton('↓',`Move ${name} down`,event=>moveCard(card,1,event.currentTarget),'block-down'));
+    if(paragraph)tools.append(iconButton('⧉','Copy paragraph',()=>copyParagraph(card)),
+      iconButton('⇲','Paste copied paragraph over this paragraph',()=>pasteParagraph(card),'block-paste'),
+      iconButton('↵','Insert section break above',()=>{addCard({kind:'break',id:crypto.randomUUID(),style:'dots'},card);blocksChanged();},'block-break'));
+    tools.append(iconButton('×',`Remove ${name}`,()=>removeCard(card)));
+    if(!paragraph) {
+      const label=node('label','Section break','check-label'),select=node('select');select.setAttribute('aria-label','Section break style');
+      for(const [value,text] of [['plain','Plain line'],['dots','Dots']]){const option=node('option',text);option.value=value;select.append(option);}
+      select.value=block.style||'plain';select.addEventListener('change',()=>{block.style=select.value;markDirty();});
+      label.append(select);header.append(label,tools);card.append(header);return card;
     }
+    const options=node('div',undefined,'block-options');
     if(block.kind==='tli') {
       // A letter's greeting starts at the margin and its sign-off sits on the right (tools/story_source.py, LAYOUTS).
-      const label=node('label',undefined,'check-label'),select=node('select');
+      const select=node('select');select.setAttribute('aria-label','Paragraph layout');
       for(const [value,text] of [['paragraph','Paragraph'],['greeting','Letter greeting'],['sign-off','Letter sign-off']]){const option=node('option',text);option.value=value;select.append(option);}
       select.value=block.layout||'paragraph';
       select.addEventListener('change',()=>{if(select.value==='paragraph')delete block.layout;else block.layout=select.value;markDirty();});
-      label.append(document.createTextNode('Layout '),select);tools.append(label);
+      options.append(select);
     }
-    if(block.kind==='break') {
-      const label=node('label','Break style'),select=node('select');
-      for(const style of ['plain','dots']){const option=node('option',style);option.value=style;select.append(option);}select.value=block.style||'plain';
-      select.addEventListener('change',()=>{block.style=select.value;markDirty();});label.append(select);wrapper.append(label);
-    } else {
-      const fieldHost=node('div',undefined,'block-field');wrapper.append(fieldHost);
-      if(block.kind==='html'&&(!model||typeof model.text!=='string')){fieldHost.append(node('p','Restart Tangliengim Editors to load every paragraph.','notice error'));return;}
-      const editor=window.StoryTliField.create({parent:fieldHost,entries:state.entries,index:state.index,
-        source:block.text||'',model,edits:block.visualEdit||null,onWordApplied:askToAddWord,
-        onUpdate:()=>{if(block.kind==='html')block.visualEdit=editor.visual();else block.text=editor.source();markDirty();}});
-      state.blockFields.set(card,editor);
-    }
+    const initial=node('label',undefined,'check-label block-initial'),check=node('input');check.type='checkbox';
+    check.checked=!!block.initial||(block.kind==='html'&&block.html.includes('class="story-initial"'));check.disabled=block.kind==='html';
+    check.addEventListener('change',()=>{if(check.checked)block.initial=true;else delete block.initial;markDirty();});
+    initial.append(check,document.createTextNode('Large initial'));options.append(initial);
+    const wordTool=node('div',undefined,'block-word-tool'),fieldHost=node('div',undefined,'block-field');
+    header.append(node('span',undefined,'block-number'),options,wordTool,tools);card.append(header,fieldHost);
+    const model=state.editorModels.get(block.id)||null;
+    if(block.kind==='html'&&typeof model?.text!=='string'){fieldHost.append(node('p','Restart Tangliengim Editors to load every paragraph.','notice error'));return card;}
+    const editor=window.StoryTliField.create({parent:fieldHost,entries:state.entries,index:state.index,
+      source:block.text||'',model,edits:block.visualEdit||null,onWordApplied:askToAddWord,wordToolHost:wordTool,
+      onUpdate:()=>{if(block.kind==='html')block.visualEdit=editor.visual();else block.text=editor.source();markDirty();}});
+    state.blockFields.set(card,editor);return card;
   }
-  function normalizeInitial() {
-    const first=state.draft.source.blocks.findIndex(block=>block.kind!=='break');
-    state.draft.source.blocks.forEach((block,index)=>{if(index!==first)delete block.initial;});
+  function discardCard(card) { state.blockFields.get(card)?.destroy();state.blockFields.delete(card);card.remove(); }
+  function focusCard(card) { selectCard(card);card.querySelector('.story-text-input')?.focus({preventScroll:true});card.scrollIntoView({block:'nearest'}); }
+  function moveCard(card,delta,tool) {
+    const other=delta<0?card.previousElementSibling:card.nextElementSibling;if(!other)return;
+    // The neighbour steps over, so the row in use keeps its focus and selection.
+    if(delta<0)card.after(other);else card.before(other);
+    blocksChanged();selectCard(card);tool.focus({preventScroll:true});card.scrollIntoView({block:'nearest'});
   }
-  function moveBlock(index,delta) { const blocks=state.draft.source.blocks,target=blocks[index];[blocks[index],blocks[index+delta]]=[blocks[index+delta],blocks[index]];normalizeInitial();markDirty();renderBlocks(target.id); }
-  function addBlock(kind) {
-    const block={kind,id:crypto.randomUUID()};
-    if(kind==='tli')block.text='';else if(kind==='html')block.html='<p class="indent-2em"></p>';else block.style='dots';
-    state.draft.source.blocks.push(block);markDirty();renderBlocks(block.id);
+  let draggedCard=null;
+  function clearDrag() { for(const card of cards())card.classList.remove('dragging','drop-before','drop-after');draggedCard=null; }
+  function dragOver(event,card) {
+    if(!draggedCard||card===draggedCard)return;
+    event.preventDefault();const bounds=card.getBoundingClientRect(),after=event.clientY>=bounds.top+bounds.height/2;
+    for(const item of cards())item.classList.remove('drop-before','drop-after');
+    card.classList.add(after?'drop-after':'drop-before');if(event.dataTransfer)event.dataTransfer.dropEffect='move';
+  }
+  function dropCard(event,card) {
+    if(!draggedCard)return;
+    event.preventDefault();const moved=draggedCard,after=card.classList.contains('drop-after');clearDrag();
+    if(card===moved)return;
+    if(after)card.after(moved);else card.before(moved);
+    selectCard(moved);blocksChanged();
+  }
+  function removeCard(card) {
+    if(hasText(card)&&!confirm('Remove this paragraph?'))return;
+    const next=card.nextElementSibling||card.previousElementSibling;discardCard(card);
+    if(!cards().some(isParagraph))addCard({kind:'tli',id:crypto.randomUUID(),text:''});
+    blocksChanged();selectCard(next||cards()[0]);
+  }
+  function addParagraph() {
+    const selected=$('blocks').querySelector('.selected');
+    const card=addCard({kind:'tli',id:crypto.randomUUID(),text:''},selected?.nextElementSibling||null);blocksChanged();focusCard(card);
+  }
+  // A copy keeps readings and layout and, for an imported paragraph, its links and hints: the server copies
+  // imported HTML. Footnote references and the large initial stay behind, as a story may hold each only once.
+  async function copyCards(list) {
+    const sources=list.map(card=>state.blockFields.get(card)?.source()||'');
+    navigator.clipboard?.writeText?.(sources.join('\n')).catch(()=>{});
+    const imported=list.map(card=>card.block).filter(block=>block.kind==='html');
+    const copies=imported.length?(await request('copy-story-paragraphs',{blocks:imported})).paragraphs:[];
+    return list.map((card,index)=>{
+      if(card.block.kind==='html'){const copy=copies.shift();return {kind:'html',html:copy.html,model:copy.editorModel};}
+      return {kind:'tli',text:sources[index].replace(/\[\^[1-9][0-9]*\]/g,''),...(card.block.layout?{layout:card.block.layout}:{})};
+    });
+  }
+  const footnoteNote=list=>list.some(card=>/\[\^[1-9][0-9]*\]/.test(state.blockFields.get(card)?.control.value||''))?' Its footnote references were left out of the copy.':'';
+  async function copyParagraph(card) {
+    const note=footnoteNote([card]);
+    try{state.paragraphClipboard=(await copyCards([card]))[0];updatePasteButtons();
+      notice('Paragraph copied. Use Paste (⇲) on the paragraph you want to replace.'+note);}
+    catch(error){notice(error.message,true);}
+  }
+  // The paragraphs between the section breaks around a row.
+  function sectionCards(card) {
+    let first=card;while(isParagraph(first.previousElementSibling))first=first.previousElementSibling;
+    const result=[];for(let item=first;isParagraph(item);item=item.nextElementSibling)result.push(item);return result;
+  }
+  async function copySection(card) {
+    const list=sectionCards(card),note=footnoteNote(list);
+    try{state.sectionClipboard=await copyCards(list);updatePasteButtons();
+      notice(`Section copied (${plural(list.length,'paragraph')}). Use Paste section on the section you want to replace.`+note);}
+    catch(error){notice(error.message,true);}
+  }
+  function pasteOver(old,items) {
+    // A pasted paragraph is a new block; only its place in the story comes from the old one.
+    const initial=old.some(card=>card.block.initial),spacing=old[0].block.before;
+    const added=items.map(({model,...item},index)=>{
+      const block={...item,id:crypto.randomUUID()};if(index===0&&spacing!==undefined)block.before=spacing;
+      if(model)state.editorModels.set(block.id,model);
+      return addCard(block,old[0]);
+    });
+    if(initial&&added[0].block.kind==='tli')added[0].block.initial=true;
+    old.forEach(discardCard);
+    // The first block's spacing has moved already, so blocksChanged must not move it again.
+    state.draft.source.blocks=cards().map(card=>card.block);blocksChanged();focusCard(added[0]);
+  }
+  function pasteParagraph(card) {
+    if(!state.paragraphClipboard||hasText(card)&&!confirm('Replace this paragraph with the copied paragraph?'))return;
+    pasteOver([card],[state.paragraphClipboard]);notice('Paragraph pasted.');
+  }
+  function pasteSection(card) {
+    const list=sectionCards(card),items=state.sectionClipboard;
+    if(!items||list.some(hasText)&&!confirm(`Replace this section (${plural(list.length,'paragraph')}) with the copied section (${plural(items.length,'paragraph')})?`))return;
+    pasteOver(list,items);notice(`Section pasted (${plural(items.length,'paragraph')}).`);
   }
   function loadDraft(result) {
     ++state.generation;++state.titleGeneration;state.draft=clone(result.draft);state.slug=result.slug||'';state.fingerprints=result.fingerprints;
@@ -207,8 +380,14 @@
     state.titleField.control.id='title';
     $('order').value=source.order||0;$('recording').value=source.recording||'';$('coverSrc').value=source.cover?.src||'';
     $('homeEnabled').checked=!!source.home;
-    localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;timingButton();
+    localizedFields();renderLanguages();renderBlocks();renderStoryList();state.dirty=false;state.previews=null;timingButton();builtPageLink();
     $('pagePreview').srcdoc=previewDocument('<p class="field-help">Preparing preview…</p>');$('saveState').textContent=state.slug?'Saved locally':'New story';$('previewState').textContent='Preparing…';scheduleTitle();schedulePagePreview(80);
+  }
+  // The page as last built into _site, in the previewed language; later edits need a new build to appear there.
+  function builtPageLink() {
+    const routes=state.snapshot?.stories.find(story=>story.slug===state.slug)?.routes||{},language=$('previewLanguage').value;
+    const route=routes[language]||(language==='zh-Hans'?routes['zh-Hant']?.replace('/zh-hant/','/zh-hans/'):'');
+    $('openBuilt').hidden=!route;if(route)$('openBuilt').href='/preview-site'+route;
   }
   // A saved story with a YouTube recording is timed paragraph by paragraph in the Lyric timing editor.
   function timingFile() {
@@ -224,7 +403,7 @@
   async function openStory(slug) {
     if(state.busy||state.dirty&&!confirm('Discard the unsaved draft and open this story?'))return;
     const generation=++state.generation;
-    try{const result=await request('story-editor-story',{slug});if(generation===state.generation){loadDraft(result);notice(result.refreshNotice||'');if(result.refreshNotice)markDirty();}}
+    try{const result=await request('story-editor-story',{slug});if(generation===state.generation){loadDraft(result);notice([`Loaded ${result.draft.source.titleText||slug}.`,result.refreshNotice].filter(Boolean).join(' '));if(result.refreshNotice)markDirty();}}
     catch(error){notice(error.message,true);}
   }
   function newStory() {
@@ -237,10 +416,10 @@
   }
   async function renderPage({quiet=false}={}) {
     if(state.busy)return;syncSettings();const generation=++state.generation;
-    try {const result=await request('render-story',{draft:state.draft});if(generation!==state.generation)return;state.previews=result.previews;displayPreview();$('previewState').textContent='Up to date';if(!quiet)notice('');}
+    try {const result=await request('render-story',{draft:state.draft});if(generation!==state.generation)return;state.previews=result.previews;displayPreview();$('previewState').textContent='Up to date';if(!quiet)notice('Preview refreshed from the current draft.');}
     catch(error){$('previewState').textContent='Preview needs attention';if(!quiet)notice(error.message,true);}
   }
-  function busy(value) { state.busy=value;for(const id of ['save','publish','newStory','preview'])$(id).disabled=value;$('storyForm').inert=value; }
+  function busy(value) { state.busy=value;for(const id of ['save','publish','newStory','preview','addParagraph'])$(id).disabled=value;$('storyForm').inert=value; }
   // Files changed since the story was opened (a dictionary refresh, another editor, Git). Offer to save the
   // draft over them: saving renders every typed paragraph again from the draft, with the current dictionary.
   async function saveOverOutsideChanges(error) {
@@ -255,7 +434,10 @@
   async function saveDraft() {
     syncSettings();
     const result=await request('save-story',{slug:state.slug,fingerprints:state.fingerprints,draft:state.draft}).catch(saveOverOutsideChanges);
-    state.snapshot=await request('story-editor-snapshot');loadDraft(result);notice(result.message);return result;
+    state.snapshot=await request('story-editor-snapshot');
+    // Saving reloads the stored story; keep the author's place in it.
+    const selected=cards().findIndex(card=>card.classList.contains('selected')),top=window.scrollY;
+    loadDraft(result);if(selected>=0)selectCard(cards()[selected]);window.scrollTo(0,top);notice(result.message);return result;
   }
   async function save() { if(state.busy)return;busy(true);try{await saveDraft();}catch(error){notice(error.message,true);}finally{busy(false);} }
   async function publish() {
@@ -291,14 +473,46 @@
     const dictionary=await response.json();
     state.entries=dictionary.entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);
     for(const editor of [state.titleField,...state.blockFields.values()])editor?.setDictionary(state.entries,state.index);
+    state.searchController?.setEntries(state.entries,state.index);
+  }
+  async function dictionaryStatus() { return (await fetch('/desktop-api/status',{cache:'no-store'})).json(); }
+  async function waitForDictionaryJob() {
+    const id=(await dictionaryStatus()).dictionaryJob;
+    while(id) {
+      const response=await fetch('/desktop-api/editor/job',{method:'POST',cache:'no-store',
+        headers:{'Content-Type':'application/json','X-Tangliengim-Editor':token},body:JSON.stringify({id})});
+      const job=await response.json();
+      if(!response.ok||!job.ok||job.status==='failed')throw new Error(job.message||'Dictionary refresh failed.');
+      if(job.status==='done')return;
+      notice(job.message||'Refreshing dictionary…');await new Promise(resolve=>setTimeout(resolve,250));
+    }
+  }
+  async function refreshDictionary() {
+    $('refreshDictionary').disabled=true;
+    try {
+      await waitForDictionaryJob();await reloadDictionary();state.dictionaryGeneration=(await dictionaryStatus()).dictionaryGeneration;
+      if(state.draft){scheduleTitle();schedulePagePreview(0);}
+      notice('Dictionary refreshed for story search, title and paragraphs.');
+    }catch(error){notice(error.message,true);}finally{$('refreshDictionary').disabled=false;}
+  }
+  // Coming back from the Dictionary Editor picks up its rebuilt dictionary.
+  async function refreshDictionaryIfChanged() {
+    try {
+      const {dictionaryGeneration}=await dictionaryStatus(),known=state.dictionaryGeneration;state.dictionaryGeneration=dictionaryGeneration;
+      if(known!==null&&known!==dictionaryGeneration){await reloadDictionary();if(state.draft){scheduleTitle();schedulePagePreview(0);}}
+    }catch(_error){/* Refresh dictionary remains available. */}
   }
   $('storyForm').addEventListener('submit',event=>event.preventDefault());
   for(const id of ['slug','order','recording','coverSrc'])$(id).addEventListener('input',markDirty);
   $('homeEnabled').addEventListener('change',()=>{if(!$('homeEnabled').checked)state.draft.source.home=null;localizedFields();markDirty();});
   document.querySelectorAll('[data-language]').forEach(tab=>tab.addEventListener('click',()=>{state.language=tab.dataset.language;renderLanguages();}));
-  $('storyFilter').addEventListener('input',renderStoryList);$('newStory').addEventListener('click',newStory);
-  $('addParagraph').addEventListener('click',()=>addBlock('tli'));$('addBreak').addEventListener('click',()=>addBlock('break'));
-  $('preview').addEventListener('click',()=>renderPage());$('previewLanguage').addEventListener('change',()=>{displayPreview();if(!state.previews)schedulePagePreview(0);});$('save').addEventListener('click',save);$('publish').addEventListener('click',publish);$('timeParagraphs').addEventListener('click',openTiming);
+  for(const name of ['input','focus','click'])$('storyFilter').addEventListener(name,()=>setSearchOpen(true));
+  $('storyFilter').addEventListener('keydown',searchKeydown);
+  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.story-browser'))setSearchOpen(false);});
+  $('refreshDictionary').addEventListener('click',refreshDictionary);window.addEventListener('focus',refreshDictionaryIfChanged);
+  $('newStory').addEventListener('click',newStory);
+  $('addParagraph').addEventListener('click',addParagraph);
+  $('preview').addEventListener('click',()=>renderPage());$('previewLanguage').addEventListener('change',()=>{displayPreview();builtPageLink();if(!state.previews)schedulePagePreview(0);});$('save').addEventListener('click',save);$('publish').addEventListener('click',publish);$('timeParagraphs').addEventListener('click',openTiming);
   window.addEventListener('beforeunload',event=>{if(state.dirty){event.preventDefault();event.returnValue='';}});
   async function init() {
     busy(true);
@@ -311,6 +525,12 @@
       const first=snapshot.stories[0]?.slug,generation=++state.generation;
       const [story,{entries}]=await Promise.all([first?request('story-editor-story',{slug:first}):null,dictionary]);
       state.entries=entries;state.index=window.TangliengimImeCore.createDictionaryIndex(state.entries);busy(false);
+      const filter=$('storyFilter'),menu=$('storyFilterCandidates');
+      const popup=window.TangliengimImeCore.createCandidatePopupPositioner({control:filter,container:menu,boundary:filter.parentElement});
+      state.searchController=window.TliShiftShortcut.createController({control:filter,candidateContainer:menu,entries:state.entries,
+        dictionaryIndex:state.index,onUpdate:()=>setSearchOpen(true),onCandidatesChanged:()=>{popup.schedule();showStoryList();},
+        enterBehavior:'none',toneInputStyle:'hidden',typoLayout:'physical'});
+      refreshDictionaryIfChanged();
       if(!story)newStory();
       else if(generation===state.generation){loadDraft(story);notice(story.refreshNotice||'');if(story.refreshNotice)markDirty();}
       if(wordPrompt)wordPrompt.updatePending();else notice('Restart Tangliengim Editors to load the “Add to dictionary” prompt.',true);

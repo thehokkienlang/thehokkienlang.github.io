@@ -81,7 +81,7 @@
     if(char==='—'||char==='…')return value[end+1]!==char;
     return /[\p{Unified_Ideograph}〇ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힣ힰ-퟿A-Za-z0-9]/u.test(char);
   }
-  function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},onWordApplied=()=>{},label='Paragraph text',multiline=true}) {
+  function create({parent,entries,index,source='',model=null,edits=null,onUpdate=()=>{},onWordApplied=()=>{},label='Paragraph text',multiline=true,wordToolHost=null}) {
     const core=root.TangliengimImeCore, phonetics=root.TangliengimPhoneticOutput;
     const element=(tag,className,text)=>{const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;};
     const wrap=element('div','story-tli-field');parent.append(wrap);
@@ -102,7 +102,9 @@
     const tools=element('div','story-field-tools'),selectionHint=element('span','story-selection-hint','Select or double-click a word to edit its pronunciation.');
     const detailsButton=element('button','story-word-button','Edit selected word');detailsButton.type='button';detailsButton.disabled=true;
     const toneKey=element('span','story-tone-key','Tones: 1 ˆ · 2 ˋ · 3 plain · 4 ˊ · 5 ˉ');
-    tools.append(selectionHint,detailsButton,toneKey);wrap.append(tools);
+    // A story paragraph shows this button in its row's toolbar; the title keeps it under the text.
+    if(wordToolHost)wordToolHost.append(detailsButton);
+    else{tools.append(selectionHint,detailsButton,toneKey);wrap.append(tools);}
     const detail=element('div','story-word-details');detail.hidden=true;wrap.append(detail);
     const feedback=element('p','field-help');feedback.setAttribute('role','status');wrap.append(feedback);
     const initial=edits||model||sourcePresentation(source,core);
@@ -264,7 +266,7 @@
       setDictionary(nextEntries,nextIndex){if(disposed)return;entries=nextEntries;index=nextIndex;controller.setEntries(nextEntries,nextIndex);refresh();},
       destroy(){disposed=true;observer.disconnect();visibility?.disconnect();cancelAnimationFrame(overlayFrame);root.removeEventListener('resize',popup.schedule);
         input.removeEventListener('scroll',popup.schedule);input.removeEventListener('click',popup.schedule);
-        controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();wrap.remove();}};
+        controller.destroy?.();readingIme.destroy?.();detailIme?.destroy?.();detailsButton.remove();wrap.remove();}};
   }
   const api={create,sourcePresentation,serializeSource,readingPresentation,changedReading,displayReading,applyToneToReading,
     readingKey:wordPrompt?.readingKey,dictionaryHasReading:wordPrompt?.dictionaryHasReading,dictionaryReadings:wordPrompt?.dictionaryReadings,
