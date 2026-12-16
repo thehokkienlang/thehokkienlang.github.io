@@ -17,7 +17,7 @@
 
   // index: the parsed song-search-index.json; hanriFold: from TliSiteSearchVariants.loadHanriFold().
   function createMatcher(index, hanriFold) {
-    const {normalise} = root.TliSiteSearchVariants;
+    const {normalise, contains} = root.TliSiteSearchVariants;
     const prepared = index.songs.map(song => {
       const lines = song.lines.map(([main, lomari, search, mainHtml]) => ({main, lomari, mainHtml, text: normalise(search, hanriFold)}));
       const titleText = normalise(song.search, hanriFold);
@@ -37,19 +37,19 @@
         prepared.forEach((item, order) => {
           if (sound && item.song.sound !== sound) return;
           if (mood && !(item.song.moods || []).includes(mood)) return;
-          if (needle && !item.text.includes(needle)) return;
+          if (needle && !contains(item.text, needle)) return;
           const rank = !needle ? RANK.all
-            : item.titleText === needle ? RANK.title
-              : item.titleText.startsWith(needle) ? RANK.titleStart
-                : item.titleText.includes(needle) ? RANK.titleContains
-                  : item.mandarinText.includes(needle) ? RANK.mandarin
+            : contains(item.titleText, needle, {whole: true}) ? RANK.title
+              : contains(item.titleText, needle, {start: true}) ? RANK.titleStart
+                : contains(item.titleText, needle) ? RANK.titleContains
+                  : contains(item.mandarinText, needle) ? RANK.mandarin
                     : RANK.lyrics;
           results.push({
             song: item.song,
             rank,
             order,
-            mandarinMatch: Boolean(needle && item.mandarinText.includes(needle) && !item.titleText.includes(needle)),
-            lineMatch: needle ? item.lines.find(line => line.text.includes(needle)) || null : null,
+            mandarinMatch: Boolean(needle && contains(item.mandarinText, needle) && !contains(item.titleText, needle)),
+            lineMatch: needle ? item.lines.find(line => contains(line.text, needle)) || null : null,
           });
         });
         return results.sort((a, b) => a.rank - b.rank || a.order - b.order);

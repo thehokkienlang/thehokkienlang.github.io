@@ -24,4 +24,20 @@ assert.ok(normalise('맘ˉ 맘ˆ').includes(normalise('맘')), 'a bare syllable 
 assert.ok(normalise('맘ˉ').includes(normalise('맘ˉ')));
 assert.ok(!normalise('맘ˆ').includes(normalise('맘ˉ')), 'a marked query finds only that tone');
 assert.equal(normalise('愛學習', mapping), '爱学习');
+// A syllable without a tone mark finds every tone, across several syllables too; a typed mark
+// still finds only its tone.
+const {contains} = require('../shared/web-site-search-variants.js');
+const word = normalise('東寧音당ˉ롕임ˆ');
+assert.ok(contains(word, normalise('당롕임')), 'toneless syllables find marked ones');
+assert.ok(contains(word, normalise('당ˉ롕임')), 'a partly marked query finds the word');
+assert.ok(contains(word, normalise('당롕임ˆ')));
+assert.ok(!contains(word, normalise('당ˊ롕임')), 'a typed mark finds only its tone');
+assert.ok(!contains(word, normalise('당롕임ˉ')));
+assert.ok(contains(normalise('ᄉᆤˋ롄ˊ'), normalise('ᄉᆤ롄')), 'old-letter syllables too');
+assert.ok(contains(normalise('당ˉ롕임ˆ'), normalise('당롕임'), {whole: true}));
+assert.ok(!contains(normalise('당ˉ롕임ˆ'), normalise('롕임'), {whole: true}));
+assert.ok(contains(normalise('당ˉ롕임ˆ'), normalise('당롕'), {start: true}));
+assert.ok(!contains(normalise('당ˉ롕임ˆ'), normalise('롕임'), {start: true}));
+assert.ok(contains('a(b)*', 'a(b)*'), 'other characters are matched as written');
+assert.deepEqual(match('TLI (東寧音당ˉ롕임ˆ)', '당롕임', tones), {index:8, length:5}, 'the marks are highlighted too');
 console.log('PASS: Traditional/Simplified search folding and original-text offsets.');

@@ -72,8 +72,9 @@ function score(document, queryTerms) {
     else if (body.includes(term)) total += 80;
     else if (looseTitle.includes(looseTerm)) total += 130;
     else if (looseBody.includes(looseTerm)) total += 55;
-    else if (document.foldedTitle.includes(variants.fold(term, state.hanriFold))) total += 125;
-    else if (document.foldedContent.includes(variants.fold(term, state.hanriFold))) total += 50;
+    // Hanri variants, and a syllable typed without a tone mark finding every tone.
+    else if (variants.contains(document.foldedTitle, variants.fold(term, state.hanriFold))) total += 125;
+    else if (variants.contains(document.foldedContent, variants.fold(term, state.hanriFold))) total += 50;
     else return 0;
   }
   return total;
