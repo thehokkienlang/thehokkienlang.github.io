@@ -481,7 +481,7 @@ of the composing text, or a selection, still finishes it as before.
   the shared fixture. If the Pad's typed-Hangul slot has to stay first for
   single words, Space takes the first **non-Hangul** choice instead. Decide
   which while implementing, and record the result here.
-- A PyInstaller build must still bundle `tangliengim_engine.py` (`AGENTS.md`).
+- A PyInstaller build must still bundle `tangliengim_engine.py` (`docs/ime-platforms.md`).
 
 **Decided while executing.** The typed Hangul stays first in the Pad's menu, so
 its menus for single words are unchanged. Space does not take "the first
