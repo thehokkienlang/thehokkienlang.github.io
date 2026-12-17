@@ -33,7 +33,8 @@ class DictionaryReadingAudioTests(unittest.TestCase):
 
     def test_suffix_audio_inherits_final(self) -> None:
         for word, reading, ending in (
-            ("田蛤仔", "찬갑1아2", "pa2.wav"), ("菝仔", "받아2", "ta2.wav"),
+            ("田蛤仔", "찬갑1아2", "pa2.wav"),
+            ("菝仔", "받아2", "ra2.wav"), ("姼仔", "칟1아2", "ra2.wav"),
             ("櫳仔", "렁아2", "nga2.wav"), ("魚仔", "희아2", "a2.wav"),
         ):
             with self.subTest(word=word):
@@ -42,6 +43,14 @@ class DictionaryReadingAudioTests(unittest.TestCase):
                     self.assertEqual(variant["files"][-1].split("/")[-1], ending)
         for text, expected in (("田蛤仔", "바"), ("찬갑ˆ아ˋ", "바"), ("갑 仔", "아"), ("갑啞", "아")):
             self.assertEqual(self.ime.visible_text_to_audio_segments(text)[0][-1][0], expected, text)
+
+    def test_d_final_suffix_uses_tta(self) -> None:
+        for text in ("菝仔", "姼仔", "받아ˋ", "칟ˆ아ˋ", "[菝仔받아2]"):
+            for mode in ("taipei", "singapore"):
+                with self.subTest(text=text, mode=mode):
+                    units, missing = self.ime.visible_text_to_audio_segments(text, mode)
+                    self.assertFalse(missing)
+                    self.assertEqual(units[-1][:2], ("따", "2"))
 
     def test_explicit_word_tones_are_preserved(self) -> None:
         audio = with_singapore_audio_when_needed(

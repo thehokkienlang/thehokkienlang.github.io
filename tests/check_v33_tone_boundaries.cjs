@@ -37,6 +37,7 @@ const planner = mode => phonetic.createAudioPlanner({ imeCore: core, findHanriEn
 const tones = (text, mode = 'taipei') => Array.from(planner(mode).plan(text).segments, s => s.tone);
 const rendered = text => renderer.render(text).normalize('NFC');
 for (const [text, unit] of [['[田蛤仔찬갑1아2]', '바'], ['갑1仔', '바'], ['갑1아2', '바'],
+  ['[菝仔받아2]', '따'], ['칟1仔', '따'], ['칟1아2', '따'],
   ['갑1 仔', '아'], ['갑1,仔', '아'], ['[蛤啞갑1아2]', '아'], ['탕5仔', 'ᅌᅡ']]) {
   assert.equal(planner('taipei').plan(text).segments.at(-1).unit, unit, text);
 }

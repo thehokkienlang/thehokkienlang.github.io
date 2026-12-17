@@ -3045,7 +3045,7 @@ def replace_audio_unit_initial(unit: str, new_initial: str) -> str:
 
 # Audio only. Final ng uses yesieung, since initial ㅇ has no sound.
 AUDIO_SUFFIX_INITIALS = {
-    'ᆨ': 'ᄀ', 'ᆫ': 'ᄂ', 'ᆮ': 'ᄃ', 'ᆯ': 'ᄅ', 'ᆷ': 'ᄆ',
+    'ᆨ': 'ᄀ', 'ᆫ': 'ᄂ', 'ᆮ': 'ᄄ', 'ᆯ': 'ᄅ', 'ᆷ': 'ᄆ',
     'ᆸ': 'ᄇ', 'ᆼ': 'ᅌ', 'ᇂ': 'ᄒ', 'ᆶ': 'ᄒ',
 }
 

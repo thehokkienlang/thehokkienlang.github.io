@@ -732,7 +732,7 @@ const TangliengimPhoneticOutput = (() => {
 
   // Match desktop AUDIO_SUFFIX_INITIALS, including the pronounced ng onset.
   const suffixInitials = {
-    "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄃ", "ᆯ": "ᄅ", "ᆷ": "ᄆ",
+    "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄄ", "ᆯ": "ᄅ", "ᆷ": "ᄆ",
     "ᆸ": "ᄇ", "ᆼ": "ᅌ", "ᇂ": "ᄒ", "ᆶ": "ᄒ",
   };
 
