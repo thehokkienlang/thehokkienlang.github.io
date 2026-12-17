@@ -11,9 +11,10 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **The Hangul here spells Hokkien, not Korean.** Never read, romanise, segment,
   sort or voice it as Korean. The pronunciation engine in `desktop/` defines the
   readings, tones, tone sandhi and Lomari.
-- **Never change linguistic content without Haru's review.** This covers
-  readings, tones, tone marks, glosses, Hanri choices, orthography, and song or
-  story text. Report suspected problems instead of fixing them.
+- **Haru reviews linguistic changes.** Apply specific edits Haru has supplied or
+  approved. Flag other suspected issues for review before changing readings,
+  tones, tone marks, glosses, Hanri, orthography, or song or story text.
+- Keep song titles exactly as written in the repository.
 - **Stored data always uses Taipei sandhi digits.** Singapore sandhi is derived
   for display and audio only (`shared/web-sandhi-preference.js`). Never write
   Singapore digits into readings, the TSV or song sources.
@@ -22,20 +23,13 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
   OneDrive `Hokkien Hangul Project` folder.
 - **Never edit generated files:** `_site/` and `public/data/*.json`.
 
-## Recording and pushing changes
+## Git workflow
 
-- Commit or push only when asked. Pushing to `main` deploys the site.
-- Record each local change in `local_changes.md` (git-ignored): one short line
-  saying what changed and which files it touched.
-- Before every push, list the local changes for Haru and ask whether to push each
-  one. Check the list against `git status` and unpushed commits. Push only what
-  Haru approves.
-- Once a push succeeds, remove the pushed changes from `local_changes.md`. Keep
-  the entries for anything not pushed.
-- Leave housekeeping (`AGENTS.md`, `CLAUDE.md`, `.gitignore`) out of both lists.
-  It goes out with the next approved push.
-- Write song titles exactly as they appear in the repository, never in Pinyin or
-  translated.
+- Commit only when asked to commit or push. Push only when asked. One push
+  request covers the requested changes without further confirmation.
+  Pushing site changes to `main` deploys them.
+- Review Git status, diffs and outgoing commits. Preserve unrelated work and
+  exclude it from the push, including unrelated housekeeping changes.
 - Never commit `.claude/`, caches or scratch files.
 
 ## Layout
@@ -56,19 +50,19 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 The browser and Python engines implement the same IME rules and must agree. Read
 `docs/ime-platforms.md` before changing IME behaviour.
 
-## Release gate routine
+## Release checks
 
-Setup: `python -m pip install -r requirements-dev.txt`, with Node.js available.
-Checks that cover the desktop IME also need Tkinter.
+- For documentation alone (root `AGENTS.md`, `CLAUDE.md`, `README.md` or Markdown
+  under `docs/`), review the diff and run `git diff --check`.
+- For dictionary TSV edits and their snapshots alone, use the SOP below.
+- Otherwise, run `python -X utf8 tools/check_release.py --changed --quiet` once
+  the changes are ready. It selects website or full checks. For mixed changes
+  that include dictionary TSVs, also follow the SOP below.
+- After a fix, resume with `--from "<section label>"` only if all skipped checks
+  passed and remain valid. Dictionary edits require the complete run below.
 
-- After local edits, run
-  `python -X utf8 tools/check_release.py --changed --quiet`. It picks the website
-  or full checks from the changed files, and skips documentation.
-- For dictionary changes, follow the SOP below.
-- Run long checks in the background with output to a file, and read only the
-  result or the failing section.
-- After a failure, fix it and resume with `--from "<section label>"`. Don't rerun
-  checks that passed unless something they cover has changed.
+Checks need Node.js and `python -m pip install -r requirements-dev.txt`.
+Desktop IME checks also need Tkinter.
 
 ## Dictionary Update SOP
 
@@ -77,8 +71,7 @@ allocates IDs, sorts, and refreshes the snapshots when publishing. Follow these
 steps for any direct change to the dictionary TSVs in `data/`. They are UTF-8,
 NFC and **CRLF**; `docs/dictionary-tsv-schema.md` defines the columns.
 
-1. Run `git status --short` and preserve unrelated work. Wait for any Dictionary
-   Editor save or refresh to finish.
+1. Wait for any Dictionary Editor save or refresh to finish.
 2. Edit only the intended rows and stable IDs.
 3. Sort, then validate:
    - `python -X utf8 tools/sort_dictionary_tsv.py`
