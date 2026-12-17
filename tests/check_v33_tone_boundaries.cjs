@@ -10,6 +10,7 @@ const core = context.window.TangliengimImeCore;
 const phonetic = context.window.TangliengimPhoneticOutput;
 const entries = [
   { hanri: '가가’가', reading: '가1가1가1' },
+  { hanri: '仔', reading: '아2' },
   { hanri: '甲', reading: '가1' },
   { hanri: '’ᄅᆤ', reading: '’ᄅᆤ2' },
   { hanri: '’뽀', reading: '’뽀4' },
@@ -35,6 +36,10 @@ const planner = mode => phonetic.createAudioPlanner({ imeCore: core, findHanriEn
   findHangulOverrideAt, findRawHangulAudio: rawAudio, getSandhiMode: () => mode });
 const tones = (text, mode = 'taipei') => Array.from(planner(mode).plan(text).segments, s => s.tone);
 const rendered = text => renderer.render(text).normalize('NFC');
+for (const [text, unit] of [['[田蛤仔찬갑1아2]', '바'], ['갑1仔', '바'], ['갑1아2', '바'],
+  ['갑1 仔', '아'], ['갑1,仔', '아'], ['[蛤啞갑1아2]', '아'], ['탕5仔', 'ᅌᅡ']]) {
+  assert.equal(planner('taipei').plan(text).segments.at(-1).unit, unit, text);
+}
 // Dictionary entries written with their own apostrophe stay whole.
 assert.deepEqual(tones('轉’래'), ['2', '3']);
 assert.deepEqual(tones('轉’래가2'), ['2', '3', '3']);

@@ -730,6 +730,12 @@ const TangliengimPhoneticOutput = (() => {
     return audio;
   }
 
+  // Match desktop AUDIO_SUFFIX_INITIALS, including the pronounced ng onset.
+  const suffixInitials = {
+    "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄃ", "ᆯ": "ᄅ", "ᆷ": "ᄆ",
+    "ᆸ": "ᄇ", "ᆼ": "ᅌ", "ᇂ": "ᄒ", "ᆶ": "ᄒ",
+  };
+
   function createAudioPlanner({
     imeCore,
     getSandhiMode = () => "taipei",
@@ -810,15 +816,15 @@ const TangliengimPhoneticOutput = (() => {
       return { start, end: segments.length };
     }
 
-    function withAudioTone(segment, tone) {
-      const audio = audioForCurrentSandhiMode(rawAudioForUnitTone(segment.unit, tone));
+    function withAudioTone(segment, tone, unit = segment.unit) {
+      const audio = audioForCurrentSandhiMode(rawAudioForUnitTone(unit, tone));
       const replacement = normalizeAudioSegments(audio)[0];
       if (!replacement) return { ...segment, tone: String(tone) };
       return {
         ...replacement,
         // Tone recordings are standalone; keep this occurrence's phrase timing.
         ...segment,
-        unit: segment.unit,
+        unit,
         tone: String(tone),
         file: dictionaryAudioPath(replacement.file),
       };
@@ -872,8 +878,25 @@ const TangliengimPhoneticOutput = (() => {
       let postApostrophe = false;
       const connections = [];
 
-      function appendChunk(chunk, canSandhi, apostropheToneOverride = false) {
+      let connected = false;
+      let emitted = false;
+
+      function applySuffixAudio(chunk, hanri) {
+        const chars = [...hanri];
+        if (chars.length && chars.length !== chunk.end - chunk.start) return;
+        for (let i = chunk.start; i < chunk.end; i += 1) {
+          const segment = segments[i];
+          if (segment.unit !== "아" || (chars.length ? chars[i - chunk.start] !== "仔" : segment.tone !== "2")) continue;
+          if (i === chunk.start && !connected) continue;
+          const initial = suffixInitials[unitParts(segments[i - 1]?.unit)?.[2]];
+          if (initial) segments[i] = withAudioTone(segment, segment.tone, composeAudioUnit(initial, "ᅡ"));
+        }
+      }
+
+      function appendChunk(chunk, canSandhi, apostropheToneOverride = false, hanri = "") {
         if (chunk.end <= chunk.start) return;
+        emitted = true;
+        applySuffixAudio(chunk, hanri);
         if (postApostrophe) {
           if (!apostropheToneOverride) {
             for (let offset = chunk.start; offset < chunk.end; offset += 1) {
@@ -889,6 +912,9 @@ const TangliengimPhoneticOutput = (() => {
       }
 
       while (index < text.length) {
+        // A separator or an unknown character breaks onset inheritance.
+        connected = emitted;
+        emitted = false;
         const code = text.codePointAt(index);
         if (code === undefined) break;
         const char = String.fromCodePoint(code);
@@ -903,7 +929,7 @@ const TangliengimPhoneticOutput = (() => {
           ) {
             applyPendingSandhi(chunk, segments);
           }
-          appendChunk(chunk, false);
+          appendChunk(chunk, false, false, annotation.hanri);
           index = annotation.end;
           continue;
         }
@@ -952,7 +978,7 @@ const TangliengimPhoneticOutput = (() => {
         const hanriMatch = hanriEntry ? text.slice(index, index + hanriEntry.hanri.length) : "";
         if (hanriEntry && !entrySpansUnwrittenApostrophe(hanriMatch, hanriEntry)) {
           const opensNeutral = entryOpensNeutralDomain(hanriMatch);
-          appendChunk(appendEntryAudio(hanriEntry, segments, missing), !hanriEntry.autoSandhi && !opensNeutral);
+          appendChunk(appendEntryAudio(hanriEntry, segments, missing), !hanriEntry.autoSandhi && !opensNeutral, false, hanriEntry.hanri);
           if (opensNeutral) postApostrophe = true;
           index += hanriEntry.hanri.length;
           continue;

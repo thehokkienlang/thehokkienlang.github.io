@@ -3043,6 +3043,13 @@ def replace_audio_unit_initial(unit: str, new_initial: str) -> str:
     return text
 
 
+# Audio only. Final ng uses yesieung, since initial ㅇ has no sound.
+AUDIO_SUFFIX_INITIALS = {
+    'ᆨ': 'ᄀ', 'ᆫ': 'ᄂ', 'ᆮ': 'ᄃ', 'ᆯ': 'ᄅ', 'ᆷ': 'ᄆ',
+    'ᆸ': 'ᄇ', 'ᆼ': 'ᅌ', 'ᇂ': 'ᄒ', 'ᆶ': 'ᄒ',
+}
+
+
 def apply_d_final_onset_tensing_to_audio_phrase(
     phrase_units: list[tuple[str, str, bool, bool, bool]]
 ) -> list[tuple[str, str, bool, bool, bool]]:
@@ -3512,6 +3519,26 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
                 protect_final_sandhi,
             )
 
+    def suffix_audio(reading: str, hanri: str = '') -> str:
+        # Split grouped readings such as 받아2 before the general ㄷ tensing rule.
+        # Without Hanri, only the explicit citation reading 아2 identifies 仔.
+        if hanri and '仔' not in hanri:
+            return reading
+        if not hanri and '아2' not in normalize_tone_symbols_to_digits(reading):
+            return reading
+        units = split_audio_reading_units(mark_untoned_audio_units(reading))
+        if hanri and len(hanri) != len(units):
+            return reading
+        for idx, (unit, tone) in enumerate(units):
+            is_suffix = hanri[idx] == '仔' if hanri else tone == '2'
+            if unit != '아' or not is_suffix:
+                continue
+            previous = units[idx - 1][0] if idx else (run_parts[-1][0] if run_parts else '')
+            initial = AUDIO_SUFFIX_INITIALS.get(audio_unit_final_jamo(previous))
+            if initial:
+                units[idx] = (replace_audio_unit_initial(unit, initial), tone)
+        return ''.join(unit + tone for unit, tone in units)
+
     def flush_run(force_citation: bool = False, explicit_separator_after: bool = False, continuation_after: bool = False) -> None:
         nonlocal run_parts, phrase_units
         if not run_parts:
@@ -3678,7 +3705,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
                         and not reading_has_tones(normalize_tone_symbols_to_digits(reading))
                     ):
                         reading = citation_to_sandhi_reading(reading) or reading
-                    run_parts.append((reading, True, True, post_apostrophe_force_tone3, True))
+                    run_parts.append((suffix_audio(reading, _hanri), True, True, post_apostrophe_force_tone3, True))
                     i = end + 1
                     continue
 
@@ -3724,14 +3751,14 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
             tone_end = unit_end
             while tone_end < len(source) and source[tone_end] in tone_chars:
                 tone_end += 1
-            run_parts.append((source[i:tone_end], False, False, post_apostrophe_force_tone3, False))
+            run_parts.append((suffix_audio(source[i:tone_end]), False, False, post_apostrophe_force_tone3, False))
             i = tone_end
             continue
 
         mixed_hanri_match = mixed_audio_hanri_match(source, i)
         if mixed_hanri_match:
             key, reading = mixed_hanri_match
-            run_parts.append((mark_untoned_audio_units(reading), True, True, post_apostrophe_force_tone3, False))
+            run_parts.append((suffix_audio(mark_untoned_audio_units(reading), key), True, True, post_apostrophe_force_tone3, False))
             i += len(key)
             continue
 
@@ -3740,7 +3767,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
         hanri_match = static_audio_hanri_match(source, i)
         if hanri_match:
             key, reading = hanri_match
-            run_parts.append((mark_untoned_audio_units(reading), True, True, post_apostrophe_force_tone3, False))
+            run_parts.append((suffix_audio(mark_untoned_audio_units(reading), key), True, True, post_apostrophe_force_tone3, False))
             i += len(key)
             continue
 
@@ -3759,7 +3786,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
                     i = tone_end
                 else:
                     i += len(key)
-                run_parts.append((reading_text, True, True, post_apostrophe_force_tone3, explicit_final_tone))
+                run_parts.append((suffix_audio(reading_text, key if field_has_hanri(key) else ""), True, True, post_apostrophe_force_tone3, explicit_final_tone))
                 matched = True
                 break
         if matched:
