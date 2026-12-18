@@ -211,6 +211,7 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 - TLI has 41 letters (jamo): 19 initial consonants and 22 vowels. Eight of the consonants can also close a syllable as a final. ㄴ + ㅎ form ㄶ, and ㄹ + ㅎ form ㅀ. ㅉ and ᅟힻ are used only in foreign words.
 - Lomari is the romanised form of TLI, representing the same pronunciation and tones as TLI Hangul.
+- **New:** Tap a letter to hear it. Each letter plays the recording its own lesson uses: Lessons 2–4, and the ㅏㅀ clip for ㅀ. ㅡ is silent, and ㅉ stays without audio until a TLI recording exists (3.3 keeps its Wikipedia clip).
 - Initials
 - ㄱ ⟨k⟩ ㄲ ⟨g⟩ ㄴ ⟨n⟩ ㄷ ⟨t⟩ ㄸ ⟨r⟩ ㄹ ⟨l⟩ ㅁ ⟨m⟩ ㅂ ⟨p⟩ ㅃ ⟨b⟩ ㅅ ⟨s⟩ ㅇ ∅ ㅈ ⟨j⟩ ㅉ ⟨z⟩ ㅊ ⟨ch⟩ ㅋ ⟨kh⟩ ㅌ ⟨th⟩ ㅍ ⟨ph⟩ ㅎ ⟨h⟩ ㆁ ⟨ng-⟩
 - Vowels
@@ -323,21 +324,9 @@ Pages 6.0–6.3 are the first four Tone sandhi pages, unchanged.
 - Open the Hokkien IME ↗ and select Keyboard guide. Find ㄱ on R, ㅣ on L and ㅁ on A. Press those three keys without Shift.
 - The Hokkien IME on this site types Tangliengim in your browser, with Hanri candidates, tone marks and Lomari, and nothing to install. On Android, the TLI keyboard does the same in any app. Its download link is on the IME page.
 
-### 9.2 The standard Korean keyboard
+Removed: the former 9.2 The standard Korean keyboard and 9.3 The Old Hangul keyboard, with the shorthand ᅟᅡᆽ and ᅟᅣᆽ for ᅟᅷ and ᅟᆤ, which no other page gives.
 
-- You can also type with the Korean keyboard built into your computer or phone. It has no keys for the tone marks, so text typed this way is written without tones, though the spacing rules still apply. (The link now opens Lesson 7.)
-- On Windows 11
-- Hangul IME
-- Under Settings > Time & Language > Language & Region > Options, select “Add a language” and add Korean.
-- As the standard Korean keyboard does not support the input of ᅟᅷ au and ᅟᆤ yau, which are frequently used in Hokkien, the official shorthand prescribed here are ᅟᅡᆽ and ᅟᅣᆽ.
-
-### 9.3 The Old Hangul keyboard
-
-- In order to type characters such as ᄀᅷ kau or ᅌᅡ nga, the Old Hangul keyboard is needed.
-- On Windows 11
-- After adding Korean, select “··· Language options”. Under “Installed keyboards”, select “Add a keyboard”. Select “Microsoft Old Hangul”.
-
-### 9.4 Try it yourself
+### 9.2 Try it yourself
 
 - Build each block with the keys below. You can also use a physical keyboard. The small letters show the keys to press.
 - Type 김 — ㄱ + ㅣ + ㅁ

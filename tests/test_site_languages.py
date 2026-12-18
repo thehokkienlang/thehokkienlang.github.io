@@ -562,7 +562,7 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual(results["A.5 Letter order"], "/learn/spelling/#letter-order")
             for slug, number, count in (("introduction", 1, 3), ("vowels", 2, 5), ("consonants", 3, 5), ("finals", 4, 6),
                                         ("tones", 5, 5), ("tone-sandhi", 6, 5), ("tone-sandhi-spaces", 7, 7),
-                                        ("tone-sandhi-patterns", 8, 5), ("typing", 9, 5),
+                                        ("tone-sandhi-patterns", 8, 5), ("typing", 9, 3),
                                         ("spelling", "A", 5), ("romanisation", "B", 7)):
                 for prefix in ("", "zh-hant/", "zh-hans/"):
                     source = ROOT / f"content/{prefix}guides/{slug}.json"

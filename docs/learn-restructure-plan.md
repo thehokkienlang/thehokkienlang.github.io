@@ -76,7 +76,7 @@ can always see where they are, and anyone can say "see 4.1" or "see A.3".
 | **Lesson 6** | Tones | Reading tone changes | 6.0 to 6.4 |
 | **Lesson 7** | Tones | Where the spaces go | 7.0 to 7.6 |
 | **Lesson 8** | Tones | Tone patterns | 8.0 to 8.4 |
-| **Lesson 9** | Typing | Typing TLI | 9.0 to 9.4 |
+| **Lesson 9** | Typing | Typing TLI | 9.0 to 9.2 |
 | **Appendix A** | Reference | Spelling | A.1 to A.5 (A.6 if the optional check is added) |
 | **Appendix B** | Reference | Romanisation | B.1 to B.7 |
 
@@ -241,15 +241,14 @@ It keeps the current address, which songs and other pages already link to.
 #### Lesson 9 · Typing TLI (`/learn/typing/`)
 
 Teach typing through the same Hangul blocks introduced in 1.1. Use English keyboard
-labels only to locate the keys. Keep the existing keyboard image, shorthand and examples.
+labels only to locate the keys. The pages on the standard Korean and Old Hangul keyboards
+(once 9.2 and 9.3) were removed, with their keyboard image and shorthand.
 
 | Code | Page | What learners do |
 |---|---|---|
 | 9.0 | **How do you type 김?** | Listen to 김 and identify which letter comes first. |
 | 9.1 | **The TLI keyboard** | Follow ㄱ → 기 → 김. Find the letters with the IME keyboard guide. |
-| 9.2 | **The standard Korean keyboard** | Compare marked and unmarked writing. Look up the two shorthand forms. |
-| 9.3 | **The Old Hangul keyboard** | Find the keyboard for the examples ᄀᅷ and ᅌᅡ. |
-| 9.4 | **Try it yourself** | Build 김, 장 and 빻 with on-screen keys or a physical keyboard. Check the block, get a hint and retry. |
+| 9.2 | **Try it yourself** | Build 김, 장 and 빻 with on-screen keys or a physical keyboard. Check the block, get a hint and retry. |
 
 Use the shared Hokkien IME composer for practice. Without JavaScript, display all
 three tasks with expandable answers. The final link leads to Songs.
