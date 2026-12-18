@@ -28,7 +28,7 @@ function element() {
     value: '', textContent: '', selectionStart: 0, selectionEnd: 0, hidden: false,
     style: {}, children: [], scrollTop: 0, scrollHeight: 0,
     classList: { add() {}, remove() {}, toggle() {} },
-    addEventListener() {}, setAttribute() {}, focus() {},
+    addEventListener() {}, dispatchEvent() {}, setAttribute() {}, focus() {},
     // Enough of an element for the shared search box to attach to.
     dataset: {}, matches: () => true, querySelector: () => element(), hasAttribute: () => false,
     removeAttribute() {}, contains: () => false, closest: () => null,
@@ -51,7 +51,7 @@ async function loadApp(route, script, page = {}) {
   const requests = [];
   const search = page.search || '';
   const context = vm.createContext({
-    console, setTimeout, clearTimeout, URL, URLSearchParams,
+    console, setTimeout, clearTimeout, URL, URLSearchParams, Event,
     navigator: { userAgent: 'Headless test browser' },
     location: { href: `https://example.test${page.path || `/${route}/`}${search}`, pathname: page.path || `/${route}/`, search },
     // Every address the app writes, newest last.
@@ -487,6 +487,18 @@ async function loadApp(route, script, page = {}) {
     listen: true, detail: 1, related: true, title: true,
   }, 'An entry page must show its entry with Listen and Copy, link back to its results, and never search in place');
   assert.equal(entryPage.loadedSearch, '', 'An entry page must never fill the search box from ?from=');
+  // Searching (the magnifying glass, Enter) opens the entry itself when the query has exactly one exact
+  // match, and otherwise stays on the results (the search page) or opens them (an entry page).
+  const searching = await loadApp('dictionary', 'app.js');
+  assert.deepEqual(JSON.parse(vm.runInContext(`(() => {
+    const start = location.href;
+    searchDictionary('kang');
+    const several = location.href === start && searchInput.value === 'kang';
+    searchDictionary('kân-tân');
+    return JSON.stringify({ several, single: location.href });
+  })()`, searching.context)), {
+    several: true, single: '/dictionary/%E7%B0%A1%E5%96%AE/?from=k%C3%A2n-t%C3%A2n',
+  }, 'Search must open the only exact entry, and stay on the results when there are several');
   const { context, elements } = await loadApp('ime', 'ime.js');
   const imeMarkup = fs.readFileSync(path.join(root, appRoot, 'ime', 'index.html'), 'utf8');
   for (const attribute of [

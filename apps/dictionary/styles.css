@@ -113,7 +113,7 @@ h1 {
 .search-panel .tli-search-heading > label { font-size: 0.92rem; }
 .search-panel .tli-search-input {
   height: 52px;
-  padding: 0 50px 0 16px;
+  padding: 0 96px 0 16px;
   border: 1px solid #b9c6d6;
   border-radius: 7px;
   background: #ffffff;
@@ -133,7 +133,7 @@ h1 {
 
 .search-panel .tli-search-clear {
   top: 7px;
-  right: 7px;
+  right: 49px;
   width: 38px;
   height: 38px;
   transform: none;
@@ -144,6 +144,34 @@ h1 {
 .search-panel .tli-search-clear:hover {
   background: #eef2f7;
   color: var(--text);
+}
+
+/* The magnifying glass at the right end of the box (added by app.js): it runs the search. */
+.tli-search-submit {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tli-search-submit:hover, .tli-search-submit:focus-visible { background: #eef2f7; color: var(--accent-strong); }
+.tli-search-submit:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.tli-search-submit-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("/assets/icons/search.svg") center / contain no-repeat;
+  mask: url("/assets/icons/search.svg") center / contain no-repeat;
 }
 
 /* The switch itself is the shared one; the dictionary only keeps its own colour and weight. */
@@ -434,22 +462,13 @@ body[data-entry-id] {
 }
 [data-entry-id] .search-panel .tli-search-input {
   height: 44px;
-  padding: 0 42px;
+  padding: 0 86px 0 14px;
   border-radius: 12px;
   border-color: var(--line);
   font-size: 1rem;
 }
-[data-entry-id] .search-panel .tli-search-input-wrap::before {
-  content: "";
-  position: absolute;
-  inset: 12px auto auto 14px;
-  width: 19px;
-  height: 19px;
-  pointer-events: none;
-  background: var(--muted);
-  mask: url("/assets/icons/search.svg") center / contain no-repeat;
-}
-[data-entry-id] .search-panel .tli-search-clear { top: 3px; right: 3px; }
+[data-entry-id] .search-panel .tli-search-clear { top: 3px; right: 43px; }
+[data-entry-id] .search-panel .tli-search-submit { top: 3px; right: 3px; }
 [data-entry-id] .search-panel .hangul-keyboard-toggle { font-size: .82rem; font-weight: 400; }
 [data-entry-id] .category-browser { margin: 4px 0 0; }
 body[data-entry-id] .app-shell .construction-notice {
@@ -794,12 +813,12 @@ body[data-entry-id] .reading-actions .audio-reading {
     width: auto;
     position: absolute;
     top: 5px;
-    right: 10px;
+    right: 48px;
     z-index: 1;
   }
   [data-entry-id] .search-panel .toggle-label { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
-  [data-entry-id] .search-panel .tli-search-input { padding-right: 91px; }
-  [data-entry-id] .search-panel .tli-search-clear { right: 56px; }
+  [data-entry-id] .search-panel .tli-search-input { padding-right: 129px; }
+  [data-entry-id] .search-panel .tli-search-clear { right: 94px; }
   .readings .reading { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 640px) {
@@ -852,8 +871,8 @@ body[data-entry-id] .reading-actions .audio-reading {
     justify-content: flex-end;
   }
   [data-entry-id] .search-panel .toggle-label { position: static; clip-path: none; width: auto; }
-  [data-entry-id] .search-panel .tli-search-input { padding-right: 38px; }
-  [data-entry-id] .search-panel .tli-search-clear { right: 3px; }
+  [data-entry-id] .search-panel .tli-search-input { padding-right: 86px; }
+  [data-entry-id] .search-panel .tli-search-clear { right: 43px; }
   [data-entry-id] .search-panel .tli-search-input::placeholder { font-size: min(4vw, 1rem); }
 }
 

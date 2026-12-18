@@ -75,7 +75,6 @@ const dictionaryLoaded = new Promise(resolve => { resolveDictionary = resolve; }
 const searchBox = window.TliSearchBox.mount(document.querySelector(".search-panel [data-tli-search]"), {
   keyboardMode: "modes",
   queryParam: pageEntryId ? "" : "q",
-  submitHref: pageEntryId ? "/dictionary/" : "",
   entries: dictionaryLoaded,
   onChange: () => {
     state.offset = 0;
@@ -99,6 +98,68 @@ const searchInput = searchBox.input;
 const imeCandidates = searchBox.candidates;
 let searchImeController = null;
 searchBox.ready.then(controller => { searchImeController = controller; }, () => {});
+
+// Searching (the magnifying glass at the right end of the search box and the one in the header, which
+// searches the whole website on other pages; or Enter) goes straight to the entry when the query has
+// exactly one exact match ("There is an entry for 公"). Otherwise the search page filters in place,
+// and an entry page opens the search page with the query.
+function searchDictionary(value) {
+  const query = String(value ?? "").trim();
+  if (!query) {
+    searchInput.focus();
+    return;
+  }
+  if (searchInput.value.trim() !== query) {
+    searchInput.value = query;
+    searchImeController?.syncComposerFromControl?.();
+    searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  state.offset = 0;
+  if (state.loaded) {
+    const { groups, queries } = searchGroups();
+    const exact = exactMatches(groups, queries);
+    if (exact.length === 1) {
+      const id = exact[0].canonicalEntry.id;
+      location.href = pageEntryId ? siteHref(`${entryPath(id)}?${new URLSearchParams({ from: query })}`) : entryHref(id);
+      return;
+    }
+  }
+  if (pageEntryId) {
+    const url = new URL("/dictionary/", location.href);
+    url.searchParams.set("q", query);
+    location.href = siteHref(url.pathname + url.search);
+    return;
+  }
+  renderResults();
+  results.scrollIntoView?.({ block: "nearest" });
+}
+// Enter searches too, and so does picking a Hanri candidate on an entry page. This waits a moment so that the keyboard first
+// applies the candidate that Enter chose.
+const searchSoon = () => setTimeout(() => searchDictionary(searchInput.value));
+searchBox.box.addEventListener("keydown", event => {
+  if (event.target === searchInput && event.key === "Enter" && !event.isComposing) searchSoon();
+}, true);
+if (pageEntryId) imeCandidates.addEventListener("click", searchSoon);
+const searchWrap = searchInput.closest(".tli-search-input-wrap");
+if (searchWrap) {
+  const searchButton = document.createElement("button");
+  searchButton.type = "button";
+  searchButton.className = "tli-search-submit";
+  searchButton.title = siteText("Search");
+  searchButton.setAttribute("aria-label", siteText("Search"));
+  const searchIcon = document.createElement("span");
+  searchIcon.className = "tli-search-submit-icon";
+  searchIcon.setAttribute("aria-hidden", "true");
+  searchButton.append(searchIcon);
+  searchButton.addEventListener("click", () => searchDictionary(searchInput.value));
+  searchWrap.append(searchButton);
+}
+document.addEventListener("submit", event => {
+  const form = event.target;
+  if (!form.matches?.(".site-header-search")) return;
+  event.preventDefault();
+  searchDictionary(form.querySelector('input[name="q"], input[type="text"]')?.value);
+}, true);
 
 // An entry's headword and page address come from its stable ID, as in tools/dictionary_schema.py:
 // U+516C_00 is /dictionary/公/ and U+516C_01 is /dictionary/公/01/ (each label is one code point).

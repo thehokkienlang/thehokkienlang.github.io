@@ -197,7 +197,8 @@
 /* ---- Dictionary ------------------------------------------------------------------------- */
 :root[data-theme="dark"] .construction-notice { border-color: #5a4320; background: #2a2114; color: #f0c48a; }
 :root[data-theme="dark"] .search-panel .tli-search-input { border-color: #3a4c51; background: #172225; }
-:root[data-theme="dark"] .search-panel .tli-search-clear:hover { background: #1d2b2f; }
+:root[data-theme="dark"] .search-panel :is(.tli-search-clear, .tli-search-submit):hover,
+:root[data-theme="dark"] .search-panel .tli-search-submit:focus-visible { background: #1d2b2f; color: #7ad5de; }
 :root[data-theme="dark"] .search-panel .hangul-keyboard-toggle { color: #b7c6ca; }
 :root[data-theme="dark"] :is(.category-button, .page-button, .page-size, .copy-reading, .audio-reading) { border-color: #3a4c51; background: #172225; color: #c3d0d4; }
 :root[data-theme="dark"] :is(.page-button:hover:not(:disabled), .page-size:hover) { border-color: #2f5a62; background: #163238; color: #7ad5de; }
