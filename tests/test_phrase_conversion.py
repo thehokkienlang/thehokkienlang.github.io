@@ -231,6 +231,16 @@ class PadMenu(unittest.TestCase):
         self.assertEqual(self.typed('G'), 'ㅎ', 'Shift+G is its plain letter')
         self.assertEqual(self.typed('A'), 'ㅁ', 'Shift+A is unchanged')
 
+    def test_n_and_h_make_the_nh_final(self):
+        # As in shared/web-hangul-ime.js: ㄴ + ㅎ make ㄶ, and a vowel after it takes the ㅎ back.
+        self.assertEqual(self.typed('sg'), 'ㄶ')
+        self.assertEqual(self.typed('dksg'), '않')
+        self.assertEqual(self.typed('dksgk'), '안하')
+        self.assertEqual(self.typed('dkfg'), '앓')
+        self.typed('dksg')
+        self.pad.composer.backspace()
+        self.assertEqual(self.pad.composer.text(), '안', 'Backspace takes ㅎ off ㄶ')
+
     def test_the_menu_shows_the_sandhi_the_typed_run_is_written_in(self):
         """Haru, 2026-12-01: only Singapore open sandhi keeps a menu Singapore; a mix is all Taipei.
 

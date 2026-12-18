@@ -59,7 +59,7 @@ const TangliengimEngine = (() => {
   // Tone sandhi (Taipei): the browser copy of shared/tli-sandhi.json, which the
   // Python engines read. tests/test_dictionary_orthography_spec.py keeps them equal;
   // other browser scripts use TAIPEI_SANDHI below instead of their own copy.
-  const CHECKED_FINAL_JAMO = new Set(["ᆨ", "ᆮ", "ᆸ", "ᇂ", "ᆶ"]);
+  const CHECKED_FINAL_JAMO = new Set(["ᆨ", "ᆮ", "ᆸ", "ᇂ", "ᆭ", "ᆶ"]);
 
   const OPEN_TAIPEI_SANDHI = Object.freeze({ 1: "5", 2: "1", 3: "2", 4: "3", 5: "3" });
 

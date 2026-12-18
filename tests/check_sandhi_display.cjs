@@ -18,6 +18,7 @@ const readings = [
   ['훈ˆ', {}, '훈ˆ'],
   // Checked syllables keep tone 1 (1 <-> 3 in both varieties).
   ['갛ˆ-', {}, '갛ˆ-'],
+  ['갆ˆ-', {}, '갆ˆ-'],
   ['ᄃᅷᇂᄃᅷᇂ아ˆ-', {}, 'ᄃᅷᇂᄃᅷᇂ아ˊ-'],
   ['칟ˆ토ˊ', {}, '칟ˆ토ˊ'],
   // Other tones are never touched.

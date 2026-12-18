@@ -1,6 +1,6 @@
 {
   "description": "Tangliengim (TLI) tone sandhi, Taipei standard. The one source for the Python engines (desktop/tangliengim_engine.py, desktop/hokkien_tone_marker_gui.py); shared/web-ime-core.js mirrors it and tests/test_dictionary_orthography_spec.py keeps them equal. Tones are TLI tone digits. The Hangul spells Hokkien, not Korean.",
-  "checkedFinals": ["ᆨ", "ᆮ", "ᆸ", "ᇂ", "ᆶ"],
+  "checkedFinals": ["ᆨ", "ᆮ", "ᆸ", "ᇂ", "ᆭ", "ᆶ"],
   "sandhiEquivalentFinals": {},
   "citationToSandhi": {
     "open": {"1": "5", "5": "3", "3": "2", "2": "1", "4": "3"},

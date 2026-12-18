@@ -183,6 +183,7 @@ T_TO_COMPAT = {v: k for k, v in COMPAT_TO_T.items()}
 
 # Compatibility forms for the Hokkien-allowed final clusters.
 T_TO_COMPAT.update({
+    'ᆭ': 'ㄶ',
     'ᆶ': 'ㅀ',
 })
 
@@ -601,7 +602,7 @@ def format_text_tones_for_output(text: str, show_tones: bool = True, keep_litera
 # General open/non-checked syllables:
 #   Citation → sandhi: 1→5→3→2→1 and 4→3.
 #
-# Checked syllables ending in ㄱ ㄷ ㅂ ㅎ ㅀ use a separate entering-tone pattern:
+# Checked syllables ending in ㄱ ㄷ ㅂ ㅎ ㄶ ㅀ use a separate entering-tone pattern:
 #   Citation → sandhi: 1→3 and 3→1.
 # Pronunciation-equivalent finals follow the same class for tone sandhi:
 #   final ㅈ behaves like ㄷ; final ㅊ behaves like ㅎ.
@@ -721,7 +722,7 @@ def final_jamo_before_tone(reading: str, tone_index: int) -> str:
 def is_checked_final_before_tone(reading: str, tone_index: int) -> bool:
     """True if the syllable before the tone uses the checked-tone class.
 
-    Besides written ㄱ/ㄷ/ㅂ/ㅎ/ㅀ, pronunciation-equivalent final ㅈ and ㅊ
+    Besides written ㄱ/ㄷ/ㅂ/ㅎ/ㄶ/ㅀ, pronunciation-equivalent final ㅈ and ㅊ
     are handled as ㄷ and ㅎ respectively.
     """
     final = canonicalize_sandhi_final_jamo(final_jamo_before_tone(reading, tone_index))
@@ -2009,7 +2010,7 @@ _FINAL_JAMO = dict(zip(
     ('ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ',
      'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅅㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ')))
 _COMPAT_KEY_JAMO = {
-    'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅐ', 'ㅚ': 'ㅗㅣ', 'ㅞ': 'ㅜㅔ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ', 'ㅀ': 'ㄹㅎ',
+    'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅐ', 'ㅚ': 'ㅗㅣ', 'ㅞ': 'ㅜㅔ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ', 'ㄶ': 'ㄴㅎ', 'ㅀ': 'ㄹㅎ',
 }
 
 
@@ -2939,7 +2940,7 @@ def canonicalize_audio_unit(unit: str) -> str:
     return ''.join(out)
 
 
-AUDIO_SHORT_OVERLAP_FINALS = {'ᆨ', 'ᆮ', 'ᆶ', 'ᆸ', 'ᇂ'}
+AUDIO_SHORT_OVERLAP_FINALS = {'ᆨ', 'ᆮ', 'ᆭ', 'ᆶ', 'ᆸ', 'ᇂ'}
 
 
 def audio_unit_final_jamo(unit: str) -> str:
@@ -2948,8 +2949,8 @@ def audio_unit_final_jamo(unit: str) -> str:
     This is structural, not example-based: precomposed Hangul and Hokkien
     jamo clusters are decomposed/canonicalised first, so pronunciation-equivalent
     spellings such as 짖 -> 짇 and 갗 -> 갛 inherit the timing class of ㄷ/ㅎ.
-    The ㅀ final is deliberately kept as ᆶ so it can receive the shorter
-    checked-final overlap rather than the ㄹ-final overlap.
+    The ㄶ and ㅀ finals are deliberately kept as ᆭ and ᆶ so they receive the
+    shorter checked-final overlap rather than the ㄴ- or ㄹ-final overlap.
     """
     text = canonicalize_audio_unit(str(unit))
     if not text:
@@ -2986,6 +2987,8 @@ def audio_unit_final_jamo(unit: str) -> str:
             last_final = 'ᆸ'
         elif ch == 'ㅎ':
             last_final = 'ᇂ'
+        elif ch == 'ㄶ':
+            last_final = 'ᆭ'
         elif ch == 'ㅀ':
             last_final = 'ᆶ'
         i += 1
@@ -2994,7 +2997,7 @@ def audio_unit_final_jamo(unit: str) -> str:
 
 
 def audio_unit_has_short_overlap_final(unit: str) -> bool:
-    """True for finals ㄱ/ㄷ/ㅀ/ㅂ/ㅎ, which use the checked-final overlap."""
+    """True for finals ㄱ/ㄷ/ㄶ/ㅀ/ㅂ/ㅎ, which use the checked-final overlap."""
     return audio_unit_final_jamo(unit) in AUDIO_SHORT_OVERLAP_FINALS
 
 

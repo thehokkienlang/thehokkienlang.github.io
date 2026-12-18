@@ -14,7 +14,7 @@
   //   - a tone-only ruby (꽈 with ꞈ) and title readings carry no "-", so the next character
   //     on the line decides: a syllable directly after it joins, a space or punctuation doesn't;
   //   - in Lomari, a syllable before a single "-" is joined ("--" and ’ precede a neutral tone).
-  // Checked syllables (final ㄱ ㄷ ㅂ ㅎ ㅀ; Lomari -p -t -k -h) keep tone 1: their sandhi is
+  // Checked syllables (final ㄱ ㄷ ㅂ ㅎ ㄶ ㅀ; Lomari -p -t -k -h) keep tone 1: their sandhi is
   // 1 <-> 3 in both varieties.
 
   const UPPER = Object.freeze({'ˆ': 'ˊ', 1: '4'}); // a stored digit reading (팰1세) keeps digits
@@ -22,7 +22,7 @@
   const TONE_ONE = new Set(['ˆ', 'ꞈ', '1']);
   const TONE_MARK = /[ˆˋˊˉˇˍˎˏˬꞈ1-5]/u;
   // Checked finals as written, plus ㅈ and ㅊ, which some spellings use for -t and -h.
-  const CHECKED_FINALS = new Set(['ᆨ', 'ᆮ', 'ᆸ', 'ᇂ', 'ᆶ', 'ᆽ', 'ᆾ']);
+  const CHECKED_FINALS = new Set(['ᆨ', 'ᆮ', 'ᆸ', 'ᇂ', 'ᆭ', 'ᆶ', 'ᆽ', 'ᆾ']);
   const SYLLABLE_START = /[가-힣ᄀ-ᅟꥠ-꥿㐀-鿿豈-﫿]|[\u{20000}-\u{3134f}]/u;
 
   const isFinalJamo = char => /[ᆨ-ᇿퟋ-ퟻ]/u.test(char || '');

@@ -30,8 +30,8 @@ class TypedSandhiTests(unittest.TestCase):
             self.assertEqual(typed_sandhi_to_taipei(reading), reading, reading)
 
     def test_checked_syllables_keep_tone_4(self):
-        # The checked finals of shared/tli-sandhi.json: ㄱ ㄷ ㅂ ㅎ ㅀ.
-        for reading in ("뎍4호1", "뎓4호1", "뎝4호1", "뎧4호1", "뎛4호1"):
+        # The checked finals of shared/tli-sandhi.json: ㄱ ㄷ ㅂ ㅎ ㄶ ㅀ.
+        for reading in ("뎍4호1", "뎓4호1", "뎝4호1", "뎧4호1", "뎒4호1", "뎛4호1"):
             self.assertEqual(typed_sandhi_to_taipei(reading), reading, reading)
 
     def test_other_tones_and_text_are_unchanged(self):

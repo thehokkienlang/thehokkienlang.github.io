@@ -372,6 +372,20 @@ for (const [after, reading] of [
   assert.equal(typed('d'), 'ㅇ');
   assert.equal(typed('G'), 'ㅎ', 'Shift+G is its plain letter');
   assert.equal(typed('A'), 'ㅁ', 'Shift+A is unchanged');
+  // ㄴ + ㅎ make the final ㄶ, as ㄹ + ㅎ make ㅀ; a vowel after it takes the ㅎ back.
+  assert.equal(typed('sg'), 'ㄶ');
+  assert.equal(typed('dksg'), '않');
+  assert.equal(typed('dksgk'), '안하');
+  assert.equal(typed('fg'), 'ㅀ');
+  assert.equal(typed('dkfg'), '앓');
+  {
+    const composer = new hangul.Composer();
+    for (const key of 'dksg') composer.processChar(key);
+    composer.backspace();
+    assert.equal(composer.text(), '안', 'Backspace takes ㅎ off ㄶ');
+  }
+  assert.equal(hangul.readingKeys('ㄶ'), 'sg');
+  assert.equal(hangul.readingKeys('않'), 'dksg');
   // The letters yesieung replaced are still read, and only the new ones are written.
   assert.equal(hangul.readingKeys('\u1159ᅡ'), 'Dk');
   assert.equal(hangul.normalizeReadingBase('\u1159ᅡ1\u3186'), 'ᅌᅡㆁ');

@@ -47,6 +47,7 @@ const TangliengimHangulIme = (() => {
   });
   const T_TO_COMPAT = Object.fromEntries(Object.entries(COMPAT_TO_T).map(([key, value]) => [value, key]));
   T_TO_COMPAT["ᆶ"] = "ㅀ";
+  T_TO_COMPAT["ᆭ"] = "ㄶ";
 
   const V_COMBINE = {
     "ᅩᅡ": "ᅪ",
@@ -57,8 +58,8 @@ const TangliengimHangulIme = (() => {
     "ᅳᅵ": "ᅴ",
   };
   const NATIVE_V_COMBINE = { "ᅡᅮ": "ᅷ", "ᅣᅮ": "ᆤ" };
-  const T_COMBINE = { "ᆯᇂ": "ᆶ" };
-  const T_SPLIT = { "ᆶ": ["ᆯ", "ᇂ"] };
+  const T_COMBINE = { "ᆫᇂ": "ᆭ", "ᆯᇂ": "ᆶ" };
+  const T_SPLIT = { "ᆭ": ["ᆫ", "ᇂ"], "ᆶ": ["ᆯ", "ᇂ"] };
   const SPECIAL_MEDIALS = new Set(["ᅷ", "ᆤ", "ힻ"]);
   const FINAL_J_SHORTCUT_MEDIALS = { "ᅡ": "ᅷ", "ᅣ": "ᆤ" };
   const DISALLOWED_FINAL_TO_COMPAT = { "ᆺ": "ㅅ", "ᆽ": "ㅈ", "ᆾ": "ㅊ" };
@@ -830,9 +831,9 @@ const TangliengimHangulIme = (() => {
   }
 
   const JAMO_TO_KEY = Object.fromEntries(Object.entries(KEY_TO_JAMO).map(([key, jamo]) => [jamo, key]));
-  // Spellings nativeKoreanInputUnits does not split: ힻ is typed ㅡㅔ, and a lone ㄹㅎ cluster
-  // shows as ㅀ.
-  const EXTRA_KEYSTROKES = { "ힻ": "mp", "ㅀ": "fg" };
+  // Spellings nativeKoreanInputUnits does not split: ힻ is typed ㅡㅔ, and lone ㄴㅎ and ㄹㅎ
+  // clusters show as ㄶ and ㅀ.
+  const EXTRA_KEYSTROKES = { "ힻ": "mp", "ㄶ": "sg", "ㅀ": "fg" };
 
   // The 2-set keystrokes that type value, a reading without tones: 긴아띧 is "rlsdkEle". ’ is
   // a key like the others. Null when some of it cannot be typed on this layout.

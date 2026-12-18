@@ -424,6 +424,7 @@ T_TO_L = {
 
 # Only keep final clusters that are not in the banned Hokkien batchim list.
 T_COMBINE = {
+    ('ᆫ', 'ᇂ'): 'ᆭ',
     ('ᆯ', 'ᇂ'): 'ᆶ',
 }
 T_SPLIT = {v: k for k, v in T_COMBINE.items()}
@@ -761,7 +762,7 @@ AUDIO_TEMP_FILENAME = '_hokkien_ime_playback.wav'
 # Adjacent audio units inside the same phrase are also overlapped/crossfaded
 # slightly to reduce the stitched-together feeling.  The overlap is determined
 # by the boundary type:
-#   previous ㄱ/ㄷ/ㅀ/ㅂ/ㅎ-final unit -> 0.06s
+#   previous ㄱ/ㄷ/ㄶ/ㅀ/ㅂ/ㅎ-final unit -> 0.06s
 #   otherwise -> 0.12s
 AUDIO_CONNECTED_TRIM_SECONDS = 0.20
 AUDIO_END_TRIM_SECONDS = 0.15
@@ -2318,7 +2319,7 @@ class Composer:
             return
 
         if self.initial and not self.medial:
-            # Standalone ㄹ + ㅎ should become the allowed ㅀ cluster.
+            # Standalone ㄴ + ㅎ and ㄹ + ㅎ become the allowed ㄶ and ㅀ clusters.
             previous_compat = L_TO_COMPAT.get(self.initial, '')
             if (
                 previous_compat in COMPAT_TO_T
