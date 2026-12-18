@@ -14,8 +14,8 @@ Unpublished English preview. Each entry includes the heading, proposed copy and 
 ## Index and navigation
 
 - Start here, in three units:
-  - Reading the letters · Lesson 1 Introduction → 2 Vowels → 3 Consonants → 4 Final consonants → 5 Tones
-  - Tone sandhi · Lesson 6 Reading tone changes → 7 Where the spaces go → 8 Tone patterns
+  - Reading the letters · Lesson 1 Introduction → 2 Vowels → 3 Consonants → 4 Final consonants
+  - **New** Tones · Lesson 5 Tones → 6 Reading tone changes → 7 Where the spaces go → 8 Tone patterns
   - Typing · Lesson 9 Typing TLI → Now try reading a song
 - Learn to read Hangul, follow tone changes and type your first blocks, one short lesson at a time.
 - New summaries:
@@ -30,7 +30,8 @@ Unpublished English preview. Each entry includes the heading, proposed copy and 
 - Reference · Appendix A Spelling and Appendix B Romanisation → All Learn pages
 - Romanisation summary — Compare Lomari with POJ and Tâi-lô, then look up the corresponding Hangul letters.
 - Typing summary: Build your first Hangul blocks on the TLI keyboard and practise typing them.
-- Chinese unit headings: 認讀字母 / 认读字母 above Lesson 1 and 變調 / 变调 above Lesson 6 show now; 打字 shows once Typing is translated.
+- The units also head their lessons in the header's Learn menu, with Reference over the appendices, and each lesson's bar reads "Learn Hokkien · Tones · Lesson 6".
+- Chinese unit headings: 認讀字母 / 认读字母 above Lesson 1 and **New** 聲調 / 声调 (was 變調 / 变调) above Lesson 6 show now; 打字 shows once Typing is translated.
 - The ㅀ example retains the existing TLI ㅏㅀ recording. Spelling has text-only variants 껳ꞈ, 닐ꞈ and 밀ˏ, and text-only loanwords for zip, gym, video and live. The ㅉ clip is the original Wikipedia IPA recording. The null vowel ㅡ and its example 븡 are silent. ㄶ ⟨-nh⟩ is shown as ㄴ + ㅎ without audio. Unmarked typing samples do not imply a tone.
 
 The core lessons group letters by Hangul structure. Small Lomari readings are pronunciation aids. Appendix B uses romanisation categories for comparison.

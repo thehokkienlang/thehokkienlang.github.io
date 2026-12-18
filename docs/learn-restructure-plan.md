@@ -55,8 +55,9 @@ Each lesson should be short enough to finish in one sitting and hold in your hea
   only, so the learner checks each step before the next.
 - **Every lesson opens by linking back** to what it builds on ("You can read 김. Now add
   the vowels.").
-- **Lessons are grouped into units** on the Learn index, so the list of nine stays easy to
-  scan: Reading the letters (1–5), Tone sandhi (6–8) and Typing (9).
+- **Lessons are grouped into units**, so the nine lessons read as three parts: Reading
+  the letters (1–4), Tones (5–8) and Typing (9). The units show on the Learn index, in the
+  header's Learn menu and in each lesson's bar.
 
 ## Page numbers
 
@@ -71,10 +72,10 @@ can always see where they are, and anyone can say "see 4.1" or "see A.3".
 | **Lesson 2** | Reading the letters | Vowels | 2.0 to 2.4 |
 | **Lesson 3** | Reading the letters | Consonants | 3.0 to 3.4 |
 | **Lesson 4** | Reading the letters | Final consonants | 4.0 to 4.5 |
-| **Lesson 5** | Reading the letters | Tones | 5.0 to 5.4 |
-| **Lesson 6** | Tone sandhi | Reading tone changes | 6.0 to 6.4 |
-| **Lesson 7** | Tone sandhi | Where the spaces go | 7.0 to 7.6 |
-| **Lesson 8** | Tone sandhi | Tone patterns | 8.0 to 8.4 |
+| **Lesson 5** | Tones | Tones | 5.0 to 5.4 |
+| **Lesson 6** | Tones | Reading tone changes | 6.0 to 6.4 |
+| **Lesson 7** | Tones | Where the spaces go | 7.0 to 7.6 |
+| **Lesson 8** | Tones | Tone patterns | 8.0 to 8.4 |
 | **Lesson 9** | Typing | Typing TLI | 9.0 to 9.4 |
 | **Appendix A** | Reference | Spelling | A.1 to A.5 (A.6 if the optional check is added) |
 | **Appendix B** | Reference | Romanisation | B.1 to B.7 |
@@ -109,7 +110,9 @@ Where the learner sees them:
 
 - **Learn index**: the unit headings, then "Lesson 1" to "Lesson 9" and "Appendix A",
   "Appendix B" on the entries.
-- **Lesson bar**: "Learn Hokkien · Lesson 1", or "Learn Hokkien · Appendix A".
+- **Learn menu** in the header: a small unit heading over each unit's lessons, each lesson
+  with its number, then a Reference heading over Appendices A and B.
+- **Lesson bar**: "Learn Hokkien · Tones · Lesson 6", or "Learn Hokkien · Appendix A".
 - **Contents menu**: each page listed with its full number, replacing today's "01", "02".
 - **Above each page title**: a small number label, "2.3", with the title below it. The
   number comes out of the title itself, so "1. Reading the spaces" becomes "2.1" over
@@ -123,7 +126,10 @@ Where the learner sees them:
 
 ## Page plans
 
-### Unit: Reading the letters (Lessons 1 to 5)
+### Unit: Reading the letters (Lessons 1 to 4), and Lesson 5 Tones
+
+Lesson 5 opens the Tones unit, but it was split from the same Introduction page, so its
+plan stays here.
 
 Today the Introduction is one long imported WordPress page, and the local preview makes it
 one lesson of twelve pages (1.0 to 1.11). This plan splits it into five lessons. The pages
@@ -191,7 +197,7 @@ archived in [history](history/learn-tone-marks.md).
 for ㅉ until a TLI recording is available, and the original TLI recording for ㅏㅀ. Use the
 recorded loanword vowel ᅟힻ. Leave the listed unrecorded Spelling variants as text.
 
-### Unit: Tone sandhi (Lessons 6 to 8)
+### Unit: Tones, continued (Lessons 6 to 8)
 
 The tone sandhi lesson's thirteen pages become three lessons. Its text, examples and
 recordings stay as they are; each lesson gets an opening page and a practice page.
@@ -285,12 +291,13 @@ Keep the three spellings of 대완 together in B.4. Readers can jump to the lett
 ### Learn index and path
 
 - **Reading the letters**: Lesson 1 Introduction → 2 Vowels → 3 Consonants → 4 Final
-  consonants → 5 Tones.
-- **Tone sandhi**: Lesson 6 Reading tone changes → 7 Where the spaces go → 8 Tone patterns.
+  consonants.
+- **Tones**: Lesson 5 Tones → 6 Reading tone changes → 7 Where the spaces go → 8 Tone
+  patterns.
 - **Typing**: Lesson 9 Typing TLI → Songs.
 - **Reference**: Appendix A Spelling and Appendix B Romanisation. Both return to all Learn
   pages.
-- Each lesson's Next link goes to the next lesson, across units (5 → 6, 8 → 9).
+- Each lesson's Next link goes to the next lesson, across units (4 → 5, 8 → 9).
 - Keep the same order in the Learn menu, index and `LEARN_PATH`. In the Learn menu, show
   the units with their lessons under them, so nine lessons do not make one long list.
 - **Old links keep working.** Each page keeps its word id when it moves to a new lesson.

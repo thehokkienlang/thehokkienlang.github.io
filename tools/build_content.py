@@ -319,15 +319,15 @@ LEARN_PATH = (
         "en": "Read the initial consonants, starting with the plain and breathy pairs."}),
     ("/learn/finals/", "letters", {
         "en": "Read the consonants that close a block, then review all the letters."}),
-    ("/learn/tones/", "letters", {
+    ("/learn/tones/", "tones", {
         "en": "Hear the five tones and read your first everyday phrases."}),
-    ("/learn/tone-sandhi/", "sandhi", {
+    ("/learn/tone-sandhi/", "tones", {
         "en": "Read the spaces and apostrophes that show which tones change in a phrase.",
         "zh-Hant": "聲調在詞句中如何變化，配合可播放的例子逐步說明。",
         "zh-Hans": "声调在词句中如何变化，配合可播放的例子逐步说明。"}),
-    ("/learn/tone-sandhi/spaces/", "sandhi", {
+    ("/learn/tone-sandhi/spaces/", "tones", {
         "en": "Decide where the spaces go when you write a phrase."}),
-    ("/learn/tone-sandhi/patterns/", "sandhi", {
+    ("/learn/tone-sandhi/patterns/", "tones", {
         "en": "Follow each tone to its changed tone in the Taipei and Singapore patterns."}),
     ("/learn/typing/", "typing", {
         "en": "Build your first Hangul blocks on the TLI keyboard and practise typing them."}),
@@ -340,27 +340,27 @@ LEARN_PATH = (
         "zh-Hant": "東寧音羅馬字（Lomari）與白話字、台羅的對照。",
         "zh-Hans": "东宁音罗马字（Lomari）与白话字、台罗的对照。"}),
 )
-LEARN_UNITS = ("letters", "sandhi", "typing")
+LEARN_UNITS = ("letters", "tones", "typing")
 LEARN_TEXT = {
     "en": {"start": "Start here",
            "lesson": "Lesson {}", "appendix": "Appendix {}", "learn": "Learn Hokkien", "contents": "Contents",
            "previous": "Previous", "forward": "Next",
            "start_note": "Learn to read Hangul, follow tone changes and type your first blocks, one short lesson at a time.",
-           "letters": "Reading the letters", "sandhi": "Tone sandhi", "typing": "Typing",
+           "letters": "Reading the letters", "tones": "Tones", "typing": "Typing",
            "reference": "Reference", "reference_note": "Look things up here when you need the detail. Beginners can skip these.",
            "next": "Next", "song": "Now try reading a song", "all": "All Learn pages"},
     "zh-Hant": {"start": "從這裡開始",
            "lesson": "第 {} 課", "appendix": "附錄 {}", "learn": "學閩南語", "contents": "目錄",
            "previous": "上一頁", "forward": "下一頁",
            "start_note": "初次接觸東寧音？請依序閱讀這兩篇。",
-           "letters": "認讀字母", "sandhi": "變調", "typing": "打字",
+           "letters": "認讀字母", "tones": "聲調", "typing": "打字",
                 "reference": "參考資料", "reference_note": "需要查詢細節時再看，初學者可以先跳過。",
                 "next": "下一篇", "song": "接著試讀一首歌", "all": "所有學習頁面"},
     "zh-Hans": {"start": "从这里开始",
            "lesson": "第 {} 课", "appendix": "附录 {}", "learn": "学闽南语", "contents": "目录",
            "previous": "上一页", "forward": "下一页",
            "start_note": "初次接触东宁音？请依序阅读这两篇。",
-           "letters": "认读字母", "sandhi": "变调", "typing": "打字",
+           "letters": "认读字母", "tones": "声调", "typing": "打字",
                 "reference": "参考资料", "reference_note": "需要查询细节时再看，初学者可以先跳过。",
                 "next": "下一篇", "song": "接着试读一首歌", "all": "所有学习页面"},
 }
@@ -466,6 +466,18 @@ def sandhi_setting(language):
             f'</span><p class="site-sandhi-note">{note}</p></div>')
 
 
+def learn_group(destination, language):
+    """In the Learn menu, the heading of the unit (or the appendices) that this lesson opens."""
+    if len(destination) < 3 or (destination[0] in ENGLISH_ONLY_PATHS and language != "en"):
+        return ""
+    units = {path: unit for path, unit, _summary in LEARN_PATH}
+    shown = [path for path, *_rest in LEARN_PATH if language == "en" or path not in ENGLISH_ONLY_PATHS]
+    unit = units[destination[0]]
+    if shown.index(destination[0]) and units[shown[shown.index(destination[0]) - 1]] == unit:
+        return ""
+    return f'<p class="site-nav-group">{html.escape(LEARN_TEXT[language][unit])}</p>'
+
+
 def navigation_links(route, language=None, variants=True):
     language = language or language_for_route(route)
 
@@ -503,7 +515,7 @@ def navigation_links(route, language=None, variants=True):
         active = " is-current" if any(
             current_route == path or current_route.startswith(path) for path, *_rest in destinations
         ) else ""
-        children = "".join(link(*destination) for destination in destinations)
+        children = "".join(learn_group(destination, language) + link(*destination) for destination in destinations)
         items.append(
             '<details class="site-nav-dropdown" name="site-navigation">'
             f'<summary class="site-nav-trigger{active}">{text(label, language)}</summary>'
@@ -1171,8 +1183,12 @@ def render_lesson(root, record, markup, next_link):
         if f'id="{anchor}"' in markup:
             raise ValueError(f'{record["lesson"]} still has #{anchor}, which movedAnchors sends to {destination}')
     moved_attribute = (' data-moved-anchors="' + html.escape(json.dumps(moved, ensure_ascii=False), quote=True) + '"') if moved else ""
+    # The bar names the lesson's unit too, so the reader sees which part of the course they are in.
+    unit = next((words[track] for path, track, _summary in LEARN_PATH
+                 if path == base_route(record["route"]) and track in LEARN_UNITS), "")
+    unit = f'<span class="lesson-unit">{html.escape(unit)} · </span>' if unit else ""
     bar = (f'<div class="lesson-bar"><a class="label" href="{language_url("/learn/", language)}">'
-           f'{words["learn"]} · {guide_label(record, language)}</a>'
+           f'{words["learn"]} · {unit}{guide_label(record, language)}</a>'
            f'<details id="book-menu"><summary>{words["contents"]}</summary>'
            f'<nav aria-label="{words["contents"]}">{"".join(links)}</nav></details></div>')
     turns = (f'<nav id="turns" aria-label="{words["contents"]}"><div id="page-track" aria-hidden="true"><i></i></div>'

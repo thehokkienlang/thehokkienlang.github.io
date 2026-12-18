@@ -139,10 +139,12 @@ class SiteLanguageTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertLess(index.index("Start here"), index.index("Reference"))
         # The lessons sit under their units, in order, and are numbered straight through.
-        units = [index.index(f'<h3 class="learn-unit">{unit}</h3>') for unit in ("Reading the letters", "Tone sandhi", "Typing")]
+        units = [index.index(f'<h3 class="learn-unit">{unit}</h3>') for unit in ("Reading the letters", "Tones", "Typing")]
         self.assertEqual(units, sorted(units))
-        self.assertLess(units[1], index.index('href="/learn/tone-sandhi/"'))
-        self.assertLess(index.index('href="/learn/tones/"'), units[1])
+        # Lesson 5, Tones, opens the Tones unit with the three tone sandhi lessons.
+        self.assertLess(index.index('href="/learn/finals/"'), units[1])
+        self.assertLess(units[1], index.index('href="/learn/tones/"'))
+        self.assertLess(index.index('href="/learn/tone-sandhi/patterns/"'), units[2])
         self.assertEqual(re.findall(r'guide-label">(Lesson \d)', index), [f"Lesson {n}" for n in range(1, 10)])
         self.assertIn('<ol class="learn-path">', index)
         self.assertIn(">Introduction to TLI</a><p>", index)
@@ -200,6 +202,22 @@ class SiteLanguageTests(unittest.TestCase):
         chinese = navigation_links("/zh-hant/learn/", variants=False).split(">學習</summary>", 1)[1].split("</div>", 1)[0]
         self.assertEqual(re.findall(r'<span class="site-nav-number">([^<]+)</span>([^<]+)</a>', chinese),
                          [("1", "使用說明"), ("6", "變調規則"), ("A", "拼寫原則"), ("B", "羅馬字")])
+        self.assertEqual(re.findall(r'<p class="site-nav-group">([^<]+)</p>', chinese), ["認讀字母", "聲調", "參考資料"])
+
+    def test_learn_menu_and_lesson_bar_show_the_units(self):
+        from build_content import LEARN_TEXT, render_lesson
+        menu = navigation_links("/learn/", "en", variants=False).split(">Learn</summary>", 1)[1].split("</div>", 1)[0]
+        # Each unit's heading sits right above its first lesson, and Reference above Appendix A.
+        groups = re.findall(r'<p class="site-nav-group">([^<]+)</p><a href="([^"]+)"', menu)
+        self.assertEqual(groups, [("Reading the letters", "/learn/introduction/"), ("Tones", "/learn/tones/"),
+                                  ("Typing", "/learn/typing/"), ("Reference", "/learn/spelling/")])
+        # A lesson's bar names its unit; an appendix's bar does not.
+        for slug, unit in (("vowels", "Reading the letters"), ("tone-sandhi-spaces", "Tones"), ("spelling", None)):
+            record = json.loads((ROOT / f"content/guides/{slug}.json").read_text(encoding="utf-8"))
+            markup = (ROOT / record["lesson"]).read_text(encoding="utf-8")
+            bar = render_lesson(ROOT, record, markup, "")[0].split("</a>", 1)[0]
+            label = f'{LEARN_TEXT["en"]["learn"]} · ' + (f'<span class="lesson-unit">{unit} · </span>' if unit else "")
+            self.assertIn(label + "L" if unit else label + "Appendix", bar, slug)
 
     def test_header_has_the_sandhi_setting_in_each_language_and_every_page_loads_its_script(self):
         from build_content import SANDHI_NAV_LABELS

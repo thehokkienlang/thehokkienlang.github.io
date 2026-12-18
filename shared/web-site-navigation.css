@@ -102,7 +102,6 @@
   border-radius: 999px;
   font-size: 0.72em;
   font-weight: 500;
-  opacity: 0.75;
   white-space: nowrap;
   vertical-align: 0.1em;
 }
@@ -191,7 +190,17 @@
   font-weight: 700;
   text-align: right;
 }
-.site-nav-dropdown .site-nav-panel .site-nav-appendix { margin-top: 6px; border-top: 1px solid var(--site-line); border-radius: 0; padding-top: 11px; }
+/* Learn menu: a small heading over each unit's lessons, and a rule above the appendices' heading. */
+.site-nav-group {
+  margin: 8px 12px 2px;
+  color: var(--site-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.site-nav-group:first-child { margin-top: 2px; }
+.site-nav-group:has(+ .site-nav-appendix) { margin-top: 8px; border-top: 1px solid var(--site-line); padding-top: 10px; }
 .site-nav-dropdown .site-nav-panel a:hover,
 .site-nav-dropdown .site-nav-panel a:focus-visible,
 .site-nav-dropdown .site-nav-panel a[aria-current] { background: var(--site-accent-soft); }
