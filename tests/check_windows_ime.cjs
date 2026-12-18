@@ -413,8 +413,9 @@ function checkKeys(pime) {
   assert.equal(pime.key("'"), true);
   assert.equal(pime.shown, '’');
 
-  // ㄴ + ㅎ make the final ㄶ, alone or after a vowel, and Space or Enter keep it.
-  for (const [keys, end, text] of [['sg', 'Enter', 'ㄶ'], ['dksg', 'Space', '않 ']]) {
+  // ㄴ + ㅎ make the final ㄶ, alone or after a vowel. Space or Enter take the
+  // word, and 않 is now 按 (as in 按呢, 按怎).
+  for (const [keys, end, text] of [['sg', 'Enter', 'ㄶ'], ['dksg', 'Space', '按 ']]) {
     pime.restart();
     pime.clear();
     pime.type(keys);

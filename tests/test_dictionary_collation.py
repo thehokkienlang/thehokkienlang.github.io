@@ -93,7 +93,7 @@ class CollationTests(unittest.TestCase):
         self.assertEqual(reading_sort_key("ᅟힻ")[0], reading_sort_key("ힻ")[0])
 
     def test_coda_inventory_and_order(self) -> None:
-        self.assertEqual(FINAL_ORDER, ("", "ᆨ", "ᆫ", "ᆮ", "ᆯ", "ᆶ", "ᆷ", "ᆸ", "ᆼ", "ᇂ"))
+        self.assertEqual(FINAL_ORDER, ("", "ᆨ", "ᆫ", "ᆭ", "ᆮ", "ᆯ", "ᆶ", "ᆷ", "ᆸ", "ᆼ", "ᇂ"))
         readings = ["가" + final for final in FINAL_ORDER]
         self.assertEqual(sorted(reversed(readings), key=reading_sort_key), readings)
         self.assertLess(reading_sort_key("가"), reading_sort_key("각"))

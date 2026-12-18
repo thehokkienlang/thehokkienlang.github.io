@@ -54,6 +54,9 @@ const lomari = [
   ['khui--tiô', 'khui--tiô'],
   ['hûn mài-kôh-jiâh, jiù boe-kôh-tâ', 'hûn mài-kôh-jiâh, jiù boe-kôh-tâ'],
   ['Kôh-ài-lì', 'Kôh-ài-lì'],
+  // 않 (按呢, 按怎, 按怎樣) is in the checked class, so only a following open 1 changes.
+  ['ânh-nê ânh-joà̰', 'ânh-nê ânh-joà̰'],
+  ['ânh-joâ̰-yūu', 'ânh-joá̰-yūu'],
 ];
 for (const [taipei, singapore] of lomari) {
   assert.equal(singaporeLomari(taipei).normalize('NFC'), singapore.normalize('NFC'), taipei);

@@ -36,7 +36,7 @@
         "taipei": {
           "segments": [
             {
-              "unit": "안",
+              "unit": "않",
               "tone": "1",
               "trimStart": false,
               "trimEnd": true,
@@ -55,8 +55,8 @@
         "singapore": {
           "segments": [
             {
-              "unit": "안",
-              "tone": "4",
+              "unit": "않",
+              "tone": "1",
               "trimStart": false,
               "trimEnd": true,
               "englishClusterHelper": false

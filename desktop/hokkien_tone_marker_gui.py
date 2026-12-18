@@ -331,6 +331,7 @@ JONGSEONG_TO_Lomari = {
     'ᆸ': 'p',
     'ᆼ': 'ng',
     'ᇂ': 'h',
+    'ᆭ': 'nh',
 }
 
 TONE_DIGITS = set("12345")

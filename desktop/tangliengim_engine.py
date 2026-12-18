@@ -3212,6 +3212,11 @@ def audio_lookup_units(unit: str) -> list[str]:
     ):
         if item and item not in result:
             result.append(item)
+    # The ㅎ of 않 (按呢, 按怎) is silent, so it plays the recordings of 안. Only the file
+    # lookup changes: the unit stays 않, which keeps it in the checked tone class.
+    parts = decompose_precomposed_syllable(original) if len(original) == 1 else None
+    if parts is not None and parts[2] == 'ᆭ':
+        result.append(compose_syllable(parts[0], parts[1], 'ᆫ'))
     return result
 
 
@@ -4248,6 +4253,7 @@ LOMARI_FINAL_TO_CODA = {
     'ᆼ': 'ng',
     'ᇂ': 'h',
     'ᆶ': 'h',
+    'ᆭ': 'nh',
 }
 
 
@@ -4431,6 +4437,9 @@ def build_lomari_syllable_map() -> dict[str, str]:
     mapping['ng'] = compose_syllable('ᄋ', 'ᅳ', 'ᆼ')
     mapping['mm'] = compose_syllable('ᄋ', 'ᅳ', 'ᆷ')
 
+    # ㄶ is used only in 않 (按呢, 按怎, 按怎樣), so it is not a general final here.
+    mapping.setdefault('anh', compose_syllable('ᄋ', 'ᅡ', 'ᆭ'))
+
     glide_initial_rimes = {
         'ia': 'ᅣ',
         'iau': 'ᆤ',
@@ -4514,6 +4523,7 @@ PREVIEW_JONGSEONG_TO_LOMARI = {
     'ᆸ': 'p',
     'ᆼ': 'ng',
     'ᇂ': 'h',
+    'ᆭ': 'nh',
 }
 
 

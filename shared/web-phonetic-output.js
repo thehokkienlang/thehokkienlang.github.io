@@ -29,7 +29,7 @@ const TangliengimPhoneticOutput = (() => {
     "\u11a4": "iau", "\ud7fb": "er",
   };
   const FINAL_ROMAN = {
-    "": "", "\u11a8": "k", "\u11ab": "n", "\u11ae": "t", "\u11af": "l",
+    "": "", "\u11a8": "k", "\u11ab": "n", "\u11ad": "nh", "\u11ae": "t", "\u11af": "l",
     "\u11b7": "m", "\u11b8": "p", "\u11bc": "ng", "\u11c2": "h",
   };
   const L_CLUSTER_FINALS = {

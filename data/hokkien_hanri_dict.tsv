@@ -2151,18 +2151,19 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 沃	〃	악	〃	〃	water; fertile		lexical	U+6C83_00
 沃澹	〃	악1담4	弄濕	弄湿	wet		lexical	U+6C83_U+6FB9_00
 安	〃	안1	〃	〃	peace; safe		lexical	U+5B89_00
-按	〃	안2	從; 如何	从; 如何	from; how (as in 按怎)		lexical	U+6309_00
+按	〃	안	從; 如何	从; 如何	from; how (as in 按怎)		lexical	U+6309_00
 晏	〃	안	〃	〃	late		lexical	U+664F_00
 絚	絚	안4	緊	紧	tight		lexical	U+7D5A_00
-按呢	〃	안1네1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_00
-按呢	〃	안1니1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_01
 安寧	安宁	안5롕4	〃	安宁	peaceful; tranquil		lexical	U+5B89_U+5BE7_00
 安排	安排	안5배4	安排	安排	to make arrangement		lexical	U+5B89_U+6392_00
 安心	〃	안5심1	〃	〃	feel at ease		lexical	U+5B89_U+5FC3_00
 安慰	〃	안5위5	〃	〃	peace; safe		lexical	U+5B89_U+6170_00
-按怎	〃	안1좔2	怎麼	怎么	press; according to; how		lexical	U+6309_U+600E_00
-按怎樣	按怎样	안1좔1율5	怎麼樣	怎么样	press; according to; how; appearance; manner		lexical	U+6309_U+600E_U+6A23_00
 安溪	〃	안5쾨1	〃	〃	Anxi		lexical	U+5B89_U+6EAA_00
+按	〃	않	如何（見按怎）; 這樣（見按呢）	如何（见按怎）; 这样（见按呢）	first syllable of 按怎 (how) and 按呢 (like this)		lexical	U+6309_01
+按呢	〃	않1네1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_00
+按呢	〃	않1니1	這樣; 那樣	这样; 那样	like this; like that		lexical	U+6309_U+5462_01
+按怎	〃	않1좔2	怎麼	怎么	press; according to; how		lexical	U+6309_U+600E_00
+按怎樣	按怎样	않1좔1율5	怎麼樣	怎么样	press; according to; how; appearance; manner		lexical	U+6309_U+600E_U+6A23_00
 揞	〃	알	彎下（見揞腰）	弯下（见揞腰）	bend forward (in 揞腰)		lexical	U+63DE_00
 揞腰	〃	알2요1	彎腰	弯腰	stoop; bend over; bow slightly		lexical	U+63DE_U+8170_00
 暗	〃	암	〃	〃	dark		lexical	U+6697_00
@@ -3837,6 +3838,10 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 兩千箍	两千箍	능쳰5커1*	兩千元	两千元	two thousand dollars	능촁5커1	correction_alias	U+5169_U+5343_U+7B8D_01
 明仔載	明仔载	먀4재*	明天	〃	tomorrow	삔아1재	correction_alias	U+660E_U+4ED4_U+8F09_01
 麵粉粿	面粉粿	삐1훈1궤2*	麵粉粿; 手撕麵片	面粉粿; 手撕面片	mee hoon kueh; hand-torn wheat-flour noodles	미훈1궤2	correction_alias	U+9EB5_U+7C89_U+7CBF_01
+按呢	〃	안1네1*	這樣; 那樣	这样; 那样	like this; like that	않1네1	correction_alias	U+6309_U+5462_02
+按呢	〃	안1니1*	這樣; 那樣	这样; 那样	like this; like that	않1니1	correction_alias	U+6309_U+5462_03
+按怎	〃	안1좔2*	怎麼	怎么	press; according to; how	않1좔2	correction_alias	U+6309_U+600E_01
+按怎樣	按怎样	안1좔1율5*	怎麼樣	怎么样	press; according to; how; appearance; manner	않1좔1율5	correction_alias	U+6309_U+600E_U+6A23_01
 一千箍	〃	짇쳰5커1*	一千元	〃	one thousand dollars	짇촁5커1	correction_alias	U+4E00_U+5343_U+7B8D_01
 千箍	〃	쳰5커1*	千元	〃	thousand; dollar; ring	촁5커1	correction_alias	U+5343_U+7B8D_01
 傳說	传说	퇀솯*	〃	传说	legend; folklore	돤솯	correction_alias	U+50B3_U+8AAA_01

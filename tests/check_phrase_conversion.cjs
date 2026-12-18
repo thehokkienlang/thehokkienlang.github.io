@@ -367,6 +367,9 @@ for (const [after, reading] of [
     for (const key of keys) composer.processChar(key);
     return composer.text();
   };
+  assert.equal(typed('dksgsp'), '않네');
+  assert.equal(typed('ansghk'), '문화', 'A vowel moves the ㅎ to the next syllable');
+  assert.equal(hangul.readingKeys('않네'), 'dksgsp');
   assert.equal(typed('D'), 'ㆁ', 'Shift+D types yesieung');
   assert.equal(typed('Dk'), 'ᅌᅡ');
   assert.equal(typed('d'), 'ㅇ');

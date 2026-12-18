@@ -118,7 +118,7 @@ validation must not invent translations.
 | --- | ---: | --- |
 | `hangul_override` | 52 | Pure-Hangul input/default-reading overrides, including applicable apostrophe prefixes; active and searchable in the existing Hangul path. |
 | `lexical` | 2,666 | Ordinary Hanri or mixed Hanri-Hangul lexical records; active search/candidate sources. |
-| `correction_alias` | 9 | Nonstandard `reading` ending in `*` with `corrected`; active correction lookup, not an extra displayed canonical lexical result. Includes the existing Hangul-only alias. |
+| `correction_alias` | 13 | Nonstandard `reading` ending in `*` with `corrected`; active correction lookup, not an extra displayed canonical lexical result. Includes the existing Hangul-only alias. |
 | `number_pronunciation` | 10 | Digit input keys with corrected pronunciations; retained in JSON as inactive ordinary entries and loaded separately by the number-pronunciation engine. |
 
 Every type requires an ID. JSON `kind` is a separate display/runtime structural
@@ -179,7 +179,7 @@ after the whole syllabic spelling, then exact normalized spelling. Inventories:
 
 - Initial: `ㄱ ㄲ ㄴ ㄷ ㄸ ㄹ ㅁ ㅂ ㅃ ㅅ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ ㆁ`.
 - Vowel: `ㅏ ᅟᅷ ㅐ ㅑ ᅟᆤ ㅓ ㅔ ㅕ ㅖ ㅗ ㅘ ㅙ ㅚ ㅛ ㅜ ㅞ ㅟ ㅠ ㅡ ᅟힻ ㅢ ㅣ`.
-- Final: open first, then `ㄱ ㄴ ㄷ ㄹ ㅀ ㅁ ㅂ ㅇ ㅎ`.
+- Final: open first, then `ㄱ ㄴ ㄶ ㄷ ㄹ ㅀ ㅁ ㅂ ㅇ ㅎ`.
 
 Display filler `ᅟ` is not a vowel identity; special vowels use `ᅷ`, `ᆤ`, `ힻ`
 internally. Unknown retained legacy characters receive deterministic fallback
