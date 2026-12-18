@@ -182,6 +182,16 @@
   overflow-wrap: anywhere;
   text-decoration: none;
 }
+/* Learn: each lesson and appendix with its number, the appendices set apart from the lessons. */
+.site-nav-dropdown .site-nav-panel a:has(.site-nav-number) { display: flex; gap: 10px; align-items: baseline; padding-block: 7px; }
+.site-nav-number {
+  flex: 0 0 1.4em;
+  color: var(--site-accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+.site-nav-dropdown .site-nav-panel .site-nav-appendix { margin-top: 6px; border-top: 1px solid var(--site-line); border-radius: 0; padding-top: 11px; }
 .site-nav-dropdown .site-nav-panel a:hover,
 .site-nav-dropdown .site-nav-panel a:focus-visible,
 .site-nav-dropdown .site-nav-panel a[aria-current] { background: var(--site-accent-soft); }

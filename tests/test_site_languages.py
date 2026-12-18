@@ -186,6 +186,21 @@ class SiteLanguageTests(unittest.TestCase):
         self.assertIn('href="/zh-hans/stories/">故事</a>', navigation_links("/zh-hans/", variants=False))
         self.assertIn('href="/zh-hant/stories/" aria-current="page">故事</a>', egg)
 
+    def test_learn_menu_lists_every_lesson_by_number(self):
+        from build_content import LEARN_PATH
+        lessons = navigation_links("/learn/tone-sandhi/spaces/", "en", variants=False).split(">Learn</summary>", 1)[1].split("</div>", 1)[0]
+        entries = re.findall(r'<a href="([^"]+)"([^>]*)><span class="site-nav-number">([^<]+)</span>([^<]+)</a>', lessons)
+        # Every page on the Learn path, in its order, numbered 1 to 9 and then A and B.
+        self.assertEqual([href for href, *_ in entries], [route for route, *_ in LEARN_PATH])
+        self.assertEqual([number for _, _, number, _ in entries], [*"123456789", "A", "B"])
+        # Only the page itself is current, not Lesson 6 above it, and the appendices start a group of their own.
+        self.assertEqual([href for href, attributes, *_ in entries if "aria-current" in attributes], ["/learn/tone-sandhi/spaces/"])
+        self.assertEqual([number for _, attributes, number, _ in entries if "site-nav-appendix" in attributes], ["A"])
+        # The Chinese menus list the lessons published in Chinese, with the same numbers.
+        chinese = navigation_links("/zh-hant/learn/", variants=False).split(">學習</summary>", 1)[1].split("</div>", 1)[0]
+        self.assertEqual(re.findall(r'<span class="site-nav-number">([^<]+)</span>([^<]+)</a>', chinese),
+                         [("1", "使用說明"), ("6", "變調規則"), ("A", "拼寫原則"), ("B", "羅馬字")])
+
     def test_header_has_the_sandhi_setting_in_each_language_and_every_page_loads_its_script(self):
         from build_content import SANDHI_NAV_LABELS
         script = (ROOT / "shared/web-sandhi-preference.js").read_text(encoding="utf-8")

@@ -51,12 +51,21 @@ STORY_REDIRECTS = tuple(
 
 # Header, in order: a (label, destinations) pair is a dropdown; an (href, label) pair is a link.
 NAV_GROUPS = (
-    ("Learn", (("/learn/introduction/", "Introduction"), ("/learn/tone-sandhi/", "Tone sandhi"), ("/learn/typing/", "Typing"), ("/learn/spelling/", "Spelling"), ("/learn/romanisation/", "Romanisation"))),
+    # Learn lists every lesson and appendix with its number: (href, label, number). Labels other than the
+    # shared ones (site_languages.LABELS) belong to lessons that are published only in English.
+    ("Learn", (("/learn/introduction/", "Introduction", "1"), ("/learn/vowels/", "Vowels", "2"),
+               ("/learn/consonants/", "Consonants", "3"), ("/learn/finals/", "Final consonants", "4"),
+               ("/learn/tones/", "Tones", "5"), ("/learn/tone-sandhi/", "Reading tone changes", "6"),
+               ("/learn/tone-sandhi/spaces/", "Where the spaces go", "7"),
+               ("/learn/tone-sandhi/patterns/", "Tone patterns", "8"), ("/learn/typing/", "Typing TLI", "9"),
+               ("/learn/spelling/", "Spelling", "A"), ("/learn/romanisation/", "Romanisation", "B"))),
     ("/songs/", "Songs"),
     ("/stories/", "Stories"),
     ("Tools", (("/ime/", "Type Hokkien (IME)"), ("/dictionary/", "Dictionary"), ("/translate/", "Translator"))),
 )
 NAV = (("/about/", "About"), ("/search/", "Search"))
+# The shared label that names a Learn menu entry in Chinese, where it differs from the English one.
+NAV_LEARN_KEYS = {"Reading tone changes": "Tone sandhi"}
 IME_SCRIPTS = ('<script src="/shared/web-hangul-ime.js" defer></script>'
                '<script src="/shared/web-ime-core.js" defer></script>')
 # The shared search box, song matcher and matching rule; they run before site.js, which wires the filter.
@@ -460,11 +469,18 @@ def sandhi_setting(language):
 def navigation_links(route, language=None, variants=True):
     language = language or language_for_route(route)
 
-    def link(href, label):
+    def link(href, label, number=None):
         if href in ENGLISH_ONLY_PATHS and language != "en":
             return ""
         destination = language_url(href, language) or language_url(href, "zh-Hant")
-        current = ' aria-current="page"' if base_route(route) == href or href != "/" and base_route(route).startswith(href) else ""
+        # A lesson is current only on its own page: Lesson 6 is not current on Lessons 7 and 8 below it.
+        inside = number is None and href != "/" and base_route(route).startswith(href)
+        current = ' aria-current="page"' if base_route(route) == href or inside else ""
+        if number is not None:
+            name = text(NAV_LEARN_KEYS.get(label, label), language) if language != "en" else label
+            appendix = ' class="site-nav-appendix"' if number == "A" else ""
+            return (f'<a href="{html.escape(destination, quote=True)}"{current}{appendix}>'
+                    f'<span class="site-nav-number">{number}</span>{html.escape(name)}</a>')
         if href == "/search/":
             if base_route(route) == "/search/":
                 return ""
@@ -485,9 +501,9 @@ def navigation_links(route, language=None, variants=True):
             items.append(link(label, destinations))
             continue
         active = " is-current" if any(
-            current_route == path or current_route.startswith(path) for path, _title in destinations
+            current_route == path or current_route.startswith(path) for path, *_rest in destinations
         ) else ""
-        children = "".join(link(path, title) for path, title in destinations)
+        children = "".join(link(*destination) for destination in destinations)
         items.append(
             '<details class="site-nav-dropdown" name="site-navigation">'
             f'<summary class="site-nav-trigger{active}">{text(label, language)}</summary>'
