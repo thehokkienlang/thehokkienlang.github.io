@@ -193,8 +193,8 @@ Unchanged from the preview: Typing is Lesson 9, Romanisation is Appendix B, the 
 stub and WordPress contents list are dropped, and "With and without tone marks" stays
 archived in [history](history/learn-tone-marks.md).
 
-**Audio.** Use TLI syllables and dictionary audio. Keep the existing Wikipedia IPA recording
-for ㅉ until a TLI recording is available, and the original TLI recording for ㅏㅀ. Use the
+**Audio.** Use TLI syllables and dictionary audio. ㅉ plays the TLI recording 짜1, which
+replaced the Wikipedia IPA clip once it was recorded. Keep the original TLI recording for ㅏㅀ. Use the
 recorded loanword vowel ᅟힻ. Leave the listed unrecorded Spelling variants as text.
 
 ### Unit: Tones, continued (Lessons 6 to 8)

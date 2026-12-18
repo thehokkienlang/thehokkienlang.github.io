@@ -32,7 +32,7 @@ Unpublished English preview. Each entry includes the heading, proposed copy and 
 - Typing summary: Build your first Hangul blocks on the TLI keyboard and practise typing them.
 - The units also head their lessons in the header's Learn menu, with Reference over the appendices, and each lesson's bar reads "Learn Hokkien · Tones · Lesson 6".
 - Chinese unit headings: 認讀字母 / 认读字母 above Lesson 1 and **New** 聲調 / 声调 (was 變調 / 变调) above Lesson 6 show now; 打字 shows once Typing is translated.
-- The ㅀ example retains the existing TLI ㅏㅀ recording. Spelling has text-only variants 껳ꞈ, 닐ꞈ and 밀ˏ, and text-only loanwords for zip, gym, video and live. The ㅉ clip is the original Wikipedia IPA recording. The null vowel ㅡ and its example 븡 are silent. ㄶ ⟨-nh⟩ is shown as ㄴ + ㅎ without audio. Unmarked typing samples do not imply a tone.
+- The ㅀ example retains the existing TLI ㅏㅀ recording. Spelling has text-only variants 껳ꞈ, 닐ꞈ and 밀ˏ, and text-only loanwords for zip, gym, video and live. ㅉ now plays the TLI recording 짜1 (recorded as jsa1.wav and renamed to the engine's za1.wav); the Chinese Lesson 1 still uses the Wikipedia IPA clip. The null vowel ㅡ and its example 븡 are silent. ㄶ ⟨-nh⟩ is shown as ㄴ + ㅎ without audio. Unmarked typing samples do not imply a tone.
 
 The core lessons group letters by Hangul structure. Small Lomari readings are pronunciation aids. Appendix B uses romanisation categories for comparison.
 
@@ -165,7 +165,7 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 - Silent ㅇ and loanword ㅉ
 - Look for ㅇ at the start of a block. It holds the initial position without adding a sound.
 - ㅇ ∅ Null initial of 앙ᄃᅷ (紅豆 ang-tāu)
-- ㅉ ⟨z⟩ Initial of 찜 (zîm, the ‘g’ in gym) (used in loanwords) Wikipedia · IPA
+- ㅉ ⟨z⟩ Initial of 찜 (zîm, the ‘g’ in gym) (used in loanwords) **New:** plays the TLI recording 짜1 in place of the Wikipedia IPA clip.
 
 ### 3.4 Try it yourself
 
@@ -211,7 +211,7 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 - TLI has 41 letters (jamo): 19 initial consonants and 22 vowels. Eight of the consonants can also close a syllable as a final. ㄴ + ㅎ form ㄶ, and ㄹ + ㅎ form ㅀ. ㅉ and ᅟힻ are used only in foreign words.
 - Lomari is the romanised form of TLI, representing the same pronunciation and tones as TLI Hangul.
-- **New:** Tap a letter to hear it. Each letter plays the recording its own lesson uses: Lessons 2–4, and the ㅏㅀ clip for ㅀ. ㅡ is silent, and ㅉ stays without audio until a TLI recording exists (3.3 keeps its Wikipedia clip).
+- **New:** Tap a letter to hear it. Each letter plays the recording its own lesson uses: Lessons 2–4 (ㅉ plays 짜1), and the ㅏㅀ clip for ㅀ. ㅡ is silent.
 - Initials
 - ㄱ ⟨k⟩ ㄲ ⟨g⟩ ㄴ ⟨n⟩ ㄷ ⟨t⟩ ㄸ ⟨r⟩ ㄹ ⟨l⟩ ㅁ ⟨m⟩ ㅂ ⟨p⟩ ㅃ ⟨b⟩ ㅅ ⟨s⟩ ㅇ ∅ ㅈ ⟨j⟩ ㅉ ⟨z⟩ ㅊ ⟨ch⟩ ㅋ ⟨kh⟩ ㅌ ⟨th⟩ ㅍ ⟨ph⟩ ㅎ ⟨h⟩ ㆁ ⟨ng-⟩
 - Vowels
