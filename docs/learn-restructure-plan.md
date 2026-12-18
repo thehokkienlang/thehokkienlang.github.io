@@ -131,8 +131,8 @@ keep their content, word ids and review wording; only the lesson they belong to 
 
 **Vowels come before consonants.** A block always has a vowel, and the consonant
 recordings are said with ㅏ, so a learner who knows ㅏ first can hear each consonant
-clearly. Silent ㅇ moves into the Vowels lesson, because it is how a vowel is written on its
-own (아, 오).
+clearly. Silent ㅇ stays with the other initials in 3.3: it holds the initial position, so
+teaching it in the Vowels lesson would bring a consonant letter into a lesson about vowels.
 
 #### Lesson 1 · Introduction (`/learn/introduction/`)
 
@@ -147,7 +147,7 @@ own (아, 오).
 | Code | Page | Taken from |
 |---|---|---|
 | 2.0 | **Every block has a vowel** | New opening: 김, 장 and 빻 from 1.1 with their vowels picked out. |
-| 2.1 | **Basic vowels**, the null vowel ㅡ (븡, no audio), and silent ㅇ for a vowel on its own | Preview 1.4, plus the silent ㅇ row from preview 1.3. |
+| 2.1 | **Basic vowels** and the null vowel ㅡ (븡, no audio) | Preview 1.4. |
 | 2.2 | **Vowels that start with ㅏ, ㅣ or ㅑ** | Preview 1.5, its ㅏ, ㅣ and ㅑ groups. |
 | 2.3 | **Vowels that start with ㅗ or ㅜ**, then ᅟힻ and ㅢ | Preview 1.5, its ㅗ and ㅜ groups and the last two rows. |
 | 2.4 | **Try it yourself** | New: vowels only, such as which letter is ㅏ + ㅣ, and which vowel you heard. |
@@ -159,7 +159,7 @@ own (아, 오).
 | 3.0 | **Hear the puff of air** | New opening: one breathy pair from 3.1, with Listen buttons. |
 | 3.1 | **Consonants in pairs**: ㄱ/ㅋ, ㄷ/ㅌ, ㅂ/ㅍ, ㅈ/ㅊ | Preview 1.2. |
 | 3.2 | **Voiced consonants**: ㄲ ㄸ ㅃ | Preview 1.3, first group, with footnote ². |
-| 3.3 | **The other initials**: ㄴ ㅁ ㆁ, ㄹ ㅅ ㅎ, and ㅉ in loanwords | The rest of preview 1.3, with footnote ¹. |
+| 3.3 | **The other initials**: ㄴ ㅁ ㆁ, ㄹ ㅅ ㅎ, then silent ㅇ and ㅉ in loanwords | The rest of preview 1.3, with footnote ¹. |
 | 3.4 | **Try it yourself** | New: initials only, such as which letter is the breathy partner of ㄱ. |
 
 #### Lesson 4 · Final consonants (`/learn/finals/`)
@@ -390,7 +390,7 @@ is run.
 ## Decisions needed
 
 1. **Vowels before consonants** *(recommended)*, or consonants first as in the preview.
-2. **Silent ㅇ in the Vowels lesson** *(recommended)*, or kept with the other initials.
+2. **Silent ㅇ with the other initials** *(decided)*: it stays in 3.3, not in the Vowels lesson.
 3. **Lesson 7 at seven pages** *(recommended, to keep its practice whole)*, or move N and X
    examples (7.5) into Lesson 8.
 4. **New addresses**: `/learn/vowels/`, `/learn/consonants/`, `/learn/finals/`,

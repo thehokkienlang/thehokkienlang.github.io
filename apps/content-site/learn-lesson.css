@@ -259,9 +259,13 @@
   .tone-lesson.paged .lesson-page:not(.active) { display:none; }
   .tone-lesson.paged #turns { position:relative; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; width:min(810px,90%); margin:auto auto 0; background:var(--bg); box-shadow:0 -6px 12px var(--bg); padding:17px 0 max(15px,env(safe-area-inset-bottom)); z-index:5; font-size:15px; }
   .tone-lesson #turns a { display:inline-flex; align-items:center; justify-content:center; gap:9px; color:var(--jade); border:1px solid #a5c4bd; border-radius:10px; padding:9px 16px; font-weight:650; min-height:44px; text-decoration:none; justify-self:start; }
-  .tone-lesson #turns a:last-child { justify-self:end; background:var(--jade); color:white; border-color:var(--jade); }
+  .tone-lesson #turns > a:last-child { justify-self:end; background:var(--jade); color:white; border-color:var(--jade); }
   .tone-lesson #turns a:hover { background:#034c43; color:white; }
   .tone-lesson #turns a[aria-disabled] { visibility:hidden; }
+  .tone-lesson .turns-back { display:flex; flex-wrap:wrap; gap:8px; justify-self:start; }
+  .tone-lesson #restart[hidden] { display:none; }
+  /* The Next card is in the bar on the last page, so it is not repeated above it. */
+  .tone-lesson.paged.leaving .lesson-page.active .learn-next { display:none; }
   .tone-lesson #counter { color:var(--muted); font-variant-numeric:tabular-nums; }
   .tone-lesson #page-track { position:absolute; top:0; left:0; right:0; background:#dce8e5; height:3px; }
   .tone-lesson #page-track i { display:block; height:100%; background:var(--jade); }
@@ -271,12 +275,20 @@
     @keyframes lesson-turn { from{opacity:.4;transform:perspective(1300px) translateX(var(--shift,0px)) rotateY(var(--tilt,0deg))} }
   }
 }
+/* "Lesson 8 · Tone patterns": where the next lesson no longer fits on one line, the dot is the line break. */
+.tone-lesson #turns .turns-label { white-space:nowrap; }
+@media(max-width:820px) {
+  .tone-lesson #turns .turns-dot { display:block; height:0; overflow:hidden; }
+}
 @media(max-width:550px) {
   .tone-lesson .lesson-bar { padding:11px 0; }
   .tone-lesson .label { font-size:11px; letter-spacing:.07em; }
   .tone-lesson #book-menu summary { padding:7px 9px; font-size:14px; }
   .tone-lesson .lesson-page> :first-child { margin-top:21px; }
   .tone-lesson.paged #turns { font-size:14px; gap:6px; }
+  .tone-lesson.paged.leaving #turns { grid-template-columns:auto 1fr auto; }
+  /* Room for the next lesson on a phone: the counter keeps only the page number. */
+  .tone-lesson.paged.leaving #counter .counter-page { display:none; }
   .tone-lesson #turns a { padding:8px 10px; gap:5px; }
   .tone-lesson #counter { font-size:13px; }
 }
@@ -372,7 +384,7 @@
 :root[data-theme="dark"] .tone-lesson .exercise details summary { color:#0f1719; }
 :root[data-theme="dark"] .tone-lesson .exercise details[open] summary { background:#163238; color:var(--jade); }
 :root[data-theme="dark"] .tone-lesson .exercise details summary:hover { background:#7fdccb; color:#0f1719; }
-:root[data-theme="dark"] .tone-lesson :is(#quiz-next, #turns a:last-child) { color:#0f1719; }
+:root[data-theme="dark"] .tone-lesson :is(#quiz-next, #turns > a:last-child) { color:#0f1719; }
 :root[data-theme="dark"] .tone-lesson :is(#quiz-next, #turns a):hover { background:#7fdccb; color:#0f1719; }
 :root[data-theme="dark"] .tone-lesson :is(#quiz-progress progress, #page-track) { background:#2c3d41; }
 :root[data-theme="dark"] .tone-lesson #quiz-progress progress::-webkit-progress-bar { background:#2c3d41; }
@@ -390,6 +402,7 @@
 .tone-lesson .alphabet span, .tone-lesson .choice label { border:1px solid var(--line); border-radius:8px; padding:8px; }
 .tone-lesson .choice label { display:block; cursor:pointer; margin:8px 0; }
 .tone-lesson .choice label:has(:checked) { border-color:var(--jade); color:var(--jade); }
+.tone-lesson .choice label.playing { background:color-mix(in srgb,var(--jade) 10%,transparent); }
 .tone-lesson .choice input { accent-color:var(--jade); }
 .tone-lesson .samples { display:flex; gap:10px; flex-wrap:wrap; }
 .tone-lesson .example p strong { padding:.1em .25em; background:var(--tint); border-radius:4px; }

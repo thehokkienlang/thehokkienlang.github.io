@@ -506,9 +506,16 @@ class SiteLanguageTests(unittest.TestCase):
             for slug in ("finals", "spelling"):
                 chart = (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
                 self.assertIn("<b>ㄶ</b> ⟨-nh⟩", chart)
-            # Silent ㅇ is taught with the vowels, not the other initials.
-            self.assertIn("<strong>ㅇ</strong> ∅", lessons["vowels"])
-            self.assertNotIn("<strong>ㅇ</strong> ∅", lessons["consonants"])
+            # Silent ㅇ is an initial, so it is taught with the other initials and not in the Vowels lesson.
+            self.assertIn("<strong>ㅇ</strong> ∅", lessons["consonants"])
+            self.assertNotIn("<strong>ㅇ</strong> ∅", lessons["vowels"])
+            self.assertNotIn("Look for ㅇ", lessons["vowels"])
+            # Every answer option in Lesson 1 plays a recording when it is chosen.
+            practice = introduction.split('aria-labelledby="practice"', 1)[1]
+            options = re.findall(r'<input type="radio"[^>]*>', practice)
+            self.assertEqual(len(options), 9)
+            for option in options:
+                self.assertIn("data-tli-audio=", option)
             # The old Introduction and Tone sandhi anchors forward to the lessons the pages moved to.
             for slug, anchor, destination in (("introduction", "basic-vowels", "/learn/vowels/"),
                                               ("introduction", "tones", "/learn/tones/"),

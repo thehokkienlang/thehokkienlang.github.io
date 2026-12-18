@@ -22,7 +22,7 @@ const clip=new Audio(),dictionary=window.TangliengimWebAudio.createPlayer()
 // ---- Recordings
 let current=null
 function reset(){
- if(current){current.classList.remove('playing');current.setAttribute('aria-pressed','false')}
+ if(current){current.classList.remove('playing');if(current.hasAttribute('aria-pressed'))current.setAttribute('aria-pressed','false')}
  current=null
 }
 function stop(){clip.pause();dictionary.stop();reset()}
@@ -46,25 +46,27 @@ function enableSound(el,label){
    }
  }
 
-function playCharacter(){
+function trackOf(el){
  const singapore=window.TliSandhiPreference?.get()==='singapore'
- const data=singapore&&this.dataset.tliAudioSingapore||this.dataset.tliAudio
- return play(this,this.dataset.clip||JSON.parse(data))
+ const data=singapore&&el.dataset.tliAudioSingapore||el.dataset.tliAudio
+ return el.dataset.clip||JSON.parse(data)
 }
+function playCharacter(){return play(this,trackOf(this))}
 async function play(button,track){
  const same=current===button
  stop()
  if(same)return
  current=button
  document.getElementById('alert').textContent=''
- button.classList.add('playing');button.setAttribute('aria-pressed','true')
+ button.classList.add('playing');if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed','true')
  try{
  if(typeof track==='string'){clip.src=track;await clip.play()}
  else if(await dictionary.play(track)&&current===button){reset()}
  }catch(error){if(current===button&&error.name!=='AbortError')fail()}
 }
 
-for(const el of main.querySelectorAll('[data-clip],[data-tli-audio]')){
+// An answer option with a recording plays when it is chosen (see choice), so it is not a button of its own.
+for(const el of main.querySelectorAll('[data-clip]:not(input),[data-tli-audio]:not(input)')){
  if(el.tagName!=='BUTTON')enableSound(el,el.textContent)
  else el.setAttribute("aria-pressed","false")
  el.onclick=playCharacter
@@ -82,7 +84,11 @@ function choice(task,updateNav){
    status.textContent=''
    updateNav()
  }
- task.onchange=clear
+ task.onchange=e=>{
+   clear()
+   const option=e.target
+   if(option.matches('[data-clip],[data-tli-audio]')&&option.checked)play(option.closest('label'),trackOf(option))
+ }
  task.addEventListener('quiz-reset',()=>{
    task.querySelectorAll('input').forEach(input=>input.checked=false)
    clear()
@@ -156,6 +162,17 @@ document.getElementById('quiz-nav').hidden=false
  const prev=document.getElementById('earlier'),forward=document.getElementById('later')
  const count=document.getElementById('counter'),fill=document.querySelector('#page-track i')
  const key=i=>links[i].hash
+ // On the last page, First page joins Previous on the left, and the right-hand button leads on to the next
+ // lesson (the page's own Next card, which stays for print and without JavaScript).
+ const back=document.createElement('span'),restart=document.createElement('a')
+ back.className='turns-back'
+ restart.id='restart'
+ restart.href=key(0)
+ restart.textContent=firstPage+' ↺'
+ prev.replaceWith(back)
+ back.append(prev,restart)
+ const onward=pages[pages.length-1].querySelector('.learn-next a')
+ const onwardTitle=onward?.querySelector('.learn-next-title')?.textContent.trim()
  let currentPage=-1
  function render(){
    const requested=document.getElementById(location.hash.slice(1))
@@ -176,11 +193,30 @@ document.getElementById('quiz-nav').hidden=false
    prev.href=key(Math.max(i-1,0))
    if(i===0)prev.setAttribute('aria-disabled','true')
    else prev.removeAttribute('aria-disabled')
-   const last=i===pages.length-1
-   forward.href=key(last?0:i+1)
-   forward.textContent=last?firstPage+' ↺':forwardLabel+' →'
-   forward.setAttribute('aria-label',last?firstPage:forwardLabel+' · '+pages[i+1].firstElementChild.textContent)
-   count.textContent=pages[i].dataset.number+' · '+(i?format(pageCount,i,pages.length-1):opening)
+   const last=i===pages.length-1,leave=last&&onward
+   restart.hidden=!leave
+   lesson.classList.toggle('leaving',Boolean(leave))
+   forward.href=leave?onward.href:key(last?0:i+1)
+   if(leave){
+     // "Lesson 8 · Tone patterns": on a narrow screen the middle dot becomes the line break.
+     const [number,...rest]=onwardTitle.split(' · '),label=document.createElement('span')
+     label.className='turns-label'
+     if(rest.length){
+       const dot=document.createElement('span')
+       dot.className='turns-dot'
+       dot.textContent=' · '
+       const title=document.createElement('span')
+       title.className='turns-title'
+       title.textContent=rest.join(' · ')+' →'
+       label.append(number,dot,title)
+     }else label.append(onwardTitle+' →')
+     forward.replaceChildren(label)
+   }else forward.textContent=last?firstPage+' ↺':forwardLabel+' →'
+   forward.setAttribute('aria-label',leave?forwardLabel+' · '+onwardTitle:last?firstPage:forwardLabel+' · '+pages[i+1].firstElementChild.textContent)
+   const where=document.createElement('span')
+   where.className='counter-page'
+   where.textContent=' · '+(i?format(pageCount,i,pages.length-1):opening)
+   count.replaceChildren(pages[i].dataset.number,where)
    fill.style.width=(100*i/(pages.length-1))+'%'
    lesson.classList.add('paged')
    if(!initial)pages[i].firstElementChild.focus({preventScroll:true})

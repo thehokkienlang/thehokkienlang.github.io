@@ -60,6 +60,7 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 - Which block combines ㄱ + ㅣ + ㅁ? Choices include 장, 김, 빻. **김** — Look for ㅁ underneath ㄱ and ㅣ.
 - Which letter closes 빻? Choices include ㅃ, ㅏ, ㅎ. **ㅎ** — Look underneath the vowel.
 - **New:** Which letter is the vowel in 장 (장3)? Choices include ㅈ, ㅏ, ㅇ. **ㅏ** — The vowel comes after the initial, beside it or below it.
+- **New:** Each answer option plays a recording when it is chosen. Blocks play the 1.1 recordings: 장 (장3), 김 (김3), 빻 (빻3). Letters play the table recording for their position in the question’s block, said with ㅏ as in Lessons 2–4: in “Which letter closes 빻?”, ㅃ (빠1), ㅏ (아1) and ㅎ (앟1); in “Which letter is the vowel in 장?”, ㅈ (자1), ㅏ (아1) and ㅇ (앙1).
 
 ## Lesson 2 · Vowels
 
@@ -72,8 +73,6 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 ### 2.1 Basic vowels
 
-- Look for ㅇ at the start of a block. It holds the initial position without adding a sound. (Moved from 1.3.)
-- ㅇ ∅ Null initial of 앙ᄃᅷ (紅豆 ang-tāu) (moved from 1.3, first row)
 - Find the vowel beside or below the initial. In 븡, ㅡ holds the vowel position without adding a vowel sound.
 - ㅏ ⟨a⟩ Vowel of 앟 (鴨 ah, like ‘a’ in father)
 - ㅓ ⟨or⟩ Vowel of 허 (虎 hòr) like ‘aw’ in saw
@@ -116,7 +115,7 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 - **New:** Which vowel is ㅏ + ㅣ? Choices include ᅟᅷ, ㅐ, ㅑ. **ㅐ** — ㅏ + ㅜ makes ᅟᅷ, and ㅣ + ㅏ makes ㅑ.
 - **New:** Which vowel do you hear? (오1) Choices include ㅓ, ㅗ, ㅜ. **ㅗ** — ㅗ sounds like ‘o’ in go.
-- **New:** Which letter holds the initial position in 앙 without a sound? Choices include ㅇ, ㅏ. **ㅇ** — Silent ㅇ starts a block that has no initial consonant.
+- **New:** Which vowel letter adds no vowel sound in 븡? Choices include ㅡ, ㅣ, ㅜ. **ㅡ** — ㅡ holds the vowel position without adding a vowel sound. (븡 has no audio, as in 2.1.)
 
 ## Lesson 3 · Consonants
 
@@ -159,13 +158,13 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 - ㅁ ⟨m⟩ Initial of 마저 (媽祖 mâ-jòr, like ‘m’ in man)
 - ㆁ ⟨ng-⟩ Initial of ᅌᅥ향 (五香 ngôr-hiâng, like ‘ng’ in singer)
 - ㄹ · ㅅ · ㅎ
-- ㄹ · ㅅ · ㅎ
 - ㄹ ⟨l⟩ Initial of 러빻 (滷肉 lôr-bah, like ‘l’ in lamp)
 - ㅅ ⟨s⟩ Initial of 살 (衫 sâ̰, like ‘s’ in see)
 - ㅎ ⟨h⟩ Initial of 훼 (花 huê, like ‘h’ in hat)
-- Loanword ㅉ (was “Silent ㅇ and loanword ㅉ”)
+- Silent ㅇ and loanword ㅉ
+- Look for ㅇ at the start of a block. It holds the initial position without adding a sound.
+- ㅇ ∅ Null initial of 앙ᄃᅷ (紅豆 ang-tāu)
 - ㅉ ⟨z⟩ Initial of 찜 (zîm, the ‘g’ in gym) (used in loanwords) Wikipedia · IPA
-- **New:** Silent ㅇ is in 2.1.
 
 ### 3.4 Try it yourself
 
