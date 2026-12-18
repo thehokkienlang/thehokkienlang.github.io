@@ -132,7 +132,7 @@
   if (!article) return;
   if (document.body.dataset.siteSection === "learn") {
     const headings = [...article.querySelectorAll("h2")];
-    if (headings.length > 2) {
+    if (headings.length > 2 && !article.querySelector(".learn-track")) {
       const contents = document.createElement("details");
       contents.className = "article-contents";
       const summary = document.createElement("summary");

@@ -1,5 +1,5 @@
-/* The interactive tone-sandhi lesson at /learn/tone-sandhi/ (tone-sandhi-lesson.js, content/guides/tone-sandhi.lesson.html).
-   Loaded on that page only, between the site's header and footer. */
+/* Shared Learn pages */
+
 .tone-lesson { --ink:#182f37; --muted:#486269; --line:#cbdad6; --jade:#066356; --bg:var(--site-background,#f5f8f7); --body:"TLI Western Punctuation","TLI Extended Hanri","TLI Rare Hanri","TLI Hanri SC","TLI Hanri","Tangliengim Hangul","Noto Sans KR","Noto Sans CJK KR",Calibri,"Segoe UI",sans-serif; --reading:"TLI Western Punctuation","TLI Extended Hanri","TLI Rare Hanri","TLI Hanri SC","TLI Hanri","Tangliengim Hangul","TLI Noto Sans","Noto Sans TC","Noto Sans KR",sans-serif; --warm:#8c400d; }
 .tone-lesson * { box-sizing:border-box; }
 .tone-lesson { margin:0; color:var(--ink); font:18px/1.72 var(--body); background:var(--bg); }
@@ -377,3 +377,79 @@
 :root[data-theme="dark"] .tone-lesson :is(#quiz-progress progress, #page-track) { background:#2c3d41; }
 :root[data-theme="dark"] .tone-lesson #quiz-progress progress::-webkit-progress-bar { background:#2c3d41; }
 :root[data-theme="dark"] .tone-lesson #alert { background:#3a2b18; }
+
+.tone-lesson .section-number { display:block; color:var(--jade); font:700 15px/1.6 var(--body); letter-spacing:.06em; }
+.tone-lesson:not(:has(#turns)) .section-number { display:inline; margin-right:.5em; }
+.tone-lesson .chart { overflow:auto; }
+.tone-lesson .chart table { min-width:28rem; }
+.tone-lesson .chart th { vertical-align:top; }
+.tone-lesson .letter { display:grid; align-items:center; grid-template-columns:8rem 1fr auto; gap:14px; padding:16px 0; border-bottom:1px solid var(--line); }
+.tone-lesson .letter strong:first-child, .tone-lesson .alphabet b { font:500 28px/1.5 var(--reading); }
+.tone-lesson .letter audio { width:160px; display:block; }
+.tone-lesson .alphabet { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:5px; }
+.tone-lesson .alphabet span, .tone-lesson .choice label { border:1px solid var(--line); border-radius:8px; padding:8px; }
+.tone-lesson .choice label { display:block; cursor:pointer; margin:8px 0; }
+.tone-lesson .choice label:has(:checked) { border-color:var(--jade); color:var(--jade); }
+.tone-lesson .choice input { accent-color:var(--jade); }
+.tone-lesson .samples { display:flex; gap:10px; flex-wrap:wrap; }
+.tone-lesson .example p strong { padding:.1em .25em; background:var(--tint); border-radius:4px; }
+.tone-lesson .lesson-pages { padding-bottom:24px; }
+.tone-lesson .lesson-page>h2 { scroll-margin-top:90px; }
+.tone-lesson .lesson-page .letter small { color:var(--muted); }
+@media(max-width:600px){
+ .tone-lesson .letter { grid-template-columns:1fr auto; gap:6px; }
+ .tone-lesson .letter>div:nth-child(2) { grid-row:2; grid-column:1/-1; }
+ .tone-lesson .label { letter-spacing:.02em; }
+ .tone-lesson #counter { text-align:center; }
+ .tone-lesson #turns a { padding-inline:6px; }
+}
+
+.tone-lesson .exercise details[hidden] { display:none; }
+.tone-lesson .choice { display:block; }
+.tone-lesson .choice .check { margin-top:8px; }
+.tone-lesson .syllables:has(>.lesson-ruby) { padding-top:.72em; gap:.3em; }
+.tone-lesson .letter>div:has(.lesson-ruby) { line-height:2; }
+.tone-lesson .chart table:not(:has(th:nth-child(4))) { min-width:0; }
+@media(min-width:761px) { .tone-lesson .chart:has(th:nth-child(5)) table { table-layout:fixed; } }
+.tone-lesson .chart :is(td,th) { overflow-wrap:normal; }
+.tone-lesson .lesson-page .letter>div:first-child { white-space:nowrap; }
+.tone-lesson .chart td:has(.play) .play { margin-top:6px; }
+.tone-lesson .label { text-decoration:none; }
+.tone-lesson .label:hover { text-decoration:underline; }
+@media (scripting:none) {
+  .tone-lesson :is(.play, .sound-tip) { display:none; }
+}
+
+@media (max-width:760px) {
+  .tone-lesson .chart table:has([data-column]) { min-width:0; display:block; }
+  .tone-lesson .chart table:has([data-column]) thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .tone-lesson .chart tbody:has([data-column]) { display:grid; gap:12px; }
+  .tone-lesson .chart tr:has([data-column]) { display:block; border:1px solid var(--line); border-radius:10px; padding:6px 12px; }
+  .tone-lesson .chart td[data-column] { display:grid; grid-template-columns:40% minmax(0,1fr); align-items:baseline; gap:10px; padding:9px 0; }
+  .tone-lesson .chart td[data-column]:before { content:attr(data-column); color:var(--muted); font:600 14px/1.45 var(--body); }
+  .tone-lesson .chart td[data-column]:last-child { border:none; }
+  .tone-lesson .chart td[data-column]:has(.lesson-ruby) { padding-top:15px; }
+  .tone-lesson .chart table:has(td[colspan="2"]) { font-size:15px; }
+  .tone-lesson .chart td[colspan="2"] + td { min-width:5.5em; }
+}
+
+.tone-lesson [aria-labelledby="compound-vowels"] .letter { grid-template-columns:10rem 1fr auto; }
+.tone-lesson .letter .parts { font:500 21px/1.45 var(--reading); color:var(--jade); }
+.tone-lesson .letter .parts + strong { font:500 28px/1.45 var(--reading); }
+.tone-lesson .letter .parts ~ small { display:block; font-size:15px; }
+.tone-lesson .letter>div:first-child { color:var(--muted); font-size:15px; }
+.tone-lesson .letter>div:first-child strong { color:var(--ink); }
+@media(max-width:600px) {
+  .tone-lesson [aria-labelledby="compound-vowels"] .letter { grid-template-columns:1fr auto; }
+}
+
+.tone-lesson .typing-task h3 { font-size:23px; }
+.tone-lesson .practice-pad { max-width:430px; }
+.tone-lesson .practice-pad output { display:grid; place-items:center; min-height:80px; padding:8px; border:1px solid var(--line); border-radius:10px; font:500 38px/1.4 var(--reading); overflow-wrap:anywhere; }
+.tone-lesson .practice-pad output:empty:before { content:""; width:1em; height:1em; border:1px dashed var(--muted); }
+.tone-lesson .practice-keys { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin:12px 0; }
+.tone-lesson .practice-keys button { font:500 25px/1.25 var(--reading); padding:8px 1px; border-radius:9px; }
+.tone-lesson .practice-keys small { display:block; font:600 12px/1.5 var(--body); }
+.tone-lesson .practice-actions { display:flex; justify-content:space-between; gap:6px; }
+.tone-lesson .typing-task .verdict { margin-top:8px; }
+@media (scripting:none) { .tone-lesson .practice-help { display:none; } }

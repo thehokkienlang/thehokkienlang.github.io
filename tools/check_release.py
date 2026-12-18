@@ -22,7 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 JAVASCRIPT_FILES = (
     "apps/content-site/site.js",
+    "apps/content-site/learn-lesson.js",
     "apps/content-site/tone-sandhi-lesson.js",
+    "apps/content-site/typing-lesson.js",
     "apps/search/search.js",
     "shared/web-site-language.js",
     "shared/web-site-navigation.js",
@@ -354,7 +356,9 @@ def main() -> int:
     except FileNotFoundError as error:
         print(str(error), file=sys.stderr)
         return 1
-    os.environ.update(env)
+    # Reassigning unchanged empty values on Windows drops them from child processes
+    # (including empty Git config entries). Only apply Node path changes.
+    os.environ.update({key: value for key, value in env.items() if os.environ.get(key) != value})
 
     profile = "website" if args.website else "dictionary"
     if args.changed or args.base is not None:

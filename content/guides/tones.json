@@ -1,0 +1,18 @@
+{
+  "id": "tones",
+  "type": "guides",
+  "language": "en",
+  "title": "Tones",
+  "route": "/learn/tones/",
+  "sourceUrl": "/learn/tones/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/guides/tones.lesson.html",
+  "layout": "paged",
+  "number": 5
+}

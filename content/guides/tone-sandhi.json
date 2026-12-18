@@ -16,5 +16,17 @@
     "audit": "docs/history/harmonisation-3.2-audit.json"
   },
   "lesson": "content/guides/tone-sandhi.lesson.html",
-  "body": ""
+  "body": "",
+  "layout": "paged",
+  "number": 6,
+  "movedAnchors": {
+    "writing": "/learn/tone-sandhi/spaces/",
+    "inside-words": "/learn/tone-sandhi/spaces/",
+    "endings": "/learn/tone-sandhi/spaces/",
+    "compare-endings": "/learn/tone-sandhi/spaces/",
+    "examples": "/learn/tone-sandhi/spaces/",
+    "charts": "/learn/tone-sandhi/patterns/",
+    "tone-patterns": "/learn/tone-sandhi/patterns/",
+    "tone-diagrams": "/learn/tone-sandhi/patterns/"
+  }
 }

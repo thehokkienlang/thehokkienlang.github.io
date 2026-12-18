@@ -1,5 +1,6 @@
 """Language equivalence, shared routes, and Chinese publication boundaries."""
 
+import html
 import json
 import re
 import sys
@@ -124,20 +125,31 @@ class SiteLanguageTests(unittest.TestCase):
     def test_learn_path_orders_the_index_and_links_each_guide_onward(self):
         from build_content import learn_index, learn_next_link
 
-        guides = [{"type": "guides", "language": "en", "route": route, "title": title} for route, title in (
-            ("/learn/romanisation/", "Tangliengim romanisation"), ("/learn/spelling/", "Spelling guidelines"),
-            ("/learn/tone-sandhi/", "Tone sandhi in Hokkien"), ("/learn/introduction/", "Introduction to Tangliengim"))]
+        guides = [json.loads(path.read_text(encoding="utf-8")) for path in (ROOT / "content/guides").glob("*.json")
+                  if path.stem != "lyrics-translation"]
         index = learn_index(guides, "en")
-        positions = [index.index(f'href="{route}"') for route in (
-            "/learn/introduction/", "/learn/tone-sandhi/", "/learn/spelling/", "/learn/romanisation/")]
+        with self.assertRaises(ValueError):
+            learn_index([{**item, "number": 1} for item in guides], "en")
+        self.assertIn('href="/songs/"', learn_next_link("/learn/typing/", "en", guides))
+        self.assertIn("Lesson 9", index)
+        self.assertIn("Appendix B", index)
+        course = ("/learn/introduction/", "/learn/vowels/", "/learn/consonants/", "/learn/finals/", "/learn/tones/",
+                  "/learn/tone-sandhi/", "/learn/tone-sandhi/spaces/", "/learn/tone-sandhi/patterns/", "/learn/typing/")
+        positions = [index.index(f'href="{route}"') for route in course + ("/learn/spelling/", "/learn/romanisation/")]
         self.assertEqual(positions, sorted(positions))
         self.assertLess(index.index("Start here"), index.index("Reference"))
+        # The lessons sit under their units, in order, and are numbered straight through.
+        units = [index.index(f'<h3 class="learn-unit">{unit}</h3>') for unit in ("Reading the letters", "Tone sandhi", "Typing")]
+        self.assertEqual(units, sorted(units))
+        self.assertLess(units[1], index.index('href="/learn/tone-sandhi/"'))
+        self.assertLess(index.index('href="/learn/tones/"'), units[1])
+        self.assertEqual(re.findall(r'guide-label">(Lesson \d)', index), [f"Lesson {n}" for n in range(1, 10)])
         self.assertIn('<ol class="learn-path">', index)
         self.assertIn(">Introduction to TLI</a><p>", index)
         # Lessons lead on to the next lesson and then to the songs; reference pages stay in reference.
-        self.assertIn('href="/learn/tone-sandhi/"', learn_next_link("/learn/introduction/", "en", guides))
-        self.assertIn('href="/songs/"', learn_next_link("/learn/tone-sandhi/", "en", guides))
-        self.assertIn('href="/learn/romanisation/"', learn_next_link("/learn/spelling/", "en", guides))
+        for current, following in zip(course, course[1:]):
+            self.assertIn(f'href="{following}"', learn_next_link(current, "en", guides), current)
+        self.assertIn('href="/learn/"', learn_next_link("/learn/spelling/", "en", guides))
         self.assertIn('href="/learn/"', learn_next_link("/learn/romanisation/", "en", guides))
         self.assertEqual(learn_next_link("/songs/translation-notes/", "en", guides), "")
         # A guide not yet placed on the path is still listed.
@@ -249,17 +261,14 @@ class SiteLanguageTests(unittest.TestCase):
                 self.assertNotIn("[[tli-listen", playable)
                 self.assertIn('class="tli-listen" data-tli-audio=', playable)
                 self.assertNotIn("data-tli-audio-singapore", playable, "心內 sounds the same in both")
-        # The English guide is an interactive lesson: one diagram with a button for each pattern, which starts
-        # on the preference.
-        lesson = (ROOT / "content/guides/tone-sandhi.lesson.html").read_text(encoding="utf-8")
+        # Lesson 8 has the one diagram, with a button for each pattern, which starts on the preference.
+        lesson = (ROOT / "content/guides/tone-sandhi-patterns.lesson.html").read_text(encoding="utf-8")
         script = (ROOT / "apps/content-site/tone-sandhi-lesson.js").read_text(encoding="utf-8")
         for name in ("taipei", "singapore"):
             self.assertEqual(lesson.count(f'data-pattern="{name}"'), 1)
         self.assertIn("showPattern(preference.get())", script)
         self.assertIn("preference.onChange(showPattern)", script)
-        # Every page is in the contents menu, and every recording the script names is in the repository.
-        pages = re.findall(r'<section class="lesson-page" aria-labelledby="([^"]+)"', lesson)
-        self.assertEqual(re.findall(r'href="#([^"]+)"', lesson[:lesson.index("</nav>")]), pages)
+        # Lesson-specific recordings keep their original track order.
         recordings = re.findall(r'"(/(?:assets|public)/audio/[^"]+)"', script)
         self.assertTrue(recordings)
         for recording in recordings:
@@ -470,9 +479,84 @@ class SiteLanguageTests(unittest.TestCase):
                     self.assertIn(f'<link rel="canonical" href="{canonical}">', redirect)
                     self.assertIn(f'location.replace("{canonical}" + location.search + location.hash)', redirect)
             introduction = (output / "learn/introduction/index.html").read_text(encoding="utf-8")
-            self.assertIn("Introduction to Tangliengim (TLI)", introduction)
-            article = introduction.split('<article class="imported-content">', 1)[1].split("</article>", 1)[0]
-            self.assertNotIn("Tangliengim", article)
+            self.assertIn("<title>Introduction to Tangliengim · HokkienLang</title>", introduction)
+            self.assertIn("<strong>Tangliengim (TLI)</strong>", introduction)
+            self.assertIn('class="lesson-pages"', introduction)
+            self.assertNotIn('<article class="imported-content">', introduction)
+            self.assertIn("Can you read this?", introduction)
+            self.assertNotIn("With and without tone marks", introduction)
+            lessons = {slug: (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
+                       for slug in ("vowels", "consonants", "finals", "tones")}
+            self.assertIn("<strong>ㄶ</strong> ⟨-nh⟩", lessons["finals"])
+            for slug in ("finals", "spelling"):
+                chart = (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
+                self.assertIn("<b>ㄶ</b> ⟨-nh⟩", chart)
+            # Silent ㅇ is taught with the vowels, not the other initials.
+            self.assertIn("<strong>ㅇ</strong> ∅", lessons["vowels"])
+            self.assertNotIn("<strong>ㅇ</strong> ∅", lessons["consonants"])
+            # The old Introduction and Tone sandhi anchors forward to the lessons the pages moved to.
+            for slug, anchor, destination in (("introduction", "basic-vowels", "/learn/vowels/"),
+                                              ("introduction", "tones", "/learn/tones/"),
+                                              ("tone-sandhi", "tone-patterns", "/learn/tone-sandhi/patterns/")):
+                page = (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
+                moved = json.loads(html.unescape(re.search(r'data-moved-anchors="([^"]+)"', page)[1]))
+                self.assertEqual(moved[anchor], destination)
+                target = (output / destination.strip("/") / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f'id="{anchor}"', target)
+            null_row = lessons["vowels"].split("<strong>ㅡ</strong>", 1)[1].split('<div class="letter">', 1)[0]
+            self.assertIn('class="lesson-ruby silent"', null_row)
+            self.assertNotIn("data-tli-audio", null_row)
+            self.assertNotIn("Listen", null_row)
+            compounds = "".join(lessons["vowels"].split(f'aria-labelledby="{anchor}"', 1)[1].split("</section>", 1)[0]
+                                for anchor in ("compound-vowels", "more-compound-vowels"))
+            self.assertEqual(re.findall(r'<h3>(.*?)</h3>', compounds),
+                             ["Start with ㅏ", "Start with ㅣ", "Start with ㅑ", "Start with ㅗ", "Start with ㅜ", "ᅟힻ and ㅢ"])
+            self.assertEqual(compounds.count('class="parts"'), 13)
+            search = json.loads((output / "public/data/site-search-index.json").read_text(encoding="utf-8"))
+            results = {row["title"]: row["url"] for row in search["languages"]["en"]}
+            self.assertEqual(results["5.2 Tones change in phrases"], "/learn/tones/#tone-sandhi")
+            self.assertEqual(results["2.1 Basic vowels"], "/learn/vowels/#basic-vowels")
+            self.assertEqual(results["8.2 Taipei and Singapore patterns"], "/learn/tone-sandhi/patterns/#tone-patterns")
+            self.assertEqual(results["9.1 The TLI keyboard"], "/learn/typing/#the-tli-keyboard")
+            self.assertEqual(results["B.1 Letters that change"], "/learn/romanisation/#letters")
+            self.assertEqual(results["A.5 Letter order"], "/learn/spelling/#letter-order")
+            for slug, number, count in (("introduction", 1, 3), ("vowels", 2, 5), ("consonants", 3, 5), ("finals", 4, 6),
+                                        ("tones", 5, 5), ("tone-sandhi", 6, 5), ("tone-sandhi-spaces", 7, 7),
+                                        ("tone-sandhi-patterns", 8, 5), ("typing", 9, 5),
+                                        ("spelling", "A", 5), ("romanisation", "B", 7)):
+                for prefix in ("", "zh-hant/", "zh-hans/"):
+                    source = ROOT / f"content/{prefix}guides/{slug}.json"
+                    if prefix and not source.exists():
+                        continue
+                    guide = json.loads(source.read_text(encoding="utf-8"))
+                    self.assertEqual(guide["number"], number)
+                    if not guide.get("lesson"):
+                        self.assertTrue(prefix)
+                        continue
+                    route = base_route(guide["route"]).strip("/")
+                    markup = (output / f"{prefix}{route}/index.html").read_text(encoding="utf-8")
+                    # A lesson stays short: at most six pages, or seven for Lesson 7 and its practice.
+                    if isinstance(number, int):
+                        self.assertLessEqual(count, 7 if slug == "tone-sandhi-spaces" else 6, slug)
+                    menu = markup.split('id="book-menu"', 1)[1].split("</nav>", 1)[0]
+                    pages = re.findall(r'<section class="lesson-page" aria-labelledby="([^"]+)" data-number="([^"]+)"', markup)
+                    self.assertEqual(re.findall(r'href="#([^"]+)"><span>([^<]+)</span>', menu), pages)
+                    start = int(isinstance(number, str))
+                    expected = [f"{number}.{i}" for i in range(start, count + start)]
+                    self.assertEqual([n for _, n in pages], expected)
+                    self.assertEqual(re.findall(r'class="section-number">([^<]+)', markup), expected)
+                    self.assertEqual('id="turns"' in markup, not start)
+                    self.assertNotIn("data-listen=", markup)
+                    clips = re.findall(r'data-tli-audio(?:-singapore)?="([^"]+)"', markup)
+                    if not slug.startswith("tone-sandhi"):
+                        self.assertTrue(clips)
+                    for encoded in clips:
+                        segments = json.loads(html.unescape(encoded))
+                        self.assertTrue(segments)
+                        for segment in segments:
+                            self.assertTrue((ROOT / segment["file"].lstrip("/")).is_file(), segment)
+                    for clip in re.findall(r'data-clip="([^"]+)"', markup):
+                        self.assertTrue((ROOT / clip[1:]).is_file(), clip)
 
 
 if __name__ == "__main__":

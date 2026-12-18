@@ -1,4 +1,5 @@
-// The interactive tone-sandhi lesson at /learn/tone-sandhi/ (markup: content/guides/tone-sandhi.lesson.html).
+// The tone sandhi lessons, 6 to 8 (/learn/tone-sandhi/, spaces/ and patterns/; markup in content/guides/tone-sandhi*.lesson.html).
+// Each lesson has only some of these parts: the spacing exercise is in 7 and the diagram in 8.
 (()=>{
 "use strict"
 // Recordings by number: the page's data-id and syllableIds point into this list.
@@ -110,42 +111,11 @@ const tracks=[
  "/public/audio/ㅂ/pun4.wav"
 ]
 const syllableIds={"tong1": 0, "tong2": 1, "tong3": 2, "tong4": 3, "tong5": 4, "kue2": 8, "lang4": 9, "mi5": 10, "png5": 11, "jui2": 12, "cheh3": 13, "goa2": 14, "li2": 15, "i5": 16, "kong2": 17, "lai4": 18, "lim1": 19, "jiah1": 20, "khi3": 21, "thial1": 22, "toa5": 23, "ang4": 24, "jin1": 34, "lang3": 35, "thial5": 36, "kong1": 37, "jiah3": 38, "khi2": 39, "khun3": 40, "li3": 41, "e4": 42, "e3": 43, "loh3": 44, "liau2": 45, "mia4": 46, "ai3": 47, "ai2": 48, "toh3": 49, "toh1": 50, "tieng2": 51, "jin5": 52, "jin3": 53, "koail4": 54, "jin2": 55, "sim1": 56, "sim5": 57, "lai5": 58, "jai1": 59, "jai5": 60, "yal2": 61, "yal1": 62, "in3": 63, "in2": 64, "thak3": 65, "mih1": 66, "mih3": 67, "kial5": 68, "sial1": 69, "jit3": 70, "pun2": 71, "pun1": 72, "koh1": 73, "pai2": 74, "tai3": 75, "oan3": 76, "we5": 77, "hiong2": 78, "jien3": 79, "kial4": 80, "tork1": 81, "tork3": 82, "pun4": 83}
-const lesson=document.querySelector(".tone-lesson"),main=lesson.querySelector(".lesson-pages")
-const clip=new Audio(),dictionary=window.TangliengimWebAudio.createPlayer()
-// ---- Practice questions
-{
+const {lesson,main,enableSound,play,checkLabel,hideLabel,correct}=window.learnLesson
+const gapHelp=document.getElementById('gap-help')
+if(gapHelp)gapHelp.hidden=false
+window.learnLesson.gap=function(task,updateNav){
 const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=['',' ','’']
-const questions=Array.from(document.querySelectorAll('#exercises .exercise'))
-const progress=document.getElementById('quiz-progress'),bar=progress.querySelector('progress')
-const back=document.getElementById('quiz-back'),next=document.getElementById('quiz-next')
-let index=0
-bar.max=questions.length
-function updateNav(){
- const last=index===questions.length-1
- back.hidden=index===0
- next.hidden=!questions[index].hasAttribute('data-checked')
- next.textContent=last?'Try again ↻':'Next question →'
-}
-function showQuestion(n,focus=true){
- index=n
- questions.forEach((q,i)=>{q.hidden=i!==index})
- progress.querySelector('span').textContent='Question '+(index+1)+' of '+questions.length
- bar.value=index+1
- updateNav()
- if(focus){
-   const heading=questions[index].querySelector('h3')
-   heading.tabIndex=-1
-   heading.focus({preventScroll:true})
-   progress.scrollIntoView({block:'nearest'})
- }
-}
-back.onclick=()=>showQuestion(index-1)
-next.onclick=()=>{
- if(index<questions.length-1)return showQuestion(index+1)
- for(const task of questions)task.dispatchEvent(new Event('quiz-reset'))
- showQuestion(0)
-}
-for(const task of questions){
  const prompt=task.querySelector('.prompt'), reveal=task.querySelector('details')
  const answer=task.querySelector('.reading').cloneNode(true)
  answer.querySelectorAll('.lesson-rt').forEach(el=>el.remove())
@@ -285,7 +255,7 @@ for(const task of questions){
      if(chars.length)hints.push((chars.length===1?actions[i]:plural[i])+' after '+list.format(chars)+'.')
    })
    status.classList.toggle('retry',hints.length>0)
-   status.textContent=hints.length?hints.join('\n'):'Correct.'
+   status.textContent=hints.length?hints.join('\n'):correct
  }
  letters.forEach((letter,i)=>{
    const unit=document.createElement('span')
@@ -315,29 +285,14 @@ for(const task of questions){
    for(const gap of gaps)place(gap,0)
  })
  reveal.addEventListener('toggle',()=>{
-   reveal.querySelector('summary').textContent=reveal.open?'Hide answer':'Check answer'
+   reveal.querySelector('summary').textContent=reveal.open?hideLabel:checkLabel
    check()
    if(reveal.open)task.setAttribute('data-checked','')
    updateNav()
  })
 }
-showQuestion(0,false)
-progress.hidden=false
-document.getElementById('quiz-nav').hidden=false
-document.getElementById('gap-help').hidden=false
-}
-// ---- Recordings
-let current=null
-function reset(){
- if(current){current.classList.remove('playing');current.setAttribute('aria-pressed','false')}
- current=null
-}
-function stop(){clip.pause();dictionary.stop();reset()}
-clip.onended=reset
-function fail(){stop();document.getElementById('alert').textContent='The recording could not be played in this browser.'}
-clip.onerror=fail
 // Match each printed reading, including the tone shown in connected speech.
-;(()=>{
+document.addEventListener('DOMContentLoaded',()=>{
  const stems={
   人:'lang',食:'jiah',飯:'png',聽:'thial',講:'kong',去:'khi',睏:'khun',名:'mia',飲:'lim',水:'jui',
   愛:'ai',桌:'toh',頂:'tieng',真:'jin',懸:'koail',震:'jin',東:'tong',粿:'kue',心:'sim',內:'lai',
@@ -355,19 +310,7 @@ clip.onerror=fail
  const sounds=new Map()
  function bindClip(el,id,label){
    el.dataset.id=id
-   el.title='Click to play audio'
-   el.setAttribute('aria-label','Listen to '+label)
-   el.setAttribute('aria-pressed','false')
-   if(el.tagName==='BUTTON')return
-   el.classList.add('sound')
-   el.setAttribute('role','button')
-   el.tabIndex=0
-   el.onkeydown=e=>{
-     if(e.key==='Enter'||e.key===' '){
-       e.preventDefault()
-       if(!e.repeat)el.click()
-     }
-   }
+   enableSound(el,label)
  }
  for(const link of main.querySelectorAll('a[href*="/songs/"]:not(.learn-next a)')){
    const title=document.createElement('span')
@@ -457,6 +400,7 @@ clip.onerror=fail
  // Feedback refers to the citation readings in the question.
  for(const status of main.querySelectorAll('.verdict')){
    const prompt=status.closest('.exercise').querySelector('.prompt')
+   if(!prompt)continue
    new MutationObserver(()=>{
      if(status.childNodes.length!==1||status.firstChild.nodeType!==3)return
      const node=status.firstChild
@@ -474,7 +418,7 @@ clip.onerror=fail
    }).observe(status,{childList:true})
  }
  const map=main.querySelector('.tone-map')
- const boxes=map.querySelectorAll('svg > g[transform] > g > rect')
+ const boxes=map?map.querySelectorAll('svg > g[transform] > g > rect'):[]
  const readings={東:'tong1',黨:'tong2',獨:'tork1',洞:'tong5',同:'tong4',棟:'tong3',督:'tork3'}
  for(const box of boxes){
    const label=box.nextElementSibling.textContent.match(/[(](.)[)]/)[1]
@@ -491,22 +435,9 @@ clip.onerror=fail
    bindClip(hit,syllableIds[key],label)
    map.append(hit)
  }
-})()
 for(const button of lesson.querySelectorAll('[data-id]'))button.onclick=playCharacter
-async function playCharacter(){
- const button=this
- const same=current===button
- stop()
- if(same)return
- current=button
- document.getElementById('alert').textContent=''
- button.classList.add('playing');button.setAttribute('aria-pressed','true')
- const track=tracks[button.dataset.id]
- try{
- if(typeof track==='string'){clip.src=track;await clip.play()}
- else if(await dictionary.play(track)){reset()}
- }catch(error){if(current===button&&error.name!=='AbortError')fail()}
-}
+})
+function playCharacter(){return play(this,tracks[this.dataset.id])}
 // The diagram starts on the reader's tone pattern (the site-wide preference) and follows a change to it.
 const patternButtons=[...lesson.querySelectorAll('[data-pattern]')]
 const showPattern=name=>patternButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pattern===name)))
@@ -516,73 +447,4 @@ if(preference){
  showPattern(preference.get())
  preference.onChange(showPattern)
 }
-// ---- Pages
-(()=>{
- const pages=[...document.querySelectorAll('.lesson-page')]
- const menu=document.getElementById('book-menu')
- const links=[...menu.querySelectorAll('a')]
- const prev=document.getElementById('earlier'),forward=document.getElementById('later')
- const count=document.getElementById('counter'),fill=document.querySelector('#page-track i')
- const key=i=>links[i].hash
- let currentPage=-1
- function render(){
-   const requested=document.getElementById(location.hash.slice(1))
-   // The skip link and other anchors outside the lesson leave the open page as it is.
-   if(currentPage!==-1&&requested&&!requested.closest('.lesson-page'))return
-   const i=Math.max(0,pages.indexOf(requested?.closest('.lesson-page')))
-   const initial=currentPage===-1
-   if(!initial)stop()
-   menu.open=false
-   lesson.style.setProperty('--shift',initial?'0px':i>currentPage?'14px':'-14px')
-   lesson.style.setProperty('--tilt',initial?'0deg':i>currentPage?'-2deg':'2deg')
-   currentPage=i
-   pages.forEach((page,n)=>{
-     page.classList.toggle('active',i===n)
-     if(i===n)links[n].setAttribute('aria-current','page')
-     else links[n].removeAttribute('aria-current')
-   })
-   prev.href=key(Math.max(i-1,0))
-   if(i===0)prev.setAttribute('aria-disabled','true')
-   else prev.removeAttribute('aria-disabled')
-   const last=i===pages.length-1
-   forward.href=key(last?0:i+1)
-   forward.textContent=last?'First page ↺':'Next →'
-   forward.setAttribute('aria-label',last?'Return to the first page':'Next page, '+pages[i+1].firstElementChild.textContent)
-   count.innerHTML=i?'<span class="page-word">Page </span>'+i+' of '+(pages.length-1):'Introduction'
-   fill.style.width=(100*i/(pages.length-1))+'%'
-   lesson.classList.add('paged')
-   if(!initial)pages[i].firstElementChild.focus({preventScroll:true})
-   window.scrollTo(0,0)
- }
- function advance(step){
-   const n=currentPage+step
-   if(n>=0&&n<pages.length)location.hash=key(n)
- }
- document.addEventListener('click',e=>{
-   if(!menu.contains(e.target)||e.target.closest('a'))menu.open=false
- })
- window.addEventListener('hashchange',render)
- if('scrollRestoration' in history)history.scrollRestoration='manual'
- document.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();return}
-   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||menu.open||e.target.closest('#exercises,select,input,textarea,[contenteditable]'))return
-   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-     e.preventDefault()
-     advance(e.key==='ArrowRight'?1:-1)
-   }
- })
- let start=null
- main.addEventListener('touchstart',e=>{
-   start=e.touches.length===1&&!e.target.closest('button,a,summary,#exercises')?e.touches[0]:null
- },{passive:true})
- main.addEventListener('touchcancel',()=>start=null)
- main.addEventListener('touchend',e=>{
-   if(!start)return
-   const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
-   start=null
-   if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)&&!window.getSelection()?.toString())advance(dx<0?1:-1)
- },{passive:true})
- render()
- window.addEventListener('load',()=>window.scrollTo(0,0),{once:true})
-})()
 })()

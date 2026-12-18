@@ -24,7 +24,8 @@ Finished migrations, audits and their ledgers are in [`history/`](history/).
 - [story-editor.md](story-editor.md): the structured Story Editor; [dictionary-word-prompt-plan.md](dictionary-word-prompt-plan.md): adding a missing word to the dictionary from the Story Editor (done) and the Song Editor (to do).
 - [lyric-timing.md](lyric-timing.md): sentence-synchronised lyrics and their timing sidecars.
 - [ruby-layout.md](ruby-layout.md): how pronunciation ruby is laid out.
-- [learn-improvements-draft.md](learn-improvements-draft.md): drafted Learn page text awaiting review; not on the site.
+- [Learn lesson review](learn-review.md) lists the English preview copy for Haru. The [earlier draft](history/learn-improvements-draft.md) is archived.
+- [learn-restructure-plan.md](learn-restructure-plan.md): the plan to give every Learn page the tone sandhi lesson's structure (for review).
 - [archived-content.md](archived-content.md): pages kept out of the public build.
 - [lomari-review.json](lomari-review.json): Lomari lines that differ from their Hangul and wait for review (audit B7).
 

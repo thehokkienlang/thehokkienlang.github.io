@@ -1,0 +1,18 @@
+{
+  "id": "vowels",
+  "type": "guides",
+  "language": "en",
+  "title": "Vowels",
+  "route": "/learn/vowels/",
+  "sourceUrl": "/learn/vowels/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/guides/vowels.lesson.html",
+  "layout": "paged",
+  "number": 2
+}

@@ -1,0 +1,18 @@
+{
+  "id": "tone-sandhi-spaces",
+  "type": "guides",
+  "language": "en",
+  "title": "Where the spaces go",
+  "route": "/learn/tone-sandhi/spaces/",
+  "sourceUrl": "/learn/tone-sandhi/spaces/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Tone sandhi in Hokkien"
+  },
+  "body": "",
+  "lesson": "content/guides/tone-sandhi-spaces.lesson.html",
+  "layout": "paged",
+  "number": 7
+}

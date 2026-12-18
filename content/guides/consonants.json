@@ -1,0 +1,18 @@
+{
+  "id": "consonants",
+  "type": "guides",
+  "language": "en",
+  "title": "Consonants",
+  "route": "/learn/consonants/",
+  "sourceUrl": "/learn/consonants/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/guides/consonants.lesson.html",
+  "layout": "paged",
+  "number": 3
+}

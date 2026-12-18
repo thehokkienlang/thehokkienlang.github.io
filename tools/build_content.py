@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+from functools import lru_cache
 import json
 import re
 import shutil
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit, urlunsplit
 from song_title_readings import song_lomari, song_sort_reading, song_title
 from tangliengim_collation import reading_sort_key
 from import_wordpress import ImportedHTML, source_key
-from site_languages import LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text, configure_story_languages
+from site_languages import ENGLISH_ONLY_PATHS, LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text, configure_story_languages
 from site_search import document as search_document, hanri_fold_map, lyric_lines
 from simplified_lookup import simplified_headword
 from story_presentations import assemble_story, story_presentation, simplified_story, story_settings, story_slug, localized
@@ -50,7 +51,7 @@ STORY_REDIRECTS = tuple(
 
 # Header, in order: a (label, destinations) pair is a dropdown; an (href, label) pair is a link.
 NAV_GROUPS = (
-    ("Learn", (("/learn/introduction/", "Introduction"), ("/learn/tone-sandhi/", "Tone sandhi"), ("/learn/spelling/", "Spelling"), ("/learn/romanisation/", "Romanisation"))),
+    ("Learn", (("/learn/introduction/", "Introduction"), ("/learn/tone-sandhi/", "Tone sandhi"), ("/learn/typing/", "Typing"), ("/learn/spelling/", "Spelling"), ("/learn/romanisation/", "Romanisation"))),
     ("/songs/", "Songs"),
     ("/stories/", "Stories"),
     ("Tools", (("/ime/", "Type Hokkien (IME)"), ("/dictionary/", "Dictionary"), ("/translate/", "Translator"))),
@@ -295,37 +296,73 @@ def site_brand(root, language="en"):
     return template.replace("__HOME__", PREFIXES[language] + "/").strip()
 
 
-# The Learn path, in reading order. "start" guides are lessons to read in order; "reference"
-# guides are for looking things up. Each has one sentence saying what the reader gets from it.
+# The Learn path, in reading order (docs/learn-restructure-plan.md). Lessons are grouped into units
+# and numbered straight through; "reference" guides are the lettered appendices. Each has one
+# sentence saying what the reader gets from it.
 LEARN_PATH = (
-    ("/learn/introduction/", "start", {
-        "en": "Meet the letters, the five tones and your first everyday phrases, with audio.",
+    ("/learn/introduction/", "letters", {
+        "en": "See how a Hangul block is built from two or three letters.",
         "zh-Hant": "認識字母、五個聲調和第一批日常用語，附發音。",
         "zh-Hans": "认识字母、五个声调和第一批日常用语，附发音。"}),
-    ("/learn/tone-sandhi/", "start", {
-        "en": "How a syllable’s tone changes inside a phrase, step by step, with examples you can play.",
+    ("/learn/vowels/", "letters", {
+        "en": "Read the basic vowels, then the vowels built from two letters."}),
+    ("/learn/consonants/", "letters", {
+        "en": "Read the initial consonants, starting with the plain and breathy pairs."}),
+    ("/learn/finals/", "letters", {
+        "en": "Read the consonants that close a block, then review all the letters."}),
+    ("/learn/tones/", "letters", {
+        "en": "Hear the five tones and read your first everyday phrases."}),
+    ("/learn/tone-sandhi/", "sandhi", {
+        "en": "Read the spaces and apostrophes that show which tones change in a phrase.",
         "zh-Hant": "聲調在詞句中如何變化，配合可播放的例子逐步說明。",
         "zh-Hans": "声调在词句中如何变化，配合可播放的例子逐步说明。"}),
+    ("/learn/tone-sandhi/spaces/", "sandhi", {
+        "en": "Decide where the spaces go when you write a phrase."}),
+    ("/learn/tone-sandhi/patterns/", "sandhi", {
+        "en": "Follow each tone to its changed tone in the Taipei and Singapore patterns."}),
+    ("/learn/typing/", "typing", {
+        "en": "Build your first Hangul blocks on the TLI keyboard and practise typing them."}),
     ("/learn/spelling/", "reference", {
         "en": "The conventions behind TLI spellings across regional varieties and for foreign words.",
         "zh-Hant": "東寧音在各地腔調與外來語上的拼寫慣例。",
         "zh-Hans": "东宁音在各地腔调与外来语上的拼写惯例。"}),
     ("/learn/romanisation/", "reference", {
-        "en": "How Lomari, TLI’s Latin spelling, compares with POJ and Tâi-lô.",
+        "en": "Compare Lomari with POJ and Tâi-lô, then look up the corresponding Hangul letters.",
         "zh-Hant": "東寧音羅馬字（Lomari）與白話字、台羅的對照。",
         "zh-Hans": "东宁音罗马字（Lomari）与白话字、台罗的对照。"}),
 )
+LEARN_UNITS = ("letters", "sandhi", "typing")
 LEARN_TEXT = {
-    "en": {"start": "Start here", "start_note": "New to TLI? Read these two in order.",
+    "en": {"start": "Start here",
+           "lesson": "Lesson {}", "appendix": "Appendix {}", "learn": "Learn Hokkien", "contents": "Contents",
+           "previous": "Previous", "forward": "Next",
+           "start_note": "Learn to read Hangul, follow tone changes and type your first blocks, one short lesson at a time.",
+           "letters": "Reading the letters", "sandhi": "Tone sandhi", "typing": "Typing",
            "reference": "Reference", "reference_note": "Look things up here when you need the detail. Beginners can skip these.",
            "next": "Next", "song": "Now try reading a song", "all": "All Learn pages"},
-    "zh-Hant": {"start": "從這裡開始", "start_note": "初次接觸東寧音？請依序閱讀這兩篇。",
+    "zh-Hant": {"start": "從這裡開始",
+           "lesson": "第 {} 課", "appendix": "附錄 {}", "learn": "學閩南語", "contents": "目錄",
+           "previous": "上一頁", "forward": "下一頁",
+           "start_note": "初次接觸東寧音？請依序閱讀這兩篇。",
+           "letters": "認讀字母", "sandhi": "變調", "typing": "打字",
                 "reference": "參考資料", "reference_note": "需要查詢細節時再看，初學者可以先跳過。",
                 "next": "下一篇", "song": "接著試讀一首歌", "all": "所有學習頁面"},
-    "zh-Hans": {"start": "从这里开始", "start_note": "初次接触东宁音？请依序阅读这两篇。",
+    "zh-Hans": {"start": "从这里开始",
+           "lesson": "第 {} 课", "appendix": "附录 {}", "learn": "学闽南语", "contents": "目录",
+           "previous": "上一页", "forward": "下一页",
+           "start_note": "初次接触东宁音？请依序阅读这两篇。",
+           "letters": "认读字母", "sandhi": "变调", "typing": "打字",
                 "reference": "参考资料", "reference_note": "需要查询细节时再看，初学者可以先跳过。",
                 "next": "下一篇", "song": "接着试读一首歌", "all": "所有学习页面"},
 }
+# The most pages a lesson may have, counting its opening and practice pages (Lesson size in the plan).
+LESSON_PAGE_LIMIT = 6
+LESSON_PAGE_EXCEPTIONS = {"/learn/tone-sandhi/spaces/": 7}
+
+
+def guide_label(item, language):
+    number = item["number"]
+    return LEARN_TEXT[language]["lesson" if isinstance(number, int) else "appendix"].format(number)
 
 
 def learn_title(item):
@@ -336,19 +373,32 @@ def learn_index(guides, language):
     """The Learn landing page: a numbered path to read in order, then the reference guides."""
     words = LEARN_TEXT[language]
     by_route = {base_route(item["route"]): item for item in guides}
+    expected = {"paged": 1, "reference": 1}
+    for route, track, _ in LEARN_PATH:
+        layout = "reference" if track == "reference" else "paged"
+        position = expected[layout]
+        number = chr(64 + position) if layout == "reference" else position
+        if route in by_route:
+            guide = by_route[route]
+            if guide.get("number") != number or guide.get("layout") != layout:
+                raise ValueError(f"{route} must be {layout} {number}")
+        expected[layout] += 1
+    def rows(track):
+        return "".join(
+            f'<li><span class="guide-label">{guide_label(by_route[path], language)}</span><a class="title-reading" href="{html.escape(by_route[path]["route"], quote=True)}">{learn_title(by_route[path])}</a>'
+            f'<p>{html.escape(summary[language])}</p></li>'
+            for path, item_track, summary in LEARN_PATH if item_track == track and path in by_route)
     groups = []
-    for track in ("start", "reference"):
-        rows = []
-        for path, item_track, summary in LEARN_PATH:
-            if item_track == track and path in by_route:
-                item = by_route[path]
-                rows.append(f'<li><a class="title-reading" href="{html.escape(item["route"], quote=True)}">{learn_title(item)}</a>'
-                            f'<p>{html.escape(summary[language])}</p></li>')
-        if rows:
-            tag = "ol" if track == "start" else "ul"
-            groups.append(f'<section class="learn-track learn-track-{track}"><h2>{words[track]}</h2>'
-                          f'<p class="learn-track-note">{words[track + "_note"]}</p>'
-                          f'<{tag} class="learn-path">{"".join(rows)}</{tag}></section>')
+    # The course: each unit is a heading over its lessons, which are numbered straight through.
+    units = "".join(f'<h3 class="learn-unit">{words[unit]}</h3><ol class="learn-path">{rows(unit)}</ol>'
+                    for unit in LEARN_UNITS if rows(unit))
+    if units:
+        groups.append(f'<section class="learn-track learn-track-start"><h2>{words["start"]}</h2>'
+                      f'<p class="learn-track-note">{words["start_note"]}</p>{units}</section>')
+    if rows("reference"):
+        groups.append(f'<section class="learn-track learn-track-reference"><h2>{words["reference"]}</h2>'
+                      f'<p class="learn-track-note">{words["reference_note"]}</p>'
+                      f'<ul class="learn-path">{rows("reference")}</ul></section>')
     # A guide missing from LEARN_PATH still gets listed, so a new page is never unreachable.
     known = {path for path, _track, _summary in LEARN_PATH}
     extra = [item for item in guides if base_route(item["route"]) not in known]
@@ -367,11 +417,13 @@ def learn_next_link(route, language, records):
         return ""
     by_route = {base_route(item["route"]): item for item in records if item["type"] == "guides" and item["language"] == language}
     tracks = {path: track for path, track, _summary in LEARN_PATH}
-    following = next((path for path in order[order.index(current) + 1:] if tracks[path] == tracks[current] and path in by_route), None)
+    following = next((path for path in order[order.index(current) + 1:]
+                      if "reference" not in (tracks[current], tracks[path]) and path in by_route), None)
     if following:
-        target, label = by_route[following]["route"], learn_title(by_route[following])
+        item = by_route[following]
+        target, label = item["route"], guide_label(item, language) + " · " + learn_title(item)
         lead = words["next"]
-    elif tracks[current] == "start":
+    elif tracks[current] != "reference":
         target, label, lead = language_url("/songs/", language) or "/songs/", words["song"], words["next"]
     else:
         target, label, lead = language_url("/learn/", language) or "/learn/", words["all"], ""
@@ -409,6 +461,8 @@ def navigation_links(route, language=None, variants=True):
     language = language or language_for_route(route)
 
     def link(href, label):
+        if href in ENGLISH_ONLY_PATHS and language != "en":
+            return ""
         destination = language_url(href, language) or language_url(href, "zh-Hant")
         current = ' aria-current="page"' if base_route(route) == href or href != "/" and base_route(route).startswith(href) else ""
         if href == "/search/":
@@ -497,13 +551,17 @@ def expand_listen_tokens(root, language, body):
     return LISTEN_TOKEN.sub(button, body)
 
 
-def play_button(language, segments, singapore=None):
+def audio_attributes(segments, singapore=None):
     clips = html.escape(json.dumps(segments, ensure_ascii=False, separators=(",", ":")), quote=True)
     singapore_clips = ""
     if singapore and singapore != segments:
         singapore_clips = (' data-tli-audio-singapore="'
                            + html.escape(json.dumps(singapore, ensure_ascii=False, separators=(",", ":")), quote=True) + '"')
-    return (f'<button type="button" class="tli-listen" data-tli-audio="{clips}"{singapore_clips}>'
+    return f'data-tli-audio="{clips}"{singapore_clips}'
+
+
+def play_button(language, segments, singapore=None):
+    return (f'<button type="button" class="tli-listen" {audio_attributes(segments, singapore)}>'
             f'<span class="tli-listen-icon" aria-hidden="true"></span><span>{LISTEN_LABEL[language]}</span></button>')
 
 
@@ -1018,8 +1076,104 @@ def related_stories_html(record, story_data):
         f'<div class="home-literature-grid read-story-grid related-story-grid">{"".join(cards)}</div>')
 
 
+@lru_cache(maxsize=1)
+def lesson_engine():
+    from build_dictionary_json import load_engine_module
+    return load_engine_module()
+
+
+def lesson_audio(root, markup):
+    """Resolve explicit readings and contiguous ruby words with the dictionary builder."""
+    from build_dictionary_json import with_singapore_audio_when_needed
+
+    @lru_cache(None)
+    def recording(reading):
+        if reading.startswith("/assets/audio/"):
+            if not (root / reading[1:]).is_file():
+                raise ValueError(f"Missing recording {reading}")
+            return f'data-clip="{reading}"'
+        audio = with_singapore_audio_when_needed(lesson_engine(), root / "public/audio", reading)
+        for variant in (audio, audio.get("singapore", audio)):
+            if variant["missing"] or not variant["segments"]:
+                raise ValueError(f"Missing lesson audio {reading}: {variant['missing']}")
+        return audio_attributes(audio["segments"], audio.get("singapore", {}).get("segments"))
+
+    marks = str.maketrans("ˆˋˊˉꞈˎˏˍ", "12451245")
+    def word(match):
+        ruby = match[0]
+        def syllable(part):
+            base, sound = part.groups()
+            return (base + sound if len(sound) == 1 and sound in "ˆˋˊˉꞈˎˏˍ" else sound).translate(marks)
+        reading = re.sub(r"<ruby>([^<]+)<rt>([^<]+)</rt></ruby>", syllable, ruby)
+        return f'<span {recording(reading)}>{ruby}</span>'
+
+    # Recorded cards have a single Listen button. Unrecorded regional variants are plain text.
+    parts = re.split(r'(<div class="example">.*?</button></div>|<span data-listen="[^"]+">.*?</span>)', markup, flags=re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r'[가-힣ᄀ-ᇿힰ-퟿]*(?:<ruby>[^<]+<rt>[^<]+</rt></ruby>[가-힣ᄀ-ᇿힰ-퟿]*)+', word, parts[i])
+    return re.sub(r'data-listen="([^"]+)"', lambda m: recording(m[1]), "".join(parts))
+
+
+def comparison_labels(match):
+    """Reuse column headings when a wide comparison stacks on narrow screens."""
+    table = match[0]
+    labels = re.findall(r"<th>([^<]+)</th>", table)
+    if len(labels) < 4:
+        return table
+
+    def row(match):
+        cells = match[1].split("<td>")
+        if len(cells) != len(labels) + 1:
+            raise ValueError("Lesson comparison row does not match its headings")
+        return "<tr>" + "".join(f'<td data-column="{label}"><span>{cell.removesuffix("</td>")}</span></td>' for label, cell in zip(labels, cells[1:])) + "</tr>"
+
+    return re.sub(r"<tr>(<td>.*?)</tr>", row, table, flags=re.S)
+
+
+def render_lesson(root, record, markup, next_link):
+    language = record["language"]
+    words = LEARN_TEXT[language]
+    paged = record["layout"] == "paged"
+    links = []
+    def heading(match):
+        anchor, tag, title = match.groups()
+        number = f'{record["number"]}.{len(links) + int(not paged)}'
+        links.append(f'<a href="#{anchor}"><span>{number}</span>{title}</a>')
+        return (f'<section class="lesson-page" aria-labelledby="{anchor}" data-number="{number}">\n'
+                f'<h{tag} id="{anchor}" tabindex="-1"><span class="section-number">{number}</span> {title}</h{tag}>')
+
+    pages = re.sub(r'<section class="lesson-page" aria-labelledby="([^"]+)">\s*'
+                   r'<h([123]) id="\1" tabindex="-1">([^<]+)</h\2>', heading, markup)
+    if not links or len(links) != markup.count('class="lesson-page"'):
+        raise ValueError(f'Invalid lesson headings in {record["lesson"]}')
+    limit = LESSON_PAGE_EXCEPTIONS.get(base_route(record["route"]), LESSON_PAGE_LIMIT)
+    if paged and len(links) > limit:
+        raise ValueError(f'{record["lesson"]} has {len(links)} pages; a lesson has at most {limit}')
+    # A page that moved to another lesson keeps its word id; this page forwards the old anchor there.
+    moved = record.get("movedAnchors", {})
+    for anchor, destination in moved.items():
+        if f'id="{anchor}"' in markup:
+            raise ValueError(f'{record["lesson"]} still has #{anchor}, which movedAnchors sends to {destination}')
+    moved_attribute = (' data-moved-anchors="' + html.escape(json.dumps(moved, ensure_ascii=False), quote=True) + '"') if moved else ""
+    bar = (f'<div class="lesson-bar"><a class="label" href="{language_url("/learn/", language)}">'
+           f'{words["learn"]} · {guide_label(record, language)}</a>'
+           f'<details id="book-menu"><summary>{words["contents"]}</summary>'
+           f'<nav aria-label="{words["contents"]}">{"".join(links)}</nav></details></div>')
+    turns = (f'<nav id="turns" aria-label="{words["contents"]}"><div id="page-track" aria-hidden="true"><i></i></div>'
+             f'<a id="earlier">← {words["previous"]}</a><span id="counter" aria-live="polite"></span>'
+             f'<a id="later">{words["forward"]} →</a></nav>') if paged else ""
+    rendered = pages
+    if not base_route(record["route"]).startswith("/learn/tone-sandhi/"):
+        labeled = re.sub(r"<table>.*?</table>", comparison_labels, pages, flags=re.S)
+        rendered = lesson_audio(root, labeled).replace(">Listen</button>", f'>{LISTEN_LABEL[language]}</button>')
+    last = rendered.rindex("</section>")
+    rendered = rendered[:last] + next_link + rendered[last:]
+    return (bar + f'<div class="lesson-pages"{moved_attribute}>' + lesson_ruby(rendered) + '</div>' + turns
+            + '<div role="status" id="alert"></div>', pages)
+
+
 def lesson_ruby(markup):
-    """A lesson's ruby as plain boxes, which tone-sandhi-lesson.css places at one height in every browser."""
+    """A lesson's ruby as plain boxes, which learn-lesson.css places at one height in every browser."""
     for tag, name in (("ruby", "lesson-ruby"), ("rt", "lesson-rt")):
         markup = re.sub(rf'<{tag}(?: class="([^"]*)")?>',
                         lambda match: f'<span class="{" ".join(filter(None, (name, match[1])))}">', markup)
@@ -1027,7 +1181,7 @@ def lesson_ruby(markup):
     return markup
 
 
-def lesson_template(template):
+def lesson_template(template, route):
     """The page shell for an interactive lesson, which brings its own heading, layout and script.
 
     site.js and web-ruby-selection.js are left out: they rewrite ruby and take its clicks, and the lesson
@@ -1041,9 +1195,14 @@ def lesson_template(template):
         if line not in template:
             raise ValueError(f"page.html no longer loads {script}")
         template = template.replace(line, "")
-    template = template.replace("__PAGESTYLES__", '<link rel="stylesheet" href="/assets/content-site/tone-sandhi-lesson.css">')
-    return template.replace("__PAGESCRIPTS__", '<script src="/shared/web-audio-player.js" defer></script>'
-                            '<script src="/assets/content-site/tone-sandhi-lesson.js" defer></script>')
+    template = template.replace("__PAGESTYLES__", '<link rel="stylesheet" href="/assets/content-site/learn-lesson.css">')
+    scripts = ["/shared/web-audio-player.js", "/assets/content-site/learn-lesson.js"]
+    if base_route(route) == "/learn/typing/":
+        scripts.extend(["/shared/web-hangul-ime.js", "/assets/content-site/typing-lesson.js"])
+    elif base_route(route).startswith("/learn/tone-sandhi/"):
+        scripts.append("/assets/content-site/tone-sandhi-lesson.js")
+    return template.replace("__PAGESCRIPTS__", "".join(f'<script src="{src}" defer></script>' for src in scripts))
+
 
 
 def document(root, title, route, body, content_type="index", source_url=None, heading_html=None, related="", lesson=False):
@@ -1073,7 +1232,7 @@ def document(root, title, route, body, content_type="index", source_url=None, he
         alternates = ""
     template = (root / "apps/content-site/page.html").read_text(encoding="utf-8")
     if lesson:
-        template = lesson_template(template)
+        template = lesson_template(template, route)
     section = base_route(route).strip("/").split("/")[0] or "home"
     is_search = base_route(route) == "/search/"
     heading_markup = (heading_html if heading_html is not None else
@@ -1128,6 +1287,9 @@ def build_content(root: Path, output: Path):
         if base_route(item["route"]) not in UNPUBLISHED_ROUTES
     ]
     manifest_files = {item["file"] for item in manifest["records"]}
+    # Lessons written for this site have no WordPress source, so they are not in the manifest.
+    records.extend(json.loads(path.read_text(encoding="utf-8")) for path in sorted((root / "content/guides").glob("*.json"))
+                   if path.relative_to(root).as_posix() not in manifest_files)
     for path in sorted((root / "content/songs").glob("*.json")):
         relative = path.relative_to(root).as_posix()
         if relative in manifest_files:
@@ -1231,7 +1393,7 @@ def build_content(root: Path, output: Path):
             body = song_version_tabs(rendered_versions)
         else:
             heading_html, body = song_title(record) if record["type"] == "songs" else (None, record["body"])
-        # An interactive lesson is written by hand in its own file and published as it is.
+        # Authored lesson sections replace the archived import at build time.
         lesson = record.get("lesson")
         if record["type"] == "songs" and route not in versions_by_route:
             body = split_song_notes(song_script_heading(body))
@@ -1252,9 +1414,7 @@ def build_content(root: Path, output: Path):
         body = describe_images(body, record["language"])
         next_link = learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else ""
         if lesson:
-            page_body = lesson_ruby(body).replace("__LEARN_NEXT__", next_link)
-            # Search reads the lesson's pages, not its contents menu and page buttons.
-            body = body[body.index('<div class="lesson-pages">'):body.index('<nav id="turns"')].replace("__LEARN_NEXT__", "")
+            page_body, body = render_lesson(root, record, body, next_link)
         else:
             page_body = body + next_link
         # Under the article, not in it: the picks are not part of the page's text or search entry.
@@ -1271,6 +1431,18 @@ def build_content(root: Path, output: Path):
             if record['type'] == 'stories':
                 subtitle = localized(settings.get('subtitles', {}), indexed_language)
                 title = settings['titleText'] + (' · ' + subtitle if subtitle else '')
+            if lesson:
+                # One result per section, with a stable word fragment even after renumbering.
+                opening, *sections = body.split('<section class="lesson-page"')
+                for section in sections:
+                    anchor, number, caption = re.search(
+                        r'aria-labelledby="([^"]+)" data-number="([^"]+)">\s*'
+                        r'<h[123][^>]*><span class="section-number">[^<]+</span> ([^<]+)', section).groups()
+                    search_documents[indexed_language].append(search_document(
+                        f'{indexed_language}:{record["id"]}:{anchor}', f'{number} {caption}',
+                        destination + "#" + anchor, search_kinds["guides"], title, opening + section.split(">", 1)[1]))
+                    opening = ""
+                continue
             search_documents[indexed_language].append(search_document(
                 f'{indexed_language}:{record["id"]}:{base_route(route)}', title, destination,
                 search_kinds.get(record["type"], "page"), heading_html or "", body,
@@ -1517,7 +1689,7 @@ def build_content(root: Path, output: Path):
         json.dumps(song_search_index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     target = output / "assets/content-site"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("site.css", "site.js", "tone-sandhi-lesson.css", "tone-sandhi-lesson.js"):
+    for name in ("site.css", "site.js", "learn-lesson.css", "learn-lesson.js", "tone-sandhi-lesson.js", "typing-lesson.js"):
         shutil.copy2(root / "apps/content-site" / name, target / name)
     for old_route, new_route in (*SONG_REDIRECTS, *story_redirects.items()):
         if old_route in paths or new_route not in paths:

@@ -1,0 +1,18 @@
+{
+  "id": "typing",
+  "type": "guides",
+  "language": "en",
+  "title": "Typing Tangliengim",
+  "route": "/learn/typing/",
+  "sourceUrl": "/learn/typing/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Typing examples from Introduction"
+  },
+  "body": "",
+  "lesson": "content/guides/typing.lesson.html",
+  "layout": "paged",
+  "number": 9
+}

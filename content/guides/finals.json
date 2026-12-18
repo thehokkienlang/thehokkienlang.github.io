@@ -1,0 +1,18 @@
+{
+  "id": "finals",
+  "type": "guides",
+  "language": "en",
+  "title": "Final consonants",
+  "route": "/learn/finals/",
+  "sourceUrl": "/learn/finals/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/guides/finals.lesson.html",
+  "layout": "paged",
+  "number": 4
+}

@@ -10,6 +10,9 @@ LABELS = {
     "zh-Hant": ("主頁", "學習", "歌曲", "詞典", "輸入法", "關於", "使用說明", "拼寫原則", "變調規則", "羅馬字", "卵", "荔鏡記", "文學", "故事", "開啟輸入法", "跳至內容", "學習東寧音", "搜尋", "翻譯", "探索", "工具", "閩南語輸入法", "翻譯器", "僅限受邀"),
     "zh-Hans": ("主页", "学习", "歌曲", "词典", "输入法", "关于", "使用说明", "拼写规范", "变调规则", "罗马字", "卵", "荔镜记", "文学", "故事", "打开输入法", "跳至内容", "学习东宁音", "搜索", "翻译", "探索", "工具", "闽南语输入法", "翻译器", "仅限受邀"),
 }
+# Learn lessons published only in English until their Chinese translations are reviewed.
+ENGLISH_ONLY_PATHS = ("/learn/vowels/", "/learn/consonants/", "/learn/finals/", "/learn/tones/",
+                      "/learn/tone-sandhi/spaces/", "/learn/tone-sandhi/patterns/", "/learn/typing/")
 LOCAL_PATHS = ("/", "/about/", "/learn/", "/learn/introduction/", "/learn/spelling/", "/learn/tone-sandhi/", "/learn/romanisation/", "/songs/", "/stories/", "/search/")
 CHINESE_PAGES = (
     (6645, "zh-Hant", "pages", "home", "/", "主頁"),
@@ -49,6 +52,8 @@ def configure_story_languages(records):
 
 def language_url(route, language):
     base = base_route(route)
+    if base in ENGLISH_ONLY_PATHS:
+        return base if language == "en" else None
     if base in LOCAL_PATHS:
         return PREFIXES[language] + base
     if base.startswith('/stories/'):
@@ -59,4 +64,6 @@ def language_url(route, language):
 
 
 def text(key, language):
+    if key == "Typing":
+        return "Typing"
     return LABELS[language][LABELS["en"].index(key)]

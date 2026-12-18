@@ -17,6 +17,7 @@ from build_content import SONG_REDIRECTS, STORY_REDIRECTS, UNPUBLISHED_ROUTES, b
 from import_wordpress import ImportedHTML, PAGES
 from import_wordpress_final import approved_song_routes
 from site_languages import CHINESE_PAGES, LANGUAGES, base_route
+from site_languages import ENGLISH_ONLY_PATHS as NATIVE_LESSONS
 from content_harmonisation import restore_body
 
 
@@ -125,7 +126,9 @@ class MigrationTests(unittest.TestCase):
             simplified_stories = sum(row["route"].startswith("/zh-hant/stories/") for row in published)
             story_redirects = sum(route in dict(STORY_REDIRECTS) for route in routes)
             self.assertEqual(len(routes) - story_redirects - len(SONG_REDIRECTS),
-                             len(published) + 4 * len(LANGUAGES) + simplified_stories)
+                             len(published) + 4 * len(LANGUAGES) + simplified_stories + len(NATIVE_LESSONS))
+            for route in NATIVE_LESSONS:  # Lessons written for the site, outside the WordPress manifest.
+                self.assertIn(route, routes)
             # Letters from Nanyang is published in every language and listed with the other stories.
             for prefix in ("", "/zh-hant", "/zh-hans"):
                 self.assertIn(f"{prefix}/stories/letters-from-nanyang/", routes)
