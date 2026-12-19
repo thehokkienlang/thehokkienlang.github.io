@@ -549,7 +549,7 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual({slug: links for slug, links in inline.items() if links},
                              {"typing": ["/ime/"], "spelling": ["/learn/introduction/"]})
             null_row = lessons["vowels"].split("<strong>ㅡ</strong>", 1)[1].split('<div class="letter">', 1)[0]
-            self.assertIn('class="lesson-ruby silent"', null_row)
+            self.assertIn('class="lesson-ruby silent tone-only"', null_row)
             self.assertNotIn("data-tli-audio", null_row)
             self.assertNotIn("Listen", null_row)
             compounds = "".join(lessons["vowels"].split(f'aria-labelledby="{anchor}"', 1)[1].split("</section>", 1)[0]

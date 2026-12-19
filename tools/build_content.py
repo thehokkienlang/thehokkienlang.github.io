@@ -1205,7 +1205,12 @@ def render_lesson(root, record, markup, next_link):
 
 
 def lesson_ruby(markup):
-    """A lesson's ruby as plain boxes, which learn-lesson.css places at one height in every browser."""
+    """A lesson's ruby as plain boxes, which learn-lesson.css places at one height in every browser.
+
+    A reading that is only a tone mark, over a written syllable, is marked tone-only so every such mark has one size.
+    """
+    markup = re.sub(r'<ruby(?: class="([^"]*)")?>(?=[^<]*<rt>[ˆˇˉˊˋˍˎˏꞈ]</rt>)',
+                    lambda match: f'<ruby class="{" ".join(dict.fromkeys([*(match[1] or "").split(), "tone-only"]))}">', markup)
     for tag, name in (("ruby", "lesson-ruby"), ("rt", "lesson-rt")):
         markup = re.sub(rf'<{tag}(?: class="([^"]*)")?>',
                         lambda match: f'<span class="{" ".join(filter(None, (name, match[1])))}">', markup)

@@ -128,9 +128,9 @@
 .tone-lesson .syllables .punct { align-self:flex-start; line-height:1.2; margin-top:.86em; }
 .tone-lesson .syllables i { min-width:0; }
 .tone-lesson td .lesson-rt { font-size:.74em; }
-.tone-lesson #tones .lesson-rt { font-size:.64em; }
+.tone-lesson #tones :not(.tone-only)>.lesson-rt { font-size:.64em; }
 @media(max-width:520px) {
-  .tone-lesson #tones .lesson-rt { font-size:11px; }
+  .tone-lesson #tones :not(.tone-only)>.lesson-rt { font-size:11px; }
 }
 .tone-lesson #compare td:first-child, .tone-lesson #pronouns td:first-child { font-size:1.2em; }
 .tone-lesson #tones td:nth-child(4) { font-size:1.4em; padding:6px 10px; }
@@ -420,7 +420,8 @@
 .tone-lesson .exercise details[hidden] { display:none; }
 .tone-lesson .choice { display:block; }
 .tone-lesson .choice .check { margin-top:8px; }
-.tone-lesson .syllables:has(>.lesson-ruby) { padding-top:.72em; gap:.3em; }
+.tone-lesson .syllables:has(>.lesson-ruby) { display:block; padding-top:.72em; line-height:1.2; }
+.tone-lesson .syllables>.lesson-ruby { display:inline-block; }
 .tone-lesson .letter>div:has(.lesson-ruby) { line-height:2; }
 .tone-lesson .chart table:not(:has(th:nth-child(4))) { min-width:0; }
 @media(min-width:761px) { .tone-lesson .chart:has(th:nth-child(5)) table { table-layout:fixed; } }
@@ -466,3 +467,6 @@
 .tone-lesson .practice-actions { display:flex; justify-content:space-between; gap:6px; }
 .tone-lesson .typing-task .verdict { margin-top:8px; }
 @media (scripting:none) { .tone-lesson .practice-help { display:none; } }
+
+/* Hanzi written without spaces sit close together */
+.tone-lesson .syllables.joined { gap:.1em; }
