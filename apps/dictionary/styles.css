@@ -385,15 +385,16 @@ body[data-entry-id] {
 
 :root[data-theme="dark"] body[data-entry-id] { --entry-tint: #173439; }
 
-/* Keep the harbour in the page margins, outside the dictionary content. */
-[data-entry-id] #dictionaryRoot {
+/* Keep artwork outside the content. Wait for the category before loading a scene. */
+#dictionaryRoot {
   display: flow-root;
   position: relative;
   isolation: isolate;
 }
-[data-entry-id] #dictionaryRoot::before,
-[data-entry-id] #dictionaryRoot::after {
-  content: "";
+#dictionaryRoot[data-categories]::before,
+#dictionaryRoot[data-categories]::after { content: ""; }
+#dictionaryRoot::before,
+#dictionaryRoot::after {
   position: absolute;
   top: 0;
   z-index: -1;
@@ -407,14 +408,14 @@ body[data-entry-id] {
   mask-image: linear-gradient(black 65%, transparent), linear-gradient(90deg, black 20%, transparent 52%);
   mask-composite: intersect;
 }
-[data-entry-id] #dictionaryRoot::before { left: 0; background-position: left -24vw top; }
-[data-entry-id] #dictionaryRoot::after {
+#dictionaryRoot::before { left: 0; background-position: left -24vw top; }
+#dictionaryRoot::after {
   top: 54px;
   right: 0;
   background-position: right -6vw top;
   mask-image: linear-gradient(black 65%, transparent), linear-gradient(270deg, black 22%, transparent 55%);
 }
-:root[data-theme="dark"] [data-entry-id] #dictionaryRoot::after { filter: brightness(1.5); }
+:root[data-theme="dark"] #dictionaryRoot::after { filter: brightness(1.5); }
 
 [data-entry-id] .app-shell {
   display: grid;
@@ -870,8 +871,8 @@ body[data-entry-id] .reading-actions .audio-reading {
   [data-entry-id] .search-panel { grid-area: auto; order: 1; }
   [data-entry-id] :is(.category-browser, .construction-notice) { order: 2; }
   [data-entry-id] .app-shell .construction-notice { margin-top: 0; }
-  [data-entry-id] #dictionaryRoot::before { display: none; }
-  [data-entry-id] #dictionaryRoot::after {
+  #dictionaryRoot::before { display: none; }
+  #dictionaryRoot::after {
     top: 0;
     width: 100%;
     max-height: 138px;
@@ -994,4 +995,55 @@ body[data-entry-id] .reading-actions .audio-reading {
     gap: 8px;
   }
 
+}
+
+/* Each margin shows one outer third of the food illustration. */
+#dictionaryRoot[data-categories~="food"]::before,
+#dictionaryRoot[data-categories~="food"]::after {
+  width: clamp(90px, 50vw - 580px, 246px);
+  height: auto;
+  max-height: none;
+  aspect-ratio: 240 / 540;
+  background-image: url("/dictionary/food.svg");
+  background-size: 300% auto;
+  mask-image: linear-gradient(black 78%, transparent);
+  opacity: .22;
+}
+[data-entry-id] #dictionaryRoot[data-categories~="food"]::before,
+[data-entry-id] #dictionaryRoot[data-categories~="food"]::after {
+  width: clamp(90px, 50vw - 500px, 246px);
+}
+#dictionaryRoot[data-categories~="food"]::before { left: 10px; background-position: left top; }
+#dictionaryRoot[data-categories~="food"]::after { right: 10px; background-position: right top; }
+:root[data-theme="dark"] #dictionaryRoot[data-categories~="food"]::before,
+:root[data-theme="dark"] #dictionaryRoot[data-categories~="food"]::after {
+  filter: brightness(1.55);
+}
+@media (max-width: 1339px) {
+  body:not([data-entry-id]) #dictionaryRoot[data-categories~="food"]::before { display: none; }
+  body:not([data-entry-id]) #dictionaryRoot[data-categories~="food"]::after {
+    top: 0;
+    right: auto;
+    left: 12px;
+    height: 43px;
+    width: 68px;
+    background-position: right -12px;
+    mask-image: none;
+  }
+}
+@media (max-width: 1179px) {
+  [data-entry-id] #dictionaryRoot[data-categories~="food"]::before { display: none; }
+  [data-entry-id] #dictionaryRoot[data-categories~="food"]::after {
+    top: 0;
+    height: 62px;
+    background-position: right -15px;
+    mask-image: none;
+  }
+}
+@media (min-width: 601px) and (max-width: 1179px) {
+  [data-entry-id] #dictionaryRoot[data-categories~="food"]::after {
+    top: 12px;
+    left: 12px;
+  }
+  [data-entry-id] #dictionaryRoot[data-categories~="food"] .back-link { margin-left: 86px; }
 }

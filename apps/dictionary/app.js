@@ -46,6 +46,7 @@ const state = {
   offset: 0,
 };
 
+const dictionaryRoot = document.querySelector("#dictionaryRoot");
 const summaryBar = document.querySelector("#summaryBar");
 const resultSummary = document.querySelector("#resultSummary");
 const dataStatus = document.querySelector("#dataStatus");
@@ -978,6 +979,7 @@ function renderEntryPage(entryId = pageEntryId) {
 
   const group = state.groups.find(item => item.readings.some(entry => entry.id === entryId));
   if (!group) {
+    dictionaryRoot.dataset.categories = "";
     const empty = makeElement("div", "empty-state");
     const search = makeElement("a", "", siteText("Search the dictionary"));
     search.href = siteHref("/dictionary/");
@@ -987,6 +989,7 @@ function renderEntryPage(entryId = pageEntryId) {
   }
   const headword = entryHeadword(entryId);
   const entry = group.readings.find(item => item.id === entryId);
+  dictionaryRoot.dataset.categories = (entry.categories || []).join(" ");
   const lomari = normalizeApostrophes(shownLomari(entry.lomari || ""));
   document.title = `${headword}${lomari ? ` ${lomari}` : ""} · ${siteText("Dictionary")} · HokkienLang`;
   results.append(renderEntryDetail(group, entry));
@@ -1015,6 +1018,7 @@ function renderResults() {
   }
 
   const { rawQuery, queries, groups, shown, total, offset } = searchGroups();
+  dictionaryRoot.dataset.categories = state.activeCategory;
   state.offset = offset;
   writeAddress();
 

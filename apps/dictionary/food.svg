@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 540" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Each outer third is a separate margin. -->
+  <defs>
+    <g id="prawn">
+      <path d="M17 32C-34 23-4-34 29-10Q42-1 32 12L19 7C24-4 7-7 4 3Q-1 12 19 24L33 21 28 28 36 37 20 33Z" fill="#ef793a" stroke="#af3a1e" stroke-width="2.5"/>
+      <path d="M22-11 17-3M9-12 11-4M-2-7 5 0M-8 4 2 5M-5 16 4 12M4 24 11 19M14 29 18 24" stroke="#ffe1a5" stroke-width="3"/>
+    </g>
+    <g id="petal">
+      <path d="M0 0Q-14-14 0-19Q14-14 0 0" fill="currentColor"/>
+      <path d="M0-12V-4" stroke="#fff0bd" stroke-width="1.5"/>
+    </g>
+    <g id="flower">
+      <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(60)"/>
+      <use xlink:href="#petal" transform="rotate(120)"/><use xlink:href="#petal" transform="rotate(180)"/>
+      <use xlink:href="#petal" transform="rotate(240)"/><use xlink:href="#petal" transform="rotate(300)"/>
+      <circle r="4" fill="#ce8431" stroke="#ffe9bc" stroke-width="1.5"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0Q-8-30 48-29Q39 6 0 0" fill="#39806a"/>
+      <path d="M-4 3 42-25M11-6l5-13m5 7 16-1" stroke="#b6cd79" stroke-width="2"/>
+    </g>
+    <g id="kueh">
+      <path d="m-75 1 46-58L80-9 39 54Z" fill="#286448"/>
+      <path d="M-66 0 43 44M-51-16 54 28M-40-31 67 12M-30-45 76-4" stroke="#90b466" stroke-width="3"/>
+      <rect x="-59" y="-31" width="118" height="68" rx="34" fill="#a52d23" stroke="#8c2017" stroke-width="3"/>
+      <rect x="-56" y="-42" width="112" height="67" rx="33" fill="#e84929" stroke="#b3311f" stroke-width="3"/>
+      <rect x="-48" y="-35" width="96" height="53" rx="26" stroke="#ffba60" stroke-width="4" stroke-dasharray="1 6"/>
+      <path d="m-12-25 23 1 12 16-12 16h-23L-24-8ZM-23-8h-17M23-8h17M-12-25l-14-3m38 3 14-3M-12 8l-14 2m37-2 15 2" stroke="#a52719" stroke-width="3"/>
+      <use xlink:href="#flower" transform="translate(0 -8) scale(.72)" color="#ffbc63"/>
+    </g>
+  </defs>
+  <!-- Prawn noodles in a porcelain bowl -->
+  <g transform="translate(12 10) scale(.97)">
+    <path d="M53 84C69 64 32 63 55 38M79 74C98 51 58 48 86 15M104 82C118 66 92 61 109 45" stroke="#548d82" stroke-width="4"/>
+    <ellipse cx="98" cy="238" rx="82" ry="9" fill="#467d78" opacity=".27"/>
+    <path d="M60 212v18q38 15 77 0v-18" fill="#2d7785" stroke="#174e62" stroke-width="4"/>
+    <path d="M-6 129Q9 223 98 224T201 129Z" fill="#d0e5d9" stroke="#174e62" stroke-width="4"/>
+    <path d="M7 159Q102 204 188 159M49 207Q98 226 145 207" stroke="#2d7785" stroke-width="4"/>
+    <g color="#207087">
+      <use xlink:href="#flower" transform="translate(98 198) scale(.84 .77)"/>
+      <use xlink:href="#flower" transform="translate(52 188) rotate(24) scale(.67)"/>
+      <use xlink:href="#flower" transform="translate(144 188) rotate(-24) scale(.67)"/>
+    </g>
+    <ellipse cx="98" cy="129" rx="104" ry="39" fill="#ebf0d5" stroke="#174e62" stroke-width="4"/>
+    <ellipse cx="98" cy="131" rx="95" ry="30" fill="#cf7227"/>
+    <path fill="#823e24" d="m118 128 73-118 7 4-76 116zm12 4L219 26l6 6-92 103z"/>
+    <path d="M16 133c44-58 66 26 118-13q23-18 47 7M15 141c55-53 64 24 125-13q20-13 43 6M25 146c35-26 65 25 124-14q17-9 29 9M48 151q25-6 36 0t41-1l40-8M57 113q27-14 49-1" stroke="#f9c55a" stroke-width="5"/>
+    <use xlink:href="#leaf" transform="translate(69 119) rotate(-85) scale(.78)"/>
+    <use xlink:href="#leaf" transform="translate(65 124) rotate(-36) scale(.95)"/>
+    <use xlink:href="#leaf" transform="translate(65 121) rotate(17) scale(.75)"/>
+    <g transform="translate(40 113) rotate(-24)">
+      <ellipse rx="25" ry="18" fill="#fff2ca" stroke="#c49850" stroke-width="2"/>
+      <ellipse rx="13" ry="11" fill="#ed951d"/>
+    </g>
+    <use xlink:href="#prawn" transform="translate(88 113) rotate(-18)"/>
+    <use xlink:href="#prawn" transform="translate(146 113) rotate(38) scale(.9)"/>
+    <path d="m56 142 7 3m60 3 6-4m30-15 7 2m-99-12 6 4m-45 10 6 4m97-30-6 4M100 127l6-5" stroke="#27623c" stroke-width="5"/>
+  </g>
+  <!-- Leaf-wrapped bak chang -->
+  <g transform="translate(27 361) rotate(12)">
+    <path d="M-6 59 40-50Q50-72 67-55L169 34 93 93Z" fill="#5c8a4b" stroke="#235b45" stroke-width="4"/>
+    <path d="M55-59 92 92 169 34Z" fill="#27694e"/>
+    <path d="M6 55 45-32M23 62 51-35M43 67 56-16M60 74l3-73M80 81 61-22M71-31l31 104M87-15l29 79M106 0l23 52m-7-40 19 33" stroke="#a4bf6d" stroke-width="3"/>
+    <path d="M14 12 81 41l48-42M6 31 85 53l59-40M51-57 28 70M58-53l54 129" stroke="#eabe73" stroke-width="5"/>
+    <path d="M33 23Q-14-16-8 12q5 17 45 12 42-24 30-33T33 23Q-23 57 7 95m27-72q18 35-8 53" stroke="#bb793e" stroke-width="4"/>
+  </g>
+  <!-- Ang ku kueh on banana leaves -->
+  <g transform="translate(596 94) scale(.95)">
+    <ellipse cx="11" cy="36" rx="110" ry="70" fill="#dde9cd" stroke="#367869" stroke-width="4"/>
+    <ellipse cx="11" cy="36" rx="102" ry="62" stroke="#529988" stroke-width="4" stroke-dasharray="2 8"/>
+    <use xlink:href="#kueh" transform="translate(-31 7) rotate(-19) scale(.94)"/>
+    <use xlink:href="#kueh" transform="translate(58 40) rotate(30) scale(.89)"/>
+    <use xlink:href="#kueh" transform="translate(-17 66) rotate(-9) scale(.78)"/>
+  </g>
+  <!-- Clay teapot, tasting cup and tea leaves -->
+  <g transform="translate(613 309) scale(.94)" stroke="#834227" stroke-width="4">
+    <ellipse cx="10" cy="77" rx="93" ry="10" fill="#466c56" opacity=".24" stroke="none"/>
+    <path d="M55-9C124-51 126 44 63 43L57 29C107 32 101-24 59 8Z" fill="#ae5332"/>
+    <path d="M-53 48Q-89 44-107-18l-20-10 29-1Q-78 3-47 2" fill="#bc6136"/>
+    <path d="M-46-18Q-91 31-42 65Q-12 79 44 66Q91 37 49-18Z" fill="#be623c"/>
+    <path d="M-43 62q46 10 84 0v10q-41 11-84 0Z" fill="#92432c"/>
+    <path d="M-57-15Q0-65 57-15Q3 4-57-15Z" fill="#d7844d"/>
+    <ellipse cy="-40" rx="12" ry="8" fill="#ae5332"/>
+    <path d="M-44 9q-14 20 2 35M-23-26l-12 5" stroke="#ffbf82" stroke-width="6"/>
+    <path d="M-123 69Q-115 118-83 118T-43 69" fill="#d7e9dc" stroke="#296675"/>
+    <ellipse cx="-83" cy="69" rx="40" ry="13" fill="#f6e9c9" stroke="#296675"/>
+    <ellipse cx="-83" cy="71" rx="32" ry="8" fill="#cd8c27" stroke="none"/>
+    <path d="M-117 89q36 13 68 0" stroke="#296675"/>
+    <path d="M-89 48c-18-22 13-20-2-40m18 41c-10-10 8-17 1-24" stroke="#548d82" stroke-width="3"/>
+  </g>
+  <use xlink:href="#leaf" transform="translate(655 453) rotate(-34)"/>
+  <use xlink:href="#leaf" transform="translate(657 454) rotate(36) scale(.8)"/>
+  <use xlink:href="#leaf" transform="translate(647 459) rotate(192) scale(.7)"/>
+</svg>
