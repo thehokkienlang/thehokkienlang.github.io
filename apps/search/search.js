@@ -194,6 +194,23 @@ function setQueryUrl() {
   history.replaceState(null, "", url.pathname + url.search);
 }
 
+// Search the original text in either mode. Switch before clipping the excerpt so a
+// syllable at its edge keeps the same tone it has in the full reading.
+function displayContent(item) {
+  const display = window.TliSandhiDisplay;
+  const source = item.content;
+  if (!display || window.TliSandhiPreference.get() !== "singapore") return source;
+  if (item.guideSandhi) {
+    const chars = [...source];
+    for (const index of item.guideSandhi) chars[index] = chars[index] === "ꞈ" ? "ˏ" : "ˊ";
+    return display.singaporeLomari(chars.join(""));
+  }
+  if (item.kind === "story" || (item.kind === "song" && !item.fixedSong)) {
+    return display.singaporeLomari(display.singaporeReading(source));
+  }
+  return source;
+}
+
 function render() {
   results.replaceChildren();
   if (!state.loaded) return;
@@ -225,7 +242,7 @@ function render() {
     link.href = item.url;
     link.append(highlightedText(item.title, queryTerms));
     heading.append(link);
-    const snippet = excerpt(item.content, queryTerms);
+    const snippet = excerpt(displayContent(item), queryTerms);
     const paragraph = document.createElement("p");
     if (snippet.before) paragraph.append("…");
     paragraph.append(highlightedText(snippet.text, queryTerms));
@@ -246,6 +263,8 @@ async function load() {
     state.hanriFold = { ...hanriFold, ...variants.toneMarkFold };
     state.documents = (index.languages[language] || []).map(document => ({
       ...document,
+      guideSandhi: index.guideSandhi?.[document.id],
+      fixedSong: index.fixedSongs?.includes(document.url.split("?")[0]),
       foldedTitle: variants.fold(normalized(document.titleSearch), state.hanriFold),
       foldedContent: variants.fold(normalized(document.content), state.hanriFold),
     }));
@@ -263,4 +282,5 @@ async function load() {
   }
 }
 
+window.TliSandhiPreference.onChange(render);
 load();

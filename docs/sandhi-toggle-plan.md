@@ -116,9 +116,10 @@ site shows Singapore marks, not only Singapore audio.
   rule as the audio engine). The typed text itself is never changed.
 - **Dictionary:** see above.
 - **Songs, stories and homepage song picks:** below.
-- **Learn pages stay as written.** They teach the writing system, which records
-  Taipei, and the romanisation guide quotes POJ and Tâi-lô spellings that must
-  not change. The tone-sandhi guide shows the Singapore pattern itself.
+- **Learn pages** follow the preference for connected readings, Lomari and playback.
+  Citation prompts, the side-by-side Taipei and Singapore examples, and quoted
+  POJ and Tâi-lô spellings keep their own marks. In the spacing lesson,
+  `data-sandhi-joined` identifies sandhi tones shown outside their original word.
 - **Teochew text** (`data-sandhi-fixed`) keeps its own marks.
 
 ### Songs (Haru, 2026-11-20)

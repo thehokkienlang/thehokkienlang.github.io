@@ -18,6 +18,9 @@ const followMoved=()=>{
 }
 if(followMoved())return
 window.addEventListener('hashchange',followMoved)
+// Prepare the lesson's own ruby boxes before binding their labels and recordings.
+window.TliSandhiDisplay.prepare(main)
+window.TliSandhiDisplay.prepareLomari(main)
 const clip=new Audio(),dictionary=window.TangliengimWebAudio.createPlayer()
 // ---- Recordings
 let current=null
@@ -26,13 +29,16 @@ function reset(){
  current=null
 }
 function stop(){clip.pause();dictionary.stop();reset()}
+window.TliSandhiPreference.onChange(stop)
 clip.onended=reset
 function fail(){stop();document.getElementById('alert').textContent=errorMessage}
 clip.onerror=fail
 
 function enableSound(el,label){
  el.title=listen
- el.setAttribute('aria-label',listen+' · '+label)
+ const updateLabel=()=>el.setAttribute('aria-label',listen+' · '+(label??el.textContent))
+ updateLabel()
+ if(label==null&&el.querySelector('[data-sandhi-kind]'))window.TliSandhiPreference.onChange(updateLabel)
    el.setAttribute('aria-pressed','false')
    if(el.tagName==='BUTTON')return
    el.classList.add('sound')
@@ -67,7 +73,7 @@ async function play(button,track){
 
 // An answer option with a recording plays when it is chosen (see choice), so it is not a button of its own.
 for(const el of main.querySelectorAll('[data-clip]:not(input),[data-tli-audio]:not(input)')){
- if(el.tagName!=='BUTTON')enableSound(el,el.textContent)
+ if(el.tagName!=='BUTTON')enableSound(el)
  else el.setAttribute("aria-pressed","false")
  el.onclick=playCharacter
 }

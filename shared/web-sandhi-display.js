@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  // Shows song lyrics, story paragraphs and titles with the reader's sandhi (docs/sandhi-toggle-plan.md).
+  // Shows lessons, song lyrics, story paragraphs and titles with the reader's sandhi (docs/sandhi-toggle-plan.md).
   //
   // These pages are baked with Taipei sandhi marks. Singapore differs in one step only (open
   // 2 -> 4 where Taipei has 2 -> 1), so its marks are derived from the Taipei ones: an open
@@ -202,8 +202,10 @@
   const document = root.document;
   const VARIES = 'tli-sandhi-varies';
   const TITLES = '.title-reading, .song-entry-title';
-  const LINES = `.lyric-line, .content-stories .imported-content p.indent-2em, ${TITLES}`;
-  const LOMARI = '.lyric-lomari, .song-entry-lomari, .home-songbook small';
+  const GUIDES = '.content-guides .imported-content :is(td, li), .lesson-page';
+  const LINES = `${GUIDES}, .lyric-line, .song-entry-match-main, .content-stories .imported-content p.indent-2em, ${TITLES}`;
+  const LOMARI = '.lyric-lomari, .song-entry-lomari, .home-songbook small, [data-sandhi-lomari], '
+    + '.song-entry-match-lomari, .tli-search-song-line small';
   // Text in another dialect (a Teochew song's lyrics and title) keeps the marks it is written with.
   const FIXED = '[data-sandhi-fixed]';
   const mode = () => root.TliSandhiPreference?.get?.() === 'singapore' ? 'singapore' : 'taipei';
@@ -287,17 +289,31 @@
     scope.querySelectorAll?.(LINES).forEach(line => {
       if (line.closest(FIXED)) return;
       const title = line.matches(TITLES);
-      line.querySelectorAll('ruby > rt:not([data-sandhi-kind]):not([data-sandhi-done])').forEach(rt => {
+      const guide = line.matches(GUIDES);
+      line.querySelectorAll('ruby > rt, .lesson-ruby > .lesson-rt').forEach(rt => {
+        if (rt.matches('[data-sandhi-kind], [data-sandhi-done]') || rt.closest(FIXED)) return;
+        // Quiz prompts give citation tones. The two labelled regional recordings stay distinct.
+        if (guide && rt.closest('.prompt, .regional-readings')) return;
         const ruby = rt.parentElement;
-        const base = [...ruby.childNodes].filter(child => child.nodeName !== 'RT' && child.nodeName !== 'RP')
+        const base = [...ruby.childNodes].filter(child => child !== rt && child.nodeName !== 'RT' && child.nodeName !== 'RP')
           .map(child => child.textContent).join('');
         const taipei = rt.textContent;
         if (!/[ˆꞈ]/u.test(taipei)) return;
         const toneOnly = !/[가-힣ᄀ-ᅟꥠ-꥿]/u.test(taipei);
         // A lyric or story reading uses "-"; a title or tone-only reading looks at the next syllable.
-        const joinedAfter = (title || toneOnly) && startsSyllable(nextCharacter(ruby, line));
+        // Lesson words use adjacent ruby or bare syllables. A sandhi column can also show
+        // an individual syllable taken out of a joined word.
+        const joinedAfter = guide
+          ? Boolean(rt.closest('[data-sandhi-joined]')) || startsSyllable(ruby.nextSibling?.textContent)
+          : (title || toneOnly) && startsSyllable(nextCharacter(ruby, line));
         const singapore = singaporeReading(taipei, {joinedAfter, base});
         if (singapore === taipei) return;
+        // Only adapt Lomari accompanying a varying reading, leaving POJ and Tâi-lô alone.
+        if (guide) ruby.closest('.letter, .example, tr, li')?.setAttribute('data-sandhi-lomari', '');
+        if (guide && ruby.title) {
+          ruby.dataset.sandhiTitle = ruby.title;
+          if (singaporeNow) ruby.title = singaporeLomari(ruby.title);
+        }
         if (title && !toneOnly) remember(rt, taipei, singapore, 'title', singaporeNow);
         else { rt.dataset.sandhiDone = ''; wrapMarks(rt, taipei, singapore, singaporeNow); }
       });
@@ -369,6 +385,10 @@
   // so they are drawn again.
   function show(next = mode()) {
     const core = root.TangliengimImeCore;
+    document.querySelectorAll('[data-sandhi-title]').forEach(element => {
+      const title = element.dataset.sandhiTitle;
+      element.title = next === 'singapore' ? singaporeLomari(title) : title;
+    });
     document.querySelectorAll('[data-sandhi-kind]').forEach(element => {
       const text = next === 'singapore' ? element.dataset.sandhiSingapore : element.dataset.sandhiTaipei;
       const kind = element.dataset.sandhiKind;

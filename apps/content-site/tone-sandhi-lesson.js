@@ -108,9 +108,12 @@ const tracks=[
  "/assets/audio/tone-sandhi/kial4.mp3",
  "/assets/audio/tone-sandhi/tork1.mp3",
  "/assets/audio/tone-sandhi/tork3.mp3",
- "/public/audio/ㅂ/pun4.wav"
+ "/public/audio/ㅂ/pun4.wav",
+ "/public/audio/ㄱ/kong4.wav",
+ "/public/audio/ㅅ/sial4.wav",
+ "/public/audio/ㅇ/yal4.wav"
 ]
-const syllableIds={"tong1": 0, "tong2": 1, "tong3": 2, "tong4": 3, "tong5": 4, "kue2": 8, "lang4": 9, "mi5": 10, "png5": 11, "jui2": 12, "cheh3": 13, "goa2": 14, "li2": 15, "i5": 16, "kong2": 17, "lai4": 18, "lim1": 19, "jiah1": 20, "khi3": 21, "thial1": 22, "toa5": 23, "ang4": 24, "jin1": 34, "lang3": 35, "thial5": 36, "kong1": 37, "jiah3": 38, "khi2": 39, "khun3": 40, "li3": 41, "e4": 42, "e3": 43, "loh3": 44, "liau2": 45, "mia4": 46, "ai3": 47, "ai2": 48, "toh3": 49, "toh1": 50, "tieng2": 51, "jin5": 52, "jin3": 53, "koail4": 54, "jin2": 55, "sim1": 56, "sim5": 57, "lai5": 58, "jai1": 59, "jai5": 60, "yal2": 61, "yal1": 62, "in3": 63, "in2": 64, "thak3": 65, "mih1": 66, "mih3": 67, "kial5": 68, "sial1": 69, "jit3": 70, "pun2": 71, "pun1": 72, "koh1": 73, "pai2": 74, "tai3": 75, "oan3": 76, "we5": 77, "hiong2": 78, "jien3": 79, "kial4": 80, "tork1": 81, "tork3": 82, "pun4": 83}
+const syllableIds={"tong1": 0, "tong2": 1, "tong3": 2, "tong4": 3, "tong5": 4, "kue2": 8, "lang4": 9, "mi5": 10, "png5": 11, "jui2": 12, "cheh3": 13, "goa2": 14, "li2": 15, "i5": 16, "kong2": 17, "lai4": 18, "lim1": 19, "jiah1": 20, "khi3": 21, "thial1": 22, "toa5": 23, "ang4": 24, "jin1": 34, "lang3": 35, "thial5": 36, "kong1": 37, "jiah3": 38, "khi2": 39, "khun3": 40, "li3": 41, "e4": 42, "e3": 43, "loh3": 44, "liau2": 45, "mia4": 46, "ai3": 47, "ai2": 48, "toh3": 49, "toh1": 50, "tieng2": 51, "jin5": 52, "jin3": 53, "koail4": 54, "jin2": 55, "sim1": 56, "sim5": 57, "lai5": 58, "jai1": 59, "jai5": 60, "yal2": 61, "yal1": 62, "in3": 63, "in2": 64, "thak3": 65, "mih1": 66, "mih3": 67, "kial5": 68, "sial1": 69, "jit3": 70, "pun2": 71, "pun1": 72, "koh1": 73, "pai2": 74, "tai3": 75, "oan3": 76, "we5": 77, "hiong2": 78, "jien3": 79, "kial4": 80, "tork1": 81, "tork3": 82, "pun4": 83, "kong4": 84, "sial4": 85, "yal4": 86}
 const {lesson,main,enableSound,play,checkLabel,hideLabel,correct}=window.learnLesson
 const gapHelp=document.getElementById('gap-help')
 if(gapHelp)gapHelp.hidden=false
@@ -325,9 +328,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const ruby of main.querySelectorAll('.lesson-ruby')){
    if(ruby.closest('button,#tones,'+recordedExample))continue
    const letter=ruby.firstChild.textContent
-   const reading=ruby.querySelector('.lesson-rt').textContent
-   sounds.set(ruby,stems[letter]+(marks[reading.at(-1)]||3))
+   const reading=ruby.querySelector('.lesson-rt')
+   const mark=reading.querySelector('[data-sandhi-kind]')
+   const key=tone=>stems[letter]+(marks[tone]||3)
+   sounds.set(ruby,mark ? [key(mark.dataset.sandhiTaipei),key(mark.dataset.sandhiSingapore)]
+                        : [key(reading.textContent.at(-1))])
  }
+ // Unmarked prose also plays the connected readings of 影印 and 啥物, and the
+ // individual sandhi syllables 講 and 本 singled out by data-sound.
+ const proseSingapore={yal1:'yal4',sial1:'sial4',kong1:'kong4',pun1:'pun4'}
  const pattern=new RegExp(Object.keys(plain).sort((a,b)=>b.length-a.length).join('|'),'gu')
  function annotate(node){
    const str=node.data,parts=[]
@@ -338,7 +347,7 @@ document.addEventListener('DOMContentLoaded',()=>{
      Array.from(word).forEach((char,i)=>{
        const span=document.createElement('span')
        span.textContent=char
-       sounds.set(span,keys[i])
+       sounds.set(span,[keys[i],proseSingapore[keys[i]]])
        parts.push(span)
      })
      end=match.index+word.length
@@ -370,15 +379,18 @@ document.addEventListener('DOMContentLoaded',()=>{
    button.dataset.id=phraseTrack(button.dataset.reading.split(' '))
  }
  function bindGroup(el,units){
-   const keys=units.map(unit=>sounds.get(unit))
-   const label=units.map(unit=>(unit.previousSibling?.textContent==='’'?'’':'')+unit.firstChild.textContent).join('')
+   const readings=units.map(unit=>sounds.get(unit))
+   const track=keys=>keys.length===1?syllableIds[keys[0]]:phraseTrack(keys)
+   const label=units.length===1?undefined:units.map(unit=>(unit.previousSibling?.textContent==='’'?'’':'')+unit.firstChild.textContent).join('')
    for(const unit of units)sounds.delete(unit)
-   bindClip(el,phraseTrack(keys),label)
+   bindClip(el,track(readings.map(([taipei])=>taipei)),label)
+   if(readings.some(([,singapore])=>singapore)){
+     el.dataset.singaporeId=track(readings.map(([taipei,singapore])=>singapore||taipei))
+   }
  }
  // In prose and answers, keep spaces, punctuation and quiz gaps as boundaries.
  for(const first of main.querySelectorAll('span')){
    if(!sounds.has(first))continue
-   const key=sounds.get(first)
    const units=[first]
    let next=first.nextSibling
    while(next){
@@ -388,7 +400,7 @@ document.addEventListener('DOMContentLoaded',()=>{
      next=next.nextSibling
    }
    if(units.length===1){
-     bindClip(first,syllableIds[key],first.textContent)
+     bindGroup(first,units)
      continue
    }
    const wrapper=document.createElement('span')
@@ -437,7 +449,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
 for(const button of lesson.querySelectorAll('[data-id]'))button.onclick=playCharacter
 })
-function playCharacter(){return play(this,tracks[this.dataset.id])}
+function playCharacter(){
+ const id=preference.get()==='singapore'&&this.dataset.singaporeId||this.dataset.id
+ return play(this,tracks[id])
+}
 // The diagram starts on the reader's tone pattern (the site-wide preference) and follows a change to it.
 const patternButtons=[...lesson.querySelectorAll('[data-pattern]')]
 const showPattern=name=>patternButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pattern===name)))
