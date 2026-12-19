@@ -1,0 +1,59 @@
+diff --git a/PIMELauncher/src/backend_manager.rs b/PIMELauncher/src/backend_manager.rs
+index 7303610..96115d8 100644
+--- a/PIMELauncher/src/backend_manager.rs
++++ b/PIMELauncher/src/backend_manager.rs
+@@ -130,6 +130,14 @@ impl BackendManager {
+         }
+     }
+ 
++    /// TLI: starts every backend now, instead of when the first app asks for one. Starting Node.js
++    /// and loading the dictionary takes seconds on a cold disk, which that app would wait for.
++    pub async fn start_backends(&self) {
++        for name in self.registry.backends.keys() {
++            self.get_backend_input(name).await;
++        }
++    }
++
+     /// Retrieves a channel to send messages directly to the backend.
+     pub async fn get_backend_input(&self, backend_name: &str) -> Option<mpsc::Sender<String>> {
+         let mut state = self.state.lock().unwrap();
+@@ -491,6 +499,27 @@ mod tests {
+         }
+     }
+ 
++    #[tokio::test]
++    async fn test_start_backends_before_any_client() {
++        let mut registry = BackendRegistry::new();
++        registry.backends.insert(
++            "node".to_string(),
++            BackendConfig {
++                name: "node".to_string(),
++                command: "no-such-program".to_string(),
++                working_dir: "".to_string(),
++                params: "".to_string(),
++            },
++        );
++        let manager = BackendManager::new(registry);
++        assert!(manager.state.lock().unwrap().backends.is_empty());
++
++        manager.start_backends().await;
++        let state = manager.state.lock().unwrap();
++        assert!(state.backends.contains_key("node"));
++        assert!(state.clients.is_empty());
++    }
++
+     #[tokio::test]
+     async fn test_unregister_client_sends_close_notification() {
+         let registry = BackendRegistry::new();
+diff --git a/PIMELauncher/src/main.rs b/PIMELauncher/src/main.rs
+index 0c92cb6..bf12e39 100644
+--- a/PIMELauncher/src/main.rs
++++ b/PIMELauncher/src/main.rs
+@@ -331,6 +331,7 @@ async fn run_worker() {
+     print_diagnostics(&registry);
+ 
+     let backend_manager = BackendManager::new(registry);
++    backend_manager.start_backends().await;
+     let server = pipe_server::PipeServer::new(pipe_name, backend_manager);
+     server.run().await;
+ }

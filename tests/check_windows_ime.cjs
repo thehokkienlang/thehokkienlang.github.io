@@ -167,6 +167,13 @@ class Pime {
     this.release(this.event('Shift'));
   }
 
+  // Right Alt tapped, as TLI's build reports it (PIME patch 0006): the app's keyboard hook keeps the
+  // key from the app and from TSF, and sends one message, in an edit session if there is one.
+  switchKey({ canEdit = true } = {}) {
+    clock += 100;
+    return this.send('onSwitchKey', { canEdit }, canEdit).return;
+  }
+
   // Alt as TSF reports it: VK_MENU, with Right Alt the extended key. AltGr is Ctrl with Right Alt.
   // Returns whether the app was kept from seeing both the press and the release.
   tapAlt({ right = true, held = 80, then = null, ctrl = false } = {}) {
@@ -758,51 +765,69 @@ function checkApostropheAcrossCommits(pime) {
 
 function checkModes(pime) {
   const icons = () => [...pime.buttons.values()].map(button => path.basename(button.icon));
-  pime.restart();
-  assert.deepEqual(icons(), ['icon.ico', 'icon.ico']);
-  pime.tapShift();
-  assert.deepEqual(icons(), ['mode-latin.ico', 'mode-latin.ico']);
-  assert.equal(pime.key('z'), false);
-  assert.equal(pime.key("'"), false);
-  assert.equal(pime.key('Space'), false);
-  assert.equal(pime.text, "z' ", 'English mode types into the app as typed');
-  pime.tapShift();
-  assert.equal(pime.key('z'), true);
+  const TLI = ['icon.ico', 'icon.ico'];
+  const ENGLISH = ['mode-latin.ico', 'mode-latin.ico'];
 
-  // Tapped while composing, it finishes the composition as typed, once.
+  // Right Alt, tapped alone, switches. It reaches TLI as one message from the hook in TLI's build
+  // or, where that cannot run, as the key events TSF reports: both do the same.
+  for (const [how, tap] of [['hook', () => pime.switchKey()], ['TSF', () => pime.tapAlt()]]) {
+    pime.restart();
+    assert.deepEqual(icons(), TLI, how);
+    assert.equal(tap(), true, `${how}: the app does not see Right Alt, or a tap would open its menu`);
+    assert.deepEqual(icons(), ENGLISH, how);
+    assert.equal(pime.key('z'), false);
+    assert.equal(pime.key("'"), false);
+    assert.equal(pime.key('Space'), false);
+    assert.equal(pime.text, "z' ", `${how}: English mode types into the app as typed`);
+    tap();
+    assert.deepEqual(icons(), TLI, how);
+    assert.equal(pime.key('z'), true);
+
+    // Tapped while composing, it finishes the composition as typed, once.
+    pime.restart();
+    pime.type(KHI_CHIAH_PNG);
+    tap();
+    assert.deepEqual([pime.commits, pime.composing, icons()], [['킈쟣븡'], false, ENGLISH], how);
+    assert.equal(pime.key('a'), false);
+    tap();
+  }
+
+  // No edit session was granted: the mode changes, and the next key finishes the composition.
   pime.restart();
-  pime.type(KHI_CHIAH_PNG);
-  pime.tapShift();
-  assert.deepEqual([pime.commits, pime.composing], [['킈쟣븡'], false]);
+  pime.type('zml');
+  pime.switchKey({ canEdit: false });
+  assert.deepEqual([pime.commits, pime.composing, icons()], [[], true, ENGLISH]);
   assert.equal(pime.key('a'), false);
-  pime.tapShift();
+  assert.deepEqual([pime.commits, pime.text], [['킈'], '킈a']);
+  pime.switchKey();
 
-  // Right Alt, tapped alone, switches as Shift does. It is TLI's key, as on the Korean keyboard:
-  // the app never sees it, so a tap does not open the app's menu. Held, or used with another
-  // key, it does nothing. Left Alt and AltGr (Ctrl with Right Alt) are the app's.
-  pime.restart();
-  assert.equal(pime.tapAlt(), true, 'the app does not see Right Alt');
-  assert.deepEqual(icons(), ['mode-latin.ico', 'mode-latin.ico']);
-  assert.equal(pime.key('z'), false);
-  pime.tapAlt();
-  assert.deepEqual(icons(), ['icon.ico', 'icon.ico']);
-  pime.type(KHI_CHIAH_PNG);
-  assert.equal(pime.tapAlt(), true);
-  assert.deepEqual([pime.commits, pime.composing, icons()[0]], [['킈쟣븡'], false, 'mode-latin.ico']);
-  pime.tapAlt();
+  // Held, or used with another key, it does nothing. Left Alt and AltGr (Ctrl with Right Alt) are
+  // the app's.
   for (const tap of [{ right: false }, { ctrl: true }, { held: 900 }, { then: 'F5' }]) {
     pime.restart();
     const tlis = !tap.ctrl && tap.right !== false;
     assert.equal(pime.tapAlt(tap), tlis, `whose key: ${JSON.stringify(tap)}`);
-    assert.deepEqual(icons(), ['icon.ico', 'icon.ico'], JSON.stringify(tap));
+    assert.deepEqual(icons(), TLI, JSON.stringify(tap));
   }
 
-  // Shift used with a letter, or held, is not a tap.
+  // Shift never switches: on the website it switches the website's own keyboard.
+  pime.restart();
+  pime.tapShift();
+  assert.deepEqual(icons(), TLI);
+  pime.type('zml');
+  pime.tapShift();
+  assert.deepEqual([icons(), pime.commits, pime.shown], [TLI, [], '킈']);
   pime.restart();
   pime.tapShift({ then: 'R' });
-  pime.tapShift({ held: 900 });
   assert.equal(pime.key('k'), true);
   assert.equal(pime.shown, '까');
+
+  // The hint says so, on the taskbar button and under the candidates.
+  for (const button of pime.buttons.values()) {
+    assert.match(button.tooltip, /\(Right Alt\)/);
+    assert.doesNotMatch(button.tooltip, /Shift/);
+  }
+  assert.equal(pime.ui.candFooter, 'Right Alt: English');
 
   // The mode button. A command reply cannot change text, so the next key finishes it.
   pime.restart();
@@ -899,8 +924,15 @@ function checkFailure() {
   pime.type(KHI_CHIAH_PNG);
   assert.equal(pime.shown, '킈쟣븡', 'and the next key starts afresh');
   pime.key('Space');
-  pime.tapShift();
+  pime.switchKey();
   assert.equal(path.basename(pime.buttons.get('switch-mode').icon), 'mode-latin.ico', 'the button still follows');
+
+  // A failure while Right Alt finishes a composition keeps the text too.
+  const switching = new Pime({ report: () => {} });
+  switching.type('zml');
+  switching.state.client.session.commitBuffer = () => { throw new Error('boom'); };
+  switching.switchKey();
+  assert.deepEqual(switching.commits, ['킈']);
 
   // The real report names the failure without anything that could quote typed text.
   const noisy = new Pime();
@@ -1069,6 +1101,34 @@ async function checkSharedWithPython() {
   assert.deepEqual(fs.readdirSync(path.dirname(file)), ['preferences.json']);
 }
 
+// The backend as TLI's launcher runs it: PIME's server.js loads the module, which then warms up by
+// itself, so that the first app waits for nothing. A stand-in server.js reports what that cost.
+function checkWarmStart() {
+  const folder = path.join(temporary, 'backend');
+  fs.mkdirSync(folder);
+  const file = path.join(folder, 'preferences.json');
+  fs.writeFileSync(path.join(folder, 'server.js'), `
+    const service = require(${JSON.stringify(path.join(tli, 'index.js'))});
+    const listening = performance.now();
+    setImmediate(() => {
+      const ready = performance.now();
+      let state = service.textReducer({ method: 'init', seqNum: 1, isWindows8Above: true }, { env: {} });
+      const key = { keyCode: 0x5A, charCode: 0x7A, keyStates: new Array(256).fill(0) };
+      state = service.textReducer({ method: 'onKeyDown', seqNum: 2, ...key }, state);
+      const { compositionString } = service.response({ seqNum: 2 }, state);
+      console.log(JSON.stringify({ warm: ready - listening, first: performance.now() - ready, compositionString }));
+    });`);
+  const result = spawnSync(process.execPath, ['server.js'], {
+    cwd: folder, encoding: 'utf8', env: { ...process.env, TANGLIENGIM_CANDIDATE_PREFERENCES_PATH: file },
+  });
+  assert.equal(result.stderr, '');
+  const { warm, first, compositionString } = JSON.parse(result.stdout);
+  assert.equal(compositionString, 'ㅋ', 'warming up leaves nothing behind');
+  // A ratio, not a time, so a slow machine cannot fail it: unwarmed, `first` is nearly all of it.
+  assert.ok(first < warm / 4, `the first app waited ${first.toFixed(0)} ms after a ${warm.toFixed(0)} ms warm-up`);
+  assert.ok(!fs.existsSync(file), 'warming up teaches nothing');
+}
+
 (async () => {
   const pime = new Pime();
   checkActivation(pime);
@@ -1086,6 +1146,7 @@ async function checkSharedWithPython() {
   checkTermination(pime);
   checkRareHanri();
   checkFailure();
+  checkWarmStart();
   await checkNoTextWritten();
   checkPreferenceStore();
   await checkSharedWithPython();

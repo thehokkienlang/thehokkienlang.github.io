@@ -10,8 +10,9 @@
 // - Ending a composition from a reply calls onCompositionTerminated back with forced false,
 //   the same message a click elsewhere in the document sends.
 // - Only a key reply (onKeyDown, onKeyUp) can change the text or the candidate window. TLI's
-//   build adds one more that can: onCandidateClicked, a click on a candidate row (PIME patch
-//   0005 and libIME2 patch 0003 in windows/pime-fork).
+//   build adds two more that can: onCandidateClicked, a click on a candidate row (PIME patch
+//   0005 and libIME2 patch 0003 in windows/pime-fork), and onSwitchKey, Right Alt tapped while
+//   composing (PIME patch 0006).
 //
 // This module sees every key in every app. It writes no typed text anywhere: no logging, and
 // nothing to stderr, which the launcher records.
@@ -43,7 +44,11 @@ const SELECTION_KEYS = '123456789'.slice(0, PAGE_SIZE);
 // TLI's build of the window (windows/pime-fork, libIME2 patch 0002) draws it in the menu's look,
 // sized from the web's 16 px base: 12 points at 100% scaling. It splits each row on the two
 // spaces `label` puts between the written form and its reading.
-const CANDIDATE_UI = Object.freeze({ candFontSize: 12, candPerRow: 1, candUseCursor: true });
+// candFooter is the small line under the rows (libIME2 patch 0004). The window is only ever up in
+// TLI's own mode, so it says what Right Alt leads to.
+const CANDIDATE_UI = Object.freeze({
+  candFontSize: 12, candPerRow: 1, candUseCursor: true, candFooter: 'Right Alt: English',
+});
 
 // The window draws with a single GDI font, so the TLI Windows font holds Taiwanese Hanri,
 // Hangul that joins old-style syllables, and the tone marks (plan P3, D12).
@@ -66,7 +71,7 @@ function tliFontInstalled(env = process.env) {
 const MODE_COMMAND = 1;
 const MODE_ICON_ID = 'windows-mode-icon'; // PIME's name for the taskbar's input-mode icon
 const MODE_BUTTON_ID = 'switch-mode';
-const SHIFT_TAP_MS = 500; // longer is Shift or Right Alt held for something else, such as a Shift-click
+const SWITCH_TAP_MS = 500; // longer is Right Alt held for something else
 const REPEATED_ASK_MS = 20; // quicker than any keyboard repeats
 
 // The Hanri in each range come from base Windows 11 fonts (tools/build_windows_font_coverage.py).
@@ -144,8 +149,7 @@ function createTextService({
       appComposing: false, // whether the app holds a composition of ours
       menuShown: false, // whether the candidate window may be up
       echoExpected: false, // our last reply ends the composition, which PIME will report
-      shiftDownAt: null, // set while Shift or Right Alt has been pressed alone
-      switchKey: null, // which of the two: 'shift' or 'rightAlt'
+      switchDownAt: null, // set while Right Alt has been pressed alone
       rightAltDown: false, // Right Alt is held and was kept from the app
       noted: null, // the last key noted as the app's
     };
@@ -319,7 +323,7 @@ function createTextService({
     const ids = client.env.isWindows8Above === false ? [MODE_BUTTON_ID] : [MODE_ICON_ID, MODE_BUTTON_ID];
     if (!adding) return { changeButton: ids.map(id => ({ id, icon })) };
     return {
-      addButton: ids.map(id => ({ id, icon, commandId: MODE_COMMAND, tooltip: '東寧音 TLI ⇄ English (Shift or Right Alt)' })),
+      addButton: ids.map(id => ({ id, icon, commandId: MODE_COMMAND, tooltip: '東寧音 TLI ⇄ English (Right Alt)' })),
     };
   }
 
@@ -328,20 +332,31 @@ function createTextService({
     return client.buttonsAdded ? modeButtons(client, false) : {};
   }
 
-  // Shift or Right Alt, tapped alone, switches between TLI and English (Haru, 2026-12-06: Right
-  // Alt as on Windows' Korean keyboard). TSF reports Alt as VK_MENU; Right Alt is its extended key.
-  // Left Alt is the app's: tapped, it opens the menu. Right Alt is TLI's, as on the Korean
-  // keyboard: the app sees neither its press nor its release, or a tap would open the app's menu
-  // (Word shows its key tips). AltGr (Ctrl with Right Alt) stays the app's.
-  const isShift = keyCode => keyCode === VK.SHIFT || keyCode === 0xA0 || keyCode === 0xA1;
+  // Right Alt, tapped alone, switches between TLI and English, as on Windows' Korean keyboard
+  // (Haru, 2026-12-06). Shift no longer does (Haru, 2026-12-19): on the website it switches the
+  // website's own keyboard, and the two must not answer the same key.
+  //
+  // Chrome keeps a lone Alt from the text framework (TSF); on the Korean layout the key is no Alt
+  // at all. So TLI's build watches the app's keyboard messages itself and sends onSwitchKey
+  // (PIME patch 0006); neither the app nor TSF then sees the key. Where that watch cannot run, or
+  // on an unpatched PIME, the key handlers below do the same with whatever TSF does report: Alt as
+  // VK_MENU, Right Alt as its extended key. Left Alt is the app's: tapped, it opens the menu. Right
+  // Alt is TLI's: the app sees neither its press nor its release, or a tap would open the app's
+  // menu (Word shows its key tips). AltGr (which Windows sends as Ctrl with Right Alt) stays the
+  // app's.
   const isRightAlt = ({ keyCode, isExtended, keyStates = [] }) =>
     keyCode === 0xA5 || (keyCode === VK.MENU && (isExtended === true || Boolean(keyStates[0xA5] & 0x80)));
-  const switchKeyOf = request => (isShift(request.keyCode) ? 'shift' : isRightAlt(request) ? 'rightAlt' : null);
-  // Other modifiers held with it make a shortcut, or AltGr (which Windows sends as Ctrl with
-  // Right Alt), not a switch.
-  const OTHERS = { shift: [VK.CONTROL, VK.MENU, VK.LWIN, VK.RWIN], rightAlt: [VK.CONTROL, VK.SHIFT, VK.LWIN, VK.RWIN] };
-  const switchTapped = (client, key) =>
-    key !== null && client.switchKey === key && client.shiftDownAt !== null && now() - client.shiftDownAt <= SHIFT_TAP_MS;
+  // Other modifiers held with it make a shortcut, not a switch.
+  const OTHER_MODIFIERS = [VK.CONTROL, VK.SHIFT, VK.LWIN, VK.RWIN];
+  const switchTapped = client => client.switchDownAt !== null && now() - client.switchDownAt <= SWITCH_TAP_MS;
+
+  // Switch modes, finishing what is being composed as typed. `canEdit` is whether the reply can
+  // change text; without it the next key finishes the composition, and finds the mode changed.
+  function switchMode(client, canEdit) {
+    if (!canEdit || !composing(client)) return toggleMode(client);
+    client.session.commitBuffer();
+    return { ...textReply(client), ...toggleMode(client) };
+  }
 
   const HANDLERS = {
     onActivate(client) {
@@ -363,21 +378,14 @@ function createTextService({
     },
     filterKeyDown(client, request) {
       const { keyStates = [] } = request;
-      const key = switchKeyOf(request);
-      if (key) {
-        const alone = !OTHERS[key].some(code => keyStates[code] & 0x80);
-        if (!alone) client.shiftDownAt = null;
-        else if (client.shiftDownAt === null || client.switchKey !== key) {
-          client.shiftDownAt = now(); // a key repeat keeps the first press's time
-          client.switchKey = key;
-        }
-        if (key === 'rightAlt' && !(keyStates[VK.CONTROL] & 0x80)) {
-          client.rightAltDown = true;
-          return { return: true };
-        }
-        return { return: false };
+      if (isRightAlt(request)) {
+        if (OTHER_MODIFIERS.some(code => keyStates[code] & 0x80)) client.switchDownAt = null;
+        else client.switchDownAt ??= now(); // a key repeat keeps the first press's time
+        if (keyStates[VK.CONTROL] & 0x80) return { return: false };
+        client.rightAltDown = true;
+        return { return: true };
       }
-      client.shiftDownAt = null;
+      client.switchDownAt = null;
       // The app is asking about a new key, so any echo of the last reply has arrived.
       client.echoExpected = false;
       const action = decide(client, request);
@@ -385,7 +393,7 @@ function createTextService({
       return { return: Boolean(action) };
     },
     onKeyDown(client, request) {
-      if (switchKeyOf(request) === 'rightAlt') return { return: client.rightAltDown };
+      if (isRightAlt(request)) return { return: client.rightAltDown };
       const action = decide(client, request);
       if (!action) return { return: false };
       // Read the Pad's choices as a new composition starts.
@@ -395,30 +403,21 @@ function createTextService({
     },
     filterKeyUp(client, request) {
       client.noted = null;
-      const key = switchKeyOf(request);
-      if (key === 'rightAlt' && client.rightAltDown) return { return: true };
-      if (!switchTapped(client, key)) {
-        if (key) client.shiftDownAt = null;
-        return { return: false };
-      }
-      // Finishing a composition needs a key reply, so ask for onKeyUp.
-      if (composing(client)) return { return: true };
-      client.shiftDownAt = null;
-      return { return: false, ...toggleMode(client) };
+      // Ask for onKeyUp, whose reply can finish a composition.
+      return { return: isRightAlt(request) && client.rightAltDown };
     },
     onKeyUp(client, request) {
-      const key = switchKeyOf(request);
-      if (key === 'rightAlt' && client.rightAltDown) {
-        client.rightAltDown = false;
-        if (!switchTapped(client, key)) {
-          client.shiftDownAt = null;
-          return { return: true };
-        }
-      }
-      if (!key || client.switchKey !== key || client.shiftDownAt === null) return { return: false };
-      client.shiftDownAt = null;
-      client.session.commitBuffer();
-      return { return: key === 'rightAlt', ...textReply(client), ...toggleMode(client) };
+      if (!isRightAlt(request) || !client.rightAltDown) return { return: false };
+      client.rightAltDown = false;
+      const tapped = switchTapped(client);
+      client.switchDownAt = null;
+      return { return: true, ...(tapped ? switchMode(client, true) : {}) };
+    },
+    // Right Alt, tapped alone, from TLI's own watch on the app's keyboard.
+    onSwitchKey(client, { canEdit = false }) {
+      client.switchDownAt = null;
+      client.rightAltDown = false;
+      return { return: true, ...switchMode(client, canEdit === true) };
     },
     // A click on a row of the candidate window, counted from the top row shown. It takes that
     // candidate as moving the highlight to it and pressing Enter does: the user's choice, which
@@ -464,7 +463,7 @@ function createTextService({
     report(String(request.method), error);
     const reply = { success: true, return: false, seqNum: request.seqNum };
     const raw = state?.client?.control.value;
-    if (raw && ['onKeyDown', 'onKeyUp', 'onCandidateClicked'].includes(request.method)) {
+    if (raw && (['onKeyDown', 'onKeyUp', 'onCandidateClicked'].includes(request.method) || request.canEdit === true)) {
       reply.commitString = raw;
       reply.showCandidates = false;
     }
@@ -472,6 +471,13 @@ function createTextService({
   }
 
   return {
+    // Load everything the first app would otherwise wait for: the engine, the dictionary and the
+    // autocorrect index, which is built by the first letter typed. Types into nothing.
+    warmUp() {
+      const client = createClient({});
+      client.session.type('z');
+      client.session.reset();
+    },
     textReducer(request, previous = {}) {
       const state = { ...previous, env: previous.env || {} };
       try {
@@ -499,4 +505,13 @@ function createTextService({
   };
 }
 
-module.exports = { ...createTextService(), createTextService, tliFontInstalled, TLI_FONT_FILE };
+const service = createTextService();
+
+// PIME's Node backend (server.js) is running us: warm up as soon as it is listening, so that a
+// switch to TLI finds it ready. TLI's launcher starts the backend at sign-in (PIME patch 0007).
+// If this fails, the first app to ask tries again and reports why.
+if (path.basename(require.main?.filename || '') === 'server.js') {
+  setImmediate(() => { try { service.warmUp(); } catch {} });
+}
+
+module.exports = { ...service, createTextService, tliFontInstalled, TLI_FONT_FILE };

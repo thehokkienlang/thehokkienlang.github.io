@@ -6,9 +6,9 @@
   // query through options.onChange.
 
   const KEYBOARD_ON_LABELS = {
-    en: 'Hangul key on',
-    'zh-Hant': '諺文鍵盤已開啟',
-    'zh-Hans': '谚文键盘已开启',
+    en: 'Hangul keyboard on. Tap Shift for your own keyboard.',
+    'zh-Hant': '諺文鍵盤已開啟。輕按 Shift 可切換至您自己的鍵盤。',
+    'zh-Hans': '谚文键盘已开启。轻按 Shift 可切换至您自己的键盘。',
   };
 
   const KEYBOARD_PREFERENCE_KEY = 'tli-search-hangul';
@@ -106,6 +106,8 @@
         if (toggle.hasAttribute('aria-label')) toggle.setAttribute('aria-label', table.keyboard);
         toggle.title = `${table.keyboard} (${table.keyboardShortcut})`;
       }
+      const switchHint = box.querySelector('.tli-search-switch-hint');
+      if (switchHint) switchHint.textContent = table.keyboardSwitch;
       candidates.setAttribute('aria-label', table.candidates);
       if (table.more) { box.dataset.moreLabel = table.more; box.dataset.emptyLabel = table.empty; }
       box.querySelector('.tli-search-dropdown')?.setAttribute('aria-label', table.label);
@@ -270,7 +272,7 @@
       keyboardHint?.classList.remove('is-visible');
       if (enabled && keyboardHint) {
         keyboardHint.classList.add('is-visible');
-        keyboardHintTimer = setTimeout(() => keyboardHint.classList.remove('is-visible'), 1800);
+        keyboardHintTimer = setTimeout(() => keyboardHint.classList.remove('is-visible'), 3000);
       }
       input.focus();
     });

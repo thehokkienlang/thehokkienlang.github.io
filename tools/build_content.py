@@ -158,6 +158,13 @@ SEARCH_TEXT["header"] = {language: {**words, "placeholder": text("Search", langu
 
 
 HANGUL_SHORTCUT_HINTS = {"en": "Tap Shift", "zh-Hant": "輕按 Shift", "zh-Hans": "轻按 Shift"}
+# Shift, not Right Alt: Right Alt is the key of TLI's own Windows keyboard (windows/README.md), and
+# the two must not answer the same key.
+HANGUL_SWITCH_HINTS = {
+    "en": "Tap Shift to switch between this Hangul keyboard and your own keyboard.",
+    "zh-Hant": "輕按 Shift，即可在本站諺文鍵盤與您自己的鍵盤之間切換。",
+    "zh-Hans": "轻按 Shift，即可在本站谚文键盘与您自己的键盘之间切换。",
+}
 
 
 def search_box_html(box_id, language, variant, labels, results="none", more_href="", ids=None, autofocus=False,
@@ -171,7 +178,8 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     only and the keyboard switch sits inside the input). results="dropdown" adds a results list.
     """
     labels_by_language = {
-        locale: {**words, "keyboardShortcut": HANGUL_SHORTCUT_HINTS[locale]}
+        locale: {**words, "keyboardShortcut": HANGUL_SHORTCUT_HINTS[locale],
+                 "keyboardSwitch": HANGUL_SWITCH_HINTS[locale]}
         for locale, words in SEARCH_TEXT[labels].items()
     }
     words = {key: html.escape(value, quote=True) for key, value in labels_by_language[language].items()}
@@ -200,6 +208,9 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     # In the compact variant the label is for screen readers and the switch sits inside the input's
     # box; elsewhere the label and the switch head the box.
     heading = "" if variant == "compact" else f'<div class="tli-search-heading">{label}{toggle}</div>'
+    # A full box says what Shift does under its input; a compact one says it when the switch is used.
+    switch_hint = (f'<p class="tli-search-switch-hint">{words["keyboardSwitch"]}</p>'
+                   if show_toggle and variant == "full" else "")
     return (
         f'<div class="tli-search tli-search--{variant}{"" if show_toggle else " tli-search--no-toggle"}" data-tli-search{attributes}>'
         + heading +
@@ -216,7 +227,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
         + (toggle if variant == "compact" else "") +
         f'<div id="{ids["candidates"]}" class="hanri-candidate-menu" role="listbox" '
         f'aria-label="{words["candidates"]}" hidden></div></div>'
-        + dropdown + '</div>'
+        + switch_hint + dropdown + '</div>'
     )
 
 

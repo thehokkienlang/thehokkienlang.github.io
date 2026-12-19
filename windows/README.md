@@ -91,8 +91,9 @@ Know before you register:
 
 As the web IME (plan 5.1). Candidates are numbered, but the numbers are not keys: digits type
 tones. Choose with ↑ ↓, Tab or PageUp and PageDown, then Enter. PIME's candidate window
-cannot be clicked. Space converts to the first candidate. Tap Shift or Right Alt to switch between TLI
-(당) and English (A); the taskbar shows them black or white to match it, as Windows' Korean
+cannot be clicked. Space converts to the first candidate. Tap Right Alt to switch between TLI (당)
+and English (A); the candidate window and the taskbar button's tooltip say so. Shift does not switch: on the
+website it switches the website's own keyboard, so the two never answer the same key. The taskbar shows the icons black or white to match it, as Windows' Korean
 keyboard shows 한. The keyboard list (Win+Space) shows the colour for the theme Windows had
 when TLI was installed: Windows recolours only its own input methods there. Ctrl+Z in the app undoes a conversion.
 
@@ -107,6 +108,14 @@ marks, and sandboxed apps such as Start search.
 
 After changing the code, build again and run `dev-install.ps1` without `-Register`, as
 administrator. It copies the new files, installs the font and restarts PIME.
+
+## Starting up
+
+TLI's launcher starts the Node backend at sign-in (PIME patch 0007), and the adapter then loads the
+engine, the dictionary and the autocorrect index by itself (`warmUp` in `pime/tli/index.js`), so
+switching to TLI finds it ready. On a PIME without that patch the first app to choose TLI starts the
+backend and waits for it: about a second, or several when `node.exe` must first be read from a cold disk
+and scanned. Keys typed before it is ready go to the app as English.
 
 ## Privacy
 

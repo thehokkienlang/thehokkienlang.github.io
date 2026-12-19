@@ -59,6 +59,9 @@
   border-color: var(--site-background, #f5f8f7) transparent transparent;
 }
 .tli-keyboard-on-hint.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.tli-search-switch-hint { margin: 0; color: var(--muted, #617079); font-size: 13px; line-height: 1.4; }
+/* A touch keyboard has no Shift to tap. */
+@media (hover: none) and (pointer: coarse) { .tli-search-switch-hint { display: none; } }
 .tli-search .hanri-candidate-menu { width: 100%; max-width: 100%; }
 .tli-search [hidden] { display: none !important; }
 /* Compact variant: a header box. The label is for screen readers; the keyboard switch sits inside the input. */
@@ -71,6 +74,11 @@
 .tli-search--compact .toggle-switch { width: 34px; height: 20px; }
 .tli-search--compact .toggle-knob { top: 2px; left: 2px; width: 16px; height: 16px; }
 .tli-search--compact .hangul-keyboard-toggle[aria-pressed="true"] .toggle-knob { transform: translateX(14px); }
+/* A header box is at the top of the window, so its bubble goes below it, over what follows the header. */
+.tli-search--compact .hangul-keyboard-toggle { z-index: 1; }
+.tli-search--compact .tli-keyboard-on-hint { top: calc(100% + 18px); bottom: auto; }
+.tli-search--compact .tli-keyboard-on-hint::before { top: -7px; bottom: auto; border-width: 0 6px 7px; border-color: transparent transparent var(--site-line, #ccdae0); }
+.tli-search--compact .tli-keyboard-on-hint::after { top: -5px; bottom: auto; border-width: 0 5px 6px; border-color: transparent transparent var(--site-background, #f5f8f7); }
 /* The results list under a box (results: "dropdown"). */
 .tli-search-dropdown { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; width: min(460px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto; border: 1px solid var(--line, #dce4e7); border-radius: 10px; background: #fff; box-shadow: 0 14px 34px #17252b2e; }
 /* While the Hanri candidate menu is open it has the space under the box; the results return when it closes. */

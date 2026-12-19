@@ -2,16 +2,21 @@
 
 What `docs/windows-installer-plan.md` (phases 2 and 3) builds the Windows installer from: PIME
 2.0.0-beta6 with **our names and IDs**, so that it can sit beside a real PIME, with **the
-web menu's look** for the candidate window, and with **clickable candidates**. It changes nothing
-else about how PIME behaves.
+web menu's look** for the candidate window, **clickable candidates**, **Right Alt** as the key that
+switches modes, and a backend that **starts at sign-in**. It changes nothing else about how PIME
+behaves.
 
 ```
 identity.json        the new names and GUIDs, and what a build must and must not contain
 patches/PIME/        patches to PIME's text service and launcher
                      (0004: on a dark taskbar, each icon's white "-on-dark" variant;
-                     0005: a clicked candidate goes to the backend, in an edit session)
+                     0005: a clicked candidate goes to the backend, in an edit session;
+                     0006: Right Alt, tapped alone, goes to the backend as onSwitchKey;
+                     0007: the launcher starts the backend at once, not for the first app;
+                     0008: passes on the line shown under the candidates)
 patches/libIME2/     patches to the library under it (a submodule of PIME): 0001 names and
-                     IDs, 0002 the candidate window's look, 0003 a click on a row chooses it
+                     IDs, 0002 the candidate window's look, 0003 a click on a row chooses it,
+                     0004 a small line under the rows
 apply-patches.ps1    applies them to a checkout; stops at the first that does not apply
 check_identity.py    scans built files for PIME's identifiers, and for ours
 test_check_identity.py   tests of that scan, on made-up files
@@ -81,6 +86,33 @@ let go on another.
 - `windows/pime/tli/index.js` answers it: the row on the page shown is highlighted and taken as
   Enter takes it, which teaches. A row that is not there, or a click with nothing composing,
   changes nothing.
+
+## Right Alt
+
+Whether TSF passes a lone Alt to a text service depends on the app. Measured with TLI 0.1.4
+(2026-12-19): standard text boxes do, so Right Alt switched there; Chrome does not, so the page got the
+Alt and TLI never saw it. Windows' Korean keyboard works everywhere because its layout (`kbd101a.dll`)
+makes that key `VK_HANGUL`, which is no Alt. TLI is on the US layout of Chinese (Taiwan), where it is
+one. TLI does not borrow the Korean layout, which also makes Right Ctrl the Hanja key and would show
+apps a Korean keyboard.
+
+`patches/PIME/0006-right-alt-switches.patch` instead sets a keyboard hook (`WH_KEYBOARD`) on the app's
+own thread while TLI is its keyboard. A test hook of this kind kept Right Alt from a page in Chrome and
+let other keys through. It sees that thread's keys only, keeps nothing but Right Alt, and leaves AltGr
+(Ctrl with Right Alt) and any Right Alt where there is nothing to type into. A tap (alone, at most 500 ms) sends `onSwitchKey`: in an edit session if something is being
+composed, so the reply can finish it, and otherwise without one (`canEdit` says which). Where the hook
+cannot be set, the adapter still answers whatever Right Alt TSF reports.
+
+## The hint under the candidates
+
+`customizeUI.candFooter` is a small grey line under the rows ("Right Alt: English"). libIME2 patch 0004
+draws it and PIME patch 0008 passes it on.
+
+## Starting at sign-in
+
+PIME's launcher starts a backend when the first app asks for it, and that app waits for Node.js to
+start and the dictionary to load. `patches/PIME/0007-start-backend-at-sign-in.patch` starts it with the
+launcher, which Windows runs at sign-in.
 
 ## Checking
 

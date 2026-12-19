@@ -1,0 +1,195 @@
+diff --git a/PIMETextService/PIMEClient.cpp b/PIMETextService/PIMEClient.cpp
+index 5980001..d8efef3 100644
+--- a/PIMETextService/PIMEClient.cpp
++++ b/PIMETextService/PIMEClient.cpp
+@@ -553,6 +553,23 @@ bool Client::onCandidateClicked(int index, Ime::EditSession* session) {
+ 	return false;
+ }
+ 
++// TLI: Right Alt was tapped alone, so the backend switches modes.
++bool Client::onSwitchKey(Ime::EditSession* session) {
++	if (!ensureConnected()) {
++		return false;
++	}
++
++	json req = createRpcRequest("onSwitchKey");
++	req["canEdit"] = session != nullptr;
++
++	json ret;
++	callRpcMethod(req, ret);
++	if (handleRpcResponse(ret, session)) {
++		return jsonValueOr<bool>(ret, "return", false);
++	}
++	return false;
++}
++
+ bool Client::sendOnMenu(std::string button_id, json& result) {
+ 	if (!ensureConnected()) {
+ 		return false;
+diff --git a/PIMETextService/PIMEClient.h b/PIMETextService/PIMEClient.h
+index e1beaae..157bd9e 100644
+--- a/PIMETextService/PIMEClient.h
++++ b/PIMETextService/PIMEClient.h
+@@ -80,6 +80,9 @@ public:
+ 	// TLI: a click on the candidate window's row index, answered like a key
+ 	bool onCandidateClicked(int index, Ime::EditSession* session);
+ 
++	// TLI: Right Alt was tapped alone. session is null when the reply cannot change text
++	bool onSwitchKey(Ime::EditSession* session);
++
+ 	// called when a language bar button needs a menu
+ 	bool onMenu(LangBarButton* btn, ITfMenu* pMenu);
+ 
+diff --git a/PIMETextService/PIMETextService.cpp b/PIMETextService/PIMETextService.cpp
+index 9cd830b..c7c3f70 100644
+--- a/PIMETextService/PIMETextService.cpp
++++ b/PIMETextService/PIMETextService.cpp
+@@ -155,6 +155,92 @@ void TextService::onCandidateClicked(int index) {
+ 	context->RequestEditSession(clientId(), session, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &sessionResult);
+ }
+ 
++// TLI: Chromium apps such as Chrome never pass a lone Alt to the text service, so the key event sink
++// does not see Right Alt there. (On the Korean layout that key is VK_HANGUL, not an Alt.) A keyboard
++// hook on the app's own thread takes it first, in any app. It is set only while TLI is this thread's
++// keyboard, sees no other thread, and keeps nothing but Right Alt.
++static const DWORD SWITCH_TAP_MS = 500; // longer is Right Alt held for something else
++static thread_local TextService* switchKeyService = nullptr;
++
++void TextService::watchSwitchKey() {
++	rightAltHeld_ = rightAltAlone_ = false;
++	if (keyboardHook_)
++		return;
++	switchKeyService = this;
++	keyboardHook_ = ::SetWindowsHookExW(WH_KEYBOARD, &TextService::keyboardHookProc, nullptr, ::GetCurrentThreadId());
++	if (!keyboardHook_) // the backend still answers the Right Alt that TSF reports, if it does
++		switchKeyService = nullptr;
++}
++
++void TextService::unwatchSwitchKey() {
++	if (keyboardHook_) {
++		::UnhookWindowsHookEx(keyboardHook_);
++		keyboardHook_ = nullptr;
++	}
++	if (switchKeyService == this)
++		switchKeyService = nullptr;
++}
++
++// static
++LRESULT CALLBACK TextService::keyboardHookProc(int code, WPARAM wParam, LPARAM lParam) {
++	// Only HC_ACTION: with HC_NOREMOVE the app is just looking, and the message comes again.
++	if (code == HC_ACTION && switchKeyService) {
++		Ime::ComPtr<TextService> service(switchKeyService); // alive until this returns
++		if (service->onKeyboardMessage(static_cast<UINT>(wParam), lParam))
++			return 1;
++	}
++	return ::CallNextHookEx(nullptr, code, wParam, lParam);
++}
++
++bool TextService::onKeyboardMessage(UINT keyCode, LPARAM lParam) {
++	const WORD flags = HIWORD(lParam);
++	const bool released = (flags & KF_UP) != 0;
++	if (keyCode != VK_RMENU && !(keyCode == VK_MENU && (flags & KF_EXTENDED))) {
++		if (!released)
++			rightAltAlone_ = false; // Right Alt with another key is no tap
++		return false;
++	}
++	const auto up = [](int key) { return ::GetKeyState(key) >= 0; };
++	if (!released) {
++		if (!(flags & KF_REPEAT)) {
++			// The app's: AltGr, which Windows sends as Ctrl with Right Alt, and any Right Alt
++			// where there is nothing to type into.
++			rightAltHeld_ = client_ && isKeyboardOpened() && !isKeyboardDisabled() && up(VK_CONTROL);
++			rightAltAlone_ = rightAltHeld_ && up(VK_SHIFT) && up(VK_LWIN) && up(VK_RWIN);
++			rightAltAt_ = ::GetTickCount();
++		}
++		return rightAltHeld_;
++	}
++	if (!rightAltHeld_)
++		return false;
++	const bool tapped = rightAltAlone_ && ::GetTickCount() - rightAltAt_ <= SWITCH_TAP_MS;
++	rightAltHeld_ = rightAltAlone_ = false;
++	if (tapped)
++		onSwitchKey();
++	return true;
++}
++
++void TextService::onSwitchKey() {
++	// What is being composed is finished first, which needs an edit session, as for a click.
++	Ime::ComPtr<ITfContext> context = currentContext();
++	if (isComposing() && context) {
++		Ime::ComPtr<TextService> self(this); // alive until the session has run
++		auto session = Ime::ComPtr<Ime::EditSession>::make(
++			context,
++			[self](Ime::EditSession* session, TfEditCookie cookie) {
++				if (self->client_)
++					self->client_->onSwitchKey(session);
++			}
++		);
++		HRESULT sessionResult = E_FAIL;
++		HRESULT requested = context->RequestEditSession(clientId(), session, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &sessionResult);
++		if (SUCCEEDED(requested) && SUCCEEDED(sessionResult))
++			return;
++	}
++	if (client_)
++		client_->onSwitchKey(nullptr);
++}
++
+ 
+ // called when a language bar button needs a menu
+ // virtual
+@@ -233,6 +319,7 @@ void TextService::onLangProfileActivated(REFIID lang) {
+ 	// create a new client connection to the input method server for the language profile
+ 	client_ = std::make_unique<Client>(this, lang);
+ 	client_->onActivate();
++	watchSwitchKey();
+ }
+ 
+ void TextService::onLangProfileDeactivated(REFIID lang) {
+@@ -436,6 +523,7 @@ HFONT TextService::createFont() {
+ }
+ 
+ void TextService::closeClient() {
++	unwatchSwitchKey();
+ 	// deactive currently active language profile
+ 	if (client_) {
+ 		// disconnect from the server
+diff --git a/PIMETextService/PIMETextService.h b/PIMETextService/PIMETextService.h
+index 3b55f05..d30c4db 100644
+--- a/PIMETextService/PIMETextService.h
++++ b/PIMETextService/PIMETextService.h
+@@ -60,6 +60,10 @@ public:
+ 	// TLI: a row of the candidate window was clicked
+ 	virtual void onCandidateClicked(int index);
+ 
++	// TLI: Right Alt, tapped alone, switches between TLI and English. See watchSwitchKey().
++	void watchSwitchKey();
++	void unwatchSwitchKey();
++
+ 	// called when a language bar button needs a menu
+ 	virtual bool onMenu(LangBarButton* btn, ITfMenu* pMenu);
+ 
+@@ -156,6 +160,11 @@ private:
+ 
+ 	void closeClient();
+ 
++	// TLI: whether a keyboard message of this thread is kept from the app
++	bool onKeyboardMessage(UINT keyCode, LPARAM lParam);
++	static LRESULT CALLBACK keyboardHookProc(int code, WPARAM wParam, LPARAM lParam);
++	void onSwitchKey();
++
+ private:
+ 	bool validCandidateListElementId_;
+ 	DWORD candidateListElementId_;
+@@ -175,6 +184,12 @@ private:
+ 
+ 	std::unique_ptr<Client> client_; // connection client
+ 	GUID currentLangProfile_{GUID_NULL};
++
++	// TLI: the Right Alt press being watched
++	HHOOK keyboardHook_{nullptr};
++	bool rightAltHeld_{false};  // its press was kept from the app
++	bool rightAltAlone_{false}; // and nothing else has been pressed since
++	DWORD rightAltAt_{0};
+ };
+ 
+ }

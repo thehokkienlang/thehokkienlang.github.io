@@ -124,6 +124,11 @@ free of browser APIs: `tests/check_engine_headless.cjs` runs it with no `window`
   candidates numbered 1 to 9 (the numbers are labels, digits still type tones); a TLI font for the
   window (`windows/fonts/`). Punctuation converts like Space (`session.punctuate`), where the
   Android keyboard's punctuation keys keep the text as typed (`insertAfterComposition`).
+- **Switching to English:** Right Alt, tapped alone, and never Shift. The website's search boxes and
+  translator switch their own Hangul keyboard with Shift, so the two keyboards cannot both answer one
+  key. Each place says which key is its own.
+- **Starting:** the launcher starts the backend at sign-in, and the adapter loads the dictionary then
+  (`warmUp` in `windows/pime/tli/index.js`), so the first app to use TLI does not wait for it.
 - **Learning:** the same local file as the Pad (`tools/candidate_preferences.py`), through
   `windows/pime/tli/preference-store.js`; both use one lock protocol.
 - **Checks:** `tests/check_windows_ime.cjs` (release gate: "Windows input method"),

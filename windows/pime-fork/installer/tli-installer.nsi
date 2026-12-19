@@ -51,6 +51,7 @@ BrandingText "${PRODUCT} ${VERSION}"
 !define MUI_ICON "${STAGE}\node\input_methods\tli\icon.ico"
 !define MUI_UNICON "${STAGE}\node\input_methods\tli\icon.ico"
 !define MUI_FINISHPAGE_NOAUTOCLOSE
+!define MUI_FINISHPAGE_TEXT "${PRODUCT} has been installed. Choose it with Win+Space.$\r$\n$\r$\nTap Right Alt to switch between TLI and English."
 !insertmacro MUI_PAGE_LICENSE "${STAGE}\licenses\NOTICE.txt"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH

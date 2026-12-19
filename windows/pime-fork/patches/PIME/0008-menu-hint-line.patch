@@ -1,0 +1,50 @@
+diff --git a/PIMETextService/PIMEClient.cpp b/PIMETextService/PIMEClient.cpp
+index d8efef3..c523573 100644
+--- a/PIMETextService/PIMEClient.cpp
++++ b/PIMETextService/PIMEClient.cpp
+@@ -109,6 +109,9 @@ void Client::updateUI(json& data) {
+ 			wstring fontName = utf8ToUtf16(value.get<string>().c_str());
+ 			textService_->setCandFontName(fontName);
+ 		}
++		else if (value.is_string() && name == "candFooter") {
++			textService_->setCandFooter(utf8ToUtf16(value.get<string>().c_str()));
++		}
+ 		else if (value.is_number_integer() && name == "candFontSize") {
+ 			textService_->setCandFontSize(value.get<int>());
+ 		}
+diff --git a/PIMETextService/PIMETextService.cpp b/PIMETextService/PIMETextService.cpp
+index c7c3f70..651f943 100644
+--- a/PIMETextService/PIMETextService.cpp
++++ b/PIMETextService/PIMETextService.cpp
+@@ -358,6 +358,7 @@ void TextService::updateCandidates(Ime::EditSession* session) {
+ 
+ 	candidateWindow_->setUseCursor(candUseCursor_);
+ 	candidateWindow_->setCandPerRow(candPerRow_);
++	candidateWindow_->setFooter(candFooter_);
+ 
+ 	// the items in the candidate list should not exist the
+ 	// number of available keys used to select them.
+diff --git a/PIMETextService/PIMETextService.h b/PIMETextService/PIMETextService.h
+index d30c4db..dd52014 100644
+--- a/PIMETextService/PIMETextService.h
++++ b/PIMETextService/PIMETextService.h
+@@ -129,6 +129,11 @@ public:
+ 		updateFont_ = true;
+ 	}
+ 
++	// TLI: the small line under the candidates
++	void setCandFooter(std::wstring candFooter) {
++		candFooter_ = candFooter;
++	}
++
+ 	bool showingCandidates() {
+ 		return showingCandidates_;
+ 	}
+@@ -179,6 +184,7 @@ private:
+ 	bool candUseCursor_;
+ 	std::wstring candFontName_;
+ 	int candFontSize_;
++	std::wstring candFooter_;
+ 
+ 	HMENU popupMenu_{nullptr};
+ 

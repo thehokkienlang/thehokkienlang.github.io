@@ -1,0 +1,101 @@
+diff --git a/src/CandidateWindow.cpp b/src/CandidateWindow.cpp
+index 3ce2740..a40a4c4 100644
+--- a/src/CandidateWindow.cpp
++++ b/src/CandidateWindow.cpp
+@@ -48,7 +48,7 @@ namespace {
+ 
+ // What each candidate string is made of. TLI's rows are "<written>  <reading>" (two spaces), or
+ // a Hangul spelling alone (windows/pime/tli/index.js in the Tangliengim repository).
+-enum Role { ROLE_NUMBER, ROLE_WRITTEN, ROLE_READING, ROLE_HANGUL, ROLE_MARK, ROLE_COUNT };
++enum Role { ROLE_NUMBER, ROLE_WRITTEN, ROLE_READING, ROLE_HANGUL, ROLE_MARK, ROLE_FOOTER, ROLE_COUNT };
+ 
+ const struct { double px; int weight; } kRoleFont[ROLE_COUNT] = {
+     { 16, 800 },   // number
+@@ -56,6 +56,7 @@ const struct { double px; int weight; } kRoleFont[ROLE_COUNT] = {
+     { 16, 700 },   // reading
+     { 20, 800 },   // Hangul alone
+     { 16, 700 },   // tone mark
++    { 12, 400 },   // the line under the rows
+ };
+ 
+ COLORREF hexColor(unsigned v) {
+@@ -337,6 +338,7 @@ CandidateWindow::CandidateWindow(TextService* service, EditSession* session):
+     colGap_ = 4;
+     rowHeight_ = 38;
+     cellWidth_ = 0;
++    footerHeight_ = 0;
+     paintBits_ = nullptr;
+     paintWidth_ = paintHeight_ = 0;
+     frameSet_ = false;
+@@ -520,6 +522,12 @@ void CandidateWindow::onPaint(WPARAM wp, LPARAM lp) {
+                 itemRect(i, cell);
+                 paintItem(hDC, i, cell.left, cell.top);
+             }
++            if (footerHeight_ > 0) {
++                const SIZE size = textSize(hDC, fonts_[ROLE_FOOTER], footer_);
++                const int top = height - 1 - pad_ - footerHeight_;
++                drawText(hDC, fonts_[ROLE_FOOTER], 1 + pad_ + px(10), top + (footerHeight_ - size.cy) / 2,
++                         footer_, colors_.reading);
++            }
+             paintBits_ = nullptr;
+             ::GdiFlush();
+             ::BitBlt(ps.hdc, 0, 0, width, height, hDC, 0, 0, SRCCOPY);
+@@ -546,6 +554,9 @@ void CandidateWindow::recalculateSize() {
+     int tallest = 0;
+     for (int role = 0; role < ROLE_COUNT; ++role)
+         tallest = (std::max)(tallest, static_cast<int>(textSize(hDC, fonts_[role], L"Ag").cy));
++    SIZE footer = { 0, 0 };
++    if (!footer_.empty())
++        footer = textSize(hDC, fonts_[ROLE_FOOTER], footer_);
+     ::ReleaseDC(hwnd(), hDC);
+ 
+     pad_ = px(4);
+@@ -555,11 +566,12 @@ void CandidateWindow::recalculateSize() {
+     const int count = items_.size();
+     const int cols = (std::min)(count, (std::max)(1, candPerRow_));
+     const int rows = (count + cols - 1) / cols;
+-    cellWidth_ = widest + px(20);
++    cellWidth_ = (std::max)(widest, static_cast<int>(footer.cx)) + px(20);
++    footerHeight_ = footer_.empty() ? 0 : static_cast<int>(footer.cy) + px(6);
+     if (cols == 1)
+         cellWidth_ = (std::max)(cellWidth_, px(250) - 2 * pad_);
+     int width = cols * cellWidth_ + (cols - 1) * colGap_ + 2 * pad_ + 2;
+-    int height = rows * rowHeight_ + (rows - 1) * rowGap_ + 2 * pad_ + 2;
++    int height = rows * rowHeight_ + (rows - 1) * rowGap_ + footerHeight_ + 2 * pad_ + 2;
+     resize(width, height);
+ }
+ 
+diff --git a/src/CandidateWindow.h b/src/CandidateWindow.h
+index c264c48..7d741b1 100644
+--- a/src/CandidateWindow.h
++++ b/src/CandidateWindow.h
+@@ -77,6 +77,11 @@ public:
+     }
+     void setCandPerRow(int n);
+ 
++    // TLI: a small line under the rows, or none. Shown from the next recalculateSize().
++    void setFooter(const std::wstring& footer) {
++        footer_ = footer;
++    }
++
+     virtual void recalculateSize();
+ 
+     bool filterKeyEvent(KeyEvent& keyEvent);
+@@ -144,7 +149,7 @@ private:
+     bool useCursor_;
+ 
+     // TLI: the web-like look
+-    HFONT fonts_[5]; // number, written form, reading, Hangul alone, tone mark
++    HFONT fonts_[6]; // number, written form, reading, Hangul alone, tone mark, footer
+     LOGFONTW fontBase_;
+     double scale_;
+     int pad_;
+@@ -152,6 +157,8 @@ private:
+     int colGap_;
+     int rowHeight_;
+     int cellWidth_;
++    std::wstring footer_;
++    int footerHeight_;
+     Colors colors_;
+     DWORD* paintBits_;
+     int paintWidth_;
