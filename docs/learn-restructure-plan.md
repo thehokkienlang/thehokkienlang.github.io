@@ -53,7 +53,10 @@ Each lesson should be short enough to finish in one sitting and hold in your hea
 - **At most about eight new letters on a page.** A longer group is split across pages.
 - **Every lesson ends with its own short practice**: three to five items on that lesson
   only, so the learner checks each step before the next.
-- **Every lesson opens by linking back** to what it builds on ("You can read 김. Now add
+- **Keep readers on the page.** Lesson text does not link away unless the reader needs the
+  destination to carry on, as with the Hokkien IME in 9.1. Name an earlier lesson in plain
+  text; the menus and the paging bar do the linking.
+- **Every lesson opens by looking back** to what it builds on ("You can read 김. Now add
   the vowels.").
 - **Lessons are grouped into units**, so the nine lessons read as three parts: Reading
   the letters (1–4), Tones (5–8) and Typing (9). The units show on the Learn index, in the
@@ -119,8 +122,7 @@ Where the learner sees them:
   "Reading the spaces".
 - **Page counter**: "2.3 · Page 3 of 4" on lesson pages, and "1.0 · Start" on the opening
   page in place of "Introduction".
-- **Next links and cross-references**: "Next: Lesson 2, Vowels", and "(see 4.1)" or
-  "(see A.5)" in the text.
+- **Next links**: "Next: Lesson 2, Vowels".
 - **Appendix sections**: the number (A.1, A.2…) in front of each section heading and in
   the Contents menu.
 
@@ -176,7 +178,7 @@ teaching it in the Vowels lesson would bring a consonant letter into a lesson ab
 | 4.1 | **Short endings**: ㄱ ㄷ ㅂ ㅎ | Preview 1.6. These are the "checked" syllables that 8.2 relies on. |
 | 4.2 | **Nasal endings**: ㄴ ㅁ ㅇ, and ㄶ ⟨-nh⟩ (no audio) | Preview 1.6, with footnote ⁴. |
 | 4.3 | **Nasal vowels**: ㄹ and ㅀ | Preview 1.6, with footnote ³. |
-| 4.4 | **All the letters** | Preview 1.10: the full chart, a review of Lessons 2 to 4. It links to A.5 and Appendix B. |
+| 4.4 | **All the letters** | Preview 1.10: the full chart, a review of Lessons 2 to 4. |
 | 4.5 | **Try it yourself** | New: finals only, and one item that reads a whole block. |
 
 #### Lesson 5 · Tones (`/learn/tones/`)
@@ -185,7 +187,7 @@ teaching it in the Vowels lesson would bring a consonant letter into a lesson ab
 |---|---|---|
 | 5.0 | **Same block, five meanings** | New opening: 덩 in two tones from 5.1, with Listen buttons. |
 | 5.1 | **The five tones** | Preview 1.7. |
-| 5.2 | **Tones change in phrases** | Preview 1.8 (東 / 東方), linking to Lesson 6. |
+| 5.2 | **Tones change in phrases** | Preview 1.8 (東 / 東方). |
 | 5.3 | **Everyday phrases** | Preview 1.9. It returns to the greeting from 1.0: "Now you can read it." |
 | 5.4 | **Try it yourself** | New: which tone you heard among the 덩 recordings, and what 食飽’쀄? means. |
 
@@ -282,9 +284,9 @@ Keep the three spellings of 대완 together in B.4. Readers can jump to the lett
 | B.1 | **Letters that change** | Table 1. A callout shows the trap: POJ *j* is Lomari *r* (ㄸ), POJ *ch* is Lomari *j* (ㅈ), and POJ *chh* is Lomari *ch* (ㅊ). |
 | B.2 | **y and w at the start** | Table 2 and its footnote. |
 | B.3 | **Five tones, not seven** | Table 3, read from the reader's side ("if POJ says tone 5, TLI says ④"), with the 덩 recordings. A callout on tone marks that look the same: POJ â is tone 5 but TLI â is High ①, and POJ á and à are likewise not TLI á and à. Only ā means the same tone in both. |
-| B.4 | **Write the tone you say** | The paragraph on sandhi forms, the hyphen rule and the 대완 example, linking to Lesson 6. |
+| B.4 | **Write the tone you say** | The paragraph on sandhi forms, the hyphen rule and the 대완 example. |
 | B.5 | **Where the tone mark goes** | a → e → o → u → i → n → m, with examples from the page. |
-| B.6 | **From Lomari to Hangul** | New: a short Lomari-to-Hangul chart for initials, vowels and finals, taken from the letter tables, linking to Lessons 2 to 4. |
+| B.6 | **From Lomari to Hangul** | New: a short Lomari-to-Hangul chart for initials, vowels and finals, taken from the letter tables. |
 | B.7 | **Check your understanding** | New. Candidate items come from the page's own tables: rewrite a POJ spelling in Lomari, and give the TLI tone of a POJ tone. |
 
 ### Learn index and path

@@ -6,7 +6,8 @@ Unpublished English preview. Each entry includes the heading, proposed copy and 
 
 - [With and without tone marks](history/learn-tone-marks.md) is archived.
 
-- 5.3 links to 閣愛릐一擺. B.4 adds “Listen for the change from Tai-oán to tai-oan-wē in 台灣話 ↗” using the song’s Lomari.
+- **New:** Lessons no longer link away mid-page. Only the Hokkien IME (9.1) and “Start with the Introduction” (Appendix A) stay linked; the menus and the paging bar do the rest. Where the sentence still helps, the link became plain text: “from Lesson 1” (2.0, 4.0, 5.3, 9.0), “in Lesson 5” (8.1), Lesson 6 (5.2, 7.0, 7.3), and “the song 向前行” and “the song 台灣話” (7.3, 7.5). The Wikipedia links in 1.0 are plain text.
+- **New:** Sentences that only pointed elsewhere are gone: “(see 8.2)” in 4.1, the Lesson 9, A.5 and Appendix B pointers in 4.4, 릐 in 6.3 and 閣愛릐 一擺 in 5.3, “Listen for both readings in 閣愛릐 一擺” in 6.3, “Listen again to ‘one book’ in 8.0” in 8.2, and the Lessons 2–4 and Lesson 6 pointers in Appendix B. B.4 keeps “Listen for the change from Tai-oán to tai-oan-wē.”
 - A.3 corrects the English typo “transcibed” to “transcribed”.
 - Every cross-reference now gives the new lesson number: 1.1 → Lessons 2 to 4, Lesson 2 Tone sandhi → Lesson 6, 2.3 → 6.3, 2.10 → 8.2, 1.7 → 5.1, Lesson 3 Typing TLI → Lesson 9, and B.6 → 3.1–3.3, 2.1–2.3 and 4.1–4.3.
 - Old addresses such as /learn/introduction/#tones and /learn/tone-sandhi/#tone-patterns open the lesson each page moved to.
@@ -67,7 +68,7 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 ### 2.0 Every block has a vowel
 
-- **New:** In 1.1 you met 김, 장 and 빻. Each one has a vowel in the middle.
+- **New:** In Lesson 1 you met 김, 장 and 빻. Each one has a vowel in the middle.
 - 김 ㄱ + ㅣ + ㅁ · k + i + m (김3)
 - 장 ㅈ + ㅏ + ㅇ · j + a + ng (장3)
 - **New:** This lesson goes through every vowel: first the seven basic vowels, then the vowels built from two of them.
@@ -177,14 +178,14 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 ### 4.0 How does a block end?
 
-- **New:** Listen to 김 and 빻 from 1.1. Each one ends in a different final.
+- **New:** Listen to 김 and 빻 from Lesson 1. Each one ends in a different final.
 - 김 ㄱ + ㅣ + ㅁ · k + i + m (김3)
 - 빻 ㅃ + ㅏ + ㅎ · b + a + h (빻3)
 - **New:** ㅁ hums through the nose. ㅎ stops the sound short. The letter underneath a block is its final.
 
 ### 4.1 Short endings (was “How a block ends”)
 
-- Look underneath the vowel for the final. A syllable ending in ㄱ, ㄷ, ㅂ or ㅎ is called a checked syllable (see 8.2).
+- Look underneath the vowel for the final. A syllable ending in ㄱ, ㄷ, ㅂ or ㅎ is called a checked syllable.
 - The audio pronounces the consonants along with the vowel “ㅏ (a)”.
 - ㄱ ⟨-k⟩ Final of 걱 (國 kork, like ‘ck’ in sick)
 - ㄷ ⟨-t⟩ Final of 닫 (值 tât, like ‘t’ in cat)
@@ -218,8 +219,6 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 - ㅏ ⟨a⟩ ᅟᅷ ⟨au⟩ ㅐ ⟨ai⟩ ㅑ ⟨ya/-ia⟩ ᅟᆤ ⟨yau/-iau⟩ ㅓ ⟨or⟩ ㅔ ⟨e⟩ ㅕ ⟨yor/-ior⟩ ㅖ ⟨ye/-ie⟩ ㅗ ⟨o⟩ ㅘ ⟨oa⟩ ㅙ ⟨oai⟩ ㅚ ⟨oe⟩ ㅛ ⟨yo/-io⟩ ㅜ ⟨u⟩ ㅞ ⟨we/-ue⟩ ㅟ ⟨wi/-ui⟩ ㅠ ⟨yu/-iu⟩ ㅡ ∅ ᅟힻ ⟨er⟩ ㅢ ⟨i⟩ ㅣ ⟨i⟩
 - Finals
 - ㄱ ⟨-k⟩ ㄴ ⟨-n⟩ ㄶ ⟨-nh⟩ ㄷ ⟨-t⟩ ㄹ ⟨-˷⟩ ㅀ ⟨-˷h⟩ ㅁ ⟨-m⟩ ㅂ ⟨-p⟩ ㅇ ⟨-ng⟩ ㅎ ⟨-h⟩
-- See Lesson 9, Typing TLI for keyboard options.
-- See A.5 for sorting. Know POJ or Tâi-lô? See Appendix B, Romanisation.
 
 ### 4.5 Try it yourself
 
@@ -251,14 +250,13 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 ### 5.3 Everyday phrases
 
-- **New:** The first phrase is the greeting from 1.0. Now you can read every block in it.
+- **New:** The first phrase is the greeting from Lesson 1. Now you can read every block in it.
 - 릐 Citation 好[호ˋ] Citation lì hò · Hello (lit. you good?)
 - 食飽[쟣바ˋ]’쀄? jiah-pà’bue? · Have you eaten? (a form of greeting)
 - 꽈 叫[교ˋ-]– goà kiò- · I am- (name)
 - 感謝[감ˆ샤ˉ] / 多謝[도ˉ샤ˉ] kâm-siā / tō-siā · Thank you
 - 歹勢[팰ˆ세] phâ̰i-se · Excuse me
 - 著[둏ˆ] / 毋著[음둏ˆ] tiôh / m-tiôh · Correct/Incorrect
-- Listen for 릐 in 6.3, Object pronouns and in 閣愛릐 一擺 ↗.
 
 ### 5.4 Try it yourself
 
@@ -296,11 +294,11 @@ Pages 6.0–6.3 are the first four Tone sandhi pages, unchanged.
 
 - **New:** In Lessons 6 and 7 a tone changes in a phrase. Which tone it changes to depends on where you are. Tap each reading of “one book” to hear how 本 changes.
 - The 一本冊 Taipei and Singapore readings move here from 8.2.
-- 8.2 now reads: “Only unchecked Falling tones differ. Listen again to “one book” in 8.0.”
+- 8.2 now reads: “Only unchecked Falling tones differ.”
 
 ### 8.1 The five tones in Tangliengim
 
-- You met these tones in 5.1, The five tones.
+- You met these tones in Lesson 5.
 
 ### 8.4 Try it yourself
 
@@ -314,7 +312,7 @@ Pages 6.0–6.3 are the first four Tone sandhi pages, unchanged.
 ### 9.0 How do you type 김?
 
 - 김 ㄱ + ㅣ + ㅁ
-- You read this block in 1.1. Which letter would you type first?
+- You read this block in Lesson 1. Which letter would you type first?
 - Type the initial, then the vowel, then the final. Watch the letters join into a block as you try typing TLI.
 
 ### 9.1 The TLI keyboard
@@ -395,7 +393,7 @@ Removed: the former 9.2 The standard Korean keyboard and 9.3 The Old Hangul keyb
 
 - In connected speech, TLI’s Lomari writes tones in their pronounced forms after tone sandhi, rather than preserving the original citation-tone categories used by POJ and Tâi-lô. In Lomari, a hyphen separates the syllable sounds represented by each Hangul character.
 - 台 Sandhi 灣[완ˊ] Citation Tai-oán · Taiwan
-- Follow the changes in Lesson 6, Reading tone changes. Listen for the change from Tai-oán to tai-oan-wē in 台灣話 ↗.
+- Listen for the change from Tai-oán to tai-oan-wē.
 
 ### B.5 Where the tone mark goes
 
@@ -405,7 +403,6 @@ Removed: the former 9.2 The standard Korean keyboard and 9.3 The Old Hangul keyb
 ### B.6 From Lomari to Hangul
 
 - Find the initial, then the vowel and any final. Read kim as ㄱ + ㅣ + ㅁ → 김.
-- See 3.1–3.3 for initials, 2.1–2.3 for vowels and 4.1–4.3 for finals.
 
 ### B.7 Check your understanding
 

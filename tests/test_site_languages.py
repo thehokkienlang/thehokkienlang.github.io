@@ -543,6 +543,11 @@ class SiteLanguageTests(unittest.TestCase):
                 self.assertEqual(moved[anchor], destination)
                 target = (output / destination.strip("/") / "index.html").read_text(encoding="utf-8")
                 self.assertIn(f'id="{anchor}"', target)
+            # Lessons do not send the reader elsewhere mid-page: only the IME and, in Appendix A, the first lesson are linked.
+            inline = {path.name.removesuffix(".lesson.html"): re.findall(r'<a [^>]*href="([^"]+)"', path.read_text(encoding="utf-8"))
+                      for path in (ROOT / "content/guides").glob("*.lesson.html")}
+            self.assertEqual({slug: links for slug, links in inline.items() if links},
+                             {"typing": ["/ime/"], "spelling": ["/learn/introduction/"]})
             null_row = lessons["vowels"].split("<strong>ㅡ</strong>", 1)[1].split('<div class="letter">', 1)[0]
             self.assertIn('class="lesson-ruby silent"', null_row)
             self.assertNotIn("data-tli-audio", null_row)
