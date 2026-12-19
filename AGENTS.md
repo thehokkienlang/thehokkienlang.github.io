@@ -25,9 +25,12 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 
 ## Git workflow
 
-- Commit only when asked to commit or push. Push only when asked. One push
-  request covers the requested changes without further confirmation.
-  Pushing site changes to `main` deploys them.
+- **Offer to push when the work is done.** Once a task's changes are finished and
+  their checks pass, briefly list them and ask Haru whether to push. Don't wait
+  for Haru to bring it up.
+- Commit and push only after Haru says yes. A yes, or a direct request to push,
+  covers the listed or requested changes without further confirmation. Pushing
+  site changes to `main` deploys them.
 - Review Git status, diffs and outgoing commits. Preserve unrelated work and
   exclude it from the push, including unrelated housekeeping changes.
 - Never commit `.claude/`, caches or scratch files.
