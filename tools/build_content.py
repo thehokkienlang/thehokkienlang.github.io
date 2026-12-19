@@ -17,7 +17,7 @@ from song_title_readings import song_lomari, song_sort_reading, song_title
 from tangliengim_collation import reading_sort_key
 from import_wordpress import ImportedHTML, source_key
 from site_languages import LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text, configure_story_languages
-from site_search import document as search_document, hanri_fold_map, lyric_lines
+from site_search import document as search_document, hanri_fold_map, lyric_lines, visible_text
 from simplified_lookup import simplified_headword
 from story_presentations import assemble_story, story_presentation, simplified_story, story_settings, story_slug, localized
 from lyric_timing import decorate_lyrics
@@ -1132,6 +1132,33 @@ def lesson_engine():
     return load_engine_module()
 
 
+def guide_sandhi_positions(markup, content):
+    """Keep the varying marks' positions when search flattens ruby into plain text."""
+    if not re.search("[ˆꞈ]", content):
+        return []
+    engine = lesson_engine()
+
+    def reading(match):
+        if not match["tone"]:
+            return match[0]  # Citation prompt or explicit comparison.
+        tone = match["tone"]
+        shown = engine.taipei_sandhi_to_singapore(tone)
+        # The last mark can join the next ruby or a bare syllable, or belong
+        # to a sandhi column that quotes the syllable in isolation.
+        if tone.endswith(("ꞈ", "ˆ")) and (match["column"] or match["next"]):
+            source = match["base"] + tone
+            if not engine.is_checked_final_before_tone(source, len(source) - 1):
+                shown = shown[:-1] + ("ˏ" if tone.endswith("ꞈ") else "ˊ")
+        return match["opening"] + shown + "</rt></ruby>"
+
+    marked = re.sub(
+        r'<div class="(?:prompt|regional-readings)">.*?</div>|'
+        r'(?P<opening>(?P<column><td data-sandhi-joined>)?<ruby[^>]*>(?P<base>[^<]+)<rt[^>]*>)'
+        r'(?P<tone>[^<]*[ˆꞈ][^<]*)</rt></ruby>(?=(?P<next><ruby|[가-힣ᄀ-ᅟꥠ-꥿])?)',
+        reading, markup, flags=re.S)
+    return [i for i, (before, after) in enumerate(zip(content, visible_text(marked))) if before != after]
+
+
 def lesson_audio(root, markup):
     """Resolve explicit readings and contiguous ruby words with the dictionary builder."""
     from build_dictionary_json import with_singapore_audio_when_needed
@@ -1249,7 +1276,7 @@ def lesson_template(template, route):
     template, count = re.subn(r'<main id="main".*?</main>', '<main id="main" class="tone-lesson">__BODY__</main>', template, flags=re.S)
     if count != 1:
         raise ValueError("page.html must have one <main id=\"main\">")
-    for script in ("/shared/web-ruby-selection.js", "/shared/web-sandhi-display.js", "/assets/content-site/site.js"):
+    for script in ("/shared/web-ruby-selection.js", "/assets/content-site/site.js"):
         line = f'  <script src="{script}" defer></script>\n'
         if line not in template:
             raise ValueError(f"page.html no longer loads {script}")
@@ -1426,6 +1453,16 @@ def build_content(root: Path, output: Path):
     }
     paths = set()
     search_documents = {language: [] for language in LANGUAGES}
+    guide_sandhi = {}
+
+    def index_page(identity, title, url, kind, heading, markup):
+        item = search_document(identity, title, url, kind, heading, markup)
+        if kind == "guide":
+            positions = guide_sandhi_positions(markup, item["content"])
+            if positions:
+                guide_sandhi[identity] = positions
+        return item
+
     search_kinds = {"guides": "guide", "songs": "song", "stories": "story"}
     for record in published_records:
         route = record["route"]
@@ -1498,12 +1535,12 @@ def build_content(root: Path, output: Path):
                     anchor, number, caption = re.search(
                         r'aria-labelledby="([^"]+)" data-number="([^"]+)">\s*'
                         r'<h[123][^>]*><span class="section-number">[^<]+</span> ([^<]+)', section).groups()
-                    search_documents[indexed_language].append(search_document(
+                    search_documents[indexed_language].append(index_page(
                         f'{indexed_language}:{record["id"]}:{anchor}', f'{number} {caption}',
                         destination + "#" + anchor, search_kinds["guides"], title, opening + section.split(">", 1)[1]))
                     opening = ""
                 continue
-            search_documents[indexed_language].append(search_document(
+            search_documents[indexed_language].append(index_page(
                 f'{indexed_language}:{record["id"]}:{base_route(route)}', title, destination,
                 search_kinds.get(record["type"], "page"), heading_html or "", body,
             ))
@@ -1710,6 +1747,8 @@ def build_content(root: Path, output: Path):
             ))
     search_index = {
         "schemaVersion": 1,
+        "guideSandhi": guide_sandhi,
+        "fixedSongs": [route for route, item in classification.items() if item["dialect"]],
         "languages": {
             language: sorted(documents, key=lambda item: (item["kind"], item["title"], item["url"]))
             for language, documents in search_documents.items()

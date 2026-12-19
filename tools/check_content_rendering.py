@@ -106,6 +106,63 @@ def check_story_sandhi(page, url):
     assert shown() == ['겅ˆ', '갛ˆ', '박ˆ헝ˆ'], url
 
 
+def check_learn_sandhi(page, origin):
+    page.goto(origin + '/learn/tones/#everyday-phrases', wait_until='domcontentloaded')
+    examples = page.locator('[aria-labelledby="everyday-phrases"]')
+    assert '感謝감ˆ샤ˉ' in examples.text_content()
+    page.evaluate("TliSandhiPreference.set('singapore')")
+    assert '感謝감ˊ샤ˉ' in examples.text_content()
+    assert 'kám-siā' in examples.text_content()
+    assert 'phá̰i-se' in examples.text_content()
+
+    # New pages start with the saved choice, including tone-only ruby and split Lomari.
+    page.goto(origin + '/learn/consonants/', wait_until='domcontentloaded')
+    assert '마ˏ저ˎ' in page.locator('main').text_content()
+    assert 'má-jòr' in page.locator('main').text_content()
+    page.goto(origin + '/learn/tone-sandhi/spaces/#examples', wait_until='domcontentloaded')
+    book = page.locator('strong .sound').filter(has_text='本')
+    assert book.text_content() == '一짇本분ˊ冊쳏'
+    assert '講겅ˊ啥샬ˊ物밓ˆ' in page.locator('main').text_content()
+    assert '影얄ˊ' in page.locator('#compare').text_content()
+    assert '真진ˆ' in page.locator('.prompt').first.text_content()
+    assert '影얄ˊ' in page.locator('[aria-labelledby="q4"] .reading').text_content()
+    with page.expect_request('**/pun4.*'):
+        book.click()
+    page.evaluate("TliSandhiPreference.set('taipei')")
+    assert book.text_content() == '一짇本분ˆ冊쳏'
+    with page.expect_request('**/pun1.mp3'):
+        book.click()
+    assert '影얄ˊ' not in page.locator('main').text_content()
+    page.evaluate("TliSandhiPreference.set('singapore')")
+    page.goto(origin + '/learn/tone-sandhi/patterns/', wait_until='domcontentloaded')
+    comparisons = page.locator('.regional-readings .word').all_text_contents()
+    assert comparisons == ['一짇本분ˆ冊쳏', '一짇本분ˊ冊쳏'], comparisons
+    for prefix in ('zh-hant', 'zh-hans'):
+        page.goto(f'{origin}/{prefix}/learn/introduction/', wait_until='domcontentloaded')
+        assert '감ˊ샤ˉ' in page.locator('main').text_content()
+        assert 'kám-siā' in page.locator('main').text_content()
+        assert page.locator('.tli-ruby[title="kám-siā"]').count() == 1
+        page.goto(f'{origin}/{prefix}/learn/spelling/', wait_until='domcontentloaded')
+        assert '흐에ˏ스' in page.locator('main').text_content()
+    page.goto(origin + '/search/?type=guide&q=感謝', wait_until='domcontentloaded')
+    snippet = page.locator('.site-search-result').filter(has_text='Everyday phrases').locator('p')
+    assert '感謝감ˊ샤ˉ' in snippet.text_content()
+    assert 'kám-siā' in snippet.text_content()
+    page.evaluate("TliSandhiPreference.set('taipei')")
+    assert '感謝감ˆ샤ˉ' in snippet.text_content()
+    assert 'kâm-siā' in snippet.text_content()
+
+
+def check_song_search_sandhi(page, origin):
+    page.goto(origin + '/songs/?q=kông-siàu-lién', wait_until='domcontentloaded')
+    match = page.locator('[data-song-route="/songs/家後/"] .song-entry-match')
+    match.wait_for()
+    assert '겅ˆ' in match.text_content() and 'kông-' in match.text_content()
+    page.evaluate("TliSandhiPreference.set('singapore')")
+    assert '겅ˊ' in match.text_content() and 'kóng-' in match.text_content()
+    page.evaluate("TliSandhiPreference.set('taipei')")
+
+
 def main():
     from playwright.sync_api import sync_playwright
 
@@ -198,6 +255,8 @@ def main():
                             assert colon_positions and all(colon_positions), f"Wrapped footnote colon: {engine_name}/{width}/{language}"
                         footnotes.screenshot(path=str(args.output / f"{engine_name}-{width}-{language}-egg-footnotes.png"))
                     if not args.diagnose:
+                        check_learn_sandhi(page, args.url.rstrip('/'))
+                        check_song_search_sandhi(page, args.url.rstrip('/'))
                         for prefix in ('', '/zh-hant', '/zh-hans'):
                             check_story_sandhi(page, args.url.rstrip('/') + prefix + '/stories/the-north-wind-and-the-sun/')
                     context.close()

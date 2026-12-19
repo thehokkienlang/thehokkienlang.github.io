@@ -339,11 +339,12 @@
         if (lyricMatch) {
           if (lyricMatch.mainHtml) {
             item.matchMain.innerHTML = lyricMatch.mainHtml;
-            normalizeRuby(item.matchMain);
           } else {
             item.matchMain.textContent = lyricMatch.main;
           }
           item.matchLomari.textContent = lyricMatch.lomari;
+          delete item.matchLomari.dataset.sandhiDone;
+          window.TliSiteDisplay.decorate(item.match);
         }
       });
       // Within each category, title matches come before lyric matches (the matcher's order);
@@ -423,6 +424,7 @@
         render: ({ song, lineMatch }) => {
           const link = document.createElement("a");
           link.className = "tli-search-song";
+          if (song.dialect) link.dataset.sandhiFixed = "";
           link.href = songHref(song, lineMatch);
           const title = document.createElement("span");
           title.className = "tli-search-song-title title-reading";
