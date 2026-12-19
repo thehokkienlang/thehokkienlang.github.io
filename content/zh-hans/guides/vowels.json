@@ -1,0 +1,18 @@
+{
+  "id": "vowels",
+  "type": "guides",
+  "language": "zh-Hans",
+  "title": "元音",
+  "route": "/zh-hans/learn/vowels/",
+  "sourceUrl": "/zh-hans/learn/vowels/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/zh-hans/guides/vowels.lesson.html",
+  "layout": "paged",
+  "number": 2
+}

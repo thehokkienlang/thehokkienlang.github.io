@@ -7,8 +7,8 @@
 
   const KEYBOARD_ON_LABELS = {
     en: 'Hangul keyboard on. Tap Shift for your own keyboard.',
-    'zh-Hant': '諺文鍵盤已開啟。輕按 Shift 可切換至您自己的鍵盤。',
-    'zh-Hans': '谚文键盘已开启。轻按 Shift 可切换至您自己的键盘。',
+    'zh-Hant': '諺文鍵盤已開啟。輕按 Shift 即可切回原來的鍵盤。',
+    'zh-Hans': '谚文键盘已开启。轻按 Shift 即可切回原来的键盘。',
   };
 
   const KEYBOARD_PREFERENCE_KEY = 'tli-search-hangul';

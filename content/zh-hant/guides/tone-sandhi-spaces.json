@@ -1,0 +1,18 @@
+{
+  "id": "tone-sandhi-spaces",
+  "type": "guides",
+  "language": "zh-Hant",
+  "title": "空格的用法",
+  "route": "/zh-hant/learn/tone-sandhi/spaces/",
+  "sourceUrl": "/zh-hant/learn/tone-sandhi/spaces/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Tone sandhi in Hokkien"
+  },
+  "body": "",
+  "lesson": "content/zh-hant/guides/tone-sandhi-spaces.lesson.html",
+  "layout": "paged",
+  "number": 7
+}

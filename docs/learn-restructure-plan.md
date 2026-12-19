@@ -156,7 +156,7 @@ teaching it in the Vowels lesson would bring a consonant letter into a lesson ab
 |---|---|---|
 | 2.0 | **Every block has a vowel** | New opening: 김, 장 and 빻 from 1.1 with their vowels picked out. |
 | 2.1 | **Basic vowels** and the null vowel ㅡ (븡, no audio) | Preview 1.4. |
-| 2.2 | **Vowels that start with ㅏ, ㅣ or ㅑ** | Preview 1.5, its ㅏ, ㅣ and ㅑ groups. |
+| 2.2 | **Vowel shapes and combinations** | Compare ㅏ → ㅑ, ㅓ → ㅕ, ㅔ → ㅖ, ㅗ → ㅛ and ㅜ → ㅠ by stroke shape, then combine letters starting with ㅏ or ㅑ. |
 | 2.3 | **Vowels that start with ㅗ or ㅜ**, then ᅟힻ and ㅢ | Preview 1.5, its ㅗ and ㅜ groups and the last two rows. |
 | 2.4 | **Try it yourself** | New: vowels only, such as which letter is ㅏ + ㅣ, and which vowel you heard. |
 
@@ -306,10 +306,8 @@ Keep the three spellings of 대완 together in B.4. Readers can jump to the lett
   goes to `/learn/vowels/#basic-vowels`, and `/learn/tone-sandhi/#tone-patterns` to
   `/learn/tone-sandhi/patterns/#tone-patterns`. Links inside the site are updated to point
   straight at the new pages.
-- While Chinese pages await review, keep the imported lessons, including typing instructions
-  within the Introduction. Only show the new lessons where they exist. In those languages
-  the imported Introduction and Tone sandhi stand in for Lessons 1 to 5 and 6 to 8, and Tone
-  sandhi leads to Songs.
+- The Traditional and Simplified Chinese editions follow the same nine lessons and two
+  appendices. Lesson 9 leads to Songs. Old links stay in the reader’s chosen language.
 
 ## Shared build work
 
@@ -342,8 +340,7 @@ Keep the three spellings of 대완 together in B.4. Readers can jump to the lett
 5. **Exercise types.** Add a multiple-choice type for Lessons 1 to 6, Lesson 8 and Romanisation,
    beside the existing drag-a-gap type. Typing adds block entry using `typing-lesson.js` and `shared/web-hangul-ime.js`.
 6. **Interface text.** Previous, Next, "Page n of m", "Start", "Lesson", Check answer, Listen and the error
-   messages come from a strings table chosen by the page's language, ready for the Chinese
-   lessons.
+   messages come from a strings table chosen by the page's language.
 7. **Tests and checks**:
    - Generalise the Contents-menu-matches-pages test in `tests/test_site_languages.py` to
      every lesson.
@@ -361,10 +358,15 @@ Keep the three spellings of 대완 together in B.4. Readers can jump to the lett
 
 ## Chinese pages
 
-The zh-Hant and zh-Hans Learn pages, Tone sandhi included, stay as imported guides until
-each English lesson is approved. Each lesson is then translated into its own lesson file, named
-in that language's guide JSON, and goes to Haru for review. Until then, the shared shell and
-the Learn index must keep working for both the old and new kinds of guide.
+Each guide has its own lesson file under `content/zh-hant/guides/` and
+`content/zh-hans/guides/`. The guide JSON points to this file and retains the original
+WordPress body where one exists. The imported text remains available for comparison.
+
+Use 母音、子音 and 注音 in Traditional Chinese, and 元音、辅音 and 拼音 in Simplified
+Chinese. Preserve Hokkien Hanri, Hangul, Lomari, tone marks and song titles in both.
+Mark plain Hokkien examples within Chinese tone lessons with `lang="nan"` so that
+Chinese explanations such as 本調 do not trigger Hokkien playback.
+Haru reviews both versions before publication.
 
 ## Review
 

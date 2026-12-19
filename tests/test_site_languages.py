@@ -198,11 +198,15 @@ class SiteLanguageTests(unittest.TestCase):
         # Only the page itself is current, not Lesson 6 above it, and the appendices start a group of their own.
         self.assertEqual([href for href, attributes, *_ in entries if "aria-current" in attributes], ["/learn/tone-sandhi/spaces/"])
         self.assertEqual([number for _, attributes, number, _ in entries if "site-nav-appendix" in attributes], ["A"])
-        # The Chinese menus list the lessons published in Chinese, with the same numbers.
-        chinese = navigation_links("/zh-hant/learn/", variants=False).split(">學習</summary>", 1)[1].split("</div>", 1)[0]
-        self.assertEqual(re.findall(r'<span class="site-nav-number">([^<]+)</span>([^<]+)</a>', chinese),
-                         [("1", "使用說明"), ("6", "變調規則"), ("A", "拼寫原則"), ("B", "羅馬字")])
-        self.assertEqual(re.findall(r'<p class="site-nav-group">([^<]+)</p>', chinese), ["認讀字母", "聲調", "參考資料"])
+        for lang, heading, units in (("zh-hant", "學習", ["認讀字母", "聲調", "打字", "參考資料"]),
+                                     ("zh-hans", "学习", ["认读字母", "声调", "打字", "参考资料"])):
+            chinese = navigation_links(f"/{lang}/learn/", variants=False).split(f">{heading}</summary>", 1)[1].split("</div>", 1)[0]
+            links = re.findall(r'<a href="([^"]+)"[^>]*><span class="site-nav-number">([^<]+)</span>([^<]+)</a>', chinese)
+            self.assertEqual([(href, n) for href, n, _ in links],
+                             [("/" + lang + href, n) for href, _, n, _ in entries])
+            for _, _, label in links:
+                self.assertRegex(label, "[一-鿿]")
+            self.assertEqual(re.findall(r'<p class="site-nav-group">([^<]+)</p>', chinese), units)
 
     def test_learn_menu_and_lesson_bar_show_the_units(self):
         from build_content import LEARN_TEXT, render_lesson
@@ -478,14 +482,14 @@ class SiteLanguageTests(unittest.TestCase):
                     self.assertEqual(links, [])
             manifest = json.loads((output / "content-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["languages"], list(LANGUAGES))
-            # Six translated pages, plus each Traditional story and the Simplified page derived from it.
+            # Thirteen translated pages, plus each Traditional story and the Simplified page derived from it.
             traditional_stories = [page["route"] for page in manifest["pages"]
                                    if page["route"].startswith("/zh-hant/stories/")]
             self.assertIn("/zh-hant/stories/the-egg/", traditional_stories)
             self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hant"]),
-                             6 + len(traditional_stories))
+                             13 + len(traditional_stories))
             self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hans"]),
-                             6 + len(traditional_stories))
+                             13 + len(traditional_stories))
             for route in traditional_stories:
                 derived = next(page for page in manifest["pages"]
                                if page["route"] == route.replace("/zh-hant/", "/zh-hans/", 1))
@@ -549,13 +553,13 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual({slug: links for slug, links in inline.items() if links},
                              {"typing": ["/ime/"], "spelling": ["/learn/introduction/"]})
             null_row = lessons["vowels"].split("<strong>ㅡ</strong>", 1)[1].split('<div class="letter">', 1)[0]
-            self.assertIn('class="lesson-ruby silent tone-only"', null_row)
+            self.assertIn('class="lesson-ruby silent">飯<span class="lesson-rt">븡ˉ</span>', null_row)
             self.assertNotIn("data-tli-audio", null_row)
             self.assertNotIn("Listen", null_row)
             compounds = "".join(lessons["vowels"].split(f'aria-labelledby="{anchor}"', 1)[1].split("</section>", 1)[0]
                                 for anchor in ("compound-vowels", "more-compound-vowels"))
             self.assertEqual(re.findall(r'<h3>(.*?)</h3>', compounds),
-                             ["Start with ㅏ", "Start with ㅣ", "Start with ㅑ", "Start with ㅗ", "Start with ㅜ", "ᅟힻ and ㅢ"])
+                             ["Add a short stroke", "Start with ㅏ", "Start with ㅑ", "Start with ㅗ", "Start with ㅜ", "ᅟힻ and ㅢ"])
             self.assertEqual(compounds.count('class="parts"'), 13)
             search = json.loads((output / "public/data/site-search-index.json").read_text(encoding="utf-8"))
             results = {row["title"]: row["url"] for row in search["languages"]["en"]}
@@ -565,21 +569,34 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual(results["9.1 The TLI keyboard"], "/learn/typing/#the-tli-keyboard")
             self.assertEqual(results["B.1 Letters that change"], "/learn/romanisation/#letters")
             self.assertEqual(results["A.5 Letter order"], "/learn/spelling/#letter-order")
+            for lang, key in (("zh-Hant", "2.1 基本母音"), ("zh-Hans", "2.1 基本元音")):
+                localized = {row["title"]: row["url"] for row in search["languages"][lang]}
+                self.assertEqual(localized[key], f"/{lang.lower()}/learn/vowels/#basic-vowels")
             for slug, number, count in (("introduction", 1, 3), ("vowels", 2, 5), ("consonants", 3, 5), ("finals", 4, 6),
                                         ("tones", 5, 5), ("tone-sandhi", 6, 5), ("tone-sandhi-spaces", 7, 7),
                                         ("tone-sandhi-patterns", 8, 5), ("typing", 9, 3),
                                         ("spelling", "A", 5), ("romanisation", "B", 7)):
                 for prefix in ("", "zh-hant/", "zh-hans/"):
                     source = ROOT / f"content/{prefix}guides/{slug}.json"
-                    if prefix and not source.exists():
-                        continue
                     guide = json.loads(source.read_text(encoding="utf-8"))
                     self.assertEqual(guide["number"], number)
-                    if not guide.get("lesson"):
-                        self.assertTrue(prefix)
-                        continue
+                    self.assertTrue(guide.get("lesson"))
+                    if prefix:
+                        translated = (ROOT / guide["lesson"]).read_text(encoding="utf-8")
+                        original = (ROOT / f"content/guides/{slug}.lesson.html").read_text(encoding="utf-8")
+                        for pattern in (r'<rt>(.*?)</rt>', r'(?:data-(?:listen|reading|id|sound)|aria-labelledby)="([^"]+)"'):
+                            self.assertEqual(re.findall(pattern, translated), re.findall(pattern, original), source)
+                        for heading in re.findall(r'<h[123] id="[^"]+" tabindex="-1">([^<]+)', translated):
+                            self.assertRegex(heading, "[一-鿿]", source)
                     route = base_route(guide["route"]).strip("/")
                     markup = (output / f"{prefix}{route}/index.html").read_text(encoding="utf-8")
+                    if slug == "vowels":
+                        for base, result in zip("ㅏㅓㅔㅗㅜ", "ㅑㅕㅖㅛㅠ"):
+                            self.assertIn(f'class="parts">{base} → </span><strong>{result}</strong>', markup)
+                            self.assertNotIn(f"ㅣ + {base}", markup)
+                        self.assertIn('ㅗ + ㅣ → </span><strong>ㅚ</strong>', markup)
+                    if prefix and slug == "introduction":
+                        self.assertIn("下一課" if prefix == "zh-hant/" else "下一课", markup)
                     # A lesson stays short: at most six pages, or seven for Lesson 7 and its practice.
                     if isinstance(number, int):
                         self.assertLessEqual(count, 7 if slug == "tone-sandhi-spaces" else 6, slug)

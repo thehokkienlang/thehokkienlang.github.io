@@ -1,0 +1,18 @@
+{
+  "id": "tone-sandhi-patterns",
+  "type": "guides",
+  "language": "zh-Hant",
+  "title": "台北與新加坡的變調規則",
+  "route": "/zh-hant/learn/tone-sandhi/patterns/",
+  "sourceUrl": "/zh-hant/learn/tone-sandhi/patterns/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Tone sandhi in Hokkien"
+  },
+  "body": "",
+  "lesson": "content/zh-hant/guides/tone-sandhi-patterns.lesson.html",
+  "layout": "paged",
+  "number": 8
+}

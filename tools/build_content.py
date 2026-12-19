@@ -16,7 +16,7 @@ from urllib.parse import urlsplit, urlunsplit
 from song_title_readings import song_lomari, song_sort_reading, song_title
 from tangliengim_collation import reading_sort_key
 from import_wordpress import ImportedHTML, source_key
-from site_languages import ENGLISH_ONLY_PATHS, LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text, configure_story_languages
+from site_languages import LANGUAGES, LANGUAGE_NAMES, PREFIXES, base_route, language_for_route, language_url, text, configure_story_languages
 from site_search import document as search_document, hanri_fold_map, lyric_lines
 from simplified_lookup import simplified_headword
 from story_presentations import assemble_story, story_presentation, simplified_story, story_settings, story_slug, localized
@@ -51,8 +51,7 @@ STORY_REDIRECTS = tuple(
 
 # Header, in order: a (label, destinations) pair is a dropdown; an (href, label) pair is a link.
 NAV_GROUPS = (
-    # Learn lists every lesson and appendix with its number: (href, label, number). Labels other than the
-    # shared ones (site_languages.LABELS) belong to lessons that are published only in English.
+    # Learn lists every lesson and appendix with its number: (href, label, number).
     ("Learn", (("/learn/introduction/", "Introduction", "1"), ("/learn/vowels/", "Vowels", "2"),
                ("/learn/consonants/", "Consonants", "3"), ("/learn/finals/", "Final consonants", "4"),
                ("/learn/tones/", "Tones", "5"), ("/learn/tone-sandhi/", "Reading tone changes", "6"),
@@ -162,8 +161,8 @@ HANGUL_SHORTCUT_HINTS = {"en": "Tap Shift", "zh-Hant": "輕按 Shift", "zh-Hans"
 # the two must not answer the same key.
 HANGUL_SWITCH_HINTS = {
     "en": "Tap Shift to switch between this Hangul keyboard and your own keyboard.",
-    "zh-Hant": "輕按 Shift，即可在本站諺文鍵盤與您自己的鍵盤之間切換。",
-    "zh-Hans": "轻按 Shift，即可在本站谚文键盘与您自己的键盘之间切换。",
+    "zh-Hant": "輕按 Shift 可在本站諺文鍵盤與原來的鍵盤之間切換。",
+    "zh-Hans": "轻按 Shift 可在本站谚文键盘与原来的键盘之间切换。",
 }
 
 
@@ -322,34 +321,48 @@ def site_brand(root, language="en"):
 LEARN_PATH = (
     ("/learn/introduction/", "letters", {
         "en": "See how a Hangul block is built from two or three letters.",
-        "zh-Hant": "認識字母、五個聲調和第一批日常用語，附發音。",
-        "zh-Hans": "认识字母、五个声调和第一批日常用语，附发音。"}),
+        "zh-Hant": "看看兩三個諺文字母如何合成一個字塊。",
+        "zh-Hans": "看看两三个谚文字母如何合成一个字块。"}),
     ("/learn/vowels/", "letters", {
-        "en": "Read the basic vowels, then the vowels built from two letters."}),
+        "en": "Read the basic vowels, then compare shapes and combine letters.",
+        "zh-Hant": "先認識基本母音，再比較字形，看看母音如何組合。",
+        "zh-Hans": "先认识基本元音，再比较字形，看看元音如何组合。"}),
     ("/learn/consonants/", "letters", {
-        "en": "Read the initial consonants, starting with the plain and breathy pairs."}),
+        "en": "Read the initial consonants, starting with the plain and breathy pairs.",
+        "zh-Hant": "從成對的送氣音和不送氣音開始，認識起始子音。",
+        "zh-Hans": "从成对的送气音和不送气音开始，认识起始辅音。"}),
     ("/learn/finals/", "letters", {
-        "en": "Read the consonants that close a block, then review all the letters."}),
+        "en": "Read the consonants that close a block, then review all the letters.",
+        "zh-Hant": "認識字塊下方的結尾子音，再複習所有字母。",
+        "zh-Hans": "认识字块下方的结尾辅音，再复习所有字母。"}),
     ("/learn/tones/", "tones", {
-        "en": "Hear the five tones and read your first everyday phrases."}),
+        "en": "Hear the five tones and read your first everyday phrases.",
+        "zh-Hant": "聽聽五個聲調，試讀幾句日常用語。",
+        "zh-Hans": "听听五个声调，试读几句日常用语。"}),
     ("/learn/tone-sandhi/", "tones", {
         "en": "Read the spaces and apostrophes that show which tones change in a phrase.",
-        "zh-Hant": "聲調在詞句中如何變化，配合可播放的例子逐步說明。",
-        "zh-Hans": "声调在词句中如何变化，配合可播放的例子逐步说明。"}),
+        "zh-Hant": "從空格和撇號看出詞句中哪些字要變調。",
+        "zh-Hans": "从空格和撇号看出词句中哪些字要变调。"}),
     ("/learn/tone-sandhi/spaces/", "tones", {
-        "en": "Decide where the spaces go when you write a phrase."}),
+        "en": "Decide where the spaces go when you write a phrase.",
+        "zh-Hant": "書寫詞句時，該在哪裡留空格？",
+        "zh-Hans": "书写词句时，该在哪里留空格？"}),
     ("/learn/tone-sandhi/patterns/", "tones", {
-        "en": "Follow each tone to its changed tone in the Taipei and Singapore patterns."}),
+        "en": "Follow each tone to its changed tone in the Taipei and Singapore patterns.",
+        "zh-Hant": "對照台北與新加坡的讀法，看看各個本調如何變化。",
+        "zh-Hans": "对照台北与新加坡的读法，看看各个本调如何变化。"}),
     ("/learn/typing/", "typing", {
-        "en": "Build your first Hangul blocks on the TLI keyboard and practise typing them."}),
+        "en": "Build your first Hangul blocks on the TLI keyboard and practise typing them.",
+        "zh-Hant": "在東寧音鍵盤上練習逐字輸入諺文。",
+        "zh-Hans": "在东宁音键盘上练习逐字输入谚文。"}),
     ("/learn/spelling/", "reference", {
         "en": "The conventions behind TLI spellings across regional varieties and for foreign words.",
-        "zh-Hant": "東寧音在各地腔調與外來語上的拼寫慣例。",
-        "zh-Hans": "东宁音在各地腔调与外来语上的拼写惯例。"}),
+        "zh-Hant": "查閱各地腔調的拼寫慣例和外來語的轉寫原則。",
+        "zh-Hans": "查阅各地腔调的拼写惯例和外来词的转写原则。"}),
     ("/learn/romanisation/", "reference", {
         "en": "Compare Lomari with POJ and Tâi-lô, then look up the corresponding Hangul letters.",
-        "zh-Hant": "東寧音羅馬字（Lomari）與白話字、台羅的對照。",
-        "zh-Hans": "东宁音罗马字（Lomari）与白话字、台罗的对照。"}),
+        "zh-Hant": "對照東寧音羅馬字、白話字和臺羅，查找相應的諺文字母。",
+        "zh-Hans": "对照东宁音罗马字、白话字和台罗，查找相应的谚文字母。"}),
 )
 LEARN_UNITS = ("letters", "tones", "typing")
 LEARN_TEXT = {
@@ -363,17 +376,17 @@ LEARN_TEXT = {
     "zh-Hant": {"start": "從這裡開始",
            "lesson": "第 {} 課", "appendix": "附錄 {}", "learn": "學閩南語", "contents": "目錄",
            "previous": "上一頁", "forward": "下一頁",
-           "start_note": "初次接觸東寧音？請依序閱讀這兩篇。",
+           "start_note": "從認讀諺文字塊開始，逐步學習聲調、變調和東寧音的輸入方法。",
            "letters": "認讀字母", "tones": "聲調", "typing": "打字",
-                "reference": "參考資料", "reference_note": "需要查詢細節時再看，初學者可以先跳過。",
-                "next": "下一篇", "song": "接著試讀一首歌", "all": "所有學習頁面"},
+           "reference": "參考資料", "reference_note": "需要查詢細節時再看，初學者可以先跳過。",
+           "next": "下一課", "song": "接著試讀一首歌", "all": "所有學習頁面"},
     "zh-Hans": {"start": "从这里开始",
            "lesson": "第 {} 课", "appendix": "附录 {}", "learn": "学闽南语", "contents": "目录",
            "previous": "上一页", "forward": "下一页",
-           "start_note": "初次接触东宁音？请依序阅读这两篇。",
+           "start_note": "从认读谚文字块开始，逐步学习声调、变调和东宁音的输入方法。",
            "letters": "认读字母", "tones": "声调", "typing": "打字",
-                "reference": "参考资料", "reference_note": "需要查询细节时再看，初学者可以先跳过。",
-                "next": "下一篇", "song": "接着试读一首歌", "all": "所有学习页面"},
+           "reference": "参考资料", "reference_note": "需要查询细节时再看，初学者可以先跳过。",
+           "next": "下一课", "song": "接着试读一首歌", "all": "所有学习页面"},
 }
 # The most pages a lesson may have, counting its opening and practice pages (Lesson size in the plan).
 LESSON_PAGE_LIMIT = 6
@@ -479,10 +492,10 @@ def sandhi_setting(language):
 
 def learn_group(destination, language):
     """In the Learn menu, the heading of the unit (or the appendices) that this lesson opens."""
-    if len(destination) < 3 or (destination[0] in ENGLISH_ONLY_PATHS and language != "en"):
+    if len(destination) < 3:
         return ""
     units = {path: unit for path, unit, _summary in LEARN_PATH}
-    shown = [path for path, *_rest in LEARN_PATH if language == "en" or path not in ENGLISH_ONLY_PATHS]
+    shown = [path for path, *_rest in LEARN_PATH]
     unit = units[destination[0]]
     if shown.index(destination[0]) and units[shown[shown.index(destination[0]) - 1]] == unit:
         return ""
@@ -493,8 +506,6 @@ def navigation_links(route, language=None, variants=True):
     language = language or language_for_route(route)
 
     def link(href, label, number=None):
-        if href in ENGLISH_ONLY_PATHS and language != "en":
-            return ""
         destination = language_url(href, language) or language_url(href, "zh-Hant")
         # A lesson is current only on its own page: Lesson 6 is not current on Lessons 7 and 8 below it.
         inside = number is None and href != "/" and base_route(route).startswith(href)
@@ -1336,7 +1347,8 @@ def build_content(root: Path, output: Path):
     ]
     manifest_files = {item["file"] for item in manifest["records"]}
     # Lessons written for this site have no WordPress source, so they are not in the manifest.
-    records.extend(json.loads(path.read_text(encoding="utf-8")) for path in sorted((root / "content/guides").glob("*.json"))
+    records.extend(json.loads(path.read_text(encoding="utf-8")) for language in LANGUAGES
+                   for path in sorted((content / ("" if language == "en" else language.lower()) / "guides").glob("*.json"))
                    if path.relative_to(root).as_posix() not in manifest_files)
     for path in sorted((root / "content/songs").glob("*.json")):
         relative = path.relative_to(root).as_posix()

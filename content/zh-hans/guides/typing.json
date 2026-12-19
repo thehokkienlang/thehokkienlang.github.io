@@ -1,0 +1,18 @@
+{
+  "id": "typing",
+  "type": "guides",
+  "language": "zh-Hans",
+  "title": "如何输入东宁音",
+  "route": "/zh-hans/learn/typing/",
+  "sourceUrl": "/zh-hans/learn/typing/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Typing examples from Introduction"
+  },
+  "body": "",
+  "lesson": "content/zh-hans/guides/typing.lesson.html",
+  "layout": "paged",
+  "number": 9
+}

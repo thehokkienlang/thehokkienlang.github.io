@@ -1,0 +1,18 @@
+{
+  "id": "typing",
+  "type": "guides",
+  "language": "zh-Hant",
+  "title": "如何輸入東寧音",
+  "route": "/zh-hant/learn/typing/",
+  "sourceUrl": "/zh-hant/learn/typing/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Typing examples from Introduction"
+  },
+  "body": "",
+  "lesson": "content/zh-hant/guides/typing.lesson.html",
+  "layout": "paged",
+  "number": 9
+}

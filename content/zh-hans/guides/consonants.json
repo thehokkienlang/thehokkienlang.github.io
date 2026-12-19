@@ -1,0 +1,18 @@
+{
+  "id": "consonants",
+  "type": "guides",
+  "language": "zh-Hans",
+  "title": "起始辅音",
+  "route": "/zh-hans/learn/consonants/",
+  "sourceUrl": "/zh-hans/learn/consonants/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/zh-hans/guides/consonants.lesson.html",
+  "layout": "paged",
+  "number": 3
+}

@@ -112,10 +112,22 @@ const tracks=[
 ]
 const syllableIds={"tong1": 0, "tong2": 1, "tong3": 2, "tong4": 3, "tong5": 4, "kue2": 8, "lang4": 9, "mi5": 10, "png5": 11, "jui2": 12, "cheh3": 13, "goa2": 14, "li2": 15, "i5": 16, "kong2": 17, "lai4": 18, "lim1": 19, "jiah1": 20, "khi3": 21, "thial1": 22, "toa5": 23, "ang4": 24, "jin1": 34, "lang3": 35, "thial5": 36, "kong1": 37, "jiah3": 38, "khi2": 39, "khun3": 40, "li3": 41, "e4": 42, "e3": 43, "loh3": 44, "liau2": 45, "mia4": 46, "ai3": 47, "ai2": 48, "toh3": 49, "toh1": 50, "tieng2": 51, "jin5": 52, "jin3": 53, "koail4": 54, "jin2": 55, "sim1": 56, "sim5": 57, "lai5": 58, "jai1": 59, "jai5": 60, "yal2": 61, "yal1": 62, "in3": 63, "in2": 64, "thak3": 65, "mih1": 66, "mih3": 67, "kial5": 68, "sial1": 69, "jit3": 70, "pun2": 71, "pun1": 72, "koh1": 73, "pai2": 74, "tai3": 75, "oan3": 76, "we5": 77, "hiong2": 78, "jien3": 79, "kial4": 80, "tork1": 81, "tork3": 82, "pun4": 83}
 const {lesson,main,enableSound,play,checkLabel,hideLabel,correct}=window.learnLesson
+const gapText={
+ 'zh-Hant':{
+  labels:['空白處','空格','撇號'], remove:'點一下或拖出即可移除', drag:'請拖到兩字之間，或用 ← → 選擇位置，再按 Enter。',
+  choose:'用 ← → 選擇位置，再按 Enter。', place:'。按 Enter 放入符號。', actions:['移除符號','加上空格','加上撇號'],
+  after:chars=>'請在「'+chars.join('」、「')+'」之後', between:(a,b)=>a+' 和 '+b+' 之間', clear:'移除', song:'開啟歌曲 '
+ },
+ 'zh-Hans':{
+  labels:['空白处','空格','撇号'], remove:'点一下或拖出即可移除', drag:'请拖到两字之间，或用 ← → 选择位置，再按 Enter。',
+  choose:'用 ← → 选择位置，再按 Enter。', place:'。按 Enter 放入符号。', actions:['移除符号','加上空格','加上撇号'],
+  after:chars=>'请在“'+chars.join('”、“')+'”之后', between:(a,b)=>a+' 和 '+b+' 之间', clear:'移除', song:'打开歌曲 '
+ }
+}[document.documentElement.lang]
 const gapHelp=document.getElementById('gap-help')
 if(gapHelp)gapHelp.hidden=false
 window.learnLesson.gap=function(task,updateNav){
-const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=['',' ','’']
+const symbols=['','␣','’'], labels=gapText?.labels||['empty','space','apostrophe'], spelling=['',' ','’']
  const prompt=task.querySelector('.prompt'), reveal=task.querySelector('details')
  const answer=task.querySelector('.reading').cloneNode(true)
  answer.querySelectorAll('.lesson-rt').forEach(el=>el.remove())
@@ -149,8 +161,8 @@ const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=
    gap.dataset.mode=mode
    gap.disabled=mode===0
    gap.textContent=symbols[mode]
-   gap.title=mode?'Click or drag out to remove':''
-   gap.setAttribute('aria-label',(mode?'Remove '+labels[mode]+' between ':'Empty gap between ')+letters[i]+' and '+letters[i+1])
+   gap.title=mode?(gapText?.remove||'Click or drag out to remove'):''
+   gap.setAttribute('aria-label',gapText?gapText.between(letters[i],letters[i+1])+'，'+(mode?gapText.clear:'')+labels[mode]:(mode?'Remove '+labels[mode]+' between ':'Empty gap between ')+letters[i]+' and '+letters[i+1])
    clearChoice()
  }
  function draggable(b){
@@ -206,7 +218,7 @@ const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=
      const mode=Number(b.dataset.mode)
      if(!tray.contains(b)){if(mode)place(b,0);return}
      if(position>=0)place(gaps[position],mode)
-     else hint.textContent='Drag to a gap or use ← → and Enter.'
+     else hint.textContent=gapText?.drag||'Drag to a gap or use ← → and Enter.'
    }
  }
  for(const mode of [1,2]){
@@ -214,9 +226,9 @@ const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=
    b.type='button'
    b.className='marker'
    b.dataset.mode=mode
-   b.innerHTML='<span aria-hidden="true">'+symbols[mode]+'</span>'+(mode===1?'Space':'Apostrophe')
+   b.innerHTML='<span aria-hidden="true">'+symbols[mode]+'</span>'+(gapText?labels[mode]:mode===1?'Space':'Apostrophe')
    draggable(b)
-   b.onfocus=()=>{if(b.matches(':focus-visible'))hint.textContent='Choose a gap with ← → and press Enter.'}
+   b.onfocus=()=>{if(b.matches(':focus-visible'))hint.textContent=gapText?.choose||'Choose a gap with ← → and press Enter.'}
    b.onblur=clearChoice
    b.onkeydown=e=>{
      if(e.key==='Escape'){clearChoice();return}
@@ -227,7 +239,7 @@ const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=
      clearChoice()
      position=next
      gaps[position].classList.add('over')
-     hint.textContent=gaps[position].getAttribute('aria-label')+'. Press Enter to place the marker.'
+     hint.textContent=gaps[position].getAttribute('aria-label')+(gapText?.place||'. Press Enter to place the marker.')
    }
    tray.append(b)
  }
@@ -252,7 +264,7 @@ const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=
    const plural=['Remove markers','Add spaces','Add apostrophes']
    const list=new Intl.ListFormat('en')
    fixes.forEach((chars,i)=>{
-     if(chars.length)hints.push((chars.length===1?actions[i]:plural[i])+' after '+list.format(chars)+'.')
+     if(chars.length)hints.push(gapText?gapText.after(chars)+gapText.actions[i]+'。':(chars.length===1?actions[i]:plural[i])+' after '+list.format(chars)+'.')
    })
    status.classList.toggle('retry',hints.length>0)
    status.textContent=hints.length?hints.join('\n'):correct
@@ -275,7 +287,7 @@ const symbols=['','␣','’'], labels=['empty','space','apostrophe'], spelling=
    }
    b.disabled=true
    b.dataset.mode=0
-   b.setAttribute('aria-label','Between '+letter+' and '+letters[i+1]+', empty')
+   b.setAttribute('aria-label',gapText?gapText.between(letter,letters[i+1])+'，'+labels[0]:'Between '+letter+' and '+letters[i+1]+', empty')
    draggable(b)
    gaps.push(b)
    prompt.append(b)
@@ -316,7 +328,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const title=document.createElement('span')
    link.before(title)
    title.append(...link.childNodes)
-   link.title='Open song '+title.textContent
+   link.title=(gapText?.song||'Open song ')+title.textContent
    link.setAttribute('aria-label',link.title)
    link.textContent='↗'
  }
@@ -328,11 +340,16 @@ document.addEventListener('DOMContentLoaded',()=>{
    const reading=ruby.querySelector('.lesson-rt').textContent
    sounds.set(ruby,stems[letter]+(marks[reading.at(-1)]||3))
  }
+ // In Chinese prose 本 in 本調 and 名 in 名詞 are not Hokkien examples.
+ // Only read Hanri in marked examples. Hangul always spells Hokkien here.
+ const chinese=document.documentElement.lang.startsWith('zh')
  const pattern=new RegExp(Object.keys(plain).sort((a,b)=>b.length-a.length).join('|'),'gu')
  function annotate(node){
    const str=node.data,parts=[]
    let end=0
    for(const match of str.matchAll(pattern)){
+     if(chinese && /^[一-鿿]/u.test(match[0]) &&
+        !node.parentElement.closest('[lang="nan"],[data-sound]'))continue
      parts.push(str.slice(end,match.index))
      const word=match[0],keys=(node.parentElement.dataset.sound||plain[word]).split(' ')
      Array.from(word).forEach((char,i)=>{

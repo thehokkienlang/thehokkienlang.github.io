@@ -1,6 +1,6 @@
 # Learn pages for Haru’s review
 
-Unpublished English preview. Each entry includes the heading, proposed copy and examples in context. Existing table rows and letter descriptions retain their source wording. Please check the groupings, playback and answer keys before publication. Chinese lessons follow approval.
+Unpublished English preview. Each entry includes the heading, proposed copy and examples in context. Existing table rows and letter descriptions retain their source wording. Please check the groupings, playback and answer keys before publication. Both Chinese editions are ready for review alongside the English lessons.
 
 ## Links and corrections
 
@@ -21,7 +21,7 @@ Unpublished English preview. Each entry includes the heading, proposed copy and 
 - Learn to read Hangul, follow tone changes and type your first blocks, one short lesson at a time.
 - New summaries:
   - Introduction: See how a Hangul block is built from two or three letters.
-  - Vowels: Read the basic vowels, then the vowels built from two letters.
+  - Vowels: Read the basic vowels, then compare shapes and combine letters.
   - Consonants: Read the initial consonants, starting with the plain and breathy pairs.
   - Final consonants: Read the consonants that close a block, then review all the letters.
   - Tones: Hear the five tones and read your first everyday phrases.
@@ -32,8 +32,8 @@ Unpublished English preview. Each entry includes the heading, proposed copy and 
 - Romanisation summary — Compare Lomari with POJ and Tâi-lô, then look up the corresponding Hangul letters.
 - Typing summary: Build your first Hangul blocks on the TLI keyboard and practise typing them.
 - The units also head their lessons in the header's Learn menu, with Reference over the appendices, and each lesson's bar reads "Learn Hokkien · Tones · Lesson 6".
-- Chinese unit headings: 認讀字母 / 认读字母 above Lesson 1 and **New** 聲調 / 声调 (was 變調 / 变调) above Lesson 6 show now; 打字 shows once Typing is translated.
-- The ㅀ example retains the existing TLI ㅏㅀ recording. Spelling has text-only variants 껳ꞈ, 닐ꞈ and 밀ˏ, and text-only loanwords for zip, gym, video and live. ㅉ now plays the TLI recording 짜1 (recorded as jsa1.wav and renamed to the engine's za1.wav); the Chinese Lesson 1 still uses the Wikipedia IPA clip. The null vowel ㅡ and its example 븡 are silent. ㄶ ⟨-nh⟩ is shown as ㄴ + ㅎ without audio. Unmarked typing samples do not imply a tone.
+- Both Chinese editions use 認讀字母 / 认读字母 for Lessons 1–4, 聲調 / 声调 for Lessons 5–8 and 打字 for Lesson 9.
+- The ㅀ example retains the existing TLI ㅏㅀ recording. Spelling has text-only variants 껳ꞈ, 닐ꞈ and 밀ˏ, and text-only loanwords for zip, gym, video and live. ㅉ now plays the TLI recording 짜1 (recorded as jsa1.wav and renamed to the engine's za1.wav) in all three editions. The null vowel ㅡ and its example 븡 are silent. Lesson 4 illustrates ㄶ ⟨-nh⟩ with 按 anh in 않 and plays 안3. Unmarked typing samples do not imply a tone.
 
 The core lessons group letters by Hangul structure. Small Lomari readings are pronunciation aids. Appendix B uses romanisation categories for comparison.
 
@@ -71,51 +71,51 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 - **New:** In Lesson 1 you met 김, 장 and 빻. Each one has a vowel in the middle.
 - 김 ㄱ + ㅣ + ㅁ · k + i + m (김3)
 - 장 ㅈ + ㅏ + ㅇ · j + a + ng (장3)
-- **New:** This lesson goes through every vowel: first the seven basic vowels, then the vowels built from two of them.
+- **New:** First learn the seven basic vowels. Then see how the shapes change when you add a stroke or combine two letters.
 
 ### 2.1 Basic vowels
 
 - Find the vowel beside or below the initial. In 븡, ㅡ holds the vowel position without adding a vowel sound.
-- ㅏ ⟨a⟩ Vowel of 앟 (鴨 ah, like ‘a’ in father)
-- ㅓ ⟨or⟩ Vowel of 허 (虎 hòr) like ‘aw’ in saw
-- ㅔ ⟨e⟩ Vowel of 뻬 (馬 bè) like ‘a’ in day
-- ㅗ ⟨o⟩ Vowel of 오 (蚵 ó, like ‘o’ in go)
-- ㅜ ⟨u⟩ Vowel of 꾸 (牛 gú, like ‘oo’ in soon)
-- ㅡ ∅ Null vowel of 븡 (飯 pn̄g, like ‘∅’ in hmph)
-- ㅣ ⟨i⟩ Vowel of 시 (時 sí, like ‘ee’ in see)
+- ㅏ ⟨a⟩ Vowel of 鴨[앟] (ah, like ‘a’ in father)
+- ㅓ ⟨or⟩ Vowel of 虎[허ˋ] (hòr) like ‘aw’ in saw
+- ㅔ ⟨e⟩ Vowel of 馬[뻬ˋ] (bè) like ‘a’ in day
+- ㅗ ⟨o⟩ Vowel of 蚵[오ˊ] (ó, like ‘o’ in go)
+- ㅜ ⟨u⟩ Vowel of 牛[꾸ˊ] (gú, like ‘oo’ in soon)
+- ㅡ ∅ Null vowel of 飯[븡ˉ] (pn̄g, like ‘∅’ in hmph)
+- ㅣ ⟨i⟩ Vowel of 時[시ˊ] (sí, like ‘ee’ in see)
 
-### 2.2 Vowels that start with ㅏ, ㅣ or ㅑ
+### 2.2 Vowel shapes and combinations
 
-- Start with the letter on the left of each pair. Add the second letter, then listen to the vowel they make together.
+- Compare ㅏ with ㅑ and ㅓ with ㅕ. Each short stroke becomes two parallel strokes. Listen to how the sound changes.
+- Add a short stroke
+- ㅏ → ㅑ ⟨ya/-ia⟩ Vowel of 車[챠ˆ] (chiâ, like ‘ya’ in yard)
+- ㅓ → ㅕ ⟨yor/-ior⟩ Vowel of 獎[졍ˋ] (jiòng, like ‘yo’ in York)
+- ㅔ → ㅖ ⟨ye/-ie⟩ Vowel of 電[뎬ˉ] (tiēn, like ‘ye’ in yes)
+- ㅗ → ㅛ ⟨yo/-io⟩ Vowel of 燒[쇼ˆ] (siô, like ‘yo’ in yolk)
+- ㅜ → ㅠ ⟨yu/-iu⟩ Vowel of 樹[츄ˉ] (chiū, as in ‘you‘)
 - Start with ㅏ
-- ㅏ + ㅜ → ᅟᅷ ⟨au⟩ Vowel of ᄀᅷ (狗 kàu, like ‘ow’ in cow)
-- ㅏ + ㅣ → ㅐ ⟨ai⟩ Vowel of 채 (菜 chai, like ‘i’ in fight)
-- Start with ㅣ
-- ㅣ + ㅏ → ㅑ ⟨ya/-ia⟩ Vowel of 챠 (車 chiâ, like ‘ya’ in yard)
-- ㅣ + ㅓ → ㅕ ⟨yor/-ior⟩ Vowel of 졍 (獎 jiòng, like ‘yo’ in York)
-- ㅣ + ㅔ → ㅖ ⟨ye/-ie⟩ Vowel of 뎬 (電 tiēn, like ‘ye’ in yes) + ㄱ, + ㅇ · Vowel of 곙 (景 kièng, like ‘io’ in million)
-- ㅣ + ㅗ → ㅛ ⟨yo/-io⟩ Vowel of 쇼 (燒 siô, like ‘yo’ in yolk)
-- ㅣ + ㅜ → ㅠ ⟨yu/-iu⟩ Vowel of 츄 (樹 chiū, as in ‘you‘)
+- ㅏ + ㅜ → ᅟᅷ ⟨au⟩ Vowel of 狗[ᄀᅷˋ] (kàu, like ‘ow’ in cow)
+- ㅏ + ㅣ → ㅐ ⟨ai⟩ Vowel of 菜[채] (chai, like ‘i’ in fight)
 - Start with ㅑ
-- ㅑ + ㅜ → ᅟᆤ ⟨yau/-iau⟩ Vowel of ᄂᆤ (貓 niâu, like ‘eow’ in meow)
+- ㅑ + ㅜ → ᅟᆤ ⟨yau/-iau⟩ Vowel of 貓[ᄂᆤˆ] (niâu, like ‘eow’ in meow)
 
 ### 2.3 Vowels that start with ㅗ or ㅜ
 
 - **New:** Combine these the same way: start with the letter on the left, then add the second.
 - Start with ㅗ
-- ㅗ + ㅏ → ㅘ ⟨oa⟩ Vowel of 좌 (蛇 joá, like ‘ua’ in guava)
-- ㅗ + ㅐ → ㅙ ⟨oai⟩ Vowel of 괘 (怪 koai, like ‘whi’ in whine)
-- ㅗ + ㅔ → ㅚ ⟨oe⟩ Vowel of 괴 (雞 koê, like ‘wa’ in wait)
+- ㅗ + ㅏ → ㅘ ⟨oa⟩ Vowel of 蛇[좌ˊ] (joá, like ‘ua’ in guava)
+- ㅗ + ㅐ → ㅙ ⟨oai⟩ Vowel of 怪[괘] (koai, like ‘whi’ in whine)
+- ㅗ + ㅣ → ㅚ ⟨oe⟩ Vowel of 雞[괴ˆ] (koê, like ‘wa’ in wait)
 - Start with ㅜ
-- ㅜ + ㅔ → ㅞ ⟨we/-ue⟩ Vowel of 궤 (瓜 kuê, like ‘wa’ in wait)
-- ㅜ + ㅣ → ㅟ ⟨wi/-ui⟩ Vowel of 쥐 (水 jùi, like ‘wi’ in win)
+- ㅜ + ㅔ → ㅞ ⟨we/-ue⟩ Vowel of 瓜[궤ˆ] (kuê, like ‘wa’ in wait)
+- ㅜ + ㅣ → ㅟ ⟨wi/-ui⟩ Vowel of 水[쥐ˋ] (jùi, like ‘wi’ in win)
 - ᅟힻ and ㅢ
 - ᅟힻ ⟨er⟩ Vowel of ᄉힻ (sêr, the ‘i’ in sir) (used in loanwords)
-- ㅢ ⟨i⟩ Vowel of 희 (魚 hí, like ‘ee’ in see) (Pronounced like ㅣ)
+- ㅢ ⟨i⟩ Vowel of 魚[희ˊ] (hí, like ‘ee’ in see) (Pronounced like ㅣ)
 
 ### 2.4 Try it yourself
 
-- **New:** Which vowel is ㅏ + ㅣ? Choices include ᅟᅷ, ㅐ, ㅑ. **ㅐ** — ㅏ + ㅜ makes ᅟᅷ, and ㅣ + ㅏ makes ㅑ.
+- **New:** Which vowel is ㅏ + ㅣ? Choices include ᅟᅷ, ㅐ, ㅑ. **ㅐ** — ㅐ has a second long vertical stroke on the right. In ㅑ, the two short strokes point to the right.
 - **New:** Which vowel do you hear? (오1) Choices include ㅓ, ㅗ, ㅜ. **ㅗ** — ㅗ sounds like ‘o’ in go.
 - **New:** Which vowel letter adds no vowel sound in 븡? Choices include ㅡ, ㅣ, ㅜ. **ㅡ** — ㅡ holds the vowel position without adding a vowel sound. (븡 has no audio, as in 2.1.)
 
@@ -132,23 +132,23 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 - Listen to each pair. The second consonant has a stronger puff of breath.
 - The audio pronounces the consonants along with the vowel “ㅏ (a)”.
-- ㄱ ⟨k⟩ Initial of 김죠 (金蕉 kīm-jiô, like ‘k’ in sky)¹
-- ㅋ ⟨kh⟩ Initial of 쿤 (睏 khun, like ‘k’ in kite) (ㄱ but more breathy)
-- ㄷ ⟨t⟩ Initial of 대완 (台灣 tai-oán, like ‘t’ in stop)
-- ㅌ ⟨th⟩ Initial of 터ᄃᅷ (塗豆 thor-tāu, like ‘t’ in top) (ㄷ but more breathy)
-- ㅂ ⟨p⟩ Initial of 뱧 (壁 piah, like ‘p’ in spot)
-- ㅍ ⟨ph⟩ Initial of 풰 (被 phuē, like ‘p’ in pin) (ㅂ but more breathy)
-- ㅈ ⟨j⟩ Initial of 장 (粽 jang, like ‘ts’ in cats)
-- ㅊ ⟨ch⟩ Initial of 추 (厝 chu, like ‘ch’ in cheap) (ㅈ but more breathy)
+- ㄱ ⟨k⟩ Initial of 金[김ˉ]蕉[죠ˆ] (kīm-jiô, like ‘k’ in sky)¹
+- ㅋ ⟨kh⟩ Initial of 睏[쿤] (khun, like ‘k’ in kite) (ㄱ but more breathy)
+- ㄷ ⟨t⟩ Initial of 台[대]灣[완ˊ] (tai-oán, like ‘t’ in stop)
+- ㅌ ⟨th⟩ Initial of 塗[터]豆[ᄃᅷˉ] (thor-tāu, like ‘t’ in top) (ㄷ but more breathy)
+- ㅂ ⟨p⟩ Initial of 壁[뱧] (piah, like ‘p’ in spot)
+- ㅍ ⟨ph⟩ Initial of 被[풰ˉ] (phuē, like ‘p’ in pin) (ㅂ but more breathy)
+- ㅈ ⟨j⟩ Initial of 粽[장] (jang, like ‘ts’ in cats)
+- ㅊ ⟨ch⟩ Initial of 厝[추] (chu, like ‘ch’ in cheap) (ㅈ but more breathy)
 - ¹ Voiceless, unaspirated consonant
 
 ### 3.2 Voiced consonants
 
 - **New:** ㄲ, ㄸ and ㅃ are voiced: g, r and b.
 - ㄲ · ㄸ · ㅃ
-- ㄲ ⟨g⟩ Initial of 뀋뉴 (月娘 gueh-niú, like ‘g‘ in go, but weaker)
-- ㄸ ⟨r⟩ Initial of 띧 (日 rît, like the ‘t’ in American English water) ²
-- ㅃ ⟨b⟩ Initial of 빡쥬 (目睭 bak-jiû, like ‘b’ in bat)
+- ㄲ ⟨g⟩ Initial of 月[뀋]娘[뉴ˊ] (gueh-niú, like ‘g‘ in go, but weaker)
+- ㄸ ⟨r⟩ Initial of 日[띧ˆ] (rît, like the ‘t’ in American English water) ²
+- ㅃ ⟨b⟩ Initial of 目[빡]睭[쥬ˆ] (bak-jiû, like ‘b’ in bat)
 - ² ㄸ is pronounced /dz/ or /z/ in more conservative dialects.
 
 ### 3.3 The other initials
@@ -156,16 +156,16 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 - **New:** ㄴ, ㅁ and ㆁ are nasal: you hum them through your nose.
 - ㄴ · ㅁ · ㆁ
 - ㄴ · ㅁ · ㆁ
-- ㄴ ⟨n⟩ Initial of 나ᄋᅷ (嚨喉 na-áu, like ‘n‘ in no)
-- ㅁ ⟨m⟩ Initial of 마저 (媽祖 mâ-jòr, like ‘m’ in man)
-- ㆁ ⟨ng-⟩ Initial of ᅌᅥ향 (五香 ngôr-hiâng, like ‘ng’ in singer)
+- ㄴ ⟨n⟩ Initial of 嚨[나]喉[ᄋᅷˊ] (na-áu, like ‘n‘ in no)
+- ㅁ ⟨m⟩ Initial of 媽[마ˆ]祖[저ˋ] (mâ-jòr, like ‘m’ in man)
+- ㆁ ⟨ng-⟩ Initial of 五[ᅌᅥˆ]香[향ˆ] (ngôr-hiâng, like ‘ng’ in singer)
 - ㄹ · ㅅ · ㅎ
-- ㄹ ⟨l⟩ Initial of 러빻 (滷肉 lôr-bah, like ‘l’ in lamp)
-- ㅅ ⟨s⟩ Initial of 살 (衫 sâ̰, like ‘s’ in see)
-- ㅎ ⟨h⟩ Initial of 훼 (花 huê, like ‘h’ in hat)
+- ㄹ ⟨l⟩ Initial of 滷[러ˆ]肉[빻] (lôr-bah, like ‘l’ in lamp)
+- ㅅ ⟨s⟩ Initial of 衫[살ˆ] (sâ̰, like ‘s’ in see)
+- ㅎ ⟨h⟩ Initial of 花[훼ˆ] (huê, like ‘h’ in hat)
 - Silent ㅇ and loanword ㅉ
 - Look for ㅇ at the start of a block. It holds the initial position without adding a sound.
-- ㅇ ∅ Null initial of 앙ᄃᅷ (紅豆 ang-tāu)
+- ㅇ ∅ Null initial of 紅[앙]豆[ᄃᅷˉ] (ang-tāu)
 - ㅉ ⟨z⟩ Initial of 찜 (zîm, the ‘g’ in gym) (used in loanwords) **New:** plays the TLI recording 짜1 in place of the Wikipedia IPA clip.
 
 ### 3.4 Try it yourself
@@ -187,25 +187,25 @@ Lines marked **New** were written for the split. Everything else is moved, uncha
 
 - Look underneath the vowel for the final. A syllable ending in ㄱ, ㄷ, ㅂ or ㅎ is called a checked syllable.
 - The audio pronounces the consonants along with the vowel “ㅏ (a)”.
-- ㄱ ⟨-k⟩ Final of 걱 (國 kork, like ‘ck’ in sick)
-- ㄷ ⟨-t⟩ Final of 닫 (值 tât, like ‘t’ in cat)
-- ㅂ ⟨-p⟩ Final of 찹 (插 chap, like ‘p’ in stop)
-- ㅎ ⟨-h⟩ Final of 빻 (肉 bah, like the sound in uh-oh), indicates glottal stop
+- ㄱ ⟨-k⟩ Final of 國[걱] (kork, like ‘ck’ in sick)
+- ㄷ ⟨-t⟩ Final of 值[닫ˆ] (tât, like ‘t’ in cat)
+- ㅂ ⟨-p⟩ Final of 插[찹] (chap, like ‘p’ in stop)
+- ㅎ ⟨-h⟩ Final of 肉[빻] (bah, like the sound in uh-oh), indicates glottal stop
 
 ### 4.2 Nasal endings
 
 - **New:** ㄴ, ㅁ and ㅇ close the block with a sound through the nose.
 - ㄴ · ㅁ · ㅇ
-- ㄴ ⟨-n⟩ Final of 신 (新 sîn, like ‘n’ in sun)
-- ㅁ ⟨-m⟩ Final of 함 (蚶 hâm, like ‘m’ in hum)
-- ㅇ ⟨-ng⟩ Final of 성 (爽 sòng, like ‘ng’ in song)⁴
+- ㄴ ⟨-n⟩ Final of 新[신ˆ] (sîn, like ‘n’ in sun)
+- ㅁ ⟨-m⟩ Final of 蚶[함ˆ] (hâm, like ‘m’ in hum)
+- ㅇ ⟨-ng⟩ Final of 爽[성ˋ] (sòng, like ‘ng’ in song)⁴
 - ⁴ ㅇ is null in the initial position but represents the nasal sound /ŋ/ in the final position in place of ㆁ, which is only used as an initial consonant.
 
 ### 4.3 Nasal vowels
 
-- ㄶ ⟨-nh⟩ · ㄴ + ㅎ form a single final, ㄶ.
-- ㄹ ⟨-˷⟩ Final of 귈 (關 kṵ̂i), indicates nasalised vowels³
-- ㅀ ⟨-˷h⟩ Final of 햟 (挔 hia̰h) (Combination of finals ㄹ + ㅎ)
+- ㄶ ⟨-nh⟩ · Final of 按[않] (anh, like ‘n’ in sun)
+- ㄹ ⟨-˷⟩ Final of 關[귈ˆ] (kṵ̂i), indicates nasalised vowels³
+- ㅀ ⟨-˷h⟩ Final of 挔[햟] (hia̰h) (Combination of finals ㄹ + ㅎ)
 - ³ ㄹ represents /l/ as an initial consonant but marks a nasal sound /◌̃/ in final position.
 
 ### 4.4 All the letters

@@ -1,6 +1,10 @@
 // Use the same composer and physical key mapping as the Hokkien IME.
 window.learnLesson.typing = function (task, updateNav) {
   const { Composer, KEY_TO_JAMO, readingKeys } = window.TangliengimHangulIme
+  const hints = {
+    'zh-Hant': ['先輸入 ', '母音是 ', '結尾子音是 ', '請刪除多餘的字母。', '。'],
+    'zh-Hans': ['先输入 ', '元音是 ', '结尾辅音是 ', '请删除多余的字母。', '。']
+  }[document.documentElement.lang] || ['Start with ', 'The vowel is ', 'The final is ', 'Delete the extra letters.', '.']
   const target = task.querySelector('.solution strong').textContent
   const letters = task.querySelector('.solution span').textContent.split(' + ')
   const pad = task.querySelector('.practice-pad')
@@ -42,8 +46,7 @@ window.learnLesson.typing = function (task, updateNav) {
       const expected = readingKeys(target)
       const typed = readingKeys(answer) || ''
       const step = [...expected].findIndex((key, i) => key !== typed[i])
-      status.textContent = step < 0 ? 'Delete the extra letters.' :
-        ['Start with ', 'The vowel is ', 'The final is '][step] + letters[step] + '.'
+      status.textContent = step < 0 ? hints[3] : hints[step] + letters[step] + hints[4]
     }
     updateNav()
   }

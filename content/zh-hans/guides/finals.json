@@ -1,0 +1,18 @@
+{
+  "id": "finals",
+  "type": "guides",
+  "language": "zh-Hans",
+  "title": "结尾辅音",
+  "route": "/zh-hans/learn/finals/",
+  "sourceUrl": "/zh-hans/learn/finals/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/zh-hans/guides/finals.lesson.html",
+  "layout": "paged",
+  "number": 4
+}

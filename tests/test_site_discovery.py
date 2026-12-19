@@ -59,9 +59,14 @@ class ImageDescriptionTests(unittest.TestCase):
                 if "site-logo" in tag:
                     continue
                 self.assertRegex(tag, r'\balt="[^"]+"', f"{page.relative_to(SITE)}: {tag[:90]}")
-        for path in ("zh-hant/learn/tone-sandhi/index.html", "zh-hans/learn/tone-sandhi/index.html"):
-            # One text version for each of the two diagrams (Taipei and Singapore) on the page.
-            self.assertEqual(built(path).count('class="diagram-text-version"'), 2, path)
+        for prefix in ("", "zh-hant/", "zh-hans/"):
+            page = built(prefix + "learn/tone-sandhi/patterns/index.html")
+            # The interactive diagram has an equivalent table, including both regional readings.
+            self.assertIn('class="tone-map"', page)
+            for pattern in ("taipei", "singapore"):
+                self.assertIn(f'data-pattern="{pattern}"', page)
+            self.assertIn('aria-labelledby="tone-patterns"', page)
+            self.assertIn("<table", page.split('aria-labelledby="tone-patterns"', 1)[1].split("</section>", 1)[0])
 
 
 class DiscoveryTests(unittest.TestCase):

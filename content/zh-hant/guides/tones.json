@@ -1,0 +1,18 @@
+{
+  "id": "tones",
+  "type": "guides",
+  "language": "zh-Hant",
+  "title": "五個聲調",
+  "route": "/zh-hant/learn/tones/",
+  "sourceUrl": "/zh-hant/learn/tones/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Introduction to Tangliengim"
+  },
+  "body": "",
+  "lesson": "content/zh-hant/guides/tones.lesson.html",
+  "layout": "paged",
+  "number": 5
+}
