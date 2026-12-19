@@ -599,7 +599,6 @@ body[data-entry-id] .app-shell .construction-notice {
   font-size: .92rem;
 }
 .entry-forms th[scope="row"] { text-align: left; width: 34%; }
-.entry-forms th[scope="col"] { padding-bottom: 9px; font-size: .85rem; }
 .entry-forms td {
   font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "TLI Noto Sans", sans-serif;
   font-size: 1.3rem;
@@ -610,12 +609,35 @@ body[data-entry-id] .app-shell .construction-notice {
 .entry-forms tr + tr { border-top: 1px solid var(--entry-rule); }
 .entry-forms tr:only-child th { width: 64%; }
 .entry-forms tr:only-child td { font-size: 1.7rem; }
+/* Traditional | Simplified: the two scripts of the written forms, one shown at a time. */
+.form-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.form-switch-choice {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.form-switch-choice:hover { color: var(--accent-strong); }
+.form-switch-choice[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.form-switch-choice:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .entry-categories { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
 .entry-former { margin: 14px 0 0; font-size: .92rem; color: var(--muted); }
 .entry-former a, .category-chip { color: var(--accent-strong); }
 .entry-meaning-section:last-child { grid-column: 1 / -1; }
 @media (max-width: 435px) {
-  .entry-forms th[scope="col"] { font-size: .78rem; }
   .entry-forms th[scope="row"] { font-size: .85rem; }
   .entry-forms td { font-size: 1.18rem; }
   .entry-categories { margin-top: 16px; }

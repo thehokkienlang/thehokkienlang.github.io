@@ -63,7 +63,7 @@
     "Written forms": ["書寫形式", "书写形式"], "Traditional": ["繁體", "繁体"],
     "Hokkien": ["閩南語", "闽南语"], "Hokkien and Mandarin": ["閩南語與華語", "闽南语与华语"],
     "Mandarin": ["華語", "华语"], "Simplified": ["簡體", "简体"], "Formerly written": ["之前寫作", "之前写作"],
-    "Categories": ["分類", "分类"], "Type": ["類型", "类型"], "Search the dictionary": ["搜尋詞典", "搜索词典"],
+    "Categories": ["分類", "分类"], "Type": ["類型", "类型"], "Search the dictionary": ["搜尋詞典", "搜索词典"], "Search dictionary": ["搜尋詞典", "搜索词典"],
   };
   const text = value => {
     if (language === "en") return value;

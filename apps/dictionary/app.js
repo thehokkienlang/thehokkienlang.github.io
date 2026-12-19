@@ -145,14 +145,19 @@ if (searchWrap) {
   const searchButton = document.createElement("button");
   searchButton.type = "button";
   searchButton.className = "tli-search-submit";
-  searchButton.title = siteText("Search");
-  searchButton.setAttribute("aria-label", siteText("Search"));
   const searchIcon = document.createElement("span");
   searchIcon.className = "tli-search-submit-icon";
   searchIcon.setAttribute("aria-hidden", "true");
   searchButton.append(searchIcon);
   searchButton.addEventListener("click", () => searchDictionary(searchInput.value));
   searchWrap.append(searchButton);
+}
+// Named in the page's language, which is known once the page renders.
+function nameSearchButton() {
+  const button = searchWrap?.querySelector(".tli-search-submit");
+  if (!button) return;
+  button.title = siteText("Search dictionary");
+  button.setAttribute("aria-label", siteText("Search dictionary"));
 }
 document.addEventListener("submit", event => {
   const form = event.target;
@@ -839,31 +844,41 @@ function writtenForms(group, entry) {
 
   const table = makeElement("table", "entry-forms");
   table.setAttribute("aria-label", siteText("Written forms"));
-  if (split) {
-    const header = makeElement("tr");
-    header.append(makeElement("td"));
-    for (const label of ["Traditional", "Simplified"]) {
-      const column = makeElement("th", "", siteText(label));
-      column.scope = "col";
-      header.append(column);
-    }
-    table.append(header);
-  }
+  // One script shows at a time. The Chinese versions show their own (Traditional or Simplified); the
+  // English version starts with Traditional and, where the forms differ, offers a switch to Simplified.
+  const language = window.TliSiteLanguage?.language || document.documentElement.lang;
+  const own = language === "zh-Hans" ? "Simplified" : "Traditional";
+  const cells = [];
   for (const [name, trad, simp] of rows) {
     const row = makeElement("tr");
     const label = makeElement("th", "", siteText(name));
     label.scope = "row";
-    row.append(label);
-    const forms = split && simp && simp !== trad ? [trad, simp] : [trad];
-    for (const form of forms) {
-      const cell = makeElement("td");
-      if (split && forms.length === 1 && simp === trad) cell.colSpan = 2;
-      cell.append(displayTextNode(form));
-      row.append(cell);
-    }
+    const cell = makeElement("td");
+    cells.push([cell, trad, simp && simp !== trad ? simp : trad]);
+    row.append(label, cell);
     table.append(row);
   }
-  return entrySection("details", "Written forms", table);
+  const show = script => {
+    for (const [cell, trad, simp] of cells) cell.replaceChildren(displayTextNode(script === "Simplified" ? simp : trad));
+  };
+  show(own);
+  if (!split || language !== "en") return entrySection("details", "Written forms", table);
+
+  const choices = makeElement("div", "form-switch");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", siteText("Written forms"));
+  const buttons = ["Traditional", "Simplified"].map(script => {
+    const button = makeElement("button", "form-switch-choice", siteText(script));
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(script === "Traditional"));
+    button.addEventListener("click", () => {
+      show(script);
+      buttons.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
+    });
+    return button;
+  });
+  choices.append(...buttons);
+  return entrySection("details", "Written forms", choices, table);
 }
 
 // Everything about one entry, with its audio: headword and Lomari with Listen and Copy, meanings,
@@ -989,6 +1004,7 @@ function renderEntryPage(entryId = pageEntryId) {
 
 function renderResults() {
   if (!state.loaded) return;
+  nameSearchButton();
 
   results.replaceChildren();
   searchBox.renderCandidates();

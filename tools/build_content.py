@@ -122,11 +122,11 @@ SEARCH_TEXT = {
     # dropdown of matching songs.
     # The dictionary's box (its page is one page shown in three languages, switched when it loads).
     "dictionary": {
-        "en": {"label": "Search", "keyboard": "Enable Hangul keyboard", "clear": "Clear search",
+        "en": {"label": "Search dictionary", "keyboard": "Enable Hangul keyboard", "clear": "Clear search",
                "candidates": "Hanri candidates", "placeholder": "Type 漢字, 한글, Lomari, or English"},
-        "zh-Hant": {"label": "搜尋", "keyboard": "啟用諺文鍵盤", "clear": "清除搜尋",
+        "zh-Hant": {"label": "搜尋詞典", "keyboard": "啟用諺文鍵盤", "clear": "清除搜尋",
                     "candidates": "漢字候選詞", "placeholder": "輸入漢字、諺文、羅馬字或英文"},
-        "zh-Hans": {"label": "搜索", "keyboard": "启用谚文键盘", "clear": "清除搜索",
+        "zh-Hans": {"label": "搜索词典", "keyboard": "启用谚文键盘", "clear": "清除搜索",
                     "candidates": "汉字候选词", "placeholder": "输入汉字、谚文、罗马字或英文"},
     },
     # The /search/ page's box.
