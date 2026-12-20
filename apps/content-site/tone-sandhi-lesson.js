@@ -412,9 +412,9 @@ window.learnLesson.gap=function(task,updateNav,advance,advanceLabel){
    // Overflow keeps the tab outside the layout width so the two edges coincide.
    ruby.insertAdjacentHTML('beforeend', `<svg class="piece-outline" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
      <path vector-effect="non-scaling-stroke" d="M12 0 H88 Q100 0 100 12 V36
-       C100 45 116 31 116 50 C116 69 100 55 100 64
+       C100 45 84 31 84 50 C84 69 100 55 100 64
        V88 Q100 100 88 100 H12 Q0 100 0 88 V64
-       C0 55 16 69 16 50 C16 31 0 45 0 36
+       C0 55 -16 69 -16 50 C-16 31 0 45 0 36
        V12 Q0 0 12 0 Z"/>
    </svg>`.replace(/>\s+</g,'><'))
    // Arrow keys move a focused character just like a horizontal drag.
