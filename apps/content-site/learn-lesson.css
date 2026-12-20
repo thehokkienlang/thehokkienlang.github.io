@@ -21,6 +21,7 @@
 .tone-lesson li::marker { color:var(--jade); font-weight:600; }
 .tone-lesson strong, .tone-lesson b { font-weight:650; }
 .tone-lesson [aria-labelledby="nasal-finals"] p [data-tli-audio] { display:inline-block; white-space:nowrap; }
+.tone-lesson strong.nasal-mark { font-family:"TLI Noto Sans",sans-serif; }
 .tone-lesson strong:has(.lesson-ruby) { word-spacing:.16em; white-space:nowrap; }
 .tone-lesson blockquote { margin:20px 0 24px; background:#e6f3ed; padding:18px 24px; border-left:4px solid var(--jade); border-radius:0 10px 10px 0; }
 .tone-lesson blockquote p:last-child { margin:0; }
