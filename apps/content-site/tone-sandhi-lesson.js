@@ -177,6 +177,10 @@ window.learnLesson.gap=function(task,updateNav,advance,advanceLabel){
      let tone=citation
      if(neutral)tone=3
      else if(joined)tone=varies&&singapore?4:sandhi
+     // Reuse the citation, sandhi and neutral colours from the lesson examples.
+     ruby.classList.toggle('c',!joined&&!neutral)
+     ruby.classList.toggle('s',joined&&!neutral)
+     ruby.classList.toggle('n',neutral)
      rt.textContent=base+symbols[tone]
      ruby.dataset.id=syllableIds[stem+tone]
      updateLabel()

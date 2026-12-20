@@ -219,6 +219,7 @@
   width:min(2.45em,calc((100% - .5em - (var(--count) - 1 - var(--tokens,0)) * var(--separation)) / (var(--count) + var(--tokens,0))));
 }
 .tone-lesson .piece .lesson-ruby {
+  --tile:var(--tint); --edge:color-mix(in srgb,currentColor 48%,var(--tint));
   isolation:isolate; display:block; text-align:center; padding:var(--character-top) 0 .34em;
   cursor:grab; touch-action:pan-y; user-select:none; -webkit-touch-callout:none;
 }
@@ -227,10 +228,10 @@
   fill:var(--tile); stroke:var(--edge); pointer-events:visiblePainted;
 }
 .tone-lesson .piece .sound:is(:hover,.playing,:focus-visible) {
-  background:transparent; --tile:color-mix(in srgb,var(--jade) 18%,var(--bg));
+  background:transparent; --tile:color-mix(in srgb,var(--tint) 86%,currentColor);
 }
 .tone-lesson .piece .lesson-ruby:active { cursor:grabbing; }
-.tone-lesson .piece .lesson-ruby .lesson-rt { bottom:60%; font-size:.63em; color:var(--jade); }
+.tone-lesson .piece .lesson-ruby .lesson-rt { bottom:60%; font-size:.63em; color:inherit; }
 .tone-lesson .piece .lesson-ruby.tone-only .lesson-rt { bottom:60%; font-size:1em; }
 .tone-lesson .seam { position:relative; flex:none; width:var(--separation); display:grid; place-items:center; align-self:stretch; }
 .tone-lesson .seam[data-mode="0"] { width:0; }
@@ -264,7 +265,7 @@
 }
 .tone-lesson .slot span::before { content:"↑"; }
 .tone-lesson .slot.near, .tone-lesson .slot:focus-visible { border-radius:8px; background:var(--tile); outline:2px solid var(--jade); }
-.tone-lesson .seam:has([aria-invalid=true]) + .piece .piece-outline { stroke:#d34a55; stroke-width:2; }
+.tone-lesson .piece:has(+ .seam [aria-invalid=true]) .piece-outline { stroke:#d34a55; stroke-width:2; }
 .tone-lesson .exercise:has(.prompt) details[open] summary::after { display:none; }
 .tone-lesson .seam.snap + .piece .piece-outline { stroke:var(--jade); stroke-width:2; }
 .tone-lesson .seam .joint[aria-invalid="true"] { background:#ffe1e5; border:2px solid #ba253b; color:#9b1529; }

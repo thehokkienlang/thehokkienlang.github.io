@@ -136,19 +136,45 @@ def check_spacing_puzzle(page, origin):
             ['photocopy', 'things'], ['I', 'know', 'his', 'name'],
         ], glosses
 
+    def fills():
+        return question.locator('.piece .piece-outline').evaluate_all(
+            "els => els.map(el => getComputedStyle(el).fill)"
+        )
+
+    def highlighted():
+        return question.locator('.piece .piece-outline').evaluate_all(
+            "els => els.map(el => getComputedStyle(el).stroke === 'rgb(211, 74, 85)')"
+        )
+
     check_defaults()
     assert first.text_content() == '桌돟'
     citation_id = first.get_attribute('data-id')
+    page.mouse.move(0, 0)
+    citation = fills()[0]
+    assert fills() == [citation] * 3
     pull(28)
+    page.mouse.move(0, 0)
+    sandhi = fills()[0]
+    assert sandhi != citation
+    assert fills() == [sandhi, citation, citation]
     assert first.text_content() == '桌돟ˆ'
     assert first.get_attribute('data-id') != citation_id
     assert joints.first.get_attribute('data-mode') == '0'
+    question.locator('summary').click()
+    question.locator('.retry').wait_for()
+    # 桌真 懸 has a missing space after 桌 and an extra one after 真.
+    assert highlighted() == [True, True, False]
+    assert fills() == [sandhi, citation, citation]
     pull(-28)
+    page.mouse.move(0, 0)
+    assert highlighted() == [False, False, False]
+    assert fills() == [citation] * 3
     assert first.text_content() == '桌돟'
     assert first.get_attribute('data-id') == citation_id
     assert joints.first.get_attribute('data-mode') == '1'
     question.locator('summary').click()
     question.locator('.retry').wait_for()
+    assert highlighted() == [False, True, False]
     assert question.locator('summary').inner_text() == 'Next question →'
     assert not question.locator('.apostrophe').count()
     pull(28)
@@ -196,6 +222,11 @@ def check_spacing_puzzle(page, origin):
             assert first.text_content() == '影얄ˆ'
             assert first.get_attribute('data-id') != singapore_id
         if modes == '10121':
+            page.mouse.move(0, 0)
+            page.locator('#q5').focus()
+            neutral = fills()[4]
+            assert neutral not in (citation, sandhi)
+            assert fills() == [citation, sandhi, citation, citation, neutral, citation]
             assert question.locator('.piece .lesson-rt').all_text_contents() == ['ˎ', '재ˉ', '얄ˋ', 'ˍ', '', '먀ˊ']
         summary = question.locator('summary')
         summary.scroll_into_view_if_needed()
