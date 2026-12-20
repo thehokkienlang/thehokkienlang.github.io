@@ -474,5 +474,13 @@
 .tone-lesson .typing-task .verdict { margin-top:8px; }
 @media (scripting:none) { .tone-lesson .practice-help { display:none; } }
 
-/* Hanzi written without spaces sit close together */
-.tone-lesson .syllables.joined { gap:.1em; }
+/* Join syllables within a word. Keep each reading centred above its character. */
+.tone-lesson .syllables.joined,
+.tone-lesson .syllables>span:has(i + i) { column-gap:0; }
+.tone-lesson .syllables.joined { flex-wrap:nowrap; }
+.tone-lesson .syllables:is(.joined, :has(i + i)) small { padding-inline:2px; }
+.tone-lesson:lang(en) .syllables:is(.joined, :has(i + i)) small { min-width:4.5em; }
+.tone-lesson .syllables i:has(+ i) b,
+.tone-lesson .syllables.joined>span:has(+ span) i b { border-top-right-radius:0; border-bottom-right-radius:0; }
+.tone-lesson .syllables i + i b,
+.tone-lesson .syllables.joined>span + span i b { border-top-left-radius:0; border-bottom-left-radius:0; }
