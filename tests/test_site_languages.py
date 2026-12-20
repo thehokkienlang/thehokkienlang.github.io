@@ -135,7 +135,7 @@ class SiteLanguageTests(unittest.TestCase):
         self.assertIn("Appendix B", index)
         course = ("/learn/introduction/", "/learn/vowels/", "/learn/consonants/", "/learn/finals/", "/learn/tones/",
                   "/learn/tone-sandhi/", "/learn/tone-sandhi/spaces/", "/learn/tone-sandhi/patterns/", "/learn/typing/")
-        positions = [index.index(f'href="{route}"') for route in course + ("/learn/spelling/", "/learn/romanisation/")]
+        positions = [index.index(f'href="{route}"') for route in course + ("/learn/letter-order/", "/learn/spelling/", "/learn/romanisation/")]
         self.assertEqual(positions, sorted(positions))
         self.assertLess(index.index("Start here"), index.index("Reference"))
         # The lessons sit under their units, in order, and are numbered straight through.
@@ -192,9 +192,9 @@ class SiteLanguageTests(unittest.TestCase):
         from build_content import LEARN_PATH
         lessons = navigation_links("/learn/tone-sandhi/spaces/", "en", variants=False).split(">Learn</summary>", 1)[1].split("</div>", 1)[0]
         entries = re.findall(r'<a href="([^"]+)"([^>]*)><span class="site-nav-number">([^<]+)</span>([^<]+)</a>', lessons)
-        # Every page on the Learn path, in its order, numbered 1 to 9 and then A and B.
+        # Every page on the Learn path, in its order, numbered 1 to 9 and then A, B and C.
         self.assertEqual([href for href, *_ in entries], [route for route, *_ in LEARN_PATH])
-        self.assertEqual([number for _, _, number, _ in entries], [*"123456789", "A", "B"])
+        self.assertEqual([number for _, _, number, _ in entries], [*"123456789", "A", "B", "C"])
         # Only the page itself is current, not Lesson 6 above it, and the appendices start a group of their own.
         self.assertEqual([href for href, attributes, *_ in entries if "aria-current" in attributes], ["/learn/tone-sandhi/spaces/"])
         self.assertEqual([number for _, attributes, number, _ in entries if "site-nav-appendix" in attributes], ["A"])
@@ -214,7 +214,7 @@ class SiteLanguageTests(unittest.TestCase):
         # Each unit's heading sits right above its first lesson, and Reference above Appendix A.
         groups = re.findall(r'<p class="site-nav-group">([^<]+)</p><a href="([^"]+)"', menu)
         self.assertEqual(groups, [("Reading the letters", "/learn/introduction/"), ("Tones", "/learn/tones/"),
-                                  ("Typing", "/learn/typing/"), ("Reference", "/learn/spelling/")])
+                                  ("Typing", "/learn/typing/"), ("Reference", "/learn/letter-order/")])
         # A lesson's bar names its unit; an appendix's bar does not.
         for slug, unit in (("vowels", "Reading the letters"), ("tone-sandhi-spaces", "Tones"), ("spelling", None)):
             record = json.loads((ROOT / f"content/guides/{slug}.json").read_text(encoding="utf-8"))
@@ -482,14 +482,14 @@ class SiteLanguageTests(unittest.TestCase):
                     self.assertEqual(links, [])
             manifest = json.loads((output / "content-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["languages"], list(LANGUAGES))
-            # Thirteen translated pages, plus each Traditional story and the Simplified page derived from it.
+            # Fourteen translated pages, plus each Traditional story and the Simplified page derived from it.
             traditional_stories = [page["route"] for page in manifest["pages"]
                                    if page["route"].startswith("/zh-hant/stories/")]
             self.assertIn("/zh-hant/stories/the-egg/", traditional_stories)
             self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hant"]),
-                             13 + len(traditional_stories))
+                             14 + len(traditional_stories))
             self.assertEqual(len([page for page in manifest["pages"] if page["language"] == "zh-Hans"]),
-                             13 + len(traditional_stories))
+                             14 + len(traditional_stories))
             for route in traditional_stories:
                 derived = next(page for page in manifest["pages"]
                                if page["route"] == route.replace("/zh-hant/", "/zh-hans/", 1))
@@ -525,7 +525,7 @@ class SiteLanguageTests(unittest.TestCase):
             lessons = {slug: (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
                        for slug in ("vowels", "consonants", "finals", "tones")}
             self.assertIn("<strong>ㄶ</strong> ⟨-nh⟩", lessons["finals"])
-            for slug in ("finals", "spelling"):
+            for slug in ("finals", "letter-order"):
                 chart = (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
                 self.assertIn("<b>ㄶ</b> ⟨-nh⟩", chart)
             # Silent ㅇ is an initial, so it is taught with the other initials and not in the Vowels lesson.
@@ -547,7 +547,7 @@ class SiteLanguageTests(unittest.TestCase):
                 self.assertEqual(moved[anchor], destination)
                 target = (output / destination.strip("/") / "index.html").read_text(encoding="utf-8")
                 self.assertIn(f'id="{anchor}"', target)
-            # Lessons do not send the reader elsewhere mid-page: only the IME and, in Appendix A, the first lesson are linked.
+            # Lessons do not send the reader elsewhere mid-page: only the IME and, in Appendix B, the first lesson are linked.
             inline = {path.name.removesuffix(".lesson.html"): re.findall(r'<a [^>]*href="([^"]+)"', path.read_text(encoding="utf-8"))
                       for path in (ROOT / "content/guides").glob("*.lesson.html")}
             self.assertEqual({slug: links for slug, links in inline.items() if links},
@@ -567,15 +567,15 @@ class SiteLanguageTests(unittest.TestCase):
             self.assertEqual(results["2.1 Basic vowels"], "/learn/vowels/#basic-vowels")
             self.assertEqual(results["8.2 Taipei and Singapore patterns"], "/learn/tone-sandhi/patterns/#tone-patterns")
             self.assertEqual(results["9.1 The TLI keyboard"], "/learn/typing/#the-tli-keyboard")
-            self.assertEqual(results["B.1 Letters that change"], "/learn/romanisation/#letters")
-            self.assertEqual(results["A.5 Letter order"], "/learn/spelling/#letter-order")
+            self.assertEqual(results["C.1 Letters that change"], "/learn/romanisation/#letters")
+            self.assertEqual(results["A.1 Initials"], "/learn/letter-order/#letter-order")
             for lang, key in (("zh-Hant", "2.1 基本母音"), ("zh-Hans", "2.1 基本元音")):
                 localized = {row["title"]: row["url"] for row in search["languages"][lang]}
                 self.assertEqual(localized[key], f"/{lang.lower()}/learn/vowels/#basic-vowels")
             for slug, number, count in (("introduction", 1, 3), ("vowels", 2, 5), ("consonants", 3, 5), ("finals", 4, 6),
                                         ("tones", 5, 5), ("tone-sandhi", 6, 5), ("tone-sandhi-spaces", 7, 7),
                                         ("tone-sandhi-patterns", 8, 5), ("typing", 9, 3),
-                                        ("spelling", "A", 5), ("romanisation", "B", 7)):
+                                        ("letter-order", "A", 3), ("spelling", "B", 4), ("romanisation", "C", 7)):
                 for prefix in ("", "zh-hant/", "zh-hans/"):
                     source = ROOT / f"content/{prefix}guides/{slug}.json"
                     guide = json.loads(source.read_text(encoding="utf-8"))
@@ -590,6 +590,9 @@ class SiteLanguageTests(unittest.TestCase):
                             self.assertRegex(heading, "[一-鿿]", source)
                     route = base_route(guide["route"]).strip("/")
                     markup = (output / f"{prefix}{route}/index.html").read_text(encoding="utf-8")
+                    if slug == "spelling":
+                        self.assertNotIn('id="letter-order"', markup)
+                        self.assertIn(f'&quot;letter-order&quot;: &quot;/{prefix}learn/letter-order/&quot;', markup)
                     if slug == "vowels":
                         for base, result in zip("ㅏㅓㅔㅗㅜ", "ㅑㅕㅖㅛㅠ"):
                             self.assertIn(f'class="parts">{base} → </span><strong>{result}</strong>', markup)
@@ -610,7 +613,9 @@ class SiteLanguageTests(unittest.TestCase):
                     self.assertEqual('id="turns"' in markup, not start)
                     self.assertNotIn("data-listen=", markup)
                     clips = re.findall(r'data-tli-audio(?:-singapore)?="([^"]+)"', markup)
-                    if not slug.startswith("tone-sandhi"):
+                    if slug == "letter-order":
+                        self.assertEqual(markup.count('class="alphabet"'), 3)
+                    elif not slug.startswith("tone-sandhi"):
                         self.assertTrue(clips)
                     for encoded in clips:
                         segments = json.loads(html.unescape(encoded))

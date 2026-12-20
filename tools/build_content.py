@@ -57,7 +57,8 @@ NAV_GROUPS = (
                ("/learn/tones/", "Tones", "5"), ("/learn/tone-sandhi/", "Reading tone changes", "6"),
                ("/learn/tone-sandhi/spaces/", "Where the spaces go", "7"),
                ("/learn/tone-sandhi/patterns/", "Tone patterns", "8"), ("/learn/typing/", "Typing TLI", "9"),
-               ("/learn/spelling/", "Spelling", "A"), ("/learn/romanisation/", "Romanisation", "B"))),
+               ("/learn/letter-order/", "Jamo letter order", "A"),
+               ("/learn/spelling/", "Spelling", "B"), ("/learn/romanisation/", "Romanisation", "C"))),
     ("/songs/", "Songs"),
     ("/stories/", "Stories"),
     ("Tools", (("/ime/", "Type Hokkien (IME)"), ("/dictionary/", "Dictionary"), ("/translate/", "Translator"))),
@@ -355,6 +356,10 @@ LEARN_PATH = (
         "en": "Build your first Hangul blocks on the TLI keyboard and practise typing them.",
         "zh-Hant": "在東寧音鍵盤上練習逐字輸入諺文。",
         "zh-Hans": "在东宁音键盘上练习逐字输入谚文。"}),
+    ("/learn/letter-order/", "reference", {
+        "en": "Look up the sorting order for initials, vowels and finals.",
+        "zh-Hant": "查閱起始子音、母音和結尾子音的排列順序。",
+        "zh-Hans": "查阅起始辅音、元音和结尾辅音的排列顺序。"}),
     ("/learn/spelling/", "reference", {
         "en": "The conventions behind TLI spellings across regional varieties and for foreign words.",
         "zh-Hant": "查閱各地腔調的拼寫慣例和外來語的轉寫原則。",
