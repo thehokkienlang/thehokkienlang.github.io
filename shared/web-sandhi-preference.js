@@ -15,11 +15,11 @@
   // from its own copy; tests/check_sandhi_preference.cjs checks the two agree.
   const LABELS = Object.freeze({
     en: {sandhi: 'Tone pattern', change: '', term: 'tone sandhi', taipei: 'Taipei', singapore: 'Singapore',
-      note: 'Changes how tone sandhi is marked.'},
+      note: 'Changes how tone sandhi is marked in Hokkien.'},
     'zh-Hant': {sandhi: '聲調形式', change: '', term: '變調', taipei: '臺北', singapore: '新加坡',
-      note: '調整變調的標示方式。'},
+      note: '調整閩南語變調的標示方式。'},
     'zh-Hans': {sandhi: '声调形式', change: '', term: '变调', taipei: '台北', singapore: '新加坡',
-      note: '调整变调的标示方式。'},
+      note: '调整闽南语变调的标示方式。'},
   });
 
   function browserStorage() {
