@@ -209,6 +209,7 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
     add("Android keyboard Space and Enter", "node", "tests/check_android_keyboard.cjs")
     add("Windows input method", "node", "tests/check_windows_ime.cjs")
     add("Sandhi preference", "node", "tests/check_sandhi_preference.cjs")
+    add("Home heading region", "node", "tests/check_site_region.cjs")
     add("Sandhi display on song pages", "node", "tests/check_sandhi_display.cjs")
     add("Static priority and reading defaults", "node", "tools/check_static_ranking.cjs")
     add("Static Desktop ranking and row independence", *py, "tools/check_static_desktop.py")

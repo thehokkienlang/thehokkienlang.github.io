@@ -468,7 +468,8 @@ html[lang="en"] [data-content-lang="en"], html[lang="zh-Hant"] [data-content-lan
 
 body[data-site-section="home"] .content-shell { margin-top: 54px; }
 body[data-site-section="home"] .content-shell > h1 { text-wrap: balance; max-width: 760px; margin-bottom: 12px; font-size: 58px; line-height: 1.08; }
-.home-heading-segment { white-space:nowrap; }
+.home-heading-segment, .no-break { white-space:nowrap; }
+.home-heading-region { font-size: 0.5em; font-weight: inherit; }
 body[data-site-section="home"] .site-introduction { max-width: 720px; margin-bottom: 0; font-size: 21px; }
 body[data-site-section="home"] .imported-content { max-width: 100%; margin-top: 60px; padding-top: 32px; border-top: 1px solid var(--line); }
 body[data-site-section="home"] .imported-content > .wp-block-buttons:first-child { display: none; }
