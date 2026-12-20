@@ -400,6 +400,10 @@
 .tone-lesson .letter strong:first-child, .tone-lesson .alphabet b { font:500 28px/1.5 var(--reading); }
 .tone-lesson .letter audio { width:160px; display:block; }
 .tone-lesson .alphabet { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:5px; }
+.tone-lesson .alphabet button, .tone-lesson .alphabet span { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:8px; padding:8px 3px; }
+@media print {
+  .tone-lesson .alphabet button { background:none; color:inherit; }
+}
 .tone-lesson .alphabet span, .tone-lesson .choice label { border:1px solid var(--line); border-radius:8px; padding:8px; }
 .tone-lesson .choice label { display:block; cursor:pointer; margin:8px 0; }
 .tone-lesson .choice label:has(:checked) { border-color:var(--jade); color:var(--jade); }

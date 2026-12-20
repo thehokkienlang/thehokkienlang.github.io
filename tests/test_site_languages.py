@@ -615,7 +615,9 @@ class SiteLanguageTests(unittest.TestCase):
                     clips = re.findall(r'data-tli-audio(?:-singapore)?="([^"]+)"', markup)
                     if slug == "letter-order":
                         self.assertEqual(markup.count('class="alphabet"'), 3)
-                    elif not slug.startswith("tone-sandhi"):
+                        self.assertEqual(len(re.findall(r'<button type="button" data-(?:tli-audio|clip)=', markup)), 50)
+                        self.assertIn('<span><b>ㅡ</b> ∅</span>', markup)
+                    if not slug.startswith("tone-sandhi"):
                         self.assertTrue(clips)
                     for encoded in clips:
                         segments = json.loads(html.unescape(encoded))
