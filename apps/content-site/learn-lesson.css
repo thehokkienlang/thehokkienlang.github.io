@@ -218,6 +218,7 @@
   flex:none;
   width:min(2.45em,calc((100% - .5em - (var(--count) - 1 - var(--tokens,0)) * var(--separation)) / (var(--count) + var(--tokens,0))));
 }
+.tone-lesson .piece .lesson-ruby.s { --tint:#d9efff; color:#135786; }
 .tone-lesson .piece .lesson-ruby {
   --tile:var(--tint); --edge:color-mix(in srgb,currentColor 48%,var(--tint));
   isolation:isolate; display:block; text-align:center; padding:var(--character-top) 0 .34em;
@@ -420,6 +421,7 @@
 :root[data-theme="dark"] .tone-lesson #book-menu a[aria-current] { background:#163238; }
 :root[data-theme="dark"] .tone-lesson .c { --tint:#4a3226; }
 :root[data-theme="dark"] .tone-lesson .s { --tint:#17403a; color:#8fe0d0; }
+:root[data-theme="dark"] .tone-lesson .piece .lesson-ruby.s { --tint:#173b59; color:#94d5ff; }
 :root[data-theme="dark"] .tone-lesson .n { --tint:#38315c; color:#cfc6ff; }
 :root[data-theme="dark"] .tone-lesson th { background:#163238; color:#b9e6dc; }
 :root[data-theme="dark"] .tone-lesson button:not(.joint) { border-color:#3a5a54; background:#172b2c; }
