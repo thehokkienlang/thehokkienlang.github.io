@@ -114,13 +114,18 @@ def check_spacing_puzzle(page, origin):
     first.scroll_into_view_if_needed()
     page.evaluate('document.fonts.ready')
 
-    def pull(dx):
-        box = first.bounding_box()
+    def pull(dx, index=0):
+        pieces = question.locator('.piece')
+        box = pieces.nth(index).locator('.lesson-ruby').bounding_box()
         x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
         page.mouse.move(x, y)
         page.mouse.down()
         page.mouse.move(x + dx, y, steps=5)
+        assert pieces.evaluate_all(
+            "els => els.map(el => el.classList.contains('snap'))"
+        ) == [i == index for i in range(3)]
         page.mouse.up()
+        assert not question.locator('.piece.snap').count()
 
     # Start apart, join the first pair, then pull them apart again.
     def check_defaults():
@@ -177,7 +182,7 @@ def check_spacing_puzzle(page, origin):
     assert highlighted() == [False, True, False]
     assert question.locator('summary').inner_text() == 'Next question →'
     assert not question.locator('.apostrophe').count()
-    pull(28)
+    pull(-28, index=1)
     pull(-28)
     assert not question.locator('details[open]').count()
 
@@ -197,7 +202,9 @@ def check_spacing_puzzle(page, origin):
     assert back.is_hidden()
 
     # Complete all five questions, including the neutral-tone apostrophe.
+    onward = page.locator('#later')
     for modes in ('10', '0', '010', '000', '10121'):
+        assert onward.is_hidden()
         assert joints.evaluate_all("els => els.map(el => el.dataset.mode).join('')") != modes
         token = question.locator('.apostrophe')
         assert token.count() == modes.count('2')
@@ -235,12 +242,14 @@ def check_spacing_puzzle(page, origin):
         question.locator('.verdict:not(:empty)').wait_for()
         assert not question.locator('.retry').count()
         assert page.locator('#quiz-next').is_hidden()
+        assert onward.is_visible() == (modes == '10121')
         assert summary.inner_text() == ('Try again ↻' if modes == '10121' else 'Next question →')
         after = summary.bounding_box()
         for key in ('x', 'y', 'width', 'height'):
             assert abs(before[key] - after[key]) < 1, (before, after)
         summary.click()
     assert page.locator('#q1').is_visible()
+    assert onward.is_hidden()
     check_defaults()
 
 

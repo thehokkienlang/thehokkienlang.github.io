@@ -122,7 +122,9 @@ bar.max=questions.length
 function updateNav(){
  const last=index===questions.length-1
  back.hidden=index===0
- next.hidden=puzzle||!questions[index].hasAttribute('data-checked')
+ const checked=questions[index].hasAttribute('data-checked')
+ next.hidden=puzzle||!checked
+ if(puzzle)lesson.classList.toggle('quiz-pending',!last||!checked)
  next.textContent=last?retry+' ↻':more+' →'
 
 }

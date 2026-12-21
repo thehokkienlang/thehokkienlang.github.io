@@ -267,7 +267,7 @@
 .tone-lesson .slot.near, .tone-lesson .slot:focus-visible { border-radius:8px; background:var(--tile); outline:2px solid var(--jade); }
 .tone-lesson .piece:has(+ .seam [aria-invalid=true]) .piece-outline { stroke:#d34a55; stroke-width:2; }
 .tone-lesson .exercise:has(.prompt) details[open] summary::after { display:none; }
-.tone-lesson .seam.snap + .piece .piece-outline { stroke:var(--jade); stroke-width:2; }
+.tone-lesson .piece.snap .piece-outline { stroke:var(--jade); stroke-width:2; }
 .tone-lesson .seam .joint[aria-invalid="true"] { background:#ffe1e5; border:2px solid #ba253b; color:#9b1529; }
 @media(prefers-reduced-motion:no-preference) {
   .tone-lesson .seam:not(.moving,[data-mode="2"]) { transition:width .16s ease-out; }
@@ -326,6 +326,7 @@
   .tone-lesson #turns a:hover { background:#034c43; color:white; }
   .tone-lesson #turns a[aria-disabled] { visibility:hidden; }
   .tone-lesson .turns-back { display:flex; flex-wrap:wrap; gap:8px; justify-self:start; }
+  .tone-lesson.leaving.quiz-pending #later,
   .tone-lesson #restart[hidden] { display:none; }
   /* The Next card is in the bar on the last page, so it is not repeated above it. */
   .tone-lesson.paged.leaving .lesson-page.active .learn-next { display:none; }

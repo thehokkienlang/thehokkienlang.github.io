@@ -338,7 +338,7 @@ window.learnLesson.gap=function(task,updateNav,advance,advanceLabel){
    if(!e.isPrimary||e.button!==0||drag)return
    suppressClick=false
    e.currentTarget.setPointerCapture(e.pointerId)
-   drag={id:e.pointerId,i,x:e.clientX}
+   drag={id:e.pointerId,i,x:e.clientX,piece:e.currentTarget.closest('.piece')}
  }
  function move(e){
    if(drag?.id!==e.pointerId)return
@@ -358,7 +358,7 @@ window.learnLesson.gap=function(task,updateNav,advance,advanceLabel){
    drag.snap=distance>=12
    const fraction=Math.max(0,Math.min(1,distance/18))
    drag.seam.style.width='calc(var(--separation) * '+(drag.mode?fraction:1-fraction)+')'
-   drag.seam.classList.toggle('snap',drag.snap)
+   drag.piece.classList.toggle('snap',drag.snap)
  }
  function finish(e){
    if(drag?.id!==e.pointerId)return
@@ -366,7 +366,8 @@ window.learnLesson.gap=function(task,updateNav,advance,advanceLabel){
    const d=drag
    drag=null
    if(!d.seam)return
-   d.seam.classList.remove('moving','snap')
+   d.piece.classList.remove('snap')
+   d.seam.classList.remove('moving')
    d.seam.style.removeProperty('width')
    if(e.type==='pointerup'&&d.snap)change(d.index,d.mode)
  }
