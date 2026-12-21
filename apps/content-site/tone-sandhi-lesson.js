@@ -329,10 +329,13 @@ window.learnLesson.gap=function(task,updateNav,advance,advanceLabel){
  // A pull opens the seam behind the moving piece. Sliding towards an
  // existing space closes it first. Never change character order.
  function boundary(index,right){
-   const ahead=right?index:index-1
+   let ahead=right?index:index-1
    const behind=right?index-1:index
    if(gaps[ahead]&&gaps[ahead].dataset.mode!=='0')return {index:ahead,mode:0}
    if(gaps[behind]&&gaps[behind].dataset.mode!=='1')return {index:behind,mode:1}
+   // Pushing the outer end of a joined group closes the space at its far end.
+   while(gaps[ahead]?.dataset.mode==='0')ahead+=right?1:-1
+   if(gaps[ahead]?.dataset.mode==='1')return {index:ahead,mode:0}
  }
  function start(e,i){
    if(!e.isPrimary||e.button!==0||drag)return

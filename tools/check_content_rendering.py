@@ -123,7 +123,7 @@ def check_spacing_puzzle(page, origin):
         page.mouse.move(x + dx, y, steps=5)
         assert pieces.evaluate_all(
             "els => els.map(el => el.classList.contains('snap'))"
-        ) == [i == index for i in range(3)]
+        ) == [i == index for i in range(pieces.count())]
         page.mouse.up()
         assert not question.locator('.piece.snap').count()
 
@@ -208,6 +208,12 @@ def check_spacing_puzzle(page, origin):
         assert joints.evaluate_all("els => els.map(el => el.dataset.mode).join('')") != modes
         token = question.locator('.apostrophe')
         assert token.count() == modes.count('2')
+        if modes == '000':
+            # Join 影印, push 影 towards 物件, then repeat from the opposite end.
+            for dx, piece, expected in [(28, 0, '010'), (28, 0, '000'),
+                                        (-28, 1, '010'), (-28, 3, '000')]:
+                pull(dx, piece)
+                assert joints.evaluate_all("els => els.map(el => el.dataset.mode).join('')") == expected
         for index, mode in enumerate(modes):
             joint = joints.nth(index)
             if mode == '0' and joint.get_attribute('data-mode') != '0':
