@@ -180,7 +180,7 @@
 .tone-lesson .exercise details summary { display:inline-flex; align-items:center; justify-content:center; gap:10px; list-style:none; font-size:16px; margin:0; min-height:44px; padding:9px 18px; border-radius:10px; background:var(--jade); border:1px solid var(--jade); box-shadow:0 2px 3px #163d3726; color:#fff; line-height:1.35; cursor:pointer; user-select:none; }
 .tone-lesson .exercise summary::-webkit-details-marker { display:none; }
 @media(min-width:681px) {
-  .tone-lesson .exercise:has(.prompt) summary { width:190px; }
+  .tone-lesson .exercise:has(.prompt) summary { width:190px; justify-self:center; }
 }
 .tone-lesson .exercise summary::after { content:""; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); }
 .tone-lesson .exercise:not(:has(.prompt)) details[open] summary { background:#eaf3ef; color:var(--jade); box-shadow:none; }
