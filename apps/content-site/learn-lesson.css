@@ -464,9 +464,12 @@
 .tone-lesson .alphabet { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:5px; }
 .tone-lesson .alphabet button, .tone-lesson .alphabet span { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:8px; padding:8px 3px; }
 @media screen {
-  .tone-lesson .alphabet button { position:relative; }
+  .tone-lesson .alphabet button {
+    display:grid; grid-template-columns:auto 14px; column-gap:4px; align-content:center;
+  }
+  .tone-lesson .alphabet button b { grid-column:1/-1; justify-self:center; }
   .tone-lesson .alphabet button::after {
-    content:""; position:absolute; top:8px; right:8px; width:15px; height:15px;
+    content:""; width:14px; height:14px;
     pointer-events:none; background:currentColor; opacity:.75;
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8h5l6-5v18l-6-5H2z'/%3E%3Cpath d='M16 8q4 4 0 8M19 5q7 7 0 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
   }
