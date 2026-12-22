@@ -525,9 +525,7 @@ class SiteLanguageTests(unittest.TestCase):
             lessons = {slug: (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
                        for slug in ("vowels", "consonants", "finals", "tones")}
             self.assertIn("<strong>ㄶ</strong> ⟨-nh⟩", lessons["finals"])
-            for slug in ("finals", "letter-order"):
-                chart = (output / f"learn/{slug}/index.html").read_text(encoding="utf-8")
-                self.assertIn("<b>ㄶ</b> ⟨-nh⟩", chart)
+            self.assertIn("<b>ㄶ</b> ⟨-nh⟩", lessons["finals"])
             # Silent ㅇ is an initial, so it is taught with the other initials and not in the Vowels lesson.
             self.assertIn("<strong>ㅇ</strong> ∅", lessons["consonants"])
             self.assertNotIn("<strong>ㅇ</strong> ∅", lessons["vowels"])
@@ -614,6 +612,9 @@ class SiteLanguageTests(unittest.TestCase):
                     self.assertNotIn("data-listen=", markup)
                     clips = re.findall(r'data-tli-audio(?:-singapore)?="([^"]+)"', markup)
                     if slug == "letter-order":
+                        self.assertIn("ㅏ ⟨a⟩", markup)
+                        self.assertIn("<b>ㄶ</b> -nh", markup)
+                        self.assertNotIn("</b> ⟨", markup)
                         self.assertEqual(markup.count('class="alphabet"'), 3)
                         self.assertEqual(len(re.findall(r'<button type="button" data-(?:tli-audio|clip)=', markup)), 50)
                         self.assertIn('<span><b>ㅡ</b> ∅</span>', markup)
