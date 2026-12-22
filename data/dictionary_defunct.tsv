@@ -38,3 +38,5 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 到	〃	가	〃	〃	reach; arrive		lexical	U+5230_00	
 硩	硩	뎋	按	按	to press; to suppress		lexical	U+7869_00	U+77FA_00
 𫝛款	𫝛款	샹콴2	一樣; 同樣	一样; 同样	same; similar		lexical	U+2B75B_U+6B3E_00	U+5145_00
+고ˉ비ˆ		고5비1	咖啡	〃	coffee		hangul_override	U+ACE0_U+BE44_00	U+5496_U+5561_00
+고ˉ비ˉ店	〃	고5비5댬5	咖啡店	〃	coffee shop		lexical	U+ACE0_U+BE44_U+5E97_00	U+5496_U+5561_U+5E97_00
