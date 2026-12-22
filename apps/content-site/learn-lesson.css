@@ -548,10 +548,10 @@
 
 /* Join syllables within a word. Keep each reading centred above its character. */
 .tone-lesson .syllables.joined,
-.tone-lesson .syllables>span:has(i + i) { column-gap:0; }
+.tone-lesson .syllables>span:has(> i ~ i) { column-gap:0; }
 .tone-lesson .syllables.joined { flex-wrap:nowrap; }
-.tone-lesson .syllables:is(.joined, :has(i + i)) small { padding-inline:2px; }
-.tone-lesson:lang(en) .syllables:is(.joined, :has(i + i)) small { min-width:4.5em; }
+.tone-lesson .syllables:is(.joined, :has(> span > i ~ i)) small { padding-inline:2px; }
+.tone-lesson:lang(en) .syllables:is(.joined, :has(> span > i ~ i)) small { min-width:4.5em; }
 .tone-lesson .syllables i:has(+ i) b,
 .tone-lesson .syllables.joined>span:has(+ span) i b { border-top-right-radius:0; border-bottom-right-radius:0; }
 .tone-lesson .syllables i + i b,
