@@ -322,11 +322,34 @@ function scoreGroup(group, queries, mode) {
   return best;
 }
 
+// A headword default (the *咖啡* rows of data/dictionary_priority.tsv) comes before the other readings
+// of the same word. Readings that score alike trade places among their own positions, so other
+// headwords keep theirs.
+function putDefaultReadingsFirst(matches) {
+  const isDefault = ({ group }) => {
+    const key = `*${ImeCore.rankingLookupKey(group.hanri)}*`;
+    return group.readings.some(entry => entry.staticRanks?.[key] !== undefined);
+  };
+  const positions = new Map();
+  matches.forEach((match, index) => {
+    const key = `${match.score}\u0000${match.group.hanri}`;
+    positions.set(key, [...(positions.get(key) || []), index]);
+  });
+  const ordered = [...matches];
+  for (const indexes of positions.values()) {
+    if (indexes.length < 2) continue;
+    const readings = indexes.map(index => matches[index]);
+    const sorted = [...readings.filter(isDefault), ...readings.filter(match => !isDefault(match))];
+    indexes.forEach((index, i) => { ordered[index] = sorted[i]; });
+  }
+  return ordered;
+}
+
 function searchGroups() {
   const rawQuery = searchInput.value.trim();
   const queries = queryVariants(rawQuery);
 
-  const matches = state.groups
+  const matches = putDefaultReadingsFirst(state.groups
     .filter((group) => !state.activeCategory || group.categories.includes(state.activeCategory))
     .map((group) => ({
       group,
@@ -336,7 +359,7 @@ function searchGroups() {
     .sort((a, b) =>
       b.score - a.score ||
       ImeCore.compareCanonicalEntries(a.group.canonicalEntry,b.group.canonicalEntry)
-    );
+    ));
 
   const total = matches.length;
   // An offset past the end (an old link, a smaller result set) shows the last page.

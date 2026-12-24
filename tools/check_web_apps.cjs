@@ -317,6 +317,14 @@ async function loadApp(route, script, page = {}) {
     return searchGroups().shown.some(group => group.hanri === '公里'
       && group.readings.some(entry => entry.id === 'U+516C_U+91CC_00' && entry.english === 'kilometre'));
   })()`, dictionary.context), 'Corrected whole-word English must search the existing 公里 entry');
+  assert.deepEqual(JSON.parse(vm.runInContext(`(() => {
+    const readings = (query, hanri) => {
+      searchInput.value = query;
+      return searchGroups().groups.filter(group => group.hanri === hanri).map(group => group.readings[0].raw.reading);
+    };
+    return JSON.stringify([readings('咖啡', '咖啡'), readings('coffee', '咖啡'), readings('kā-pî', '咖啡')]);
+  })()`, dictionary.context)), [['고5비1', '가5비1'], ['고5비1', '가5비1'], ['가5비1']],
+  "Search must list a headword's default reading before its other readings");
   vm.runInContext("searchInput.value = ''", dictionary.context);
   assert.ok(
     vm.runInContext(`(() => {
