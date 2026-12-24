@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "0bf0d14f819bc08a52a30e41cb27f6f54675483558a3fe85c22c0090ab0ab09a",
+    "sourceSha256": "4089c251383afc51f0b55af71325c82b35fd2fd37c3d98be006cfa8184e56a26",
     "categorySourceSha256": "01179d3ca365513cfeccf98eafe692b7510d254041c90d3bd2fe16ca49705cb1",
     "entryCount": 7682
   },
   "jsonSections": {
-    "entries": "8a3a2457247a33f31789cf414b3f84a3c46ea88febbd169c2422cfe10f83cfcc",
-    "entryIdentity": "3094fa5d46ee165fbd39786019c8f9ce393e55d1bea935daeec41c3024e34e75",
-    "indexes": "b4b601cfd0d961ac1204ffb5b25211770c6b7c52511119c69703bc1ce1cd9e4a",
+    "entries": "ed9413f56b50808e47a6624e9e36a63af3675135ae7932fd67997fa89b945172",
+    "entryIdentity": "cb724464911626d8cd5b39b4166b75b4dc4424f767f3a0913fa018ac515a4c94",
+    "indexes": "95221b5331c598efbb245ecbaf112986a7a04e8916f74b924bf3aff045d8ee9b",
     "categories": "3a9bdaa2322a00082a5b679b28d0f6993c0e6ed3c986743f8372c370ba9ee418",
     "runtime": "ceb24c80b5c899d0c13d8a70c8a5b984703d1f8faa20aaa7cce150a661295e0a",
     "counts": "f032a563ab85f7e66cf750dda889da6b03168d12f88edae2ff1032777eba1211",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "86bb4067f63afaae963c0595171984ceb0ad6835beb752691068ab22496e06e4",
-    "staticRanking": "2b278341b1d9ca449dc4669c25dbd8012da4140d81a8e210289d5017f5d81e84"
+    "lookupMetadata": "321b9ff2cf54811a7bd7301b320f1a7d8a382f6a1aab93add25f701ad093d775",
+    "staticRanking": "9c57313bfbfe28236ded8eae258551c62303c2e75043c79d8f4dad0c49327076"
   },
   "candidateOrder": [
     [
@@ -3846,10 +3846,10 @@
       [
         "U+9EDE_00",
         "U+9EDE_00-sandhi",
-        "U+8E2E_00",
-        "U+8E2E_00-sandhi",
         "U+5E97_00",
         "U+5E97_00-sandhi",
+        "U+8E2E_00",
+        "U+8E2E_00-sandhi",
         "U+606C_00",
         "U+606C_00-sandhi"
       ]
@@ -24940,7 +24940,7 @@
         [
           "U+5496_U+5561_U+5E97_00",
           "咖啡店",
-          "고5비5댬5"
+          "고5비5댬"
         ],
         [
           "fallback",
@@ -30023,14 +30023,14 @@
           "댬2"
         ],
         [
-          "U+8E2E_00",
-          "踮",
+          "U+5E97_00",
+          "店",
           "댬"
         ],
         [
-          "U+5E97_00",
-          "店",
-          "댬5"
+          "U+8E2E_00",
+          "踮",
+          "댬"
         ],
         [
           "U+606C_00",
