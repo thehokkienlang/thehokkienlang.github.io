@@ -31,7 +31,17 @@ window.TliSandhiSpacing = (() => {
   // The states that can end or change, which take 無 for "is not": 門 無開 (Haru). "Not correct" keeps 毋是.
   const CHANGING_STATES = new Set("dead alive open closed shut married finished".split(" "));
   // Words that behave the same way in any role. Haru's own answers.
-  const FIXED = { "哪": true, "攏總": true, "總": false };
+  const FIXED = { "哪": true, "攏總": true, "總": false, "已經": true };
+
+  // Past and other forms that do not follow the rules, with their plain verb.
+  const IRREGULAR_VERBS = Object.fromEntries(`went:go gone:go came:come took:take taken:take gave:give given:give saw:see seen:see said:say told:tell
+    knew:know known:know thought:think felt:feel found:find got:get left:leave made:make did:do done:do
+    ate:eat eaten:eat drank:drink slept:sleep bought:buy sold:sell brought:bring kept:keep held:hold
+    heard:hear ran:run sat:sit stood:stand wrote:write written:write spoke:speak spent:spend sent:send
+    paid:pay lost:lose met:meet wore:wear grew:grow fell:fall flew:fly sang:sing swam:swim broke:break
+    chose:choose forgot:forget won:win caught:catch taught:teach built:build began:begin became:become
+    been:be being:be having:have`
+    .split(/\s+/u).map(pair => pair.split(":")));
 
   const roles = new Map();
   for (const table of [window.TliEnglishWordRoles || {}, FUNCTION_WORDS]) {
@@ -42,6 +52,7 @@ window.TliSandhiSpacing = (() => {
   function possibleRoles(word) {
     const known = roles.get(word);
     if (known) return known;
+    if (IRREGULAR_VERBS[word]) return "V";
     if (/'s$/u.test(word)) return "D"; // mother's
     // "eats", "cats": the same as the word without its ending.
     const stem = word.replace(/(?:es|s)$/u, "");
@@ -93,7 +104,7 @@ window.TliSandhiSpacing = (() => {
    */
   function linkToQuality(words, index) {
     const lower = words.map(word => word.toLowerCase());
-    if (!/^(?:is|am|are)$/u.test(lower[index]) || !index) return null;
+    if (!/^(?:is|am|are|was|were)$/u.test(lower[index]) || !index) return null;
     const chosen = wordRoles(words);
     if (!/[NOTD]/u.test(chosen[index - 1]) || /^(?:what|which|whose)$/u.test(lower[index - 1])) return null;
     const degree = /^(?:very|really|so|quite|too|not)$/u.test(lower[index + 1] || "") ? lower[index + 1] : "";
@@ -111,7 +122,8 @@ window.TliSandhiSpacing = (() => {
 
   /**
    * Join translated pieces in order. A piece is { text } for text carried over from the source, or
-   * { text, word: true, source, categories } for the Hokkien of the English in source. Only spaces
+   * { text, word: true, source, categories } for the Hokkien of the English in source. A piece with
+   * placed: true already has its firstRole, role, firstWord and lastWord. Only spaces
    * between two Hokkien words are decided here; line breaks, punctuation and untranslated words
    * are left alone, but untranslated words still help to tell the roles of their neighbours.
    */
@@ -130,6 +142,7 @@ window.TliSandhiSpacing = (() => {
     };
     const marked = pieces.map(piece => ({ ...piece }));
     for (const piece of marked) {
+      if (piece.placed) { finishRun(); continue; }
       const english = (piece.word ? piece.source : piece.text).match(/[A-Za-z]+(?:[’'][A-Za-z]+)*/gu) || [];
       if (!english.length && /\S|[\r\n]/u.test(piece.text)) finishRun();
       for (const word of english) run.push({ piece, english: word });
@@ -155,5 +168,5 @@ window.TliSandhiSpacing = (() => {
     return /[CS]/u.test(next.firstRole) || (/[AV]/u.test(word.role) && SUBJECTS.has(next.firstWord) && !CLAUSE_VERBS.has(word.lastWord));
   }
 
-  return { joinPieces, linkToQuality, wordRoles };
+  return { STATES, CHANGING_STATES, SUBJECTS, IRREGULAR_VERBS, possibleRoles, joinPieces, linkToQuality, wordRoles };
 })();

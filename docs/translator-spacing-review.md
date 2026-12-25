@@ -1,7 +1,7 @@
-# Translator spacing and word choice
+# Translator spacing, word choice and sentence patterns
 
-**Status:** draft. Haru has given the rules for "is"; the spacing rules and the word list still wait for
-Haru's review.
+**Status:** draft. Haru has given the rules for "is", the 40 commonest words and the ten sentence patterns.
+The spacing rules and the rest of the word list still wait for Haru's review.
 
 When the Translator turns English into Hokkien, it decides each space from the tone groups in Lesson 7.
 The rules are in `apps/translate/spacing.js`.
@@ -25,7 +25,7 @@ each English word from its neighbours: "my love" is a noun, "I love you" is a ve
 | A verb or adjective, before "I", "he", "she", "we" or "they" | Yes, unless the verb takes the clause | 若릐 來 꽈 煮, but 릐 希望꽈 來 |
 | A syllable after an apostrophe | Yes | 이’에 名 |
 
-Haru's own answers come first: 哪 and 攏總 take a space, and 總 joins (`FIXED`).
+Haru's own answers come first: 哪, 攏總 and 已經 take a space, and 總 joins (`FIXED`).
 
 ## "Is"
 
@@ -60,6 +60,36 @@ For other words, an entry whose first meaning matches comes before one that list
 compound. "Dogs", "eats", "called" and "went" use the entry for the plain word, and "blow" finds "to blow".
 
 This affects only English to Hokkien. It does not change the dictionary or the IME.
+
+## Sentence patterns
+
+`apps/translate/patterns.js` puts the English words into Hokkien order before they are translated. Haru
+reviewed these patterns with 28 example sentences, which are in `tests/check_translate_spacing.cjs`.
+
+| Pattern | English | Hokkien |
+|---|---|---|
+| Doing it now | I am eating rice | 꽈 咧食飯 |
+| No, don't, didn't | I have no money; he did not come; I don't know | 꽈 無錢; 이 無來; 꽈 毋知 |
+| Past | I bought a book | 꽈 買冊’ᄅᆤ |
+| "Have" done | I have bought a book | 꽈 買’ᄅᆤ 冊 |
+| Yes-or-no question | do you like coffee? are you tired? is the door open? | 릐 噉佮意咖啡? 릐 噉會𤺪? 門 噉有開? |
+| When, where, what | when do you go home? where do you live? | 릐 底時 轉厝? 릐 蹛底位? |
+| Time and place | I work today; I eat at home | 꽈 今仔日 做工; 꽈 佇厝內 食飯 |
+| Belonging | his name; my friend's house | 이’에 名; 꽌朋友’에 厝 |
+| Comparing | he is taller than me | 이 比꽈 較懸 |
+| Counting | I have two dogs; three books; four friends | 꽈 有兩隻狗; 三本冊; 四个朋友 |
+| Telling someone not to | don't go | 毋通去 |
+
+These follow from the patterns, but Haru has not reviewed them:
+
+- 猶未 for "have not … yet", 噉有 for "did you …", 噉有咧 for "is she …-ing" and 無咧 for "is not …-ing".
+- 噉食’ᄅᆤ for "have you eaten", 欲 for "is going to", and 佇 without 是 for "he is at home" and "where is he".
+- 噉會 before every quality, and 인’에 for "their".
+- ’ᄅᆤ is added to a past action only when it has an object that is not a pronoun, or in "went home".
+- 隻, 本 and 个 are used only for animals, books and people. "Two houses" is still 兩厝.
+- "Every day" is 每日 and "want to" is 欲, from Haru's examples.
+
+"Can't", "won't" and "our" are not covered yet.
 
 ## Evidence
 

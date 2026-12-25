@@ -15,6 +15,7 @@
   const phoneticCore = window.TangliengimPhoneticOutput;
   const webAudio = window.TangliengimWebAudio;
   const spacing = window.TliSandhiSpacing;
+  const patterns = window.TliSentencePatterns;
 
   const translator = document.querySelector("#translator");
   const englishPane = document.querySelector("#englishPane");
@@ -110,6 +111,13 @@
     return Number(ImeCore.normalizeEnglishSearch(first.trim()) !== key) + Number([...displayHokkien(entry)].length > 2);
   }
 
+  // The entry for "hanri reading". A word the dictionary lacks (會使) is still written; its characters
+  // supply the readings.
+  function listedEntry(word, english = "") {
+    const [hanri, reading] = word.split(" ");
+    return state.byWord.get(word) || { id: `choice:${word}`, kind: "plain_hanri", hanri, reading, english, unlisted: true };
+  }
+
   function buildTranslationIndexes(entries) {
     state.englishMap.clear(); state.exactHanri.clear(); state.exactReading.clear(); state.maxEnglishWords = 1;
     for (const entry of canonicalEntries(entries)) {
@@ -130,11 +138,9 @@
       state.englishMap.set(key, [...values].sort((a, b) => isIndirect(a, key) - isIndirect(b, key)));
     }
     // The everyday word leads (word-choices.js), even where the dictionary's meaning is worded differently.
-    const byWord = new Map(canonicalEntries(entries).map(entry => [`${displayHokkien(entry)} ${entry.reading}`, entry]));
+    state.byWord = new Map(canonicalEntries(entries).map(entry => [`${displayHokkien(entry)} ${entry.reading}`, entry]));
     for (const [english, word] of Object.entries(window.TliWordChoices || {})) {
-      const key = ImeCore.normalizeEnglishSearch(english), [hanri, reading] = word.split(" ");
-      // A word the dictionary lacks (會使) is still written; its characters supply the readings.
-      const entry = byWord.get(word) || { id: `choice:${word}`, kind: "plain_hanri", hanri, reading, english, unlisted: true };
+      const key = ImeCore.normalizeEnglishSearch(english), entry = listedEntry(word, english);
       state.englishMap.set(key, [entry, ...(state.englishMap.get(key) || []).filter(value => value.id !== entry.id)]);
     }
     // The everyday words for these two languages lead, ahead of other entries sharing the gloss.
@@ -151,12 +157,7 @@
     return state.englishMap.get(key) || state.englishMap.get(`to ${key}`) || []; // 歕 is listed as "to blow"
   }
   // "eats", "dogs", "called" and "went" use the plain word; Hokkien words do not change their form.
-  const IRREGULAR = Object.fromEntries(`went:go gone:go came:come took:take taken:take gave:give given:give saw:see seen:see
-    said:say told:tell knew:know known:know thought:think felt:feel found:find got:get left:leave made:make did:do done:do
-    ate:eat eaten:eat drank:drink slept:sleep bought:buy sold:sell brought:bring kept:keep held:hold heard:hear ran:run sat:sit
-    stood:stand wrote:write written:write spoke:speak spent:spend sent:send paid:pay lost:lose met:meet wore:wear grew:grow
-    fell:fall flew:fly sang:sing swam:swim broke:break chose:choose forgot:forget won:win caught:catch taught:teach built:build
-    began:begin became:become been:be being:be having:have men:man feet:foot teeth:tooth`.split(/\s+/u).map(pair => pair.split(":")));
+  const IRREGULAR = { ...spacing.IRREGULAR_VERBS, men: "man", feet: "foot", teeth: "tooth" };
   function plainFormMatches(word) {
     const lower = word.toLowerCase(), stems = IRREGULAR[lower] ? [IRREGULAR[lower]] : [];
     const [, stem, ending] = /^([a-z]{2,}?)(ied|ies|es|s|ed|ing)$/u.exec(lower) || [];
@@ -170,54 +171,65 @@
     return [...new Map([...(state.exactHanri.get(key) || []), ...(state.exactReading.get(key) || [])].map(entry => [entry.id, entry])).values()];
   }
 
-  // "is", "am" or "are" before a quality (spacing.linkToQuality), with the token its Hokkien ends before.
-  function linkToQualityAt(tokens, index) {
-    const isWord = token => /^[A-Za-z]/.test(token || ""), isGap = token => /^[^\S\r\n]+$/.test(token || "");
-    let start = index, end = index;
-    while (isGap(tokens[start - 1]) && isWord(tokens[start - 2])) start -= 2;
-    while (isGap(tokens[end + 1]) && isWord(tokens[end + 2])) end += 2;
-    const link = spacing.linkToQuality(tokens.slice(start, end + 1).filter(isWord), (index - start) / 2);
-    return link && { text: link.text, end: index + link.words * 2 - 1 };
+  // "went home" and "wants to" are found under "go home" and "want to".
+  function phraseForms(items) {
+    const [first, ...others] = items.map(item => item.word), lower = first.toLowerCase();
+    const plain = IRREGULAR[lower] || (/^go(?:es|ing)$/u.test(lower) ? "go" : lower.replace(/(?:ed|s)$/u, ""));
+    return [first, plain].filter(Boolean).map(word => [word, ...others].join(" "));
+  }
+
+  /** The words from here that make the longest dictionary phrase, among words that stayed together. */
+  function longestMatch(items, index) {
+    let count = 1;
+    while (count < Math.min(state.maxEnglishWords, 8) && items[index + count]?.at === items[index].at + count) count += 1;
+    for (; count >= 1; count -= 1) {
+      const phrases = count === 1 && items[index].forms || (count === 1 ? [items[index].word] : phraseForms(items.slice(index, index + count)));
+      for (const phrase of phrases) {
+        const exact = exactEnglishMatches(phrase), entries = exact.length || count > 1 ? exact : plainFormMatches(phrase);
+        if (entries.length) return { entries, count };
+      }
+    }
+    return null;
+  }
+
+  /** Translate one stretch of English words without punctuation, in Hokkien order. */
+  function translateStretch(tokens, used) {
+    const words = tokens.filter((token, index) => index % 2 === 0).flatMap((token, index) =>
+      patterns.expand(token, tokens[index * 2 + 2]).map((word, part) => ({ word, gap: part ? " " : tokens[index * 2 - 1] || "" })));
+    const roles = spacing.wordRoles(words.map(item => item.word));
+    const items = patterns.arrange(words.map((item, at) => ({ ...item, lower: item.word.toLowerCase(), role: roles[at], at })));
+    const output = [];
+    let articleRole = ""; // "the" and "a" have no Hokkien word (Haru) but still start a new noun
+    for (let index = 0; index < items.length;) {
+      const item = items[index];
+      const match = item.hokkien ? { entries: [listedEntry(item.hokkien)], count: 1 } : longestMatch(items, index);
+      if (!match && /^(?:the|an?)$/u.test(item.lower) && index + 1 < items.length) { articleRole = item.role; index += 1; continue; }
+      const last = items[index + (match?.count || 1) - 1], previous = items[index - 1];
+      const text = match ? displayHokkien(match.entries[0]) : item.word;
+      if (output.length) output.push({ text: /^’/u.test(text) ? "" : item.gap && previous?.at === item.at - 1 ? item.gap : " " });
+      if (match) {
+        output.push({
+          text, word: true, placed: true, entry: match.entries[0], categories: match.entries[0].categories,
+          firstRole: articleRole || item.role, role: last.role, firstWord: item.lower || "", lastWord: last.lower || "",
+        });
+        used.push(...match.entries);
+      } else output.push({ text });
+      articleRole = ""; index += match?.count || 1;
+    }
+    return output;
   }
 
   function translateEnglish(text) {
     const exact = exactEnglishMatches(text);
     if (exact.length) return { text: displayHokkien(exact[0]), pieces: [{ text: displayHokkien(exact[0]), entry: exact[0] }], alternatives: exact };
-    const tokens = text.match(/[A-Za-z]+(?:[’'][A-Za-z]+)*|\s+|[^\sA-Za-z]+/g) || [];
-    const output = []; const used = [];
-    let silent = ""; // English that has no Hokkien word but still shows the roles of its neighbours
+    const tokens = text.match(/[A-Za-z]+(?:[’'][A-Za-z]+)*|[^\S\r\n]+|[\r\n]+|[^\sA-Za-z]+/g) || [];
+    const isWord = token => /^[A-Za-z]/.test(token || ""), isGap = token => /^[^\S\r\n]+$/.test(token || "");
+    const output = [], used = [];
     for (let index = 0; index < tokens.length;) {
-      if (!/^[A-Za-z]/.test(tokens[index])) { output.push({ text: tokens[index++] }); continue; }
-      const link = linkToQualityAt(tokens, index);
-      if (link && !link.text) { silent = tokens.slice(index, link.end + 1).join(""); index = link.end + 1; continue; }
-      if (link) {
-        output.push({ text: link.text, word: true, source: tokens.slice(index, link.end).join("") });
-        used.push(...exactHokkienMatches(link.text).slice(0, 1)); index = link.end; continue;
-      }
-      let match = null;
-      for (let words = Math.min(state.maxEnglishWords, 8); words >= 1; words -= 1) {
-        let cursor = index, count = 0, end = index;
-        while (cursor < tokens.length && count < words) {
-          if (!/^[A-Za-z]/.test(tokens[cursor])) break;
-          count += 1; end = cursor + 1; cursor += 1;
-          if (count < words) {
-            if (cursor >= tokens.length || !/^\s+$/.test(tokens[cursor])) break;
-            cursor += 1; end = cursor;
-          }
-        }
-        if (count !== words) continue;
-        const phrase = tokens.slice(index, end).join("");
-        let entries = exactEnglishMatches(phrase);
-        if (!entries.length && words === 1) entries = plainFormMatches(phrase);
-        if (entries.length) { match = { entries, end }; break; }
-      }
-      if (!match && /^(?:the|an?)$/iu.test(tokens[index]) && /^[^\S\n]+$/u.test(tokens[index + 1] || "") && /^[a-z]/iu.test(tokens[index + 2] || "")) {
-        silent += tokens.slice(index, index + 2).join(""); index += 2; continue; // no Hokkien word (Haru)
-      }
-      if (!match) { output.push({ text: tokens[index++] }); silent = ""; continue; }
-      const [entry] = match.entries;
-      output.push({ text: displayHokkien(entry), word: true, source: silent + tokens.slice(index, match.end).join(""), categories: entry.categories, entry });
-      used.push(...match.entries); index = match.end; silent = "";
+      if (!isWord(tokens[index])) { output.push({ text: tokens[index++] }); continue; }
+      let end = index + 1;
+      while (isGap(tokens[end]) && isWord(tokens[end + 1])) end += 2;
+      output.push(...translateStretch(tokens.slice(index, end), used)); index = end;
     }
     return { text: spacing.joinPieces(output), pieces: output, alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
   }
@@ -283,7 +295,7 @@
   }
 
   // The translation is plain text, and 上 alone reads 셩ˉ. Keep the entry chosen for each place, so that
-  // its tone marks, Lomari and audio follow the word choice ("up" is 上 쥴ˉ).
+  // its tone marks, Lomari and audio follow the word choice: "up" is 上 쥴ˉ, and "he" is 이ˉ, not ’이.
   let chosenText = "", chosenEntries = new Map();
   function rememberChosenEntries({ text, pieces }) {
     chosenText = text; chosenEntries = new Map(); let cursor = 0;
@@ -291,16 +303,24 @@
       const start = piece.text.trim() ? text.indexOf(piece.text, cursor) : -1;
       if (start < 0) continue;
       cursor = start + piece.text.length;
-      if (piece.entry && !piece.entry.unlisted && piece.entry.kind !== "hangul_override") chosenEntries.set(start, piece.entry);
+      if (piece.entry && !piece.entry.unlisted) chosenEntries.set(start, piece.entry);
     }
+  }
+  function chosenAt(text, index, isHangul) {
+    const entry = text === chosenText ? chosenEntries.get(index) : null;
+    return entry && (entry.kind === "hangul_override") === isHangul ? entry : null;
   }
   function findHanriEntry(text, index) {
     const found = ime.findRememberedHanriEntry(text, index) || state.index.findHanriEntry(text, index, ime.nextRememberedHanriStart(text, index));
-    const chosen = text === chosenText && chosenEntries.get(index);
+    const chosen = chosenAt(text, index, false);
     // A longer dictionary word that the pieces make together (紅花) has its own reading.
     return chosen && !(found?.hanri.length > displayHokkien(chosen).length) ? chosen : found;
   }
-  function findHangulOverrideAt(text, index) { return ime.findRememberedHangulEntryAt(text, index) || state.index.findHangulOverrideAt(text, index, ime.nextRememberedHangulStart(text, index)); }
+  function findHangulOverrideAt(text, index) {
+    const chosen = chosenAt(text, index, true);
+    if (chosen) return { entry: chosen, end: index + displayHokkien(chosen).length };
+    return ime.findRememberedHangulEntryAt(text, index) || state.index.findHangulOverrideAt(text, index, ime.nextRememberedHangulStart(text, index));
+  }
   const lomariRenderer = phoneticCore.createRenderer({
     imeCore: ImeCore, findHanriEntry, findHangulOverride: reading => state.index.findHangulOverride(reading), findHangulOverrideAt,
     findRememberedHangulEntryAt: (text, index) => ime.findRememberedHangulEntryAt(text, index),

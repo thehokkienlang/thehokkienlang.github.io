@@ -9,6 +9,7 @@
     "word-choices.js",
     "word-roles.js",
     "spacing.js",
+    "patterns.js",
     "translate.js",
   ];
   // tools/build_site.py replaces the next line with content hashes, so a deployed

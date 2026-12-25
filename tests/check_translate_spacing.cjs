@@ -48,7 +48,7 @@ async function openTranslator() {
   });
   context.window = context;
   context.globalThis = context;
-  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-choices.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js']) {
+  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-choices.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js', 'apps/translate/patterns.js']) {
     vm.runInContext(read(file), context, { filename: file });
   }
   const realCore = context.TangliengimImeCore;
@@ -60,7 +60,7 @@ async function openTranslator() {
     renderToneOverlayMarks: () => [],
     createTextImeController: ({ control }) => ({
       composer: { setText(text) { control.value = text; } },
-      updateControlFromComposer() {}, findRememberedHanriEntry: () => null, nextRememberedHanriStart: text => text.length, getHangulToneReadingsForDisplay: () => [], clear() { control.value = ''; }, setEnabled() {},
+      updateControlFromComposer() {}, findRememberedHanriEntry: () => null, findRememberedHangulEntryAt: () => null, nextRememberedHangulStart: text => text.length, nextRememberedHanriStart: text => text.length, getHangulToneReadingsForDisplay: () => [], clear() { control.value = ''; }, setEnabled() {},
       preferences: { ready: Promise.resolve() }, setEntries() { setImmediate(ready); },
     }),
   };
@@ -75,6 +75,7 @@ async function openTranslator() {
   return {
     spacing: context.TliSandhiSpacing,
     toHokkien: translate('#englishText', '#hokkienText'),
+    hangulAt: (text, index) => phonetics.findHangulOverrideAt(text, index)?.entry.reading,
     readingAt: (text, index) => phonetics.findHanriEntry(text, index)?.reading,
     toEnglish(text) {
       querySelector('#hokkienText').value = text;
@@ -87,7 +88,7 @@ async function openTranslator() {
 }
 
 (async () => {
-  const { spacing, toHokkien, readingAt, toEnglish } = await openTranslator();
+  const { spacing, toHokkien, readingAt, hangulAt, toEnglish } = await openTranslator();
 
   // Lesson 7's own examples, as [Hokkien, English] words.
   const join = words => spacing.joinPieces(words.flatMap(([text, source, categories], index) => (
@@ -155,13 +156,60 @@ async function openTranslator() {
   assert.equal(toHokkien('table is too tall'), '桌 太懸');
   assert.equal(toHokkien('water is cold, tea is hot'), '水 真寒, 茶 真熱');
   for (const sentence of [
-    'he is teacher', 'he is old friend', 'this is red flower', 'this is my friend', 'life is love', 'he is here',
-    'is he tall', 'where is he', 'what is good', 'he is Chinese',
+    'he is teacher', 'he is old friend', 'this is red flower', 'this is my friend', 'life is love',
+    'what is good', 'he is Chinese', 'is he a teacher', 'who is he',
     'he is not teacher', 'this is not red flower',
   ]) {
     assert.match(toHokkien(sentence), /是/u, sentence);
     assert.doesNotMatch(toHokkien(sentence), /真/u, sentence);
   }
+
+  // The ten sentence patterns, as Haru reviewed them.
+  for (const [english, hokkien] of [
+    ['I am eating rice', '꽈 咧食飯'],
+    ['she is sleeping', '이 咧睏'],
+    ['it is raining', '咧落雨'],
+    ['I have no money', '꽈 無錢'],
+    ['I do not eat meat', '꽈 無食肉'],
+    ['he did not come', '이 無來'],
+    ['I don’t know', '꽈 毋知'],
+    ['I bought a book', '꽈 買冊’ᄅᆤ'],
+    ['he has already eaten', '이 已經 食’ᄅᆤ'],
+    ['do you like coffee?', '릐 噉佮意咖啡?'],
+    ['are you tired?', '릐 噉會𤺪?'],
+    ['is the door open?', '門 噉有開?'],
+    ['do you have time?', '릐 噉有時間?'],
+    ['when do you go home?', '릐 底時 轉厝?'],
+    ['where do you live?', '릐 蹛底位?'],
+    ['what do you want to eat?', '릐 欲食啥物?'],
+    ['I work today', '꽈 今仔日 做工'],
+    ['I eat at home', '꽈 佇厝內 食飯'],
+    ['she drinks tea every day', '이 每日 飲茶'],
+    ['his name', '이’에 名'],
+    ['my friend’s house', '꽌朋友’에 厝'],
+    ['he is taller than me', '이 比꽈 較懸'],
+    ['love is more important than money', '愛 比錢 較重要'],
+    ['I have two dogs', '꽈 有兩隻狗'],
+    ['three books', '三本冊'],
+    ['four friends', '四个朋友'],
+    ['don’t go', '毋通去'],
+    ['don’t cry', '毋通哭'],
+    ['I have bought a book', '꽈 買’ᄅᆤ 冊'],
+  ]) assert.equal(toHokkien(english), hokkien, english);
+
+  // The same patterns in other sentences. These are drafts.
+  for (const [english, hokkien] of [
+    ['is he tall', '이 噉會懸'], ['where is he', '이 佇底位'], ['he is here', '이 佇쟈'], ['he is at home', '이 佇厝內'],
+    ['did you eat?', '릐 噉有食?'], ['have you eaten?', '릐 噉食’ᄅᆤ?'], ['I have not eaten', '꽈 猶未食'],
+    ['is she sleeping?', '이 噉有咧睏?'], ['he is not eating', '이 無咧食'], ['what is this?', '제 是啥物?'],
+    ['do dogs eat meat?', '狗 噉食肉?'], ['is he taller than me?', '이 噉比꽈 較懸?'], ['he went home', '이 轉厝’ᄅᆤ'],
+    ['they have already gone home', '이 已經 轉厝’ᄅᆤ'], ['two big dogs', '兩隻大狗'], ['two houses', '兩厝'],
+    ['I know he eats at home', '꽈 知影이 佇厝內 食飯'], ['if it rains I sleep', '若落雨 꽈 睏'],
+    ['in the morning I eat rice', '早起 꽈 食飯'], ['John\'s house', 'John’에 厝'], ['I am not a teacher', '꽈 毋是先生'],
+  ]) assert.equal(toHokkien(english), hokkien, english);
+
+  // Unfinished sentences, which the Translator sees while someone types.
+  for (const english of ['is it?', 'in the', 'have you', 'when I', 'than', 'his', 'what do', 'do not', 'more', 'there is', 'is']) toHokkien(english);
 
   // An English word gives its everyday Hokkien word, also from "dogs", "eats", "called" or "went".
   assert.equal(toHokkien('dogs eat rice'), '狗 食飯');
@@ -169,7 +217,6 @@ async function openTranslator() {
   assert.equal(toHokkien('he went'), '이 去');
   assert.equal(toHokkien('she called me'), '이 叫’꽈');
   assert.equal(toHokkien('big house'), '大厝');
-  assert.equal(toHokkien('can he go'), '會使이 去');
 
   // "the" and "a" have no Hokkien word (Haru), but a letter on its own stays.
   assert.equal(toHokkien('the dog eats a fish'), '狗 食魚');
@@ -181,6 +228,10 @@ async function openTranslator() {
   assert.equal(readingAt('去上', 1), '쥴5');
   assert.equal(toHokkien('red flower'), '紅花');
   assert.equal(readingAt('紅花', 0), '앙훼1');
+  assert.equal(hangulAt(toHokkien('he sees him'), 0), '이5');
+  assert.equal(hangulAt('이 看見’이', 4), '’이');
+  assert.equal(toHokkien('he can swim'), '이 會使泅水');
+  assert.equal(readingAt(toHokkien('is the door open?'), 4), '퀴1');
   assert.equal(readingAt('上', 0), '셩5');
 
   // Each choice names a real entry, with its reading. Haru gave 會使, which the dictionary lacks.
@@ -192,6 +243,9 @@ async function openTranslator() {
   vm.runInContext(read('apps/translate/word-choices.js'), choices);
   for (const [english, word] of Object.entries(choices.window.TliWordChoices)) {
     assert.ok(known.has(word.normalize('NFC')), `${english}: ${word} is not in the dictionary`);
+  }
+  for (const [, word] of read('apps/translate/patterns.js').matchAll(/say\("([^"]+)"/gu)) {
+    assert.ok(known.has(word.normalize('NFC')), `patterns.js: ${word} is not in the dictionary`);
   }
 
   // Hokkien to English, ending in a dictionary word: this used to throw and leave the old result.
