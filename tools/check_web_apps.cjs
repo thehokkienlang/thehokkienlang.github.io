@@ -64,14 +64,15 @@ async function loadApp(route, script, page = {}) {
   const context = vm.createContext({
     console, setTimeout, clearTimeout, URL, URLSearchParams, Event,
     navigator: { userAgent: 'Headless test browser' },
-    location: { href: `https://example.test${page.path || `/${route}/`}${search}`, pathname: page.path || `/${route}/`, search },
+    location: { href: `https://example.test${page.path || `/${route}/`}${search}${page.hash || ''}`, pathname: page.path || `/${route}/`, search, hash: page.hash || '' },
     sessionStorage: page.storage,
     // Every address the app writes, newest last.
     history: {
       state: null, written: [],
       replaceState(state, title, url) {
         this.written.push(String(url));
-        Object.assign(context.location, { href: String(url), search: new URL(url).search });
+        const { href, search: query, hash } = new URL(url, context.location.href);
+        Object.assign(context.location, { href, search: query, hash });
       },
     },
     document: {
@@ -96,6 +97,7 @@ async function loadApp(route, script, page = {}) {
   });
   context.window = context;
   const files = ['shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js', 'shared/web-phonetic-output.js'];
+  if (route === 'ime') files.push('shared/web-text-link.js');
   if (route === 'dictionary') files.push('shared/web-dictionary-search.js', 'shared/web-shift-shortcut.js', 'shared/web-search-box.js');
   files.push(path.posix.join(appRoot, route, script));
   for (const file of files) {
@@ -568,7 +570,7 @@ async function loadApp(route, script, page = {}) {
 
   // The IME's text stays out of the address and is kept for the tab instead.
   const tab = storage();
-  const imePage = search => loadApp('ime', 'ime.js', { search, storage: tab });
+  const imePage = (search, hash) => loadApp('ime', 'ime.js', { search, hash, storage: tab });
   const padText = page => vm.runInContext('imeText.value', page.context);
   const linked = await imePage(`?desktop=1&text=${encodeURIComponent('學生')}`);
   assert.equal(padText(linked), '學生', 'A ?text= link must open with its text');
@@ -586,6 +588,12 @@ async function loadApp(route, script, page = {}) {
   const reloaded = await imePage('?desktop=1');
   assert.equal(padText(reloaded), `${long}가`, 'Long text must survive a reload');
   assert.equal(padText(await imePage(`?text=${encodeURIComponent('人')}`)), '人', 'A link comes before the text kept');
+  // A copied link holds its text after the #, which also leaves the address.
+  const shared = await imePage('?lang=zh-Hant', '#text=%E5%AD%B8%E7%94%9F%2E');
+  assert.equal(padText(shared), '學生.');
+  assert.equal(shared.context.location.href, 'https://example.test/ime/?lang=zh-Hant');
+  assert.equal(vm.runInContext("textLink.link('/ime/', imeText.value)", shared.context),
+    'https://hokkienlang.org/ime/#text=%E5%AD%B8%E7%94%9F%2E', 'A link must open the public site and end in no bare punctuation');
   vm.runInContext('imeController.clear()', reloaded.context);
   assert.deepEqual(tab.items, {}, 'Clearing the pad must clear the text kept');
   assert.equal(padText(await imePage('')), '');
@@ -593,6 +601,7 @@ async function loadApp(route, script, page = {}) {
   const unstored = await loadApp('ime', 'ime.js', { search: '?text=%E4%BA%BA' });
   assert.equal(padText(unstored), '人');
   assert.equal(unstored.context.location.search, '?text=%E4%BA%BA');
+  assert.equal(vm.runInContext('textLink.unsavedHash()', unstored.context), '#text=%E4%BA%BA', 'and a language link carries the text');
   const { context, elements } = await loadApp('ime', 'ime.js');
   const imeMarkup = fs.readFileSync(path.join(root, appRoot, 'ime', 'index.html'), 'utf8');
   for (const attribute of [

@@ -48,6 +48,8 @@
     "Reading copied": ["已複製讀音", "已复制读音"], "Text copied": ["已複製文字", "已复制文字"],
     "Could not copy reading": ["無法複製讀音", "无法复制读音"], "Could not play audio": ["無法播放語音", "无法播放语音"],
     "No audio for this reading": ["此讀音暫無語音", "此读音暂无语音"],
+    "Copy link": ["複製連結", "复制链接"], "Link copied": ["已複製連結", "已复制链接"], "No text to share": ["沒有可分享的文字", "没有可分享的文字"],
+    "This text is too long for a link": ["文字太長，無法放入連結", "文字太长，无法放入链接"],
     "Copied": ["已複製", "已复制"], "Could not copy": ["無法複製", "无法复制"],
     "No text to play": ["尚無可播放的文字", "尚无可播放的文字"],
     "Dictionary candidates unavailable; Hangul typing still works": ["無法載入詞典候選，仍可輸入諺文", "无法加载词典候选，仍可输入谚文"],
@@ -118,15 +120,14 @@
           destination.search = location.search;
           destination.searchParams.delete("lang");
           if (choice) destination.searchParams.set("lang", choice);
-          const dictionary = location.pathname.startsWith("/dictionary/");
-          const input = document.querySelector(dictionary ? "#searchInput" : "#imeText");
-          if (input && dictionary && !document.body.dataset.entryId) destination.searchParams.set("q", input.value);
-          if (input && !dictionary) {
-            // The IME keeps its text for the tab (apps/ime/ime.js). Without storage, the link carries it.
-            let kept = false;
-            try { kept = (sessionStorage.getItem("tli-ime-draft") || "") === input.value; } catch { /* no storage */ }
-            if (kept) destination.searchParams.delete("text");
-            else destination.searchParams.set("text", input.value);
+          destination.hash = location.hash;
+          const input = location.pathname.startsWith("/dictionary/") && document.querySelector("#searchInput");
+          if (input && !document.body.dataset.entryId) destination.searchParams.set("q", input.value);
+          // The IME and the Translator keep their text for the tab. Without storage, the link carries it.
+          const unsaved = window.TliTextLink?.unsavedHash() ?? null;
+          if (unsaved !== null) {
+            destination.searchParams.delete("text");
+            destination.hash = unsaved;
           }
           link.href = destination.pathname + destination.search + destination.hash;
         });
@@ -171,6 +172,7 @@
       ["#searchInput", "placeholder", "Type 漢字, 한글, Lomari, or English"],
       ["#imeText", "placeholder", "Type here..."], ["#clearButton", "aria-label", location.pathname.startsWith("/dictionary/") ? "Clear search" : "Clear text"],
       ["#copyButton", "title", "Copy text"], ["#copyButton", "aria-label", "Copy text"],
+      ["#copyLinkButton[title]", "title", "Copy link"], ["#copyLinkButton[title]", "aria-label", "Copy link"],
       ["#audioButton", "title", "Listen"], ["#audioButton", "aria-label", "Play audio"],
     ]) root.querySelectorAll(selector).forEach(node => { node.setAttribute(attribute, text(label)); });
     root.querySelectorAll('a[href^="/"]').forEach(link => {

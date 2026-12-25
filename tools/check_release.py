@@ -49,6 +49,7 @@ JAVASCRIPT_FILES = (
     "shared/web-lyric-player.js",
     "shared/web-lyric-sync.js",
     "shared/web-access-gate.js",
+    "shared/web-text-link.js",
     "apps/dictionary/loader.js",
     "apps/translate/gate.js",
     "apps/dictionary/app.js",
