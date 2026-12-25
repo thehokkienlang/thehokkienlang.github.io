@@ -16,6 +16,10 @@
   const webAudio = window.TangliengimWebAudio;
   const spacing = window.TliSandhiSpacing;
   const patterns = window.TliSentencePatterns;
+  const textLink = window.TliTextLink;
+  const siteText = window.TliSiteLanguage?.text || (value => value);
+  // {direction, text}: swapping turns the translation into the source, so the two belong together.
+  const DRAFT_KEY = "tli-translator-draft"; // shared/web-access-gate.js forgets it on locking
 
   const translator = document.querySelector("#translator");
   const englishPane = document.querySelector("#englishPane");
@@ -49,14 +53,17 @@
     return state.direction === "en-hok" ? englishText.value : hokkienText.value;
   }
 
-  function syncShareableUrl() {
-    const url = new URL(window.location.href);
+  // The source is kept for this tab; only the direction is written to the address.
+  function keepSource() {
     const text = sourceText();
-    if (text) url.searchParams.set("text", text);
-    else url.searchParams.delete("text");
+    const kept = textLink.saveDraft(DRAFT_KEY, text && JSON.stringify({ direction: state.direction, text }), text);
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get("direction") || "en-hok") === state.direction) return kept;
     if (state.direction === "hok-en") url.searchParams.set("direction", state.direction);
     else url.searchParams.delete("direction");
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    textLink.clear(); // a link's text is in the language of the direction it came with
+    return kept;
   }
 
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || navigator.maxTouchPoints > 1;
@@ -70,7 +77,7 @@
       updateHokkienPresentation();
       updateCounts();
       if (state.direction === "hok-en") {
-        syncShareableUrl();
+        keepSource();
         scheduleTranslation();
       }
     },
@@ -366,16 +373,43 @@
     hokkienText.placeholder = reverse ? "輸入閩南語…" : "";
     keyboardToggle.disabled = !reverse;
     (reverse ? hokkienText : englishText).focus();
-    syncShareableUrl();
+    // A link's text leaves the address once it is stored.
+    if (keepSource()) textLink.clear();
     performTranslation();
   }
 
-  function loadShareableInput() {
-    const params = new URLSearchParams(window.location.search);
-    state.direction = params.get("direction") === "hok-en" ? "hok-en" : "en-hok";
-    const text = (params.get("text") || "").slice(0, LIMIT);
+  function readDraft() {
+    try {
+      const draft = JSON.parse(textLink.readDraft(DRAFT_KEY) || "{}");
+      return draft && typeof draft.text === "string" ? draft : {};
+    } catch {
+      return {};
+    }
+  }
+
+  // Opens with a link's text; otherwise as this tab left it, unless the address asks for the other
+  // direction.
+  function openSource() {
+    const asked = new URLSearchParams(window.location.search).get("direction");
+    let text = textLink.read();
+    state.direction = asked === "hok-en" ? "hok-en" : "en-hok";
+    if (!text) {
+      const draft = readDraft();
+      const direction = draft.direction === "hok-en" ? "hok-en" : "en-hok";
+      if (draft.text && (!asked || direction === state.direction)) { state.direction = direction; text = draft.text; }
+    }
     if (state.direction === "hok-en") setHokkienText(text);
-    else englishText.value = text;
+    else englishText.value = text.slice(0, LIMIT);
+    updateCounts(); updateDirection();
+  }
+
+  async function copyLink() {
+    const text = sourceText();
+    if (!text.trim()) { showToast(siteText("No text to share")); return; }
+    try {
+      await navigator.clipboard.writeText(textLink.link(`/translate/${state.direction === "hok-en" ? "?direction=hok-en" : ""}`, text));
+      showToast(siteText("Link copied"));
+    } catch { showToast(siteText("Could not copy")); }
   }
 
   async function loadDictionary() {
@@ -393,7 +427,7 @@
     englishText.value = englishText.value.slice(0, LIMIT);
     updateCounts();
     if (state.direction === "en-hok") {
-      syncShareableUrl();
+      keepSource();
       scheduleTranslation();
     }
   });
@@ -402,11 +436,12 @@
   document.querySelector("#clearEnglish").addEventListener("click", () => {
     englishText.value = "";
     updateCounts();
-    if (state.direction === "en-hok") { syncShareableUrl(); performTranslation(); }
+    if (state.direction === "en-hok") { keepSource(); performTranslation(); }
   });
   document.querySelector("#clearHokkien").addEventListener("click", () => { ime.clear(); updateCounts(); if (state.direction === "hok-en") performTranslation(); });
   document.querySelector("#copyEnglish").addEventListener("click", () => copy(englishText.value).catch(() => showToast("Could not copy")));
   document.querySelector("#copyHokkien").addEventListener("click", () => copy(hokkienText.value).catch(() => showToast("Could not copy")));
+  document.querySelector("#copyLinkButton").addEventListener("click", copyLink);
   audioButton.addEventListener("click", playHokkien);
   keyboardToggle.addEventListener("change", () => {
     ime.setEnabled();
@@ -415,5 +450,5 @@
   window.TliShiftShortcut.bind(hokkienText, () => keyboardToggle.click());
   window.TliShiftShortcut.bind(keyboardToggle, () => keyboardToggle.click());
   new ResizeObserver(updateToneOverlay).observe(hokkienText);
-  loadShareableInput(); updateCounts(); updateDirection(); loadDictionary();
+  openSource(); textLink.onLink(openSource); loadDictionary();
 })();

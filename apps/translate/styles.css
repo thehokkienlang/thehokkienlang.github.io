@@ -4,12 +4,16 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 #lockTranslatorButton { float:right; }
+@media (min-width:781px) { .translator-shell { position:relative; }#lockTranslatorButton { position:absolute; right:0; float:none; } } /* clear of Copy link */
 body { min-height:100vh; margin:0; color:var(--ink); background:linear-gradient(180deg,#f8fbfa 0,#f1f6f5 100%); font-family:"TLI Western Punctuation","TLI Noto Sans","Segoe UI",sans-serif; }
 button,textarea,select { font:inherit; }
 button { color:inherit; }
 .translator-shell { width:min(1180px,calc(100% - 36px)); margin:0 auto; padding:46px 0 64px; }
 .translator-heading { display:flex; align-items:end; justify-content:space-between; gap:32px; margin-bottom:26px; }
 .translator-heading h1 { margin:0; font-family:"TLI Hanri","TLI Noto Sans",sans-serif; font-size:clamp(32px,5vw,54px); line-height:1.08; letter-spacing:0; }
+.copy-link-button { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 14px; border:1px solid var(--line); border-radius:4px; color:var(--accent); background:var(--paper); font-size:14px; font-weight:600; cursor:pointer; }
+.copy-link-button:hover,.copy-link-button:focus-visible { outline:0; border-color:var(--accent); background:var(--accent-soft); }
+.copy-link-button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .translator-heading h1 span { color:var(--red); font-weight:500; }
 .eyebrow,.pane-kicker { margin:0 0 7px; color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .translator { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }

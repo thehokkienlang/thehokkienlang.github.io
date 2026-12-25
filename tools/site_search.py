@@ -29,19 +29,48 @@ def hanri_fold_map():
             if (value := convert(char)) != char and len(value) == 1}
 
 
+# Buttons that name an action rather than show lesson text. The letters, words and answers that a
+# learner picks are buttons too, and stay in the index.
+CONTROL_CLASSES = {"check", "erase"}
+CONTROL_IDS = {"quiz-back", "quiz-next"}
+# A play button that says only this goes; one that names a tone ("1 · High") stays.
+LISTEN_LABELS = {"Listen", "聆聽", "聆听"}
+# The tone chip under a syllable: <i class="c"><b>…</b><small>Citation</small></i>.
+CHIP_CLASSES = {"c", "s", "n"}
+
+
 class VisibleText(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.hidden = []
+        self.italics = []
+        self.button = None  # where the open button's text starts in parts
+
+    def is_interface_label(self, tag, attrs):
+        attributes = dict(attrs)
+        classes = set((attributes.get("class") or "").split())
+        if tag == "button":
+            return bool(classes & CONTROL_CLASSES) or attributes.get("id") in CONTROL_IDS
+        return tag == "small" and bool(self.italics) and self.italics[-1]
 
     def handle_starttag(self, tag, attrs):
-        if tag in {"script", "style", "template", "noscript"}:
+        if tag == "button":
+            self.button = len(self.parts)
+        if tag == "i":
+            self.italics.append(bool(set((dict(attrs).get("class") or "").split()) & CHIP_CLASSES))
+        if tag in {"script", "style", "template", "noscript"} or self.is_interface_label(tag, attrs):
             self.hidden.append(tag)
         elif tag in {"br", "p", "h1", "h2", "h3", "h4", "li", "td", "th", "figcaption"}:
             self.parts.append(" ")
 
     def handle_endtag(self, tag):
+        if tag == "i" and self.italics:
+            self.italics.pop()
+        if tag == "button" and self.button is not None:
+            if "".join(self.parts[self.button:]).strip() in LISTEN_LABELS:
+                del self.parts[self.button:]
+            self.button = None
         if self.hidden and self.hidden[-1] == tag:
             self.hidden.pop()
         elif tag in {"p", "h1", "h2", "h3", "h4", "li", "td", "th", "figcaption"}:

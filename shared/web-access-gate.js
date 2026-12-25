@@ -31,6 +31,9 @@ window.TliAccessGate = (() => {
     } catch {
       // Reloading still restores the lock screen when storage is unavailable.
     }
+    // The next person to unlock this tab must not find the text typed in it.
+    try { sessionStorage.removeItem("tli-translator-draft"); } catch { /* nothing was kept */ }
+    window.TliTextLink?.clear();
     location.reload();
   };
 

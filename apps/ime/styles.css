@@ -127,7 +127,7 @@ h1 {
   outline: 0;
   resize: vertical;
   color: var(--text);
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Tangliengim Hanri SC", "Tangliengim Hanri", "Noto Sans KR", "Noto Sans CJK KR", "Noto Sans", "Malgun Gothic", "Segoe UI", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Tangliengim Hanri SC", "Tangliengim Hanri", "TLI Noto Sans", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", sans-serif;
   font-size: 26px;
   line-height: 1.42;
 }
@@ -664,7 +664,7 @@ h1 {
 }
 
 .key-apostrophe {
-  font-family: "TLI Western Punctuation", "Google Sans", "Product Sans", "Noto Sans", "Segoe UI", Arial, sans-serif;
+  font-family: "TLI Western Punctuation", "TLI Noto Sans", "Google Sans", "Product Sans", "Segoe UI", Arial, sans-serif;
 }
 
 .hangul-tone {

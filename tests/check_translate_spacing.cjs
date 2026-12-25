@@ -48,7 +48,7 @@ async function openTranslator() {
   });
   context.window = context;
   context.globalThis = context;
-  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-choices.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js', 'apps/translate/patterns.js']) {
+  for (const file of ['shared/web-text-link.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-choices.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js', 'apps/translate/patterns.js']) {
     vm.runInContext(read(file), context, { filename: file });
   }
   const realCore = context.TangliengimImeCore;
