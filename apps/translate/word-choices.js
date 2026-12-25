@@ -4,8 +4,10 @@
 // cannot say which is the everyday one. A correction to a word goes on its line here.
 // The reading keeps Taipei digits, as in the dictionary. Words not listed use the order in translate.js.
 //
-// DRAFT: chosen by how often each word appears in the site's songs and stories, then by hand.
-// Waiting for Haru's review.
+// Haru has checked the 40 commonest words, plus "tall" and "open":
+//   and in that he for with as on be at i this not from but or have which you one all when who will
+//   more if no so what up its about can only other time may two then do
+// The rest are a DRAFT: chosen by how often each word appears in the site's songs and stories, then by hand.
 window.TliWordChoices = {
   ability: "能力 롕롁1",
   about: "差不多 차5붇1도1",
@@ -125,7 +127,7 @@ window.TliWordChoices = {
   calculate: "算 승",
   call: "叫 교",
   calm: "恬靜 댬졩5",
-  can: "會當 에당",
+  can: "會使 에새2",
   capital: "本錢 분1질4",
   carefree: "快活 퀼2왛1",
   carry: "擔 달1",
@@ -570,7 +572,7 @@ window.TliWordChoices = {
   news: "新聞 신5뿐4",
   newspaper: "報紙 보2좌2",
   night: "暗暝 암2미4",
-  no: "無 뿌4",
+  no: "不 붇",
   noisy: "吵 차2",
   not: "毋 음5",
   notice: "發現 홛1혠5",
@@ -911,7 +913,7 @@ window.TliWordChoices = {
   uneven: "坎坷 캄1켿1",
   unexpectedly: "竟 곙",
   universe: "宇宙 우1듀5",
-  up: "上 셩5",
+  up: "上 쥴5",
   urge: "催 취1",
   urgent: "要緊 ᄋᆤ2긴2",
   us: "란 란2",
@@ -948,9 +950,9 @@ window.TliWordChoices = {
   western: "西洋 세5율4",
   wet: "澹 담4",
   what: "啥物 샬1밓1",
-  when: "何時 호시4",
+  when: "底時 디시4",
   where: "底位 도1위5",
-  which: "底 되2",
+  which: "底 도2",
   whine: "哭爸 ᄏᅷ2베5",
   white: "白 벻1",
   who: "啥人 샬1랑4",

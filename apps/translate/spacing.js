@@ -28,6 +28,8 @@ window.TliSandhiSpacing = (() => {
   const CLAUSE_VERBS = new Set("know think hope say believe see hear fear wish feel want remember forget guess".split(" "));
   // Yes-or-no states, which 真 ("very") does not suit: "the door is open" is only 門 開.
   const STATES = new Set("dead alive open closed shut married single same finished true real correct wrong".split(" "));
+  // The states that can end or change, which take 無 for "is not": 門 無開 (Haru). "Not correct" keeps 毋是.
+  const CHANGING_STATES = new Set("dead alive open closed shut married finished".split(" "));
   // Words that behave the same way in any role. Haru's own answers.
   const FIXED = { "哪": true, "攏總": true, "總": false };
 
@@ -83,7 +85,8 @@ window.TliSandhiSpacing = (() => {
 
   /**
    * How "is", "am" or "are" at this place is said when it links a subject to a quality, by Haru's
-   * rules: "the table is tall" is 桌 真懸, "is not tall" is 桌 𣍐懸 and "the door is open" is 門 開.
+   * rules: "the table is tall" is 桌 真懸, "is not tall" is 桌 𣍐懸, "the door is open" is
+   * 門 開 and "the door is not open" is 門 無開.
    * Gives { text, words }: the Hokkien, which can be empty, and how many English words it stands for
    * ("is very" is one 真, "is too" is only 太, "is not very" is only 𣍐).
    * Gives null when 是 is right: "he is a teacher", "this is red paper", "is he tall".
@@ -97,12 +100,12 @@ window.TliSandhiSpacing = (() => {
     const notVery = degree === "not" && /^(?:very|really|so|quite)$/u.test(lower[index + 2] || "");
     const quality = index + (notVery ? 3 : degree ? 2 : 1);
     const state = STATES.has(lower[quality]);
-    if ((chosen[quality] !== "A" && !state) || (state && degree)) return null;
+    if ((chosen[quality] !== "A" && !state) || (state && degree && !(degree === "not" && CHANGING_STATES.has(lower[quality])))) return null;
     if (/^[A-Z]/u.test(words[quality])) return null; // she is Chinese
     let next = quality + 1;
     while (chosen[next] === "A") next += 1;
     if (chosen[next] === "N") return null; // this is red paper
-    if (state) return { text: "", words: 1 };
+    if (state) return { text: degree ? "無" : "", words: quality - index };
     return { text: { too: "太", not: "𣍐" }[degree] || "真", words: quality - index };
   }
 

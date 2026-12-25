@@ -132,8 +132,10 @@
     // The everyday word leads (word-choices.js), even where the dictionary's meaning is worded differently.
     const byWord = new Map(canonicalEntries(entries).map(entry => [`${displayHokkien(entry)} ${entry.reading}`, entry]));
     for (const [english, word] of Object.entries(window.TliWordChoices || {})) {
-      const key = ImeCore.normalizeEnglishSearch(english), entry = byWord.get(word);
-      if (entry) state.englishMap.set(key, [entry, ...(state.englishMap.get(key) || []).filter(value => value.id !== entry.id)]);
+      const key = ImeCore.normalizeEnglishSearch(english), [hanri, reading] = word.split(" ");
+      // A word the dictionary lacks (會使) is still written; its characters supply the readings.
+      const entry = byWord.get(word) || { id: `choice:${word}`, kind: "plain_hanri", hanri, reading, english, unlisted: true };
+      state.englishMap.set(key, [entry, ...(state.englishMap.get(key) || []).filter(value => value.id !== entry.id)]);
     }
     // The everyday words for these two languages lead, ahead of other entries sharing the gloss.
     for (const [english, entryId] of Object.entries(ENGLISH_DEFAULTS)) {
@@ -180,7 +182,7 @@
 
   function translateEnglish(text) {
     const exact = exactEnglishMatches(text);
-    if (exact.length) return { text: displayHokkien(exact[0]), alternatives: exact };
+    if (exact.length) return { text: displayHokkien(exact[0]), pieces: [{ text: displayHokkien(exact[0]), entry: exact[0] }], alternatives: exact };
     const tokens = text.match(/[A-Za-z]+(?:[’'][A-Za-z]+)*|\s+|[^\sA-Za-z]+/g) || [];
     const output = []; const used = [];
     let silent = ""; // English that has no Hokkien word but still shows the roles of its neighbours
@@ -209,12 +211,15 @@
         if (!entries.length && words === 1) entries = plainFormMatches(phrase);
         if (entries.length) { match = { entries, end }; break; }
       }
+      if (!match && /^(?:the|an?)$/iu.test(tokens[index]) && /^[^\S\n]+$/u.test(tokens[index + 1] || "") && /^[a-z]/iu.test(tokens[index + 2] || "")) {
+        silent += tokens.slice(index, index + 2).join(""); index += 2; continue; // no Hokkien word (Haru)
+      }
       if (!match) { output.push({ text: tokens[index++] }); silent = ""; continue; }
       const [entry] = match.entries;
-      output.push({ text: displayHokkien(entry), word: true, source: silent + tokens.slice(index, match.end).join(""), categories: entry.categories });
+      output.push({ text: displayHokkien(entry), word: true, source: silent + tokens.slice(index, match.end).join(""), categories: entry.categories, entry });
       used.push(...match.entries); index = match.end; silent = "";
     }
-    return { text: spacing.joinPieces(output), alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
+    return { text: spacing.joinPieces(output), pieces: output, alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
   }
 
   function translateHokkien(text) {
@@ -251,7 +256,7 @@
       renderAlternatives([]); updateCounts(); return;
     }
     const result = state.direction === "en-hok" ? translateEnglish(source) : translateHokkien(source);
-    if (state.direction === "en-hok") setHokkienText(result.text); else englishText.value = result.text.slice(0, LIMIT);
+    if (state.direction === "en-hok") { rememberChosenEntries(result); setHokkienText(result.text); } else englishText.value = result.text.slice(0, LIMIT);
     renderAlternatives(result.alternatives); updateCounts();
   }
 
@@ -268,14 +273,33 @@
       button.append(headword, lomari, meaning);
       button.addEventListener("click", () => {
         alternativeList.querySelectorAll(".selected").forEach(node => node.classList.remove("selected")); button.classList.add("selected");
-        if (state.direction === "en-hok") setHokkienText(displayHokkien(entry)); else englishText.value = firstEnglish(entry);
+        if (state.direction === "en-hok") {
+          const text = displayHokkien(entry); rememberChosenEntries({ text, pieces: [{ text, entry }] }); setHokkienText(text);
+        } else englishText.value = firstEnglish(entry);
         updateCounts();
       });
       alternativeList.append(button);
     }
   }
 
-  function findHanriEntry(text, index) { return ime.findRememberedHanriEntry(text, index) || state.index.findHanriEntry(text, index, ime.nextRememberedHanriStart(text, index)); }
+  // The translation is plain text, and 上 alone reads 셩ˉ. Keep the entry chosen for each place, so that
+  // its tone marks, Lomari and audio follow the word choice ("up" is 上 쥴ˉ).
+  let chosenText = "", chosenEntries = new Map();
+  function rememberChosenEntries({ text, pieces }) {
+    chosenText = text; chosenEntries = new Map(); let cursor = 0;
+    for (const piece of pieces) {
+      const start = piece.text.trim() ? text.indexOf(piece.text, cursor) : -1;
+      if (start < 0) continue;
+      cursor = start + piece.text.length;
+      if (piece.entry && !piece.entry.unlisted && piece.entry.kind !== "hangul_override") chosenEntries.set(start, piece.entry);
+    }
+  }
+  function findHanriEntry(text, index) {
+    const found = ime.findRememberedHanriEntry(text, index) || state.index.findHanriEntry(text, index, ime.nextRememberedHanriStart(text, index));
+    const chosen = text === chosenText && chosenEntries.get(index);
+    // A longer dictionary word that the pieces make together (紅花) has its own reading.
+    return chosen && !(found?.hanri.length > displayHokkien(chosen).length) ? chosen : found;
+  }
   function findHangulOverrideAt(text, index) { return ime.findRememberedHangulEntryAt(text, index) || state.index.findHangulOverrideAt(text, index, ime.nextRememberedHangulStart(text, index)); }
   const lomariRenderer = phoneticCore.createRenderer({
     imeCore: ImeCore, findHanriEntry, findHangulOverride: reading => state.index.findHangulOverride(reading), findHangulOverrideAt,

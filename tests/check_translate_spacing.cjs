@@ -27,7 +27,7 @@ async function openTranslator() {
     if (!elements.has(selector)) elements.set(selector, element());
     return elements.get(selector);
   };
-  let pending = null;
+  let pending = null, phonetics = null;
   const context = vm.createContext({
     console, URL, URLSearchParams, navigator: { userAgent: '' },
     document: { querySelector, createElement: element, addEventListener() {} },
@@ -41,7 +41,7 @@ async function openTranslator() {
     TliSandhiPreference: { get: () => 'taipei', onChange() {} },
     TliShiftShortcut: { bind() {} },
     TangliengimPhoneticOutput: {
-      createRenderer: () => ({ renderPreview() {}, resolvedHangulToneSpans: () => [] }),
+      createRenderer: options => { phonetics = options; return { renderPreview() {}, resolvedHangulToneSpans: () => [] }; },
       createAudioPlanner: () => ({ plan: () => ({ segments: [] }) }),
     },
     TangliengimWebAudio: { createPlayer: () => ({ isPlaying: () => false, stop() {} }) },
@@ -60,7 +60,7 @@ async function openTranslator() {
     renderToneOverlayMarks: () => [],
     createTextImeController: ({ control }) => ({
       composer: { setText(text) { control.value = text; } },
-      updateControlFromComposer() {}, getHangulToneReadingsForDisplay: () => [], clear() { control.value = ''; }, setEnabled() {},
+      updateControlFromComposer() {}, findRememberedHanriEntry: () => null, nextRememberedHanriStart: text => text.length, getHangulToneReadingsForDisplay: () => [], clear() { control.value = ''; }, setEnabled() {},
       preferences: { ready: Promise.resolve() }, setEntries() { setImmediate(ready); },
     }),
   };
@@ -75,6 +75,7 @@ async function openTranslator() {
   return {
     spacing: context.TliSandhiSpacing,
     toHokkien: translate('#englishText', '#hokkienText'),
+    readingAt: (text, index) => phonetics.findHanriEntry(text, index)?.reading,
     toEnglish(text) {
       querySelector('#hokkienText').value = text;
       querySelector('#swapDirection').fire('click');
@@ -86,7 +87,7 @@ async function openTranslator() {
 }
 
 (async () => {
-  const { spacing, toHokkien, toEnglish } = await openTranslator();
+  const { spacing, toHokkien, readingAt, toEnglish } = await openTranslator();
 
   // Lesson 7's own examples, as [Hokkien, English] words.
   const join = words => spacing.joinPieces(words.flatMap(([text, source, categories], index) => (
@@ -144,6 +145,9 @@ async function openTranslator() {
   assert.equal(toHokkien('table is not tall'), '桌 𣍐懸');
   assert.equal(toHokkien('table is not very tall'), '桌 𣍐懸');
   assert.equal(toHokkien('door is open'), '門 開');
+  assert.equal(toHokkien('the door is open'), '門 開');
+  assert.equal(toHokkien('the door is not open'), '門 無開');
+  assert.equal(toHokkien('the answer is not correct'), '答 毋是著');
   assert.equal(toHokkien('love is important'), '愛 真重要');
   assert.equal(toHokkien('I am hungry'), '꽈 真枵');
   assert.equal(toHokkien('children are happy'), '囡仔 真歡喜');
@@ -165,11 +169,25 @@ async function openTranslator() {
   assert.equal(toHokkien('he went'), '이 去');
   assert.equal(toHokkien('she called me'), '이 叫’꽈');
   assert.equal(toHokkien('big house'), '大厝');
+  assert.equal(toHokkien('can he go'), '會使이 去');
 
-  // Each choice names a real entry, with its reading.
+  // "the" and "a" have no Hokkien word (Haru), but a letter on its own stays.
+  assert.equal(toHokkien('the dog eats a fish'), '狗 食魚');
+  assert.equal(toHokkien('he is a teacher'), '이 是先生');
+  assert.equal(toHokkien('plan A'), '拍算 A');
+
+  // Haru picked 上 쥴ˉ for "up", though 上 on its own reads 셩ˉ.
+  assert.equal(toHokkien('go up'), '去上');
+  assert.equal(readingAt('去上', 1), '쥴5');
+  assert.equal(toHokkien('red flower'), '紅花');
+  assert.equal(readingAt('紅花', 0), '앙훼1');
+  assert.equal(readingAt('上', 0), '셩5');
+
+  // Each choice names a real entry, with its reading. Haru gave 會使, which the dictionary lacks.
   // Hangul-only words are listed without the tone mark they carry in the dictionary (이ˉ).
   const known = new Set(JSON.parse(read('public/data/hokkien-hanri-dict.json')).entries
     .map(entry => `${entry.hanri.replace(/[ˆˋˊˉ]/gu, '')} ${entry.reading}`.normalize('NFC')));
+  known.add('會使 에새2');
   const choices = vm.createContext({ window: {} });
   vm.runInContext(read('apps/translate/word-choices.js'), choices);
   for (const [english, word] of Object.entries(choices.window.TliWordChoices)) {

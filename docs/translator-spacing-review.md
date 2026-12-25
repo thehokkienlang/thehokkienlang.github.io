@@ -36,19 +36,25 @@ Haru's rules for "is", "am" and "are":
 | The table is tall | 桌 真懸 |
 | The table is not tall | 桌 𣍐懸 |
 | The door is open | 門 開 |
+| The door is not open | 門 無開 |
 
 - "Is" is left out before states that are simply true or not. `STATES` lists them; "open" is Haru's example
   and the others are drafts.
 - "Is very tall" has one 真, "is too tall" is 太懸 and "is not very tall" is 𣍐懸. These are drafts.
 - 是 stays before a noun (이 是先生, 제 是紅花) and in a question that starts with "is".
-- "The door is not open" still gives 門 毋是開. It waits for Haru's answer.
+- "Is not" is also 無 before the other states that can end or change, such as "closed" or "dead"
+  (`CHANGING_STATES`); "not correct" keeps 毋是. These are drafts.
 
 ## Word choice
 
 The dictionary often lists several words with one meaning and cannot say which is the everyday one: "house"
 gave 大厝 and "people" gave 人格. `apps/translate/word-choices.js` names the word that comes first for about 980
 common English words. The draft follows how often each word appears in the songs and stories, then was
-corrected by hand. 懸 for "tall" and 開 for "open" are Haru's.
+corrected by hand. Haru has checked the 40 commonest words, 懸 for "tall" and 開 for "open". The rest wait
+until the Translator handles whole sentences better.
+
+The chosen reading is kept too: "up" is 上 쥴ˉ, though 上 on its own reads 셩ˉ. 會使 ("can") is not in the
+dictionary, so its characters supply the reading. "The" and "a" have no Hokkien word and are left out.
 
 For other words, an entry whose first meaning matches comes before one that lists it later or is a long
 compound. "Dogs", "eats", "called" and "went" use the entry for the plain word, and "blow" finds "to blow".
