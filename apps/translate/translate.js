@@ -14,6 +14,7 @@
   const ImeCore = window.TangliengimImeCore;
   const phoneticCore = window.TangliengimPhoneticOutput;
   const webAudio = window.TangliengimWebAudio;
+  const spacing = window.TliSandhiSpacing;
 
   const translator = document.querySelector("#translator");
   const englishPane = document.querySelector("#englishPane");
@@ -140,7 +141,7 @@
     const tokens = text.match(/[A-Za-z]+(?:[’'][A-Za-z]+)*|\s+|[^\sA-Za-z]+/g) || [];
     const output = []; const used = [];
     for (let index = 0; index < tokens.length;) {
-      if (!/^[A-Za-z]/.test(tokens[index])) { output.push(tokens[index++]); continue; }
+      if (!/^[A-Za-z]/.test(tokens[index])) { output.push({ text: tokens[index++] }); continue; }
       let match = null;
       for (let words = Math.min(state.maxEnglishWords, 8); words >= 1; words -= 1) {
         let cursor = index, count = 0, end = index;
@@ -156,10 +157,11 @@
         const entries = exactEnglishMatches(tokens.slice(index, end).join(""));
         if (entries.length) { match = { entries, end }; break; }
       }
-      if (!match) { output.push(tokens[index++]); continue; }
-      output.push(displayHokkien(match.entries[0])); used.push(...match.entries); index = match.end;
+      if (!match) { output.push({ text: tokens[index++] }); continue; }
+      const [entry] = match.entries;
+      output.push({ text: displayHokkien(entry), word: true, categories: entry.categories }); used.push(...match.entries); index = match.end;
     }
-    return { text: output.join(""), alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
+    return { text: spacing.joinPieces(output), alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
   }
 
   function translateHokkien(text) {
@@ -178,8 +180,7 @@
       if (!entry) { output.push(char); index += char.length; continue; }
       const english = firstEnglish(entry);
       output.push(english || displayHokkien(entry)); used.push(entry); index = Math.max(end, index + char.length);
-      const next = String.fromCodePoint(text.codePointAt(index));
-      if (next && !/[\s\p{P}]/u.test(next)) output.push(" ");
+      if (index < text.length && !/^[\s\p{P}]/u.test(text.slice(index))) output.push(" ");
     }
     return { text: output.join("").replace(/\s+([,.!?;:])/g, "$1"), alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
   }
