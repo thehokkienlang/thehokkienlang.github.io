@@ -386,64 +386,98 @@ async function loadApp(route, script, page = {}) {
         state.activeCategory = ${JSON.stringify(category)};
         const result = searchGroups();
         const expected = state.categories.find(item => item.id === ${JSON.stringify(category)}).entryCount;
-        return result.rawQuery === '' && result.total === expected && result.shown.length === Math.min(20, expected);
+        const listed = new Set(result.groups.map(group => group.hanri));
+        return result.rawQuery === '' && result.groups.length === expected && result.total === listed.size
+          && result.shown.length === Math.min(20, listed.size);
       })()`, dictionary.context),
       `${category} must browse all categorised entries, twenty to a page`
     );
   }
   vm.runInContext('state.activeCategory = ""', dictionary.context);
-  // Search results are compact rows that link to each entry's page and carry the search back with
-  // them; nothing in them plays or copies (docs/dictionary-search-redesign-plan.md).
+  // Search results are words grouped by why they match; each row links to its entry's page, carries the
+  // search back with it, and plays its readings (docs/dictionary-search-redesign-plan.md).
   const resultPage = JSON.parse(vm.runInContext(`(() => {
     const walk = (node, out = []) => {
       out.push(node);
       for (const child of node?.children || []) if (child && typeof child === 'object') walk(child, out);
       return out;
     };
-    const classes = node => String(node.className || '').split(' ');
-    searchInput.value = 'kang';
-    state.offset = 0;
-    renderResults();
+    const named = (name, node = results) => walk(node).filter(item => String(item.className || '').split(' ').includes(name));
+    const search = query => {
+      searchInput.value = query;
+      state.offset = 0;
+      renderResults();
+      return named('match-heading').map(node => node.textContent);
+    };
+    const row = headword => named('word-row').find(node => named('word-title', node)[0].textContent === headword);
+    const headings = Object.fromEntries(['water', 'kang', '水', '什么'].map(query => [query, search(query)]));
+    search('water');
+    const water = row('水');
+    const merged = {
+      rows: named('word-title').filter(node => node.textContent === '水').length,
+      lomari: named('word-lomari', water).map(node => node.textContent),
+      listen: named('word-listen', water).length,
+      glosses: named('word-gloss', water).map(node => node.textContent),
+      others: named('word-reading-link', water).map(node => node.href),
+    };
+    const marked = named('word-match', row('飲水')).map(node => node.textContent);
+    search('kang');
     const first = searchGroups();
-    const nodes = walk(results);
-    const rows = nodes.filter(node => classes(node).includes('result-row'));
-    const links = nodes.filter(node => classes(node).includes('result-title'));
+    const rows = named('word-row');
+    const links = named('word-title');
     const firstPage = {
       rows: rows.length,
       shown: first.shown.length,
       linked: links.every((link, index) => link.href === entryPath(first.shown[index].canonicalEntry.id) + '?from=kang'),
-      buttons: nodes.filter(node => ['audio-reading', 'copy-reading'].some(name => classes(node).includes(name))).length,
-      exact: nodes.some(node => classes(node).includes('exact-note')),
+      listen: rows.every(item => named('word-listen', item).length > 0),
+      nested: links.some(link => named('word-listen', link).length > 0),
       summary: resultSummary.textContent,
+      start: startPanel.hidden && dataStatus.hidden,
     };
     searchInput.value = 'a';
     state.limit = 50;
     state.offset = 50;
     renderResults();
     const second = searchGroups();
-    const secondLinks = walk(results).filter(node => classes(node).includes('result-title'));
     const page = {
       shown: second.shown.length,
       address: history.written.at(-1),
       summary: resultSummary.textContent,
-      linked: secondLinks[0].href === entryPath(second.shown[0].canonicalEntry.id) + '?from=a&fromOffset=50&fromLimit=50',
+      linked: named('word-title')[0].href === entryPath(second.shown[0].canonicalEntry.id) + '?from=a&fromOffset=50&fromLimit=50',
       total: second.total,
     };
     state.limit = 20;
-    state.offset = 0;
-    searchInput.value = '';
-    renderResults();
-    return JSON.stringify({ firstPage, page, cleared: history.written.at(-1) });
+    search('');
+    return JSON.stringify({ headings, merged, marked, firstPage, page, cleared: history.written.at(-1),
+      start: [startPanel.hidden, dataStatus.hidden, dataStatus.textContent] });
   })()`, dictionary.context));
+  assert.deepEqual(resultPage.headings, {
+    water: ['Means “water”', '“Water” in a longer meaning'],
+    kang: ['Pronounced “kang”', '“Kang” in a longer word'],
+    '水': ['The word “水”', '“水” in a longer word', '“水” in a longer Mandarin word'],
+    '什么': ['“什么” in Mandarin', '“什么” in a longer Mandarin word'],
+  }, 'Dictionary results must be grouped by why they match, whole matches first');
+  assert.deepEqual({ ...resultPage.merged, lomari: resultPage.merged.lomari.map(text => text.normalize('NFC')).sort(), others: resultPage.merged.others.length },
+    { rows: 1, lomari: ['jùi', 'sùi'], listen: 2, glosses: ['water'], others: 1 },
+    'Readings of one word must share its row, each with its own Listen button');
+  assert.deepEqual(resultPage.marked, ['water'], 'The matching part of a result must be marked');
   assert.ok(resultPage.firstPage.shown === 20 && resultPage.firstPage.rows === 20 && resultPage.firstPage.linked,
     'Dictionary results must be 20 rows that link to their entry pages with the search');
-  assert.equal(resultPage.firstPage.buttons, 0, 'Dictionary results must not play or copy');
-  assert.ok(resultPage.firstPage.exact, 'A query that is exactly a headword must note its entry');
-  assert.match(resultPage.firstPage.summary, /^Results 1 – 20 of [\d,]+$/);
+  assert.ok(resultPage.firstPage.listen && !resultPage.firstPage.nested, 'Every result must have a Listen button outside its link');
+  assert.match(resultPage.firstPage.summary, /^1–20 of [\d,]+ words$/);
+  assert.ok(resultPage.firstPage.start, 'Results must replace the samples and the entry count');
   assert.ok(resultPage.page.total > 100 && resultPage.page.shown === 50 && resultPage.page.linked);
-  assert.equal(resultPage.page.summary, `Results 51 – 100 of ${resultPage.page.total.toLocaleString('en')}`);
+  assert.equal(resultPage.page.summary, `51–100 of ${resultPage.page.total.toLocaleString('en')} words`);
   assert.equal(new URL(resultPage.page.address).search, '?limit=50&offset=50', 'The address must keep the page of results');
   assert.equal(new URL(resultPage.cleared).search, '', 'Default paging must stay out of the address');
+  assert.deepEqual(resultPage.start.slice(0, 2), [false, false], 'Without a search the samples and the entry count must show');
+  assert.match(resultPage.start[2], /^[\d,]+ entries, still growing$/);
+  // What the marks point at: whole syllables whatever their tones, and never across two meanings.
+  assert.deepEqual(JSON.parse(vm.runInContext(`(() => {
+    const parts = (text, query) => TliDictionarySearch.matchRanges(text, queryVariants(query)).map(([start, end]) => text.slice(start, end));
+    return JSON.stringify([parts('kâng-tiúⁿ', 'kang'), parts('close neighbours', 'neighbors'), parts('that place; at', 'eat'),
+      parts('water', 'water'), parts('台灣人', '人')]);
+  })()`, dictionary.context)), [['kâng'], ['neighbours'], [], [], ['人']]);
   assert.equal(
     vm.runInContext('TangliengimImeCore.normalizeEnglishSearch("neighbors")', dictionary.context),
     'neighbours',

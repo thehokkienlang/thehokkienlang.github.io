@@ -175,7 +175,9 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     `<box_id>Candidates`; `ids` overrides any of them (keys input, clear, candidates) or gives the
     keyboard switch an id (key toggle), so a page's existing ids stay. `variant` is "full"
     (a page's main search) or "compact" (the Songs sub-header box: its label is for screen readers
-    only and the keyboard switch sits inside the input). results="dropdown" adds a results list.
+    only and the keyboard switch sits inside the input) or "large" (the Dictionary's: like compact,
+    with 한글 beside the switch, and what Shift does under the box while the keyboard is on).
+    results="dropdown" adds a results list.
     """
     labels_by_language = {
         locale: {**words, "keyboardShortcut": HANGUL_SHORTCUT_HINTS[locale],
@@ -184,16 +186,18 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     }
     words = {key: html.escape(value, quote=True) for key, value in labels_by_language[language].items()}
     ids = {"input": f"{box_id}Input", "clear": f"{box_id}Clear", "candidates": f"{box_id}Candidates", **(ids or {})}
+    inside = variant in {"compact", "large"}
     toggle = (
         (f'<button id="{ids["toggle"]}" ' if "toggle" in ids else '<button ') + 'class="hangul-keyboard-toggle" type="button" aria-pressed="false"'
         + (f' aria-label="{words["keyboard"]}"' if variant == "compact" else "")
         + f' title="{words["keyboard"]} ({words["keyboardShortcut"]})">'
-        f'<span class="toggle-label{" visually-hidden" if variant == "compact" else ""}">{words["keyboard"]}</span>'
+        f'<span class="toggle-label{" visually-hidden" if inside else ""}">{words["keyboard"]}</span>'
+        + ('<span class="toggle-script" aria-hidden="true">한글</span>' if variant == "large" else "") +
         '<span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span></button>'
     )
     if not show_toggle:
         toggle = ""
-    hidden_class = ' class="visually-hidden"' if variant == "compact" else ""
+    hidden_class = ' class="visually-hidden"' if inside else ""
     label = f'<label for="{ids["input"]}"{hidden_class}>{words["label"]}</label>'
     # A song page is one page shown in three languages, switched when it loads, so the box carries
     # every language's labels and TliSearchBox applies the page's.
@@ -205,17 +209,17 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
                        f'data-more-href="{html.escape(more_href, quote=True)}"')
         dropdown = (f'<div id="{box_id}Results" class="tli-search-dropdown" role="listbox" '
                     f'aria-label="{words["label"]}" hidden></div>')
-    # In the compact variant the label is for screen readers and the switch sits inside the input's
-    # box; elsewhere the label and the switch head the box.
-    heading = "" if variant == "compact" else f'<div class="tli-search-heading">{label}{toggle}</div>'
-    # A full box says what Shift does under its input; a compact one says it when the switch is used.
+    # In the compact and large variants the label is for screen readers and the switch sits inside the
+    # input's box; elsewhere the label and the switch head the box.
+    heading = "" if inside else f'<div class="tli-search-heading">{label}{toggle}</div>'
+    # A full or large box says what Shift does under its input; a compact one says it when the switch is used.
     switch_hint = (f'<p class="tli-search-switch-hint">{words["keyboardSwitch"]}</p>'
-                   if show_toggle and variant == "full" else "")
+                   if show_toggle and variant != "compact" else "")
     return (
         f'<div class="tli-search tli-search--{variant}{"" if show_toggle else " tli-search--no-toggle"}" data-tli-search{attributes}>'
         + heading +
         '<div class="tli-search-input-wrap">'
-        + (label if variant == "compact" else "") +
+        + (label if inside else "") +
         f'<input id="{ids["input"]}" class="tli-search-input" type="text"'
         + (f' name="{html.escape(input_name, quote=True)}"' if input_name else "")
         + ' inputmode="search" enterkeyhint="search" '
@@ -224,7 +228,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
         + (f' role="combobox" aria-expanded="false" aria-controls="{box_id}Results" aria-autocomplete="list"'
            if results == "dropdown" else "") + '>'
         f'<button id="{ids["clear"]}" class="tli-search-clear" type="button" aria-label="{words["clear"]}" hidden>&times;</button>'
-        + (toggle if variant == "compact" else "") +
+        + (toggle if inside else "") +
         f'<div id="{ids["candidates"]}" class="hanri-candidate-menu" role="listbox" '
         f'aria-label="{words["candidates"]}" hidden></div></div>'
         + switch_hint + dropdown + '</div>'

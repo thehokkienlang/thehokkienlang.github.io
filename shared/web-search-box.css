@@ -84,6 +84,25 @@
   .tli-search--compact .tli-keyboard-on-hint { margin-left: -24px; }
   .tli-search--compact .tli-keyboard-on-hint::before, .tli-search--compact .tli-keyboard-on-hint::after { margin-left: 24px; }
 }
+/* Large variant: the Dictionary's search. The switch, marked 한글, sits inside the input, before the
+   space the page's search button takes (a square of --box-height). */
+.tli-search--large { --box-height: 60px; gap: 8px; }
+.tli-search--large .tli-search-input { height: var(--box-height); padding: 0 calc(var(--box-height) + 136px) 0 20px; border-radius: 16px; font-size: 1.15rem; text-overflow: ellipsis; }
+.tli-search--large .tli-search-input:placeholder-shown { padding-right: calc(var(--box-height) + 100px); }
+.tli-search--large .hangul-keyboard-toggle { position: absolute; top: 0; right: calc(var(--box-height) + 6px); z-index: 1; height: var(--box-height); gap: 7px; }
+.tli-search--large .toggle-switch { width: 38px; height: 22px; }
+.tli-search--large .toggle-knob { top: 3px; left: 3px; width: 16px; height: 16px; }
+.tli-search--large .hangul-keyboard-toggle[aria-pressed="true"] .toggle-knob { transform: translateX(16px); }
+.tli-search--large .tli-search-clear { top: calc(var(--box-height) / 2); right: calc(var(--box-height) + 90px); }
+.tli-search--large .tli-search-switch-hint { padding-left: 4px; }
+.tli-search--large:not(:has(.hangul-keyboard-toggle[aria-pressed="true"])) .tli-search-switch-hint { display: none; }
+@media (max-width: 560px) {
+  .tli-search--large { --box-height: 54px; }
+  .tli-search--large .tli-search-input { padding: 0 calc(var(--box-height) + 82px) 0 14px; border-radius: 14px; font-size: 1.05rem; }
+  .tli-search--large .tli-search-input:placeholder-shown { padding-right: calc(var(--box-height) + 46px); font-size: 0.86rem; }
+  .tli-search--large .toggle-script { display: none; }
+  .tli-search--large .tli-search-clear { right: calc(var(--box-height) + 48px); }
+}
 /* The results list under a box (results: "dropdown"). */
 .tli-search-dropdown { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; width: min(460px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto; border: 1px solid var(--line, #dce4e7); border-radius: 10px; background: #fff; box-shadow: 0 14px 34px #17252b2e; }
 /* While the Hanri candidate menu is open it has the space under the box; the results return when it closes. */

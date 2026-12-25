@@ -181,8 +181,7 @@
     return ordered;
   }
 
-  // The groups whose headword is exactly the query, written in Hanri or Hangul, or its Lomari
-  // ("There is an entry for 公", as on Wiktionary).
+  // The groups whose headword is exactly the query, written in Hanri or Hangul, or its Lomari.
   function exactMatches(groups, queries) {
     return groups.filter(group => group.readings.some(entry => queries.some(query =>
       query === group.search.hanri || query === group.search.simplified
@@ -202,5 +201,98 @@
       )).map(item => item.group);
   }
 
-  root.TliDictionarySearch = { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, rankGroups, scoreGroup };
+  // The separate meanings of an English gloss ("to eat; food"), without notes in brackets or a leading
+  // "to", "a", "an" or "the", so that "eat" is one of its meanings.
+  function englishSenses(gloss) {
+    return String(gloss || "").split(";").map(sense =>
+      normalizeEnglishSearch(sense.replace(/\([^)]*\)/g, " ").trim().replace(/^(?:to|an?|the)\s+(?=\S)/i, "")));
+  }
+
+  // Why a matching group matches, by its best reason, best first. The first four are the whole of
+  // something: the word, its reading, one of its meanings, one of its Mandarin equivalents. The others
+  // are part of it.
+  const MATCH_KINDS = ["word", "sound", "meaning", "mandarin", "part-of-word", "part-of-mandarin", "part-of-meaning"];
+
+  function matchKind(group, queries) {
+    const { search, readings } = group;
+    const written = group.kind !== "hangul_override"; // A Hangul headword is its own reading.
+    const whole = values => values.some(value => value && queries.includes(value));
+    const paired = (traditional, simplified) =>
+      Math.max(...queries.map(query => scoreMixedScriptPair(traditional, simplified, query, 0)));
+    const aliases = readings.flatMap(entry => entry.headwordAliases || []).map(normalizeText);
+    if (whole([search.hanri, search.simplified, search.simplifiedRaw, ...aliases]) || paired(search.hanri, search.simplified) === 100) {
+      return written ? "word" : "sound";
+    }
+    if (whole(readings.flatMap(entry => [entry.lomariKey, ...normalizeLomariSearchAliases(entry.lomari).split(" "),
+      ...[entry.reading, entry.readingBase, ...(entry.readingAliases || [])].map(normalizeText)]))) return "sound";
+    if (whole(readings.flatMap(entry => englishSenses(entry.english)))) return "meaning";
+    const mandarin = readings.flatMap(entry => {
+      const [traditional, simplified] = [entry.mandarin_trad, entry.mandarin_simp]
+        .map(value => String(value || "").split(/[;；]/).map(normalizeText));
+      return traditional.map((value, index) => [value, simplified[index] || ""]);
+    });
+    if (whole(mandarin.flat()) || mandarin.some(pair => paired(...pair) === 100)) return "mandarin";
+
+    const part = values => values.some(value => value && queries.some(query => value.includes(query)));
+    if (part([search.hanri, search.headwordAliases, search.simplified, search.simplifiedRaw, search.reading,
+      search.readingBase, search.lomari, search.lomariAliases]) || paired(search.hanri, search.simplified)) return "part-of-word";
+    if (part([search.mandarinTrad, search.mandarinSimp]) || paired(search.mandarinTrad, search.mandarinSimp)) return "part-of-mandarin";
+    return part([search.english]) ? "part-of-meaning" : "part-of-word";
+  }
+
+  // One result per headword, from groups in rank order: its matching readings together, under the best
+  // reason any of them matches. Words come in the order of those reasons, then in rank order. Without a
+  // query there is no reason (match "") and the order is unchanged.
+  function groupWords(groups, queries) {
+    const words = new Map();
+    for (const group of groups) {
+      const kind = queries.length ? matchKind(group, queries) : "";
+      const key = `${group.kind === "hangul_override"}\u0000${group.hanri}`;
+      if (!words.has(key)) words.set(key, { hanri: group.hanri, kind: group.kind, matches: [] });
+      words.get(key).matches.push({ group, kind });
+    }
+    const listed = [...words.values()].map(({ hanri, kind, matches }) => {
+      const ordered = [...matches].sort((a, b) => MATCH_KINDS.indexOf(a.kind) - MATCH_KINDS.indexOf(b.kind));
+      const wordGroups = ordered.map(match => match.group);
+      return { hanri, kind, match: ordered[0].kind, groups: wordGroups, canonicalEntry: wordGroups[0].canonicalEntry,
+        readings: wordGroups.flatMap(group => group.readings) };
+    });
+    return listed.sort((a, b) => MATCH_KINDS.indexOf(a.match) - MATCH_KINDS.indexOf(b.match));
+  }
+
+  // The parts of a text that match, as [start, end) in it, compared as the search compares them (no
+  // tones, spaces or punctuation). None when all of it matches: there is nothing to point out. A match
+  // that runs from one meaning into the next ("e; at" for "eat") is not marked.
+  function matchRanges(text, queries) {
+    const source = String(text || "");
+    let folded = "";
+    const starts = [];
+    const ends = [];
+    for (const { 0: letter, index } of source.matchAll(/\P{M}\p{M}*/gu)) {
+      for (const char of normalizeText(letter)) {
+        folded += char;
+        for (let unit = 0; unit < char.length; unit += 1) {
+          starts.push(index);
+          ends.push(index + letter.length);
+        }
+      }
+    }
+    const found = [];
+    for (const query of queries) {
+      if (!query || query === folded) continue;
+      for (let at = folded.indexOf(query); at >= 0; at = folded.indexOf(query, at + query.length)) {
+        const range = [starts[at], ends[at + query.length - 1]];
+        if (!source.slice(...range).includes(";")) found.push(range);
+      }
+    }
+    const merged = [];
+    for (const [start, end] of found.sort((a, b) => a[0] - b[0])) {
+      const last = merged.at(-1);
+      if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+      else merged.push([start, end]);
+    }
+    return queries.includes(folded) ? [] : merged;
+  }
+
+  root.TliDictionarySearch = { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, groupWords, matchRanges, rankGroups, scoreGroup };
 })(window);

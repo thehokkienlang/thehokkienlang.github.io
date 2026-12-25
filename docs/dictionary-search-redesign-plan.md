@@ -1,5 +1,24 @@
 # Dictionary redesign: compact search results, detailed entry pages
 
+> **Search results: superseded 2026-12-25.** Part 1 below (one plain line per
+> entry, nothing plays) is no longer how results look. The entry pages (Part 2)
+> are unchanged. The search page is now, in `apps/dictionary/`:
+>
+> - **Search first.** The box is the shared one's `large` variant, with the 한글
+>   switch inside it. The "Tap Shift" line shows only while that keyboard is on.
+>   The entry count and the "under construction" note close the page.
+> - **Before a search:** sample searches and Browse. **With results:** All, Food
+>   and Place names as filters, and the number of words.
+> - **Grouped by why they match** (`groupWords` and `matchKind` in
+>   `shared/web-dictionary-search.js`): the word itself, its reading, one of its
+>   meanings or its Mandarin equivalent, then the same as part of something
+>   longer. This replaces the "There is an entry for" note. The ranking itself
+>   (`rankGroups`), which the site search shares, is unchanged.
+> - **One row per word.** Its matching readings share the row, each with its
+>   Hangul, Lomari and Listen button. Readings with the same meaning share one
+>   gloss. Paging counts words, not entries.
+> - **The matching part is marked,** unless the whole text matches.
+
 Status: implemented 2026-12-11, apart from the open questions below. Differences from this plan: result rows and the entry page are
 built in `app.js` rather than from `<template>`s, so `tools/check_web_apps.cjs`
 can draw them; result links carry the category as `fromCategory`, because a

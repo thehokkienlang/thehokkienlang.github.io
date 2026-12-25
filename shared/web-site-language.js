@@ -56,7 +56,7 @@
     // Dictionary results and entry pages (docs/dictionary-search-redesign-plan.md, "New labels").
     "First page": ["第一頁", "第一页"], "Previous page": ["上一頁", "上一页"], "Next page": ["下一頁", "下一页"],
     "Results per page": ["每頁結果數", "每页结果数"],
-    "There is an entry for": ["詞典有此詞條：", "词典有此词条："], "There are entries for": ["詞典有這些詞條：", "词典有这些词条："],
+    "Try:": ["試試：", "试试："], "All": ["全部", "全部"],
     ", ": ["、", "、"],
     "Meaning": ["釋義", "释义"], "Meanings": ["釋義", "释义"], "Readings": ["讀音", "读音"], "Details": ["詳細資料", "详细资料"],
     "Individual characters": ["單字", "单字"],
@@ -69,9 +69,19 @@
     if (language === "en") return value;
     if (messages[value]) return messages[value][simplified ? 1 : 0];
     let match;
-    if ((match = /^([\d,]+) entries$/.exec(value))) return `${match[1]} ${simplified ? "个词条" : "個詞條"}`;
-    if ((match = /^(.*?)(\d+) results?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}`;
-    if ((match = /^(.*?)Results (\d+) – (\d+) of ([\d,]+)$/.exec(value))) return `${match[1]}${simplified ? `第 ${match[2]}–${match[3]} 个结果，共 ${match[4]} 个` : `第 ${match[2]}–${match[3]} 個結果，共 ${match[4]} 個`}`;
+    if ((match = /^([\d,]+) entries, still growing$/.exec(value))) return `${match[1]} ${simplified ? "个词条，持续增加中" : "個詞條，持續增加中"}`;
+    if ((match = /^([\d,]+) words?$/.exec(value))) return `${match[1]} ${simplified ? "个词" : "個詞"}`;
+    if ((match = /^(\d+)–(\d+) of ([\d,]+) words$/.exec(value))) return simplified ? `第 ${match[1]}–${match[2]} 个词，共 ${match[3]} 个` : `第 ${match[1]}–${match[2]} 個詞，共 ${match[3]} 個`;
+    // Why a group of dictionary results matches. The searched text may hold anything, so it is matched last.
+    for (const [pattern, traditional, simple] of [
+      [/^The word “(.*)”$/s, "詞條「$」", "词条“$”"],
+      [/^Pronounced “(.*)”$/s, "讀音為「$」", "读音为“$”"],
+      [/^Means “(.*)”$/s, "意思是「$」", "意思是“$”"],
+      [/^“(.*)” in Mandarin$/s, "華語為「$」", "华语为“$”"],
+      [/^“(.*)” in a longer word$/s, "較長的詞中有「$」", "较长的词中有“$”"],
+      [/^“(.*)” in a longer Mandarin word$/s, "較長的華語詞中有「$」", "较长的华语词中有“$”"],
+      [/^“(.*)” in a longer meaning$/s, "釋義中有「$」", "释义中有“$”"],
+    ]) if ((match = pattern.exec(value))) return (simplified ? simple : traditional).replace("$", () => match[1]);
     if ((match = /^(\d+) items$/.exec(value))) return simplified ? `每页 ${match[1]} 项` : `每頁 ${match[1]} 項`;
     if ((match = /^Results for “(.*)”$/.exec(value))) return simplified ? `“${match[1]}”的搜索结果` : `「${match[1]}」的搜尋結果`;
     if ((match = /^Other entries for (.+)$/.exec(value))) return `${simplified ? "其他词条" : "其他詞條"}：${match[1]}`;
@@ -148,7 +158,7 @@
     });
     const labels = {
       ".site-app-header h1": location.pathname.startsWith("/dictionary/") ? "Dictionary" : "IME Pad",
-      ".search-label": "Search", ".toggle-label": "Enable Hangul keyboard", ".category-title": "Browse:",
+      ".search-label": "Search", ".toggle-label": "Enable Hangul keyboard", ".category-title": "Browse:", ".start-title": "Try:",
       "label[for=passwordInput]": "Password",
       ".lock-note": "This translator is currently available to invited visitors.",
       ".construction-notice": "This website is still under construction. Entries, translations, and features are being actively refined.",
