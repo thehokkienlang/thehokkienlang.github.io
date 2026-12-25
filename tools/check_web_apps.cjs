@@ -568,6 +568,19 @@ async function loadApp(route, script, page = {}) {
     });
   })()`, searching.context), 'The site search must find the same dictionary entries as the Dictionary');
 
+  // Long text with no punctuation must not freeze the page: a key once took over ten seconds here.
+  const unpunctuated = await loadApp('ime', 'ime.js', { search: '?desktop=1' });
+  for (const text of ['學生真濟'.repeat(150), '학싱진제'.repeat(40), '學生진제'.repeat(150)]) {
+    unpunctuated.context.longText = text;
+    const started = performance.now();
+    vm.runInContext(`imeController.composer.setText(longText, longText.length);
+      imeController.updateControlFromComposer();
+      imeController.insertText('가');`, unpunctuated.context);
+    const elapsed = performance.now() - started;
+    assert.equal(vm.runInContext('imeText.value', unpunctuated.context), `${text}가`);
+    assert.ok(elapsed < 3000, `Typing after ${text.length} characters took ${Math.round(elapsed)} ms`);
+  }
+
   // The IME's text stays out of the address and is kept for the tab instead.
   const tab = storage();
   const imePage = (search, hash) => loadApp('ime', 'ime.js', { search, hash, storage: tab });
