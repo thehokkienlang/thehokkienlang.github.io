@@ -332,8 +332,8 @@ class SiteLanguageTests(unittest.TestCase):
                 home = (output / folder / "index.html").read_text(encoding="utf-8")
                 self.assertIn(f'<html lang="{language}">', home)
                 expected_heading = {
-                    "zh-Hant": '<span class="home-heading-segment">記錄著屬於</span><wbr><span class="home-heading-segment">閩南語<small class="home-heading-region" data-region-asean="（福建話）" data-region-taiwan="（台灣話）"></small>的聲音。</span>',
-                    "zh-Hans": '<span class="home-heading-segment">记录着属于</span><wbr><span class="home-heading-segment">闽南语<small class="home-heading-region" data-region-asean="（福建话）" data-region-taiwan="（台湾话）"></small>的声音。</span>',
+                    "zh-Hant": '<span class="home-heading-segment">記錄著屬於</span><wbr><span class="home-heading-segment"><span class="no-break">閩南語<small class="home-heading-region" data-region-asean="（福建話）" data-region-taiwan="（台灣話）"></small></span><wbr>的聲音。</span>',
+                    "zh-Hans": '<span class="home-heading-segment">记录着属于</span><wbr><span class="home-heading-segment"><span class="no-break">闽南语<small class="home-heading-region" data-region-asean="（福建话）" data-region-taiwan="（台湾话）"></small></span><wbr>的声音。</span>',
                 }[language]
                 self.assertIn(expected_heading, home)
                 article = home.split('<article class="imported-content">', 1)[1].split("</article>", 1)[0]

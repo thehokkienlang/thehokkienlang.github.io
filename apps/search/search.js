@@ -3,40 +3,49 @@ const DICTIONARY_URL = "/public/data/hokkien-hanri-dict.json";
 // Filled with content hashes by tools/build_site.py; unbuilt checkouts revalidate.
 const DATA_VERSIONS = {};
 const RESULTS_PER_PAGE = 10;
+const DICTIONARY_RESULTS = 3;
 const language = document.documentElement.lang || "en";
 
 const localizedMessages = {
   en: {
     all: "All", page: "Pages", guide: "Learning", song: "Songs", story: "Stories", tool: "Tools",
     initial: "Enter a word or phrase to search the website.", loading: "Loading website search...",
-    noResults: "No matching pages found.", result: "result", results: "results", showing: "showing",
+    noResults: "No matching pages found.", dictionaryOnly: "No matching pages, but the dictionary has matches above.",
+    dictionary: "Dictionary", dictionaryAll: "See all dictionary results", dictionaryOpen: "Open in the dictionary", result: "result", results: "results", showing: "showing",
     error: "Website search could not load. Please refresh and try again.", previous: "Previous page", next: "Next page",
   },
   "zh-Hant": {
     all: "全部", page: "頁面", guide: "學習", song: "歌曲", story: "故事", tool: "工具",
     initial: "輸入詞語或句子以搜尋網站。", loading: "正在載入網站搜尋…",
-    noResults: "找不到相符頁面。", result: "個結果", results: "個結果", showing: "顯示",
+    noResults: "找不到相符頁面。", dictionaryOnly: "找不到相符頁面，但上方有詞典結果。",
+    dictionary: "詞典", dictionaryAll: "查看所有詞典結果", dictionaryOpen: "在詞典中開啟", result: "個結果", results: "個結果", showing: "顯示",
     error: "無法載入網站搜尋，請重新整理後再試。", previous: "上一頁", next: "下一頁",
   },
   "zh-Hans": {
     all: "全部", page: "页面", guide: "学习", song: "歌曲", story: "故事", tool: "工具",
     initial: "输入词语或句子以搜索网站。", loading: "正在加载网站搜索…",
-    noResults: "找不到匹配页面。", result: "个结果", results: "个结果", showing: "显示",
+    noResults: "找不到匹配页面。", dictionaryOnly: "找不到匹配页面，但上方有词典结果。",
+    dictionary: "词典", dictionaryAll: "查看所有词典结果", dictionaryOpen: "在词典中打开", result: "个结果", results: "个结果", showing: "显示",
     error: "无法加载网站搜索，请刷新后重试。", previous: "上一页", next: "下一页",
   },
 };
 const messages = localizedMessages[language] || localizedMessages.en;
 
-const state = { documents: [], hanriFold: {}, kind: "all", page: 1, loaded: false };
+const state = { documents: [], dictionary: [], hanriFold: {}, kind: "all", page: 1, loaded: false };
 const variants = window.TliSiteSearchVariants;
+const dictionarySearch = window.TliDictionarySearch;
+const imeCore = window.TangliengimImeCore;
+// One download serves both the search box's keyboard and the dictionary matches.
+const dictionaryEntries = fetchSearchJson(DICTIONARY_URL).then(data => data.entries || []);
 // The box (keyboard switch, clear button, candidate menu, IME) is the shared one; this page decides
 // what a change of query does.
 const searchBox = window.TliSearchBox.mount(document.querySelector("#siteSearchForm [data-tli-search]"), {
-  entries: fetchSearchJson(DICTIONARY_URL).then(data => data.entries || []),
+  entries: dictionaryEntries,
   onChange: () => { state.page = 1; render(); },
 });
 const input = searchBox.input;
 const filters = document.querySelector("#siteSearchFilters");
+const dictionaryResults = document.querySelector("#siteSearchDictionary");
 const summary = document.querySelector("#siteSearchSummary");
 const results = document.querySelector("#siteSearchResults");
 const pagination = document.querySelector("#siteSearchPagination");
@@ -211,6 +220,48 @@ function displayContent(item) {
   return source;
 }
 
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+// The first few entries the Dictionary itself would list for this query, and a link to all of them.
+// Returns how many there are.
+function renderDictionary() {
+  dictionaryResults.replaceChildren();
+  const query = input.value.trim();
+  const groups = query && state.kind === "all"
+    ? dictionarySearch.rankGroups(state.dictionary, imeCore.queryVariants(query), "lomari") : [];
+  dictionaryResults.hidden = !groups.length || state.page > 1;
+  if (dictionaryResults.hidden) return groups.length;
+  const display = window.TliSandhiPreference.get() === "singapore" ? window.TliSandhiDisplay : null;
+  const href = path => window.TliSiteLanguage.href(path);
+  const count = `${groups.length.toLocaleString("en")} ${groups.length === 1 ? messages.result : messages.results}`;
+  const list = element("ul", "site-search-entries");
+  for (const group of groups.slice(0, DICTIONARY_RESULTS)) {
+    const entry = group.canonicalEntry;
+    const lomari = imeCore.normalizeApostrophes(display ? display.singaporeLomari(entry.lomari || "").normalize("NFC") : entry.lomari || "");
+    const link = element("a", "site-search-entry");
+    link.href = href(`${dictionarySearch.entryPath(entry.id)}?${new URLSearchParams({ from: query })}`);
+    const headword = element("span", "site-search-entry-headword");
+    if (group.kind === "hangul_override") {
+      headword.append(imeCore.renderToneMarkedReading(display ? display.singaporeReading(entry.reading) : entry.reading));
+    } else headword.append(imeCore.displayTextNode(group.hanri));
+    link.append(headword, " ", element("span", "site-search-entry-lomari", lomari));
+    const item = document.createElement("li");
+    const glosses = [...new Set(group.readings.map(reading => reading.english).filter(Boolean))];
+    item.append(link, element("p", "site-search-entry-gloss", glosses.join("; ")));
+    list.append(item);
+  }
+  const all = element("a", "site-search-dictionary-all",
+    groups.length > DICTIONARY_RESULTS ? messages.dictionaryAll : messages.dictionaryOpen);
+  all.href = href(`/dictionary/?${new URLSearchParams({ q: query })}`);
+  dictionaryResults.append(element("h2", "", `${messages.dictionary} · ${count}`), list, all);
+  return groups.length;
+}
+
 function render() {
   results.replaceChildren();
   if (!state.loaded) return;
@@ -218,6 +269,7 @@ function render() {
   if (!queryTerms.length) {
     summary.textContent = messages.initial;
     pagination.hidden = true;
+    dictionaryResults.hidden = true;
     setQueryUrl();
     return;
   }
@@ -226,7 +278,8 @@ function render() {
   state.page = totalPages ? Math.min(Math.max(state.page, 1), totalPages) : 1;
   const start = (state.page - 1) * RESULTS_PER_PAGE;
   const shown = found.slice(start, start + RESULTS_PER_PAGE);
-  if (!found.length) summary.textContent = messages.noResults;
+  const dictionaryMatches = renderDictionary();
+  if (!found.length) summary.textContent = dictionaryMatches ? messages.dictionaryOnly : messages.noResults;
   else {
     const unit = found.length === 1 ? messages.result : messages.results;
     summary.textContent = `${found.length} ${unit} · ${messages.showing} ${start + 1}–${start + shown.length}`;
@@ -284,3 +337,8 @@ async function load() {
 
 window.TliSandhiPreference.onChange(render);
 load();
+// The page results do not wait for the larger dictionary file, nor fail with it.
+dictionaryEntries.then(entries => {
+  state.dictionary = dictionarySearch.groupEntries(entries);
+  render();
+}).catch(error => console.error(error));

@@ -17,7 +17,7 @@
   --accent-strong: #085764;
   --focus: #2563eb;
   --warning: #a85518;
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "Noto Sans", Arial, sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Noto Sans", "Noto Sans", Arial, sans-serif;
 }
 
 * {
@@ -122,7 +122,7 @@ h1 {
 }
 
 .search-panel .tli-search-input.hangul-ime-active {
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans KR", "Noto Sans CJK KR", "Noto Sans", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "TLI Noto Sans", "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
 }
 
 .search-panel .tli-search-input:focus-visible {
@@ -315,7 +315,7 @@ h1 {
 
 .result-title {
   color: var(--accent-strong);
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "TLI Noto Sans", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
   font-size: 1.45rem;
   font-weight: 750;
   line-height: 1.3;
@@ -371,7 +371,7 @@ h1 {
 
 .exact-link {
   color: var(--accent-strong);
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "TLI Noto Sans", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
   font-weight: 750;
 }
 
@@ -513,7 +513,7 @@ body[data-entry-id] .app-shell .construction-notice {
 .hanri.entry-detail-headword {
   margin: 0;
   padding-top: .52em;
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "Noto Sans TC", "Noto Sans CJK TC", "TLI Noto Sans", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Menu Hanri", "TLI Extended Hanri", "Tangliengim Hanri Fallback", "TLI Noto Sans", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
   font-size: clamp(42px, 6vw, 74px);
   color: var(--text);
   font-weight: 700;
@@ -693,7 +693,7 @@ body[data-entry-id] .app-shell .construction-notice {
 
 .entry-headword-ruby .entry-headword-reading {
   color: #334155;
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "Noto Sans KR", "Noto Sans CJK KR", "Noto Sans", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Noto Sans", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
   font-weight: 750;
 }
 
@@ -706,7 +706,7 @@ body[data-entry-id] .app-shell .construction-notice {
 }
 
 .entry-headword-hangul {
-  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "Noto Sans KR", "Noto Sans CJK KR", "Noto Sans", sans-serif;
+  font-family: "TLI Western Punctuation", "Tangliengim Hangul", "TLI Noto Sans", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
 }
 
 .latin-apostrophe {

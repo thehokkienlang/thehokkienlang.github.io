@@ -34,6 +34,9 @@
     src.searchParams.set('playsinline', '1');
     iframe.loading = 'eager';
     if (iframe.src !== src.href) iframe.src = src.href;
+    // YouTube renames the frame "YouTube video player"; the page's own title says which video it is.
+    const title = iframe.title;
+    const keepTitle = () => { if (title) iframe.title = title; };
     let player, timer, pendingSeek = null, pendingPlay = false, ready = false, destroyed = false, failed = false;
     function seek(time, play = false) {
       if (destroyed || failed || !Number.isFinite(time)) return;
@@ -57,6 +60,7 @@
         if (failed || destroyed) return;
         clearTimeout(readyTimeout);
         ready = true;
+        keepTitle();
         if (pendingSeek) { const request = pendingSeek; pendingSeek = null; seek(request.time, request.play); }
         else if (pendingPlay) player.playVideo();
         pendingPlay = false;
@@ -69,6 +73,7 @@
         fail(new Error((reasons[event.data] || 'This YouTube video cannot be played here.') + ` (YouTube ${event.data})`));
       },
     } });
+    keepTitle();
     readyTimeout = setTimeout(() => {
       if (!ready) fail(new Error('YouTube did not respond. Press Play to retry.'));
     }, 20000);

@@ -45,7 +45,18 @@ function element() {
   };
 }
 
-// page: an entry page's path and data-entry-id, and the address's search, for the Dictionary.
+// A tab's session storage, which the IME keeps its text in.
+function storage(items = {}) {
+  return {
+    items,
+    getItem(key) { return key in items ? items[key] : null; },
+    setItem(key, value) { items[key] = String(value); },
+    removeItem(key) { delete items[key]; },
+  };
+}
+
+// page: an entry page's path and data-entry-id, and the address's search, for the Dictionary; the
+// tab's session storage, for the IME.
 async function loadApp(route, script, page = {}) {
   const elements = new Map();
   const requests = [];
@@ -54,6 +65,7 @@ async function loadApp(route, script, page = {}) {
     console, setTimeout, clearTimeout, URL, URLSearchParams, Event,
     navigator: { userAgent: 'Headless test browser' },
     location: { href: `https://example.test${page.path || `/${route}/`}${search}`, pathname: page.path || `/${route}/`, search },
+    sessionStorage: page.storage,
     // Every address the app writes, newest last.
     history: {
       state: null, written: [],
@@ -84,7 +96,7 @@ async function loadApp(route, script, page = {}) {
   });
   context.window = context;
   const files = ['shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js', 'shared/web-phonetic-output.js'];
-  if (route === 'dictionary') files.push('shared/web-shift-shortcut.js', 'shared/web-search-box.js');
+  if (route === 'dictionary') files.push('shared/web-dictionary-search.js', 'shared/web-shift-shortcut.js', 'shared/web-search-box.js');
   files.push(path.posix.join(appRoot, route, script));
   for (const file of files) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
@@ -112,7 +124,8 @@ async function loadApp(route, script, page = {}) {
   assert.ok(vm.runInContext(`${controllerName}.candidatesByReading.size > 0`, context));
   assert.ok(vm.runInContext('typeof TangliengimImeCore.createCandidatePopupPositioner === "function"', context));
   assert.ok(vm.runInContext('typeof TangliengimWebAudio.createPlayer === "function"', context));
-  if (route === 'ime') {
+  // A page that opens with text of its own is for the checks on that text, below.
+  if (route === 'ime' && !page.search && !page.storage) {
     const hints = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../tests/fixtures/keyboard-romanisation-hints.json'), 'utf8'));
     for (const [key, expected] of Object.entries(hints)) {
       const actual = vm.runInContext(`(() => {
@@ -507,6 +520,45 @@ async function loadApp(route, script, page = {}) {
   })()`, searching.context)), {
     several: true, single: '/dictionary/%E7%B0%A1%E5%96%AE/?from=k%C3%A2n-t%C3%A2n',
   }, 'Search must open the only exact entry, and stay on the results when there are several');
+  // The site search lists the entries that the Dictionary lists, in its order.
+  assert.ok(vm.runInContext(`(() => {
+    const listed = query => { searchInput.value = query; return searchGroups().groups.map(group => group.canonicalEntry.id); };
+    const { groupEntries, rankGroups } = TliDictionarySearch;
+    const groups = groupEntries(state.entries);
+    const site = query => rankGroups(groups, TangliengimImeCore.queryVariants(query), 'lomari').map(group => group.canonicalEntry.id);
+    return ['coffee', '咖啡', 'kang'].every(query => {
+      const ids = listed(query);
+      return ids.length > 0 && JSON.stringify(ids) === JSON.stringify(site(query));
+    });
+  })()`, searching.context), 'The site search must find the same dictionary entries as the Dictionary');
+
+  // The IME's text stays out of the address and is kept for the tab instead.
+  const tab = storage();
+  const imePage = search => loadApp('ime', 'ime.js', { search, storage: tab });
+  const padText = page => vm.runInContext('imeText.value', page.context);
+  const linked = await imePage(`?desktop=1&text=${encodeURIComponent('學生')}`);
+  assert.equal(padText(linked), '學生', 'A ?text= link must open with its text');
+  assert.equal(linked.context.location.search, '?desktop=1', 'The text must leave the address, and nothing else');
+  // Longer than an address the web server accepts (it refused 1,500 syllables).
+  const long = '今仔日的天氣真好，咱來去食飯。\n'.repeat(120);
+  vm.runInContext(`(() => {
+    imeController.clear();
+    imeController.composer.setText(${JSON.stringify(long)}, ${long.length});
+    imeController.updateControlFromComposer({ allowCandidateMenu: false });
+    imeController.insertText('rk');
+  })()`, linked.context);
+  assert.equal(padText(linked), `${long}가`);
+  assert.equal(linked.context.history.written.length, 1, 'Typing must never write the address');
+  const reloaded = await imePage('?desktop=1');
+  assert.equal(padText(reloaded), `${long}가`, 'Long text must survive a reload');
+  assert.equal(padText(await imePage(`?text=${encodeURIComponent('人')}`)), '人', 'A link comes before the text kept');
+  vm.runInContext('imeController.clear()', reloaded.context);
+  assert.deepEqual(tab.items, {}, 'Clearing the pad must clear the text kept');
+  assert.equal(padText(await imePage('')), '');
+  // With storage turned off, a link still opens, and keeps its address for the next reload.
+  const unstored = await loadApp('ime', 'ime.js', { search: '?text=%E4%BA%BA' });
+  assert.equal(padText(unstored), '人');
+  assert.equal(unstored.context.location.search, '?text=%E4%BA%BA');
   const { context, elements } = await loadApp('ime', 'ime.js');
   const imeMarkup = fs.readFileSync(path.join(root, appRoot, 'ime', 'index.html'), 'utf8');
   for (const attribute of [

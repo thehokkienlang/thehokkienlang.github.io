@@ -5,6 +5,7 @@
   const APP_SCRIPTS = [
     "/shared/web-hangul-ime.js",
     "/shared/web-ime-core.js",
+    "/shared/web-dictionary-search.js",
     "/shared/web-phonetic-output.js",
     "/shared/web-sandhi-display.js",
     "/shared/web-audio-player.js",

@@ -54,6 +54,7 @@ JAVASCRIPT_FILES = (
     "apps/dictionary/app.js",
     "apps/ime/ime.js",
     "shared/web-ime-core.js",
+    "shared/web-dictionary-search.js",
     "shared/web-hangul-ime.js",
     "shared/tli-keyboard-session.js",
     "windows/pime/tli/engine.js",

@@ -1,6 +1,7 @@
 """Whole-site search publication boundaries and language-specific documents."""
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -10,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from build_content import build_content
+from build_content import build_content, title_embeds
 from site_languages import LANGUAGES
 from site_search import visible_text, hanri_fold_map, lyric_lines, lyric_text
 
@@ -38,6 +39,24 @@ class SiteSearchTests(unittest.TestCase):
     def test_visible_text_keeps_readings_but_ignores_executable_content(self):
         source = '<h2>學生<ruby>字<rt>지ˆ</rt></ruby></h2><script>secret()</script><p>讀冊</p>'
         self.assertEqual(visible_text(source), "學生字지ˆ 讀冊")
+
+    def test_visible_text_leaves_out_tone_chips_and_action_buttons(self):
+        lesson = ('<div class="syllables"><i class="c"><b><ruby>릐<rt>ˎ</rt></ruby></b><small>Citation</small></i>'
+                  '<i class="s"><b>好</b><small>Sandhi</small></i><i class="n"><b>에</b><small>Neutral</small></i></div>'
+                  '<button class="play" type="button">Listen</button><button class="check" hidden>Check answer</button>'
+                  '<button id="quiz-next">Next question →</button>'
+                  '<p>A <i>neutral</i> tone <small>is short</small>.</p>'
+                  '<button type="button" data-listen="가1"><b>ㄱ</b> k</button> <button class="play">1 · High</button>')
+        self.assertEqual(visible_text(lesson), "릐ˎ好에 A neutral tone is short. ㄱ k 1 · High")
+
+    def test_embeds_are_named_after_their_page(self):
+        video = '<iframe loading="lazy" src="https://www.youtube.com/embed/abc"></iframe>'
+        self.assertEqual(title_embeds(video, 'A "b" & c', "en"),
+                         '<iframe title="Video: A &quot;b&quot; &amp; c" loading="lazy" src="https://www.youtube.com/embed/abc"></iframe>')
+        recording = '<iframe src="https://w.soundcloud.com/player/?url=x"></iframe>'
+        self.assertIn('title="錄音：卵"', title_embeds(recording, "卵", "zh-Hant"))
+        named = '<iframe title="Kept" src="https://w.soundcloud.com/player/?url=x"></iframe>'
+        self.assertEqual(title_embeds(named, "Other", "en"), named)
 
     def test_lyric_text_keeps_main_readings_and_lomari_only(self):
         source = ('<h3>Notes</h3><p><span class="lyric-line"><ruby>寒天<rt>괄틸ˆ</rt></ruby></span>'
@@ -78,9 +97,17 @@ class SiteSearchTests(unittest.TestCase):
                 self.assertIn('aria-pressed="false"', source)
                 self.assertIn('/shared/web-ime-menu.css', source)
                 self.assertIn('/assets/search/search.js', source)
+                # Dictionary matches sit between the box and the page results.
+                self.assertLess(source.index('/shared/web-dictionary-search.js'), source.index('/assets/search/search.js'))
+                self.assertLess(source.index('id="siteSearchDictionary"'), source.index('id="siteSearchSummary"'))
             self.assertIn("/search/", routes)
             self.assertIn("/zh-hant/search/", routes)
             self.assertIn("/zh-hans/search/", routes)
+
+            unnamed = [str(page.relative_to(output)) for page in output.rglob("index.html")
+                       for frame in re.findall(r"<iframe[^>]*>", page.read_text(encoding="utf-8"))
+                       if ' title="' not in frame]
+            self.assertEqual(unnamed, [], "Every embedded player needs a title")
 
             index = json.loads((output / "public/data/site-search-index.json").read_text(encoding="utf-8"))
             self.assertEqual(index["schemaVersion"], 1)
@@ -89,7 +116,11 @@ class SiteSearchTests(unittest.TestCase):
             self.assertEqual(fold['hanriFold']['學'], '学')
             self.assertEqual(set(index["languages"]), set(LANGUAGES))
             allowed = {"id", "title", "url", "kind", "titleSearch", "content"}
+            chips = {"en": r"Citation(?=\S)|Listen Listen", "zh-Hant": "聆聽 聆聽", "zh-Hans": "聆听 聆听"}
             for language, documents in index["languages"].items():
+                for item in documents:
+                    if item["kind"] == "guide":
+                        self.assertNotRegex(item["content"], chips[language], item["id"])
                 self.assertEqual(len([item for item in documents if item["kind"] == "song"]), expected_songs)
                 self.assertEqual(len([item for item in documents if item["kind"] == "tool"]), 2)
                 self.assertEqual(len({item["id"] for item in documents}), len(documents))

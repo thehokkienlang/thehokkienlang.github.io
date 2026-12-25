@@ -31,7 +31,7 @@ UNSAFE_PATH_CHARACTERS = set('<>:"\\|?*') | {chr(code) for code in range(32)}
 
 
 def has_entry_page(entry: dict) -> bool:
-    """The entries the Dictionary lists (visibleDictionaryEntry in apps/dictionary/app.js)."""
+    """The entries the Dictionary lists (visibleDictionaryEntry in shared/web-dictionary-search.js)."""
     return (
         bool(entry.get("active"))
         and entry.get("kind") != "numeric_override"

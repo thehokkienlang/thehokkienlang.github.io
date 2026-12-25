@@ -79,6 +79,11 @@
 .tli-search--compact .tli-keyboard-on-hint { top: calc(100% + 18px); bottom: auto; }
 .tli-search--compact .tli-keyboard-on-hint::before { top: -7px; bottom: auto; border-width: 0 6px 7px; border-color: transparent transparent var(--site-line, #ccdae0); }
 .tli-search--compact .tli-keyboard-on-hint::after { top: -5px; bottom: auto; border-width: 0 5px 6px; border-color: transparent transparent var(--site-background, #f5f8f7); }
+/* On a phone the switch is by the right edge, so the note moves left and its arrow stays at the switch. */
+@media (max-width: 700px) {
+  .tli-search--compact .tli-keyboard-on-hint { margin-left: -24px; }
+  .tli-search--compact .tli-keyboard-on-hint::before, .tli-search--compact .tli-keyboard-on-hint::after { margin-left: 24px; }
+}
 /* The results list under a box (results: "dropdown"). */
 .tli-search-dropdown { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; width: min(460px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow: auto; border: 1px solid var(--line, #dce4e7); border-radius: 10px; background: #fff; box-shadow: 0 14px 34px #17252b2e; }
 /* While the Hanri candidate menu is open it has the space under the box; the results return when it closes. */

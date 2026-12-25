@@ -10,6 +10,17 @@
 .site-search-filters button { min-height: 38px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
 .site-search-filters button:hover { border-color: var(--accent); color: var(--accent); }
 .site-search-filters button[aria-pressed="true"] { border-color: var(--accent); background: var(--site-accent-soft); color: var(--accent); font-weight: 700; }
+.site-search-dictionary { margin: 24px 0 0; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--accent); }
+.site-search-dictionary h2 { margin: 0; padding: 0; border: 0; color: var(--site-voice); font-size: 14px; line-height: 1.5; }
+.site-search-dictionary h2::before { display: none; }
+.site-search-entries { margin: 0; padding: 0; list-style: none; }
+.site-search-entries li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.site-search-entry { color: var(--ink); text-decoration: none; }
+.site-search-entry:hover .site-search-entry-headword { color: var(--accent); }
+.site-search-entry-headword { font-size: 22px; font-weight: 700; }
+.site-search-entry-lomari { margin-left: 6px; color: var(--accent); font-family: "TLI Western Punctuation", "TLI Noto Sans", sans-serif; font-size: 16px; }
+.site-search .site-search-entry-gloss { margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.site-search-dictionary-all { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 15px; font-weight: 700; }
 .site-search-summary { min-height: 28px; margin: 24px 0 0; color: var(--muted); font-size: 14px; scroll-margin-top: 20px; }
 .site-search-results { margin-top: 8px; border-top: 3px solid var(--ink); }
 .site-search-result { padding: 23px 4px 25px; border-bottom: 1px solid var(--line); }

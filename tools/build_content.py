@@ -278,6 +278,21 @@ def split_song_notes(body):
         f'<span data-content-lang="en">{match[2]}</span>{match[3]}'), body)
 
 
+UNTITLED_EMBED = re.compile(r'<iframe\b(?![^>]*\stitle=)(?=[^>]*\ssrc="https://([^/"]+)/)', re.I)
+EMBED_TITLES = {
+    "video": {"en": "Video: ", "zh-Hant": "影片：", "zh-Hans": "视频："},
+    "audio": {"en": "Recording: ", "zh-Hant": "錄音：", "zh-Hans": "录音："},
+}
+
+
+def title_embeds(body, title, language):
+    """Name each embedded player after its page, for screen readers. A title in the source stays."""
+    def titled(match):
+        kind = "audio" if match[1].lower() == "w.soundcloud.com" else "video"
+        return f'<iframe title="{html.escape(EMBED_TITLES[kind][language] + title, quote=True)}"'
+    return UNTITLED_EMBED.sub(titled, body)
+
+
 def song_version(record):
     value = record.get("songVersion")
     return value if isinstance(value, dict) else {}
@@ -927,18 +942,21 @@ def search_page(language):
         "en": {
             "filters": "Filter search results",
             "results": "Search results",
+            "dictionary": "Dictionary results",
             "pages": "Search result pages",
             "noscript": "JavaScript is required for website search.",
         },
         "zh-Hant": {
             "filters": "篩選搜尋結果",
             "results": "搜尋結果",
+            "dictionary": "詞典結果",
             "pages": "搜尋結果頁面",
             "noscript": "網站搜尋需要啟用 JavaScript。",
         },
         "zh-Hans": {
             "filters": "筛选搜索结果",
             "results": "搜索结果",
+            "dictionary": "词典结果",
             "pages": "搜索结果页面",
             "noscript": "网站搜索需要启用 JavaScript。",
         },
@@ -949,6 +967,8 @@ def search_page(language):
         + search_box_html("siteSearch", language, "full", "site", ids={"toggle": "hangulKeyboardToggle"}) +
         f'<div id="siteSearchFilters" class="site-search-filters" role="group" '
         f'aria-label="{html.escape(labels["filters"], quote=True)}"></div></form>'
+        f'<section id="siteSearchDictionary" class="site-search-dictionary" '
+        f'aria-label="{html.escape(labels["dictionary"], quote=True)}" hidden></section>'
         '<p id="siteSearchSummary" class="site-search-summary" aria-live="polite"></p>'
         f'<section id="siteSearchResults" class="site-search-results" '
         f'aria-label="{html.escape(labels["results"], quote=True)}"></section>'
@@ -1302,8 +1322,8 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     home_headings = {"en": "A written voice for Hokkien.", "zh-Hant": "記錄著屬於閩南語的聲音。", "zh-Hans": "记录着属于闽南语的声音。"}
     home_heading_markup = {
         "en": 'A written voice for Hokkien<small class="home-heading-region" data-region-taiwan=" (Taiwanese)"></small>.',
-        "zh-Hant": '<span class="home-heading-segment">記錄著屬於</span><wbr><span class="home-heading-segment">閩南語<small class="home-heading-region" data-region-asean="（福建話）" data-region-taiwan="（台灣話）"></small>的聲音。</span>',
-        "zh-Hans": '<span class="home-heading-segment">记录着属于</span><wbr><span class="home-heading-segment">闽南语<small class="home-heading-region" data-region-asean="（福建话）" data-region-taiwan="（台湾话）"></small>的声音。</span>',
+        "zh-Hant": '<span class="home-heading-segment">記錄著屬於</span><wbr><span class="home-heading-segment"><span class="no-break">閩南語<small class="home-heading-region" data-region-asean="（福建話）" data-region-taiwan="（台灣話）"></small></span><wbr>的聲音。</span>',
+        "zh-Hans": '<span class="home-heading-segment">记录着属于</span><wbr><span class="home-heading-segment"><span class="no-break">闽南语<small class="home-heading-region" data-region-asean="（福建话）" data-region-taiwan="（台湾话）"></small></span><wbr>的声音。</span>',
     }
     home_introductions = {
         "en": "Tangliengim (TLI) brings pronunciation, tone, and meaning into one readable system.",
@@ -1328,7 +1348,7 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     is_search = base_route(route) == "/search/"
     heading_markup = (heading_html if heading_html is not None else
                       home_heading_markup[language] if base_route(route) == "/" else html.escape(heading))
-    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "RELATED": related, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "") + ('<script src="/shared/web-site-region.js" defer></script>' if base_route(route) == "/" else "")}
+    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "RELATED": related, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/shared/web-dictionary-search.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "") + ('<script src="/shared/web-site-region.js" defer></script>' if base_route(route) == "/" else "")}
     # Audit A5: each page loads only the scripts it uses. The IME scripts draw tone marks in
     # Hangul titles (site.js) and run the search box; the lyric scripts run on song pages.
     launch = values["LAUNCH"]
@@ -1514,6 +1534,7 @@ def build_content(root: Path, output: Path):
         if record["type"] == "guides":
             body = expand_listen_tokens(root, record["language"], body)
         body = describe_images(body, record["language"])
+        body = title_embeds(body, page_title, record["language"])
         next_link = learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else ""
         if lesson:
             page_body, body = render_lesson(root, record, body, next_link)

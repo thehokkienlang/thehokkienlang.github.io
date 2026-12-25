@@ -69,7 +69,7 @@
     if (language === "en") return value;
     if (messages[value]) return messages[value][simplified ? 1 : 0];
     let match;
-    if ((match = /^(\d+) active TSV entries$/.exec(value))) return `${match[1]} ${simplified ? "个有效词条" : "個有效詞條"}`;
+    if ((match = /^([\d,]+) entries$/.exec(value))) return `${match[1]} ${simplified ? "个词条" : "個詞條"}`;
     if ((match = /^(.*?)(\d+) results?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}`;
     if ((match = /^(.*?)Results (\d+) – (\d+) of ([\d,]+)$/.exec(value))) return `${match[1]}${simplified ? `第 ${match[2]}–${match[3]} 个结果，共 ${match[4]} 个` : `第 ${match[2]}–${match[3]} 個結果，共 ${match[4]} 個`}`;
     if ((match = /^(\d+) items$/.exec(value))) return simplified ? `每页 ${match[1]} 项` : `每頁 ${match[1]} 項`;
@@ -110,8 +110,13 @@
           if (choice) destination.searchParams.set("lang", choice);
           const dictionary = location.pathname.startsWith("/dictionary/");
           const input = document.querySelector(dictionary ? "#searchInput" : "#imeText");
-          if (input && !(dictionary && document.body.dataset.entryId)) {
-            destination.searchParams.set(dictionary ? "q" : "text", input.value);
+          if (input && dictionary && !document.body.dataset.entryId) destination.searchParams.set("q", input.value);
+          if (input && !dictionary) {
+            // The IME keeps its text for the tab (apps/ime/ime.js). Without storage, the link carries it.
+            let kept = false;
+            try { kept = (sessionStorage.getItem("tli-ime-draft") || "") === input.value; } catch { /* no storage */ }
+            if (kept) destination.searchParams.delete("text");
+            else destination.searchParams.set("text", input.value);
           }
           link.href = destination.pathname + destination.search + destination.hash;
         });

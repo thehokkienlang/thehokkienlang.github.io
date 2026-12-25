@@ -14,6 +14,29 @@ async function fetchDictionaryJson(url) {
 }
 const siteText = window.TliSiteLanguage?.text || (value => value);
 
+// The text in the pad is kept for this tab only, so that a reload or a change of language finds it
+// again. It never goes into the address, which the browser's history and the web server both see.
+// shared/web-site-language.js reads the same key.
+const DRAFT_KEY = "tli-ime-draft";
+let draftReady = false; // set once the page has read the text it opens with
+function readDraft() {
+  try {
+    return window.sessionStorage.getItem(DRAFT_KEY) || "";
+  } catch {
+    return ""; // storage can be turned off
+  }
+}
+function saveDraft(text) {
+  if (!draftReady) return false;
+  try {
+    if (text) window.sessionStorage.setItem(DRAFT_KEY, text);
+    else window.sessionStorage.removeItem(DRAFT_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const imeText = document.querySelector("#imeText");
 const clearButton = document.querySelector("#clearButton");
 const copyButton = document.querySelector("#copyButton");
@@ -318,10 +341,7 @@ function updateToneOverlay() {
 function updateImePresentation() {
   updateToneOverlay();
   updateLomariPreview();
-  const url = new URL(window.location.href);
-  if (imeText.value) url.searchParams.set("text", imeText.value);
-  else url.searchParams.delete("text");
-  window.history.replaceState(window.history.state, "", url);
+  saveDraft(imeText.value);
 }
 
 function audioPlanFromText(text) {
@@ -485,12 +505,19 @@ if (typeof window.addEventListener === "function") {
 }
 
 renderKeyboardGuide();
-if (typeof URLSearchParams === "function" && window.location?.search) {
-  const initialText = new URLSearchParams(window.location.search).get("text");
-  if (initialText) {
-    imeController.composer.setText(initialText.slice(0, 12000), Math.min(initialText.length, 12000));
-    imeController.updateControlFromComposer({ allowCandidateMenu: false });
-  }
+// A link's ?text= opens with that text; otherwise the pad opens as this tab left it.
+const linkedText = (new URLSearchParams(window.location?.search || "").get("text") || "").slice(0, 12000);
+const initialText = linkedText || readDraft();
+draftReady = true;
+if (initialText) {
+  imeController.composer.setText(initialText, initialText.length);
+  imeController.updateControlFromComposer({ allowCandidateMenu: false });
+}
+// The text leaves the address once it is stored, so that a reload shows the text as edited since.
+if (linkedText && saveDraft(imeText.value)) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("text");
+  window.history.replaceState(window.history.state, "", url);
 }
 updateImePresentation();
 
