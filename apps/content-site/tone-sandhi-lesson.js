@@ -29,7 +29,7 @@ const tracks=[
  "/assets/audio/tone-sandhi/thial1.wav",
  "/public/audio/ㄷ/toa5.wav",
  "/public/audio/ㅇ/ang4.wav",
- "/public/audio/ㄱ/ka3.wav",
+ "/public/audio/ㄱ/ka5.wav",
  "/public/audio/ㄷ/ti5.wav",
  "/assets/audio/tone-sandhi/example-27.mp3",
  "/assets/audio/tone-sandhi/example-28.mp3",
