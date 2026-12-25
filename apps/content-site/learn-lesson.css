@@ -463,16 +463,32 @@
 .tone-lesson .letter audio { width:160px; display:block; }
 .tone-lesson .alphabet { display:grid; grid-template-columns:repeat(auto-fill,minmax(115px,1fr)); gap:5px; }
 .tone-lesson .alphabet button, .tone-lesson .alphabet span { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:8px; padding:8px 3px; }
-@media screen {
-  .tone-lesson .alphabet button {
-    display:grid; grid-template-columns:auto 14px; column-gap:4px; align-content:center;
-  }
-  .tone-lesson .alphabet button b { grid-column:1/-1; justify-self:center; }
-  .tone-lesson .alphabet button::after {
-    content:""; width:14px; height:14px;
+/* A small speaker marks everything that plays a recording when tapped. Listen buttons have their own ▶. */
+@media screen and (scripting:enabled) {
+  .tone-lesson { --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8h5l6-5v18l-6-5H2z'/%3E%3Cpath d='M16 8q4 4 0 8M19 5q7 7 0 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .tone-lesson :is(.sound, .alphabet button, .vocab button, .regional-readings button, .tone-map button, .choice label:has(input:is([data-clip],[data-tli-audio])))::after {
+    content:""; display:inline-block; width:14px; height:14px;
     pointer-events:none; background:currentColor; opacity:.75;
-    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8h5l6-5v18l-6-5H2z'/%3E%3Cpath d='M16 8q4 4 0 8M19 5q7 7 0 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:var(--speaker) center/contain no-repeat;
   }
+  /* In running text the speaker follows its word and never wraps away from it. */
+  .tone-lesson .sound { white-space:nowrap; }
+  .tone-lesson .sound::after { width:max(.6em,11px); height:max(.6em,11px); margin-left:.14em; color:var(--jade); }
+  /* A character with a reading keeps its own width, so the reading stays centred. */
+  .tone-lesson .lesson-ruby.sound { margin-right:max(.85em,17px); }
+  .tone-lesson .lesson-ruby.sound::after { position:absolute; left:100%; bottom:.3em; }
+  .tone-lesson .lesson-ruby>.sound::after { position:absolute; left:100%; bottom:.3em; }
+  .tone-lesson .lesson-ruby:has(>.sound) { margin-right:max(.85em,17px); }
+  /* Tiles carry it in the bottom right corner. */
+  .tone-lesson :is(.alphabet :is(.sound, button), .vocab button, .regional-readings button) { position:relative; }
+  .tone-lesson :is(.alphabet :is(.sound, button), .vocab button, .regional-readings button, .tone-map button)::after { position:absolute; right:6px; bottom:6px; margin:0; width:14px; height:14px; color:inherit; }
+  .tone-lesson #types .vocab button { padding-right:19px; }
+  .tone-lesson #types .vocab button::after { right:4px; width:12px; height:12px; }
+  /* The diagram has white, violet and navy tiles: this grey shows on all three. */
+  .tone-lesson .lesson-page .figure .tone-map button::after { right:6%; bottom:auto; top:6%; width:clamp(9px,14%,13px); height:13px; background:#7d8f96; opacity:1; }
+  .tone-lesson .prompt .piece .lesson-ruby.sound { margin-right:0; }
+  .tone-lesson .prompt .piece .lesson-ruby.sound::after { left:auto; right:5px; bottom:5px; width:11px; height:11px; color:inherit; }
+  .tone-lesson .choice label:has(input:is([data-clip],[data-tli-audio]))::after { margin-left:8px; vertical-align:-.1em; color:var(--jade); }
 }
 @media print {
   .tone-lesson .alphabet button { background:none; color:inherit; }
