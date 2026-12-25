@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "b3aa5b9dd57ee04e078fd8362352f964c714818bccbad37beed50da13a46bd75",
+    "sourceSha256": "880168388cb231045edda37599bf28bcd2f8452ac3bbab0a765699313bbb5a6f",
     "categorySourceSha256": "007ba82ab16813b159bb4d170ec50b4fc5ab350ff9aea1e2d5b064d8be30202d",
     "entryCount": 7678
   },
   "jsonSections": {
-    "entries": "e617d36a6ee30d4c37cedb09527d2f7a4a4316bdc32f512562b2b14cfd8711d6",
-    "entryIdentity": "ba2278c68e778f81bb2c5ee5e2f795a448d1870118f44f25c258a3a807fecca6",
-    "indexes": "a792c61a42b16953301b2aed7472aafb732404a8e24e57e43f6635f24e378212",
+    "entries": "8cb2d654523d3e8902539a108a207ce8ef6da82348d0d62fcc7ca0584d9dee83",
+    "entryIdentity": "0aefa9c19688d8aadd3c5bb44b60e206d9d9d7da850740ec2fc6da82cfaaecaa",
+    "indexes": "308bff34eecfa6d0fbe6f2d8214bf0a7024f4ce49c7596c191a5370c9296d6bc",
     "categories": "ba02aac326a2f65fc62a560f826a652df0486a5c4c23b13cd276dec8bfc16b42",
     "runtime": "ceb24c80b5c899d0c13d8a70c8a5b984703d1f8faa20aaa7cce150a661295e0a",
     "counts": "3f2fb717c4894973d715f6fe9703ca295e2391c3d3d57ae3507b60c0874319fc",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "331a7b3133a2b352b6211d732f0f65dc9d3ac59a8db9629e81f44763de3908d3",
-    "staticRanking": "0dc26d6d9a7ee571356dcdefc2acab04ebd3ea77f980e9df47ca391c21f0493b"
+    "lookupMetadata": "e88608448e3cf62fb80ba567d9f74e40569e606cf232a822bbff51b67cbabd61",
+    "staticRanking": "51386ced5265972a29050f7960ec7bc56ec1f35ff6190cac89bd9a49b133e5a5"
   },
   "candidateOrder": [
     [
@@ -15624,8 +15624,8 @@
     [
       "짇고",
       [
-        "U+4E00_U+4E2A_00",
-        "U+4E00_U+4E2A_00-sandhi"
+        "U+4E00_U+500B_00",
+        "U+4E00_U+500B_00-sandhi"
       ]
     ],
     [
@@ -56816,8 +56816,8 @@
       "짇고",
       [
         [
-          "U+4E00_U+4E2A_00",
-          "一个",
+          "U+4E00_U+500B_00",
+          "一個",
           "짇고"
         ],
         [
@@ -56871,8 +56871,8 @@
           "짇구"
         ],
         [
-          "U+4E00_U+4E2A_00",
-          "一个",
+          "U+4E00_U+500B_00",
+          "一個",
           "짇고"
         ],
         [

@@ -11,6 +11,7 @@ const phonetic = context.window.TangliengimPhoneticOutput;
 const entries = [
   { hanri: '가가’가', reading: '가1가1가1' },
   { hanri: '仔', reading: '아2' },
+  { hanri: '个', reading: '에4' },
   { hanri: '甲', reading: '가1' },
   { hanri: '’ᄅᆤ', reading: '’ᄅᆤ2' },
   { hanri: '’뽀', reading: '’뽀4' },
@@ -40,6 +41,37 @@ for (const [text, unit] of [['[田蛤仔찬갑1아2]', '바'], ['갑1仔', '바'
   ['[菝仔받아2]', '따'], ['칟1仔', '따'], ['칟1아2', '따'],
   ['갑1 仔', '아'], ['갑1,仔', '아'], ['[蛤啞갑1아2]', '아'], ['탕5仔', 'ᅌᅡ']]) {
   assert.equal(planner('taipei').plan(text).segments.at(-1).unit, unit, text);
+}
+for (const [text, expected] of [
+  ['갑1’에', '갑1베3'], ["갑1'에", '갑1베3'], ['짇1’에', '짇1떼3'],
+  ['함5’에', '함5메3'], ['가1’에', '가1에3'], ['갑1 ’에', '갑1에3'],
+  ['갑1个', '갑1베4'], ['갑1에4', '갑1베4'], ['갑1에5', '갑1에5'],
+  ['[兩个능에4]', '능3ᅌᅦ4'], ['[兩个人능에랑4]', '능3ᅌᅦ3랑4'],
+  ['[三个살5에4]', '살5레4'], ['[一個짇고]', '짇3고3'],
+]) {
+  for (const mode of ['taipei', 'singapore']) {
+    const audio = planner(mode).plan(text);
+    assert.equal(audio.segments.map(s => s.unit + s.tone).join(''), expected, text);
+  }
+}
+// 읗ˆ plays as 으ˋ before a directly connected syllable. Tone 3 and a final -읗 keep their ㅎ.
+for (const [text, taipei, singapore = taipei] of [
+  ['둏3', '둏3'], ['둏3뻬5', '둏3뻬5'], ['[著迷둏뻬4]', '둏3뻬4'], ['뻬5둏3', '뻬5둏3'],
+  ['둏3 뻬5', '둏3뻬5'], ['둏3,뻬5', '둏3뻬5'], ['둏3’뽀', '둏3뽀4'], ['둏3’에', '둏3에3'], ['둏3个', '둏3에4'], ['둏3에4', '둏3에4'], ['둏1个', '됴2에4'], ['둏3-', '둏3'],
+  ['둏1-', '됴2'], ['둏1-뻬5', '됴2뻬5'], ['갛1가1', '가2가1'], ['둏1둏3', '됴2둏3'], ['가1둏1', '가1둏1'],
+  ['읗3', '읗3'], ['읗3가1', '읗3가1'], ['읗1가1', '가1'], ['가1읗3', '가1읗3'],
+  ['뀋3뉴4', '뀋3뉴4'], ['뀋1뉴4', '뀋1뉴4'], ['갛1仔', '가2아2'], ['둏3아2', '둏3아2'], ['앓1仔', '앓1아2'], ['않1네1', '않1네1'],
+  // The silent ㅎ still counts as checked for Singapore's tone 1.
+  ['[甲가1]둏3가1', '가1둏3가1'],
+]) {
+  const recorded = key => (key.startsWith('꿰') ? null : rawAudio(key));
+  for (const [mode, expected] of [['taipei', taipei], ['singapore', singapore]]) {
+    const audio = phonetic.createAudioPlanner({ imeCore: core, findHanriEntry, findHangulOverrideAt,
+      findRawHangulAudio: recorded, getSandhiMode: () => mode }).plan(text);
+    assert.equal(audio.segments.map(s => s.unit + s.tone).join(''), expected, `${text} ${mode}`);
+    assert.ok(audio.segments.every(s => s.file === `/${s.unit}${s.tone}.wav`), text);
+    assert.equal(audio.missing.length, 0, text);
+  }
 }
 // Dictionary entries written with their own apostrophe stay whole.
 assert.deepEqual(tones('轉’래'), ['2', '3']);

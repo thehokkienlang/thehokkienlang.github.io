@@ -44,6 +44,63 @@ class DictionaryReadingAudioTests(unittest.TestCase):
         for text, expected in (("田蛤仔", "바"), ("찬갑ˆ아ˋ", "바"), ("갑 仔", "아"), ("갑啞", "아")):
             self.assertEqual(self.ime.visible_text_to_audio_segments(text)[0][-1][0], expected, text)
 
+    def test_e_suffix_keeps_the_final_and_its_own_tone(self) -> None:
+        for text, expected in (
+            ("갑1’에", "갑1베3"), ("갑1'에", "갑1베3"), ("짇1’에", "짇1떼3"),
+            ("함5’에", "함5메3"), ("가1’에", "가1에3"), ("갑1 ’에", "갑1에3"),
+            ("갑1个", "갑1베4"), ("갑1에4", "갑1베4"), ("갑1에5", "갑1에5"),
+            ("[兩个능에4]", "능3ᅌᅦ4"), ("兩个人", "능3ᅌᅦ3랑4"),
+            ("三个", "살5레4"), ("[一個짇고]", "짇3고3"),
+        ):
+            for mode in ("taipei", "singapore"):
+                with self.subTest(text=text, mode=mode):
+                    units, missing = self.ime.visible_text_to_audio_segments(text, mode)
+                    self.assertFalse(missing)
+                    self.assertEqual("".join(u + t for u, t, *_ in units), expected)
+
+    def played(self, text: str, mode: str = "taipei") -> list[str]:
+        audio = with_singapore_audio_when_needed(self.ime, DEFAULT_AUDIO_ROOT, text)
+        variant = audio.get("singapore", audio) if mode == "singapore" else audio
+        self.assertFalse(variant["missing"], text)
+        return [segment["file"].split("/")[-1].removesuffix(".wav") for segment in variant["segments"]]
+
+    def test_final_h_tone_1_plays_open_tone_2_before_a_connected_syllable(self) -> None:
+        # 읗ˆ- plays 으ˋ (which has no sound). Tone 3 and a final -읗 keep their ㅎ.
+        for text, expected in (
+            ("둏3", "tioh3"), ("둏3뻬5", "tioh3 be5"), ("뻬5둏3", "be5 tioh3"),
+            ("[著迷둏뻬4]", "tioh3 be4"), ("著迷", "tioh3 be4"),
+            ("둏3 뻬5", "tioh3 be5"), ("둏3,뻬5", "tioh3 be5"), ("둏3’뽀", "tioh3 bo4"),
+            ("둏1-", "tio2"), ("둏1-뻬5", "tio2 be5"), ("갛1仔", "ka2 a2"), ("둏3아2", "tioh3 a2"), ("沓沓仔", "tauh3 tauh3 a2"),
+            ("둏3’에", "tioh3 e3"), ("둏3个", "tioh3 e4"), ("둏1个", "tio2 e4"), ("桌頂", "to2 tieng2"), ("둏1", "tioh1"),
+            ("읗3", "h3"), ("읗3가1", "h3 ka1"), ("읗1가1", "ka1"), ("뻬5읗3", "be5 h3"),
+        ):
+            for mode in ("taipei", "singapore"):
+                with self.subTest(text=text, mode=mode):
+                    self.assertEqual(" ".join(self.played(text, mode)), expected)
+
+    def test_final_h_is_kept_only_where_the_open_form_is_not_recorded(self) -> None:
+        self.assertEqual(self.played("月娘")[0], "gueh3")
+        self.assertEqual(self.played("뱧1뎽2"), ["piah1", "tieng2"])
+        unrecorded = set()
+        for code in range(0xAC00, 0xD7A4):
+            initial, medial, final = self.ime.decompose_precomposed_syllable(chr(code))
+            opened = self.ime.compose_syllable(initial, medial, "")
+            # Vowels outside the orthography share the file name of a bare consonant.
+            if final != "ᇂ" or opened == "으" or medial in "ᅤᅯ" or initial == "ᄊ":
+                continue
+            if (self.ime.find_audio_file(DEFAULT_AUDIO_ROOT, chr(code), "1")
+                    and not self.ime.find_audio_file(DEFAULT_AUDIO_ROOT, opened, "2")):
+                unrecorded.add(opened)
+        self.assertEqual(unrecorded, set(self.ime.AUDIO_OPEN_SYLLABLES_NOT_RECORDED))
+
+    def test_classifier_spellings_select_distinct_recordings(self) -> None:
+        for text, reading, ending in (("一个", "짇에4", "re4.wav"), ("一個", "짇고", "ko3.wav")):
+            with self.subTest(text=text):
+                self.assertEqual(self.ime.static_audio_hanri_match(text, 0), (text, reading))
+                audio = with_singapore_audio_when_needed(self.ime, DEFAULT_AUDIO_ROOT, text)
+                self.assertFalse(audio["missing"])
+                self.assertTrue(audio["files"][-1].endswith("/" + ending))
+
     def test_d_final_suffix_uses_tta(self) -> None:
         for text in ("菝仔", "姼仔", "받아ˋ", "칟ˆ아ˋ", "[菝仔받아2]"):
             for mode in ("taipei", "singapore"):

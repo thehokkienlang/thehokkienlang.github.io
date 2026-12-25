@@ -3047,10 +3047,41 @@ def replace_audio_unit_initial(unit: str, new_initial: str) -> str:
 
 
 # Audio only. Final ng uses yesieung, since initial ㅇ has no sound.
+# Final ㅎ (and ㅀ) is left out: it never carries over, so 仔 stays 아 and 个 stays 에.
 AUDIO_SUFFIX_INITIALS = {
     'ᆨ': 'ᄀ', 'ᆫ': 'ᄂ', 'ᆮ': 'ᄄ', 'ᆯ': 'ᄅ', 'ᆷ': 'ᄆ',
-    'ᆸ': 'ᄇ', 'ᆼ': 'ᅌ', 'ᇂ': 'ᄒ', 'ᆶ': 'ᄒ',
+    'ᆸ': 'ᄇ', 'ᆼ': 'ᅌ',
 }
+
+
+# Open syllables with no recording of their own. Before another syllable they
+# keep the ㅎ recording, e.g. 뱧1-. Remove one once its open form is recorded.
+AUDIO_OPEN_SYLLABLES_NOT_RECORDED = frozenset('꾀꿰뱌브쳬탸퍄')
+
+
+def silence_connected_final_h(
+    phrase_units: list[tuple[str, str, bool, bool, bool]],
+    continued: set[int],
+) -> list[tuple[str, str, bool, bool, bool]]:
+    """Play 읗ˆ as 으ˋ before a directly connected syllable: 桌頂 is 도2 + 뎽2.
+
+    Only tone 1 (the sandhi form of citation tone 3) loses its ㅎ. Tone 3 keeps it
+    (食飯 is 쟣3 + 븡5), and so does any syllable with nothing joined after it.
+    Runs after sandhi, because the ㅎ still decides the tone class. continued has
+    the indexes of units followed by a continuation mark or Latin text (둏1-).
+    """
+    result: list[tuple[str, str, bool, bool, bool]] = []
+    for idx, (unit, tone, link_to_next, separator_after, eligible) in enumerate(phrase_units):
+        if tone == '1' and (link_to_next or idx in continued):
+            # A grouped reading carries its tone on the last syllable.
+            parts = split_untoned_hangul_units(unit)
+            parsed = audio_unit_initial_medial_final(parts[-1]) if parts else None
+            if parsed and parsed[2] == 'ᇂ':
+                opened = compose_syllable(parsed[0], parsed[1], '')
+                if opened not in AUDIO_OPEN_SYLLABLES_NOT_RECORDED:
+                    unit, tone = ''.join(parts[:-1]) + opened, '2'
+        result.append((unit, tone, link_to_next, separator_after, eligible))
+    return result
 
 
 def apply_d_final_onset_tensing_to_audio_phrase(
@@ -3506,6 +3537,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
     # such as 쟣희4 and separate Hanri 真 do not get accidentally reprocessed
     # as Singapore tone 1.
     phrase_units: list[tuple[str, str, bool, bool, bool]] = []
+    continued_units: set[int] = set()
 
     def sandhi_final_raw_run_before_hyphen() -> None:
         nonlocal run_parts
@@ -3527,24 +3559,32 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
                 protect_final_sandhi,
             )
 
+    def inherit_final(previous: str, unit: str) -> str:
+        initial = AUDIO_SUFFIX_INITIALS.get(audio_unit_final_jamo(previous))
+        return replace_audio_unit_initial(unit, initial) if initial else unit
+
     def suffix_audio(reading: str, hanri: str = '') -> str:
         # Split grouped readings such as 받아2 before the general ㄷ tensing rule.
-        # Without Hanri, only the explicit citation reading 아2 identifies 仔.
-        if hanri and '仔' not in hanri:
-            return reading
-        if not hanri and '아2' not in normalize_tone_symbols_to_digits(reading):
-            return reading
+        # Without Hanri, require the citation tone to distinguish homophones.
+        if hanri:
+            if '仔' not in hanri and '个' not in hanri:
+                return reading
+        else:
+            digits = normalize_tone_symbols_to_digits(reading)
+            if '아2' not in digits and '에4' not in digits:
+                return reading
         units = split_audio_reading_units(mark_untoned_audio_units(reading))
         if hanri and len(hanri) != len(units):
             return reading
         for idx, (unit, tone) in enumerate(units):
-            is_suffix = hanri[idx] == '仔' if hanri else tone == '2'
-            if unit != '아' or not is_suffix:
+            is_suffix = (
+                (unit == '아' and (hanri[idx] == '仔' if hanri else tone == '2'))
+                or (unit == '에' and (hanri[idx] == '个' if hanri else tone == '4'))
+            )
+            if not is_suffix:
                 continue
             previous = units[idx - 1][0] if idx else (run_parts[-1][0] if run_parts else '')
-            initial = AUDIO_SUFFIX_INITIALS.get(audio_unit_final_jamo(previous))
-            if initial:
-                units[idx] = (replace_audio_unit_initial(unit, initial), tone)
+            units[idx] = (inherit_final(previous, unit), tone)
         return ''.join(unit + tone for unit, tone in units)
 
     def flush_run(force_citation: bool = False, explicit_separator_after: bool = False, continuation_after: bool = False) -> None:
@@ -3647,6 +3687,8 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
                 )
             )
             phrase_units.append((unit, tone, singapore_link_to_next, separator_after_unit, singapore_tone1_eligible))
+        if continuation_after:
+            continued_units.add(len(phrase_units) - 1)
         run_parts = []
 
     def flush_phrase() -> None:
@@ -3680,6 +3722,9 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
                     )
                     singapore_units[idx] = (unit, tone, singapore_link_to_next, separator_after_unit, singapore_tone1_eligible)
             phrase_units = singapore_units
+
+        phrase_units = silence_connected_final_h(phrase_units, continued_units)
+        continued_units.clear()
 
         # Audio-only onset tensing:
         # a directly connected ㄷ-final syllable makes a following ㅇ-initial
@@ -3730,11 +3775,15 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
         # attached form as the next run.  Straight apostrophe is matched against
         # curly-apostrophe TSV keys for pasted/raw text robustness.
         if ch in {"'", '’'}:
+            # ’에 links the onset across its own apostrophe, but never sandhi.
+            previous = run_parts[-1][0] if run_parts else ''
             flush_run(explicit_separator_after=True)
             normalized_tail = '’' + tail[1:]
             for key, reading in AUDIO_READING_INDEX:
                 if key and key[0] in {"'", '’'} and normalized_tail.startswith('’' + key[1:]):
                     override = is_explicit_apostrophe_tone_override(key, reading)
+                    if key == '’에' and previous:
+                        reading = inherit_final(previous, '에')
                     run_parts.append((reading, True, True, not override, override))
                     i += len(key)
                     matched = True
@@ -4759,6 +4808,7 @@ ENGINE_NAMES = (
     'AUDIO_PHRASE_BOUNDARY_PUNCTUATION',
     'AUDIO_READING_INDEX',
     'AUDIO_READING_INDEX_BY_FIRST',
+    'AUDIO_OPEN_SYLLABLES_NOT_RECORDED',
     'AUDIO_SHORT_OVERLAP_FINALS',
     'AUDIO_TONE4_SPEED_FACTOR',
     'CHECKED_FINALS_FOR_SANDHI',

@@ -731,9 +731,10 @@ const TangliengimPhoneticOutput = (() => {
   }
 
   // Match desktop AUDIO_SUFFIX_INITIALS, including the pronounced ng onset.
+  // Final ㅎ (and ㅀ) never carries over.
   const suffixInitials = {
     "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄄ", "ᆯ": "ᄅ", "ᆷ": "ᄆ",
-    "ᆸ": "ᄇ", "ᆼ": "ᅌ", "ᇂ": "ᄒ", "ᆶ": "ᄒ",
+    "ᆸ": "ᄇ", "ᆼ": "ᅌ",
   };
 
   function createAudioPlanner({
@@ -852,6 +853,22 @@ const TangliengimPhoneticOutput = (() => {
       segments[next.start] = { ...segments[next.start], trimStart: true };
     }
 
+    // 읗ˆ plays as 으ˋ before a directly connected syllable (桌頂 is 도2 + 뎽2). Only tone 1, the
+    // sandhi form of citation tone 3, loses its ㅎ: tone 3 keeps it, and so does a final -읗.
+    // Runs after sandhi, because the ㅎ still decides the tone class. An open syllable with no
+    // recording keeps the ㅎ one. Matches silence_connected_final_h() in the desktop engine.
+    function silenceConnectedFinalH(segments, joined) {
+      return segments.flatMap((segment, index) => {
+        const parts = unitParts(segment.unit);
+        if (!joined.has(index) || String(segment.tone) !== "1" || parts?.[2] !== "ᇂ") return [segment];
+        const unit = composeAudioUnit(parts[0], parts[1]);
+        if (unit === "으") return []; // 으 is silent.
+        const audio = audioForCurrentSandhiMode(rawAudioForUnitTone(unit, "2"));
+        if (!normalizeAudioSegments(audio).length) return [segment];
+        return [{ ...withAudioTone(segment, "2", unit), shortOverlapFinal: false }];
+      });
+    }
+
     function applySingaporeCrossChunkTones(connections, segments) {
       const linkedChunks = new Set(connections.map(({ previous }) => previous));
       for (let index = connections.length - 1; index >= 0; index -= 1) {
@@ -880,22 +897,30 @@ const TangliengimPhoneticOutput = (() => {
 
       let connected = false;
       let emitted = false;
+      // Indexes of segments whose next syllable follows directly.
+      const joined = new Set();
 
       function applySuffixAudio(chunk, hanri) {
         const chars = [...hanri];
         if (chars.length && chars.length !== chunk.end - chunk.start) return;
         for (let i = chunk.start; i < chunk.end; i += 1) {
           const segment = segments[i];
-          if (segment.unit !== "아" || (chars.length ? chars[i - chunk.start] !== "仔" : segment.tone !== "2")) continue;
+          const char = chars[i - chunk.start];
+          const isA = segment.unit === "아" && (chars.length ? char === "仔" : segment.tone === "2");
+          const possessive = i === chunk.start && text.startsWith("’에", index);
+          const isE = segment.unit === "에" && (possessive || (chars.length ? char === "个" : segment.tone === "4"));
+          if (!isA && !isE) continue;
           if (i === chunk.start && !connected) continue;
           const initial = suffixInitials[unitParts(segments[i - 1]?.unit)?.[2]];
-          if (initial) segments[i] = withAudioTone(segment, segment.tone, composeAudioUnit(initial, "ᅡ"));
+          if (initial) segments[i] = withAudioTone(segment, segment.tone, composeAudioUnit(initial, isA ? "ᅡ" : "ᅦ"));
         }
       }
 
       function appendChunk(chunk, canSandhi, apostropheToneOverride = false, hanri = "") {
         if (chunk.end <= chunk.start) return;
         emitted = true;
+        if (connected && !/[’']/u.test(text[index])) joined.add(chunk.start - 1);
+        for (let i = chunk.start; i < chunk.end - 1; i += 1) joined.add(i);
         applySuffixAudio(chunk, hanri);
         if (postApostrophe) {
           if (!apostropheToneOverride) {
@@ -941,6 +966,10 @@ const TangliengimPhoneticOutput = (() => {
           if (attached) {
             appendChunk(appendEntryAudio(attached.entry, segments, missing), false, true);
             index = attached.end;
+          } else if (text[index + 1] === "에") {
+            // The possessive particle retains neutral tone and blocks sandhi.
+            appendChunk(appendEntryAudio({ reading: "에3" }, segments, missing), false);
+            index = imeCore.readingUnitToneEnd(text, imeCore.readingUnitAt(text, index + 1));
           } else {
             index += char.length;
           }
@@ -948,6 +977,7 @@ const TangliengimPhoneticOutput = (() => {
         }
         if (PUNCTUATION.test(char) || /\s/u.test(char)) postApostrophe = false;
         if (punctuationTokenAt(text, index).type === "hyphen") {
+          if (connected) joined.add(segments.length - 1);
           applyPendingSandhi(pendingChunk, segments);
           pendingChunk = null;
           if (AUDIO_PHRASE_BOUNDARIES.has(char)) phraseChunk = null;
@@ -1027,6 +1057,7 @@ const TangliengimPhoneticOutput = (() => {
           }
           const word = text.slice(index, end);
           if (!missing.includes(word)) missing.push(word);
+          if (connected) joined.add(segments.length - 1);
           applyPendingSandhi(pendingChunk, segments);
           pendingChunk = null;
           index = end;
@@ -1041,7 +1072,7 @@ const TangliengimPhoneticOutput = (() => {
       if (getSandhiMode() === "singapore") {
         applySingaporeCrossChunkTones(connections, segments);
       }
-      return { segments, missing };
+      return { segments: silenceConnectedFinalH(segments, joined), missing };
     }
 
     return { plan };
