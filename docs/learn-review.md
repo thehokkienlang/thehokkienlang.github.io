@@ -339,7 +339,7 @@ Removed: the former 9.2 The standard Korean keyboard and 9.3 The Old Hangul keyb
 ### A.1 Which vowel do I write?
 
 - Write ㅞ in 粿, 月, 未 even where you say ㅔ.
-- Write ㅜ in 女, 私, 煮 and ㅢ in 你, 去, 魚.
+- Write ㅜ in 女, 私, 煮 and ㅢ in 릐 (you), 去, 魚.
 - For ㅢ, the standard [i] follows Amoy, Southern Taiwan and Zhangzhou; Taipei alone has [u]; Quanzhou, Lukang and Singapore have [ɨ].
 - Write ㅜ + ㄴ in 斤, 跟, 銀.
 
