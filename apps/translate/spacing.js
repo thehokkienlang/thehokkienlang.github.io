@@ -56,7 +56,7 @@ window.TliSandhiSpacing = (() => {
     if (/'s$/u.test(word)) return "D"; // mother's
     // "eats", "cats": the same as the word without its ending.
     const stem = word.replace(/(?:es|s)$/u, "");
-    if (stem !== word) return (roles.get(stem) || roles.get(`${stem}e`) || "N").replace(/[AR]/gu, "");
+    if (stem !== word) return (roles.get(stem) || (/es$/u.test(word) && roles.get(`${stem}e`)) || "N").replace(/[AR]/gu, "");
     if (/ly$/u.test(word)) return "R";
     if (/(?:ing|ed)$/u.test(word)) return "V";
     if (/(?:ful|less|ous|ive|able|ible)$/u.test(word)) return "A";

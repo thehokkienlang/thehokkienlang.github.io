@@ -209,6 +209,8 @@
     let articleRole = ""; // "the" and "a" have no Hokkien word (Haru) but still start a new noun
     for (let index = 0; index < items.length;) {
       const item = items[index];
+      // "Like to eat" is 佮意食, with no word for "to".
+      if (item.lower === "to" && item.role === "M" && (items[index - 1]?.role === "V" || /^like[sd]?$/u.test(items[index - 1]?.lower || "")) && items[index + 1]?.role === "V") { index += 1; continue; }
       const match = item.hokkien ? { entries: [listedEntry(item.hokkien)], count: 1 } : longestMatch(items, index);
       if (!match && /^(?:the|an?)$/u.test(item.lower) && index + 1 < items.length) { articleRole = item.role; index += 1; continue; }
       const last = items[index + (match?.count || 1) - 1], previous = items[index - 1];
@@ -310,7 +312,8 @@
       const start = piece.text.trim() ? text.indexOf(piece.text, cursor) : -1;
       if (start < 0) continue;
       cursor = start + piece.text.length;
-      if (piece.entry && !piece.entry.unlisted) chosenEntries.set(start, piece.entry);
+      // 間 is 곙ˆ when it counts houses, which the dictionary does not list.
+      if (piece.entry && (!piece.entry.unlisted || [...piece.text].length === 1)) chosenEntries.set(start, piece.entry);
     }
   }
   function chosenAt(text, index, isHangul) {

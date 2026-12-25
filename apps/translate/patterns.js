@@ -1,6 +1,6 @@
 // Puts an English sentence into Hokkien order before its words are translated.
 //
-// Haru reviewed the ten patterns and their examples (docs/translator-spacing-review.md). Each function
+// Haru reviewed the patterns and their examples (docs/translator-spacing-review.md). Each function
 // below works on one clause: a list of { word, lower, role, at }, where at is the place in the English
 // sentence. It gives back the same words in Hokkien order, with Hokkien words added as
 // { hokkien: "hanri reading", role }. The roles are the ones in spacing.js.
@@ -15,7 +15,11 @@ window.TliSentencePatterns = (() => {
   const DOING = say("咧 렣", "M"), DONE = say("’ᄅᆤ ’ᄅᆤ2", "R"), OF = say("’에 ’에", "P");
   const ASK = say("噉 감2", "M"), WILL = say("會 에5", "M"), HAVE = say("有 우5", "M"), BE = say("是 시5", "B"), IS_NOT = say("毋是 음시5", "B"), ABOUT_TO = say("欲 뼇", "M"), AT = say("佇 듸5", "P");
   const THAN = say("比 비2", "P"), MORE = say("較 캏", "R");
+  const CANNOT = say("𣍐當 뾔당", "M"), CANNOT_SKILL = say("𣍐曉 뾔ᄒᆤ2", "M"), NOT_ALLOWED = say("𣍐使 뾔새2", "M"), WILL_NOT = say("𣍐 뾔5", "M");
+  const TIME_OF = say("時陣 시준5", "T"), SMALL_CHILD = say("細漢 쇠2한", "A");
   const HOME = say("厝內 추2래5", "N"), EAT = say("食飯 쟣븡5", "V");
+  // An action with nothing after it: "I cook" is 꽈 煮食.
+  const ALONE = [[/^cook(?:s|ed|ing)?$/u, say("煮食 주1쟣1", "V")], [/^(?:sings?|sang|singing)$/u, say("唱歌 츌2과1", "V")]];
   const WEATHER = { rain: say("落雨 롷허5", "V"), snow: say("落雪 롷셓", "V") };
   const QUESTION_WORDS = {
     when: say("底時 디시4", "T"), where: say("底位 도1위5", "N"), what: say("啥物 샬1밓1", "N"), who: say("啥人 샬1랑4", "N"),
@@ -24,20 +28,37 @@ window.TliSentencePatterns = (() => {
   const OWNERS = { his: say("이 이5", "O"), her: say("이 이5", "O"), their: say("인 인5", "O") };
   const AFTER_THAN = { me: say("꽈 꽈2", "O"), him: say("이 이5", "O"), her: say("이 이5", "O"), them: say("인 인5", "O") };
 
-  // Counting words. Only the kinds Haru has confirmed; other things keep the bare number.
+  // Counting words. Only the kinds Haru has reviewed; other things keep the bare number.
   const COUNTERS = [
     [say("隻 쟣", "D"), setOf("dog cat bird chicken duck goose pig cow horse goat sheep monkey tiger lion elephant rabbit mouse rat ant bee animal")],
+    [say("隻 쟣", "D"), setOf("boat ship")],
     [say("本 분2", "D"), setOf("book")],
+    [say("台 대4", "D"), setOf("car train bicycle computer television tv phone")],
+    [say("支 기1", "D"), setOf("umbrella pen knife key")],
+    [say("條 ᄃᆤ4", "D"), setOf("song road river snake rope")],
+    [say("尾 쀄2", "D"), setOf("fish")],
+    [say("領 냐2", "D"), setOf("shirt coat trousers")],
+    [say("粒 럅1", "D"), setOf("egg ball stone star apple orange")],
+    [say("蕊 뤼2", "D"), setOf("flower")],
+    [say("欉 장4", "D"), setOf("tree")],
+    [say("間 곙1", "D"), setOf("house shop school room")], // Haru: 곙ˆ here, not 간ˆ
+    [say("張 듈1", "D"), setOf("table chair bed photo ticket letter")],
+    [say("座 조5", "D"), setOf("mountain")],
     [say("个 에4", "D"), setOf("person people man woman child boy girl friend teacher student brother sister son daughter guest doctor worker soldier adult")],
   ];
-  const TWO = say("兩 능5", "D");
-  const NUMBERS = setOf("one two three four five six seven eight nine ten");
-  const PLURALS = { people: "people", men: "man", women: "woman", children: "child", mice: "mouse", geese: "goose", sheep: "sheep" };
+  const ONE = say("一 짇1", "D"), TWO = say("兩 능5", "D"), THIS = say("這 짇", "D"), THAT = say("彼 힏", "D");
+  const PAIR = say("雙 샹1", "D"), CUP = say("杯 붸1", "D");
+  const NUMBERS = setOf("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million");
+  const PLURALS = { people: "people", men: "man", women: "woman", children: "child", mice: "mouse", geese: "goose", sheep: "sheep", knives: "knife", fishes: "fish", trousers: "trousers" };
 
   const DO = setOf("do does did"), IS = setOf("am is are was were"), MAY = setOf("can will would should could");
   const DAY_PARTS = setOf("morning afternoon evening night"), EVERY = setOf("day night morning evening week month year");
   // Verbs whose place follows them (蹛底位), or whose "in" is not a place.
   const PLACE_AFTER = setOf("live stay sit stand put go come arrive fall move return believe trust look join");
+  // "Can't" is 𣍐曉 for something learnt.
+  const SKILLS = setOf("swim read write sing cook drive speak");
+  // "I know when he comes" asks a question inside the sentence.
+  const ASKING = setOf("know ask wonder tell say remember forget");
   // Verbs that are not finished actions, so their past takes no ’ᄅᆤ.
   const NOT_ACTIONS = setOf("be have like love want need know think believe feel hope say tell ask see hear live seem mean become keep hold sit stand");
 
@@ -146,12 +167,22 @@ window.TliSentencePatterns = (() => {
     return [THAN, ...other, MORE, more.quality, ...clause.slice(end)];
   }
 
+  /** "Can't": 𣍐曉 for a skill, 𣍐使 for "you can't …", which is usually not allowed, or 𣍐當. */
+  const cannot = (subject, core) => isVerb(core[0], SKILLS) ? CANNOT_SKILL
+    : subject.at(-1)?.lower === "you" ? NOT_ALLOWED : CANNOT;
+
   /** "Do you …", "is the …", "when do you …". Null if the clause is not a question of these kinds. */
   function question(clause) {
     const asked = Object.hasOwn(QUESTION_WORDS, clause[0].lower) ? clause[0].lower : "";
     const answer = asked && QUESTION_WORDS[asked], start = asked ? 1 : 0, helper = clause[start];
     const kind = DO.has(helper?.lower) ? "do" : IS.has(helper?.lower) ? "is" : MAY.has(helper?.lower) ? "may" : /^(?:have|has)$/u.test(helper?.lower || "") ? "have" : "";
     if (!kind) return null;
+    const refused = clause[start + 1]?.lower === "not" && /^(?:can|will|do|does|did)$/u.test(helper.lower) && phraseEnd(clause, start + 2) > start + 2;
+    if (refused && !asked) { // can't you swim
+      const end = phraseEnd(clause, start + 2), { before, core } = splitVerbPhrase(clause.slice(end)), subject = clause.slice(start + 2, end);
+      if (!core.length) return null;
+      return [...subject, ...before, ASK, helper.lower === "can" ? cannot(subject, core) : helper.lower === "will" ? WILL_NOT : NOT, ...core];
+    }
     const named = clause[start + 1];
     if (named?.role === "V" && clause[start + 2] && possibleRoles(named.lower).includes("N")) { // do dogs eat
       clause = clause.map(item => item === named ? { ...item, role: "N" } : item);
@@ -252,7 +283,13 @@ window.TliSentencePatterns = (() => {
       if (core[0].lower === "have") return arrange({ before, core: [NOT, ...core.slice(core[1]?.lower === "any" ? 2 : 1)] });
       return arrange({ before, core: [NOT, ...core] });
     }
-    if (verb.role === "M" && rest.length > 1 && next.lower !== "not") {
+    if (/^(?:can|will)$/u.test(verb.lower) && rest.length > 0) {
+      const denied = next.lower === "not", { before, core } = splitVerbPhrase(rest.slice(denied ? 1 : 0));
+      const rain = isIt && WEATHER[core[0]?.lower];
+      if (rain) return [...before, denied ? WILL_NOT : verb, rain, ...core.slice(1)];
+      if (denied && core.length) return arrange({ before, core: [verb.lower === "will" ? WILL_NOT : cannot(subject, core), ...core] });
+    }
+    if (verb.role === "M" && rest.length > 0 && next.lower !== "not") {
       const { before, core } = splitVerbPhrase(rest);
       return arrange({ before, core: [verb, ...core] });
     }
@@ -261,6 +298,28 @@ window.TliSentencePatterns = (() => {
   }
 
   function arrangeClause(clause, all) {
+    const time = whenClause(clause, all);
+    if (time) return time;
+    const said = orderClause(clause, all), last = said.at(-1);
+    const alone = last?.role === "V" && !/[DA]/u.test(said.at(-2)?.role || "") && ALONE.find(([word]) => word.test(last.lower || ""));
+    return alone ? [...said.slice(0, -1), alone[1]] : said;
+  }
+
+  /** "When I eat" is 꽈 食飯’에 時陣. Null for a question, or while it is still being typed. */
+  function whenClause(clause, all) {
+    if (clause[0].lower !== "when" || clause[0].asked || question(clause)) return null;
+    let said = clause.slice(1);
+    if (!said.length || DO.has(said[0].lower) || IS.has(said[0].lower) || MAY.has(said[0].lower) || !said.some((item, index) => index && (/[VBM]/u.test(item.role) || WEATHER[plainVerb(item.lower).verb]))) return null;
+    said = arrangeClause(said, all);
+    if (said.at(-1) === DONE) said.pop(); // 이 轉厝’에 時陣
+    // 꽈 歡喜’에 時陣, without the 真 that links a quality in a full sentence.
+    said = said.filter(item => !item.hokkien?.startsWith("真")).map((item, index, list) =>
+      index === list.length - 1 && item.role === "A" && /^(?:small|little|young)$/u.test(item.lower || "") ? SMALL_CHILD : item);
+    if (/^eats?$|^ate$/u.test(said.at(-1).lower || "")) said[said.length - 1] = EAT;
+    return [...said, OF, TIME_OF];
+  }
+
+  function orderClause(clause, all) {
     let start = 0;
     while (clause[start] && (clause[start].role === "T" || clause[start].lower === "please" || (/[CS]/u.test(clause[start].role) && !question(clause.slice(start))))) start += 1;
     const lead = clause.slice(0, start);
@@ -270,7 +329,7 @@ window.TliSentencePatterns = (() => {
       lead.push({ ...rest[part], role: "T" }); rest = rest.slice(part + 1);
     }
     if (!rest.length) return lead;
-    if (rest[0].lower === "do" && rest[1]?.lower === "not" && rest[2] && rest[2].lower !== "be") {
+    if (rest[0].lower === "do" && rest[1]?.lower === "not" && rest[2] && rest[2].lower !== "be" && rest[2].role !== "O") {
       const { before, core } = splitVerbPhrase(rest.slice(2));
       return [...lead, ...before, DO_NOT, ...core];
     }
@@ -280,20 +339,45 @@ window.TliSentencePatterns = (() => {
   /** Split at "and", "because" and similar, and at a new subject: "you come | I cook". */
   function splitClauses(words) {
     const clauses = [[]];
-    let verbSeen = false;
+    let verbSeen = false, inWhen = false;
     words.forEach((item, index) => {
       const previous = words[index - 1], rest = words.slice(index + 1);
-      const starts = item.role === "C" ? rest.some(other => /[VMB]/u.test(other.role)) && !(item.lower === "when" && index === 0)
-        : verbSeen && SUBJECTS.has(item.lower) && rest.length > 0 && !/[CP]/u.test(previous.role);
+      const starts = item.role === "C" ? rest.some(other => /[VMB]/u.test(other.role) || (rest[0].lower === "it" && WEATHER[plainVerb(other.lower).verb])) && !(item.lower === "when" && index === 0)
+        : verbSeen && (SUBJECTS.has(item.lower) || (inWhen && /^(?:you|it)$/u.test(item.lower))) && rest.length > 0 && !/[CPBM]/u.test(previous.role);
       if (starts && index) { clauses.push([]); verbSeen = false; }
       clauses.at(-1).push(item);
-      verbSeen ||= item.role === "V" && index > 0;
+      inWhen = clauses.at(-1)[0].lower === "when";
+      verbSeen ||= (item.role === "V" || (inWhen && item.role === "B" && clauses.at(-1).length > 2)) && index > 0;
     });
+    // Hokkien says the time first: "I am happy when you come" starts with "when you come".
+    for (let index = 1; index < clauses.length; index += 1) {
+      const earlier = clauses[index - 1], last = earlier.at(-1);
+      if (clauses[index][0].lower !== "when") continue;
+      if (isVerb(last, ASKING) || (last.role === "O" && isVerb(earlier.at(-2), ASKING))) clauses[index][0] = { ...clauses[index][0], asked: true };
+      if (!whenClause(clauses[index], words)) continue;
+      const lead = earlier[0].role === "C" ? [earlier.shift()] : [];
+      clauses.splice(index - 1, 2, ...(lead.length ? [lead] : []), clauses[index], earlier);
+    }
     return clauses;
   }
 
+  /** "Two cups of tea" is 兩杯茶, and "a pair of shoes" is 一雙鞋. */
+  function countedIn(items) {
+    const said = [...items];
+    for (let index = 0; index + 3 < said.length; index += 1) {
+      const [number, measure, of, thing] = said.slice(index, index + 4), noun = (thing.lower || "").replace(/s$/u, "");
+      if (of.lower !== "of" || !(NUMBERS.has(number.lower) || /^an?$/u.test(number.lower || ""))) continue;
+      const word = /^cups?$/u.test(measure.lower || "") && /^(?:tea|coffee|water|beer|wine)$/u.test(thing.lower || "") ? CUP
+        : /^pairs?$/u.test(measure.lower || "") && /^(?:shoe|sock|chopstick)$/u.test(noun) ? PAIR
+          : /^pairs?$/u.test(measure.lower || "") && noun === "trouser" ? COUNTERS.find(([, nouns]) => nouns.has("trousers"))[0] : null;
+      if (word) said.splice(index, 3, /^(?:an?|one)$/u.test(number.lower) ? ONE : number.lower === "two" ? TWO : { ...number, at: -2 }, word);
+    }
+    return said;
+  }
+
   /** "taller man" is 較懸男人, "his name" is 이’에 名, "two dogs" is 兩隻狗. */
-  function arrangeWords(items) {
+  function arrangeWords(words) {
+    const items = countedIn(words);
     return items.flatMap((item, index) => {
       if (items[index + 1]?.role === "N" && /er$/u.test(item.lower || "")) {
         const more = comparison(items, index);
@@ -302,11 +386,12 @@ window.TliSentencePatterns = (() => {
       if (item.role === "D" && OWNERS[item.lower]) return [OWNERS[item.lower], OF];
       const owner = /^(.+)['’]s$/u.exec(item.word || "");
       if (owner) return [{ ...item, word: owner[1], lower: owner[1].toLowerCase(), role: "N" }, OF];
-      if (NUMBERS.has(item.lower) && !items[index - 1]?.lower?.match(/^(?:hundred|thousand)$/u)) {
+      const pointing = item.role === "D" && { this: THIS, that: THAT }[item.lower];
+      if ((pointing || NUMBERS.has(item.lower)) && !NUMBERS.has(items[index + 1]?.lower)) {
         const end = phraseEnd(items, index), noun = end > index + 1 && items[end - 1].lower;
         const plain = noun && (PLURALS[noun] || noun.replace(/s$/u, ""));
         const counter = COUNTERS.find(([, nouns]) => nouns.has(plain));
-        if (counter) return [item.lower === "two" ? TWO : item, counter[0]];
+        if (counter) return [pointing || { one: ONE, two: TWO }[item.lower] || item, counter[0]];
       }
       return [item];
     });
@@ -315,11 +400,13 @@ window.TliSentencePatterns = (() => {
   /** The words of one unpunctuated stretch of English, as { word, lower, role, at }, in Hokkien order. */
   const arrange = words => arrangeWords(splitClauses(words).flatMap(clause => arrangeClause(clause, words)));
 
-  // "don't" as two words. "Can't" and "won't" are not reviewed, so they stay whole.
+  // "don't" as two words.
   function expand(word, next = "") {
     const plain = word.replace(/’/gu, "'");
     const parts = /^(do|does|did|is|are|was|were|has|have|had)n't$/iu.exec(plain);
     if (parts) return [parts[1], "not"];
+    if (/^(?:can't|cannot)$/iu.test(plain)) return ["can", "not"];
+    if (/^won't$/iu.test(plain)) return ["will", "not"];
     const joined = /^(i|you|he|she|it|we|they|that|there|what|where|who)'(m|re|s|ve)$/iu.exec(plain);
     if (joined && joined[2] === "s" && (/^already$/iu.test(next) || (IRREGULAR_VERBS[next.toLowerCase()] && !/ing$/iu.test(next)))) return [joined[1], "has"];
     if (joined) return [joined[1], { m: "am", re: "are", s: "is", ve: "have" }[joined[2].toLowerCase()]];

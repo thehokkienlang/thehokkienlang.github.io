@@ -1,6 +1,6 @@
 # Translator spacing, word choice and sentence patterns
 
-**Status:** draft. Haru has given the rules for "is", the 40 commonest words and the ten sentence patterns.
+**Status:** draft. Haru has given the rules for "is", the 40 commonest words and the sentence patterns.
 The spacing rules and the rest of the word list still wait for Haru's review.
 
 When the Translator turns English into Hokkien, it decides each space from the tone groups in Lesson 7.
@@ -64,7 +64,7 @@ This affects only English to Hokkien. It does not change the dictionary or the I
 ## Sentence patterns
 
 `apps/translate/patterns.js` puts the English words into Hokkien order before they are translated. Haru
-reviewed these patterns with 28 example sentences, which are in `tests/check_translate_spacing.cjs`.
+reviewed these patterns with 60 example sentences, which are in `tests/check_translate_spacing.cjs`.
 
 | Pattern | English | Hokkien |
 |---|---|---|
@@ -79,6 +79,33 @@ reviewed these patterns with 28 example sentences, which are in `tests/check_tra
 | Comparing | he is taller than me | 이 比꽈 較懸 |
 | Counting | I have two dogs; three books; four friends | 꽈 有兩隻狗; 三本冊; 四个朋友 |
 | Telling someone not to | don't go | 毋通去 |
+| Can't: something stops you | I can't go | 꽈 𣍐當去 |
+| Can't: a skill | I can't swim | 꽈 𣍐曉泅水 |
+| Can't: "you", so not allowed | you can't eat meat | 릐 𣍐使食肉 |
+| Won't | he won't come; it won't rain | 이 𣍐來; 𣍐落雨 |
+| "When" that is not a question, said first | I am happy when you come | 릐 來’에 時陣 꽈 真歡喜 |
+| This and that | this book; that shirt | 這本冊; 彼領衫 |
+
+Counting words, also after "this" and "that". Haru ticked each example with its "also for" list:
+
+| Word | Used for |
+|---|---|
+| 隻 | animals, boats |
+| 本 | books |
+| 个 | people |
+| 台 | cars, trains, bicycles, computers, televisions, phones |
+| 支 | umbrellas, pens, knives, keys |
+| 條 | songs, roads, rivers, snakes, ropes |
+| 尾 | fish |
+| 領 | shirts, coats, trousers |
+| 雙 | pairs of shoes, socks, chopsticks |
+| 粒 | eggs, balls, stones, stars, apples, oranges |
+| 蕊 | flowers |
+| 欉 | trees |
+| 杯 | cups of tea, coffee, water, beer, wine |
+| 間 | houses, shops, schools, rooms; read 곙ˆ here, not 간ˆ (Haru) |
+| 張 | tables, chairs, beds, photos, tickets, letters |
+| 座 | mountains |
 
 These follow from the patterns, but Haru has not reviewed them:
 
@@ -86,10 +113,12 @@ These follow from the patterns, but Haru has not reviewed them:
 - 噉食’ᄅᆤ for "have you eaten", 欲 for "is going to", and 佇 without 是 for "he is at home" and "where is he".
 - 噉會 before every quality, and 인’에 for "their".
 - ’ᄅᆤ is added to a past action only when it has an object that is not a pronoun, or in "went home".
-- 隻, 本 and 个 are used only for animals, books and people. "Two houses" is still 兩厝.
+- 噉 before 𣍐 or 無 for "can't you …", "won't you …" and "don't you …", and "speak" as a skill.
+- "A cup of" and "a pair of" as 一杯 and 一雙. Other things keep the bare number.
+- 煮食 for "cook" and 唱歌 for "sing" whenever nothing follows them, and no word for "to" in "like to eat".
 - "Every day" is 每日 and "want to" is 欲, from Haru's examples.
 
-"Can't", "won't" and "our" are not covered yet.
+"Our", "these", "those" and numbers written as digits before a noun are not covered yet.
 
 ## Evidence
 
