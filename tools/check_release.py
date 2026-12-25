@@ -49,11 +49,18 @@ JAVASCRIPT_FILES = (
     "shared/web-lyric-player.js",
     "shared/web-lyric-sync.js",
     "shared/web-access-gate.js",
+    "shared/web-text-link.js",
     "apps/dictionary/loader.js",
     "apps/translate/gate.js",
+    "apps/translate/spacing.js",
+    "apps/translate/patterns.js",
+    "apps/translate/word-choices.js",
+    "apps/translate/word-roles.js",
+    "apps/translate/translate.js",
     "apps/dictionary/app.js",
     "apps/ime/ime.js",
     "shared/web-ime-core.js",
+    "shared/web-dictionary-search.js",
     "shared/web-hangul-ime.js",
     "shared/tli-keyboard-session.js",
     "windows/pime/tli/engine.js",
@@ -209,6 +216,8 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
     add("Android keyboard Space and Enter", "node", "tests/check_android_keyboard.cjs")
     add("Windows input method", "node", "tests/check_windows_ime.cjs")
     add("Sandhi preference", "node", "tests/check_sandhi_preference.cjs")
+    add("Home heading region", "node", "tests/check_site_region.cjs")
+    add("Translator spacing", "node", "tests/check_translate_spacing.cjs")
     add("Sandhi display on song pages", "node", "tests/check_sandhi_display.cjs")
     add("Static priority and reading defaults", "node", "tools/check_static_ranking.cjs")
     add("Static Desktop ranking and row independence", *py, "tools/check_static_desktop.py")

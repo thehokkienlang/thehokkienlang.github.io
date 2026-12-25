@@ -48,6 +48,8 @@
     "Reading copied": ["已複製讀音", "已复制读音"], "Text copied": ["已複製文字", "已复制文字"],
     "Could not copy reading": ["無法複製讀音", "无法复制读音"], "Could not play audio": ["無法播放語音", "无法播放语音"],
     "No audio for this reading": ["此讀音暫無語音", "此读音暂无语音"],
+    "Copy link": ["複製連結", "复制链接"], "Link copied": ["已複製連結", "已复制链接"], "No text to share": ["沒有可分享的文字", "没有可分享的文字"],
+    "This text is too long for a link": ["文字太長，無法放入連結", "文字太长，无法放入链接"],
     "Copied": ["已複製", "已复制"], "Could not copy": ["無法複製", "无法复制"],
     "No text to play": ["尚無可播放的文字", "尚无可播放的文字"],
     "Dictionary candidates unavailable; Hangul typing still works": ["無法載入詞典候選，仍可輸入諺文", "无法加载词典候选，仍可输入谚文"],
@@ -56,7 +58,7 @@
     // Dictionary results and entry pages (docs/dictionary-search-redesign-plan.md, "New labels").
     "First page": ["第一頁", "第一页"], "Previous page": ["上一頁", "上一页"], "Next page": ["下一頁", "下一页"],
     "Results per page": ["每頁結果數", "每页结果数"],
-    "There is an entry for": ["詞典有此詞條：", "词典有此词条："], "There are entries for": ["詞典有這些詞條：", "词典有这些词条："],
+    "Try:": ["試試：", "试试："], "All": ["全部", "全部"],
     ", ": ["、", "、"],
     "Meaning": ["釋義", "释义"], "Meanings": ["釋義", "释义"], "Readings": ["讀音", "读音"], "Details": ["詳細資料", "详细资料"],
     "Individual characters": ["單字", "单字"],
@@ -69,9 +71,19 @@
     if (language === "en") return value;
     if (messages[value]) return messages[value][simplified ? 1 : 0];
     let match;
-    if ((match = /^(\d+) active TSV entries$/.exec(value))) return `${match[1]} ${simplified ? "个有效词条" : "個有效詞條"}`;
-    if ((match = /^(.*?)(\d+) results?$/.exec(value))) return `${match[1]}${match[2]} ${simplified ? "个结果" : "個結果"}`;
-    if ((match = /^(.*?)Results (\d+) – (\d+) of ([\d,]+)$/.exec(value))) return `${match[1]}${simplified ? `第 ${match[2]}–${match[3]} 个结果，共 ${match[4]} 个` : `第 ${match[2]}–${match[3]} 個結果，共 ${match[4]} 個`}`;
+    if ((match = /^([\d,]+) entries, still growing$/.exec(value))) return `${match[1]} ${simplified ? "个词条，持续增加中" : "個詞條，持續增加中"}`;
+    if ((match = /^([\d,]+) words?$/.exec(value))) return `${match[1]} ${simplified ? "个词" : "個詞"}`;
+    if ((match = /^(\d+)–(\d+) of ([\d,]+) words$/.exec(value))) return simplified ? `第 ${match[1]}–${match[2]} 个词，共 ${match[3]} 个` : `第 ${match[1]}–${match[2]} 個詞，共 ${match[3]} 個`;
+    // Why a group of dictionary results matches. The searched text may hold anything, so it is matched last.
+    for (const [pattern, traditional, simple] of [
+      [/^The word “(.*)”$/s, "詞條「$」", "词条“$”"],
+      [/^Pronounced “(.*)”$/s, "讀音為「$」", "读音为“$”"],
+      [/^Means “(.*)”$/s, "意思是「$」", "意思是“$”"],
+      [/^“(.*)” in Mandarin$/s, "華語為「$」", "华语为“$”"],
+      [/^“(.*)” in a longer word$/s, "較長的詞中有「$」", "较长的词中有“$”"],
+      [/^“(.*)” in a longer Mandarin word$/s, "較長的華語詞中有「$」", "较长的华语词中有“$”"],
+      [/^“(.*)” in a longer meaning$/s, "釋義中有「$」", "释义中有“$”"],
+    ]) if ((match = pattern.exec(value))) return (simplified ? simple : traditional).replace("$", () => match[1]);
     if ((match = /^(\d+) items$/.exec(value))) return simplified ? `每页 ${match[1]} 项` : `每頁 ${match[1]} 項`;
     if ((match = /^Results for “(.*)”$/.exec(value))) return simplified ? `“${match[1]}”的搜索结果` : `「${match[1]}」的搜尋結果`;
     if ((match = /^Other entries for (.+)$/.exec(value))) return `${simplified ? "其他词条" : "其他詞條"}：${match[1]}`;
@@ -108,10 +120,14 @@
           destination.search = location.search;
           destination.searchParams.delete("lang");
           if (choice) destination.searchParams.set("lang", choice);
-          const dictionary = location.pathname.startsWith("/dictionary/");
-          const input = document.querySelector(dictionary ? "#searchInput" : "#imeText");
-          if (input && !(dictionary && document.body.dataset.entryId)) {
-            destination.searchParams.set(dictionary ? "q" : "text", input.value);
+          destination.hash = location.hash;
+          const input = location.pathname.startsWith("/dictionary/") && document.querySelector("#searchInput");
+          if (input && !document.body.dataset.entryId) destination.searchParams.set("q", input.value);
+          // The IME and the Translator keep their text for the tab. Without storage, the link carries it.
+          const unsaved = window.TliTextLink?.unsavedHash() ?? null;
+          if (unsaved !== null) {
+            destination.searchParams.delete("text");
+            destination.hash = unsaved;
           }
           link.href = destination.pathname + destination.search + destination.hash;
         });
@@ -143,7 +159,7 @@
     });
     const labels = {
       ".site-app-header h1": location.pathname.startsWith("/dictionary/") ? "Dictionary" : "IME Pad",
-      ".search-label": "Search", ".toggle-label": "Enable Hangul keyboard", ".category-title": "Browse:",
+      ".search-label": "Search", ".toggle-label": "Enable Hangul keyboard", ".category-title": "Browse:", ".start-title": "Try:",
       "label[for=passwordInput]": "Password",
       ".lock-note": "This translator is currently available to invited visitors.",
       ".construction-notice": "This website is still under construction. Entries, translations, and features are being actively refined.",
@@ -156,6 +172,7 @@
       ["#searchInput", "placeholder", "Type 漢字, 한글, Lomari, or English"],
       ["#imeText", "placeholder", "Type here..."], ["#clearButton", "aria-label", location.pathname.startsWith("/dictionary/") ? "Clear search" : "Clear text"],
       ["#copyButton", "title", "Copy text"], ["#copyButton", "aria-label", "Copy text"],
+      ["#copyLinkButton[title]", "title", "Copy link"], ["#copyLinkButton[title]", "aria-label", "Copy link"],
       ["#audioButton", "title", "Listen"], ["#audioButton", "aria-label", "Play audio"],
     ]) root.querySelectorAll(selector).forEach(node => { node.setAttribute(attribute, text(label)); });
     root.querySelectorAll('a[href^="/"]').forEach(link => {

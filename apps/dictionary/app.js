@@ -22,17 +22,15 @@ const {
   createDictionaryIndex,
   displayTextNode,
   headwordUnitAt,
-  normalizeEnglishSearch,
   normalizeApostrophes,
-  normalizeLomariSearchAliases,
-  normalizeText,
   queryVariants,
   readingUnitAt,
   readingUnitToneEnd,
   renderInlineUpperToneReading,
   renderToneMarkedReading,
-  searchableEntry,
 } = ImeCore;
+// Grouping, ranking and entry addresses are shared with the site search.
+const { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, groupWords, matchRanges, rankGroups, scoreGroup } = window.TliDictionarySearch;
 
 const state = {
   entries: [],
@@ -53,6 +51,7 @@ const dataStatus = document.querySelector("#dataStatus");
 const results = document.querySelector("#results");
 const pagination = document.querySelector("#pagination");
 const categoryFilters = document.querySelector("#categoryFilters");
+const startPanel = document.querySelector("#startPanel");
 // An entry page (/dictionary/<headword>/, written by tools/dictionary_pages.py) names its entry on <body>
 // and always shows that entry. Searching from it opens the search page (/dictionary/?q=…).
 const pageEntryId = document.body?.dataset?.entryId || "";
@@ -102,7 +101,7 @@ searchBox.ready.then(controller => { searchImeController = controller; }, () => 
 
 // Searching (the magnifying glass at the right end of the search box and the one in the header, which
 // searches the whole website on other pages; or Enter) goes straight to the entry when the query has
-// exactly one exact match ("There is an entry for 公"). Otherwise the search page filters in place,
+// exactly one exact match. Otherwise the search page filters in place,
 // and an entry page opens the search page with the query.
 function searchDictionary(value) {
   const query = String(value ?? "").trim();
@@ -160,6 +159,14 @@ function nameSearchButton() {
   button.title = siteText("Search dictionary");
   button.setAttribute("aria-label", siteText("Search dictionary"));
 }
+// Before a search, the page offers some: a word in English, Lomari, Hanri and Hangul.
+startPanel.addEventListener("click", event => {
+  const sample = event.target.closest(".sample-search");
+  if (!sample || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  searchBox.setValue(sample.textContent.trim());
+});
+startPanel.hidden = Boolean(pageEntryId || searchInput.value || state.activeCategory);
 document.addEventListener("submit", event => {
   const form = event.target;
   if (!form.matches?.(".site-header-search")) return;
@@ -169,222 +176,67 @@ document.addEventListener("submit", event => {
 
 // An entry's headword and page address come from its stable ID, as in tools/dictionary_schema.py:
 // U+516C_00 is /dictionary/公/ and U+516C_01 is /dictionary/公/01/ (each label is one code point).
-function entryIdParts(id) {
-  const split = String(id || "").lastIndexOf("_");
-  return { base: id.slice(0, split), ordinal: Number(id.slice(split + 1)) };
-}
-
-function entryHeadword(id) {
-  return entryIdParts(id).base.split("_").map(label => String.fromCodePoint(parseInt(label.slice(2), 16))).join("");
-}
-
-// Percent-encodes like Python's quote(safe=""), which also escapes ! ' ( ) *.
-function entryPath(id) {
-  const { ordinal } = entryIdParts(id);
-  const headword = encodeURIComponent(entryHeadword(id))
-    .replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
-  return `/dictionary/${headword}/${ordinal ? `${String(ordinal).padStart(2, "0")}/` : ""}`;
-}
-
-function groupKeyForEntry(entry) {
-  const headword = entry.hanri || entry.reading;
-  const reading = normalizeText(entry.readingBase || entry.reading || headword);
-  return `${headword}\u0000${reading}`;
-}
-
-function visibleDictionaryEntry(entry) {
-  return searchableEntry(entry) && !entry.correctedFrom && !entry.autoSandhi;
-}
-
-function groupEntries(entries) {
-  const byHeadwordReading = new Map();
-  for (const entry of entries.filter(visibleDictionaryEntry)) {
-    const headword = entry.hanri || entry.reading;
-    const key = groupKeyForEntry(entry);
-    if (!byHeadwordReading.has(key)) {
-      byHeadwordReading.set(key, {
-        hanri: headword,
-        kind: entry.kind,
-        canonicalEntry: entry,
-        readings: [],
-        categories: [],
-        search: {
-          hanri: normalizeText(headword),
-          simplified: normalizeText(ImeCore.stripLegacyInlineToneMarks(entry.simplified || "")),
-          simplifiedRaw: normalizeText(entry.simplified || ""),
-          mandarinTrad: "",
-          mandarinSimp: "",
-          reading: "",
-          readingBase: "",
-          lomari: "",
-          lomariAliases: "",
-          english: "",
-          all: "",
-        },
-      });
-    }
-
-    const group = byHeadwordReading.get(key);
-    if (ImeCore.compareCanonicalEntries(entry,group.canonicalEntry)<0) group.canonicalEntry = entry;
-    group.readings.push(entry);
-  }
-
-  const groups = [...byHeadwordReading.values()];
-  for (const group of groups) {
-    group.readings.sort((a, b) =>
-      ImeCore.compareCanonicalEntries(a,b)
-    );
-    group.categories = [...new Set(group.readings.flatMap((item) => item.categories || []))];
-    group.search.reading = normalizeText(group.readings.flatMap((item) => [item.reading, ...(item.readingAliases || [])]).join(" "));
-    group.search.headwordAliases = normalizeText(group.readings.flatMap((item) => item.headwordAliases || []).join(" "));
-    group.search.readingBase = normalizeText(group.readings.flatMap((item) => [item.readingBase,
-      ...(item.readingAliases || []).map(value => TangliengimHangulIme.normalizeReadingBase(value))]).join(" "));
-    group.search.lomari = normalizeText(group.readings.map((item) => item.lomari).join(" "));
-    group.search.lomariAliases = normalizeLomariSearchAliases(group.readings.map((item) => item.lomari).join(" "));
-    group.search.english = normalizeEnglishSearch(group.readings.map((item) => item.english || "").join(" "));
-    group.search.mandarinTrad = normalizeText(group.readings.map((item) => item.mandarin_trad || "").join(" "));
-    group.search.mandarinSimp = normalizeText(group.readings.map((item) => item.mandarin_simp || "").join(" "));
-    group.search.all = [
-      group.search.hanri,
-      group.search.headwordAliases,
-      group.search.simplified,
-      group.search.simplifiedRaw,
-      group.search.mandarinTrad,
-      group.search.mandarinSimp,
-      group.search.reading,
-      group.search.readingBase,
-      group.search.lomari,
-      group.search.lomariAliases,
-      group.search.english,
-      normalizeText(group.readings.map((item) => item.raw?.reading || "").join(" ")),
-    ].join(" ");
-  }
-
-  return groups.sort((a, b) => ImeCore.compareCanonicalEntries(a.canonicalEntry,b.canonicalEntry));
-}
-
-function scoreField(value, query, boost) {
-  if (!value) return 0;
-  if (value === query) return 100 + boost;
-  if (value.startsWith(query)) return 80 + boost;
-  if (value.includes(query)) return 55 + boost;
-  return 0;
-}
-
-function scoreMixedScriptPair(traditional, simplified, query, boost) {
-  const traditionalChars = [...String(traditional || "")];
-  const simplifiedChars = [...String(simplified || "")];
-  const queryChars = [...String(query || "")];
-  if (!queryChars.length || traditionalChars.length !== simplifiedChars.length || queryChars.length > traditionalChars.length) return 0;
-  const matchesAt = start => queryChars.every((char, offset) =>
-    char === traditionalChars[start + offset] || char === simplifiedChars[start + offset]
-  );
-  if (queryChars.length === traditionalChars.length && matchesAt(0)) return 100 + boost;
-  if (matchesAt(0)) return 80 + boost;
-  for (let start = 1; start <= traditionalChars.length - queryChars.length; start += 1) {
-    if (matchesAt(start)) return 55 + boost;
-  }
-  return 0;
-}
-
-function scoreGroup(group, queries, mode) {
-  if (!queries.length) {
-    return 0;
-  }
-
-  const fields = [
-    { name: "hanri", boost: mode === "hanri-hangul" ? 6 : 0 },
-    { name: "headwordAliases", boost: 6 },
-    { name: "simplified", boost: mode === "hanri-hangul" ? 6 : 0 },
-    { name: "simplifiedRaw", boost: mode === "hanri-hangul" ? 6 : 0 },
-    { name: "mandarinTrad", boost: 0 },
-    { name: "mandarinSimp", boost: 0 },
-    { name: "reading", boost: mode === "hanri-hangul" ? 6 : 0 },
-    { name: "readingBase", boost: mode === "hanri-hangul" ? 6 : 0 },
-    { name: "lomari", boost: mode === "lomari" ? 6 : 0 },
-    { name: "english", boost: 0 },
-  ];
-
-  let best = 0;
-  for (const query of queries) {
-    best = Math.max(best,
-      scoreMixedScriptPair(group.search.hanri, group.search.simplified, query, mode === "hanri-hangul" ? 6 : 0),
-      scoreMixedScriptPair(group.search.mandarinTrad, group.search.mandarinSimp, query, 0)
-    );
-    for (const field of fields) {
-      const value = field.name === "lomari"
-        ? `${group.search.lomari || ""} ${group.search.lomariAliases || ""}`.trim()
-        : group.search[field.name] || "";
-      best = Math.max(best, scoreField(value, query, field.boost));
-    }
-  }
-
-  return best;
-}
-
+// `groups` are the matching groups in rank order; `shown` is this page of words (groupWords), which
+// `total` and `offset` count.
 function searchGroups() {
   const rawQuery = searchInput.value.trim();
   const queries = queryVariants(rawQuery);
 
-  const matches = state.groups
-    .filter((group) => !state.activeCategory || group.categories.includes(state.activeCategory))
-    .map((group) => ({
-      group,
-      score: queries.length ? scoreGroup(group, queries, state.inputMode) : (state.activeCategory ? 1 : 0),
-    }))
-    .filter((item) => item.score > 0)
-    .sort((a, b) =>
-      b.score - a.score ||
-      ImeCore.compareCanonicalEntries(a.group.canonicalEntry,b.group.canonicalEntry)
-    );
+  const inCategory = state.groups.filter(group => !state.activeCategory || group.categories.includes(state.activeCategory));
+  const matches = rankGroups(inCategory, queries, state.inputMode, state.activeCategory ? 1 : 0);
 
-  const total = matches.length;
+  const words = groupWords(matches, queries);
+  const total = words.length;
   // An offset past the end (an old link, a smaller result set) shows the last page.
   const offset = state.offset < total ? state.offset : Math.max(0, Math.floor((total - 1) / state.limit) * state.limit);
 
   return {
     rawQuery,
     queries,
-    groups: matches.map((item) => item.group),
-    shown: matches.slice(offset, offset + state.limit).map((item) => item.group),
+    groups: matches,
+    shown: words.slice(offset, offset + state.limit),
     total,
     offset,
   };
-}
-
-// The groups whose headword is exactly the query, written in Hanri or Hangul, or its Lomari
-// ("There is an entry for 公", as on Wiktionary).
-function exactMatches(groups, queries) {
-  return groups.filter(group => group.readings.some(entry => queries.some(query =>
-    query === group.search.hanri || query === group.search.simplified
-    || query === normalizeText(entry.lomari || "") || query === entry.lomariKey
-    || query === normalizeText(entry.reading || "") || query === normalizeText(entry.readingBase || "")
-  )));
 }
 
 function activeCategoryLabel() {
   return siteText(state.categories.find((category) => category.id === state.activeCategory)?.label || "");
 }
 
+// All, then each category. All is there to go back to, so it shows only beside results.
+let categoryButtons = [];
 function renderCategoryFilters() {
-  categoryFilters.replaceChildren();
-  for (const category of state.categories) {
+  categoryButtons = [{ id: "", label: "All" }, ...state.categories].map(category => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "category-button";
     button.textContent = siteText(category.label);
-    button.setAttribute("aria-pressed", String(state.activeCategory === category.id));
     button.addEventListener("click", () => {
       if (pageEntryId) {
         location.href = siteHref(`/dictionary/?category=${encodeURIComponent(category.id)}`);
         return;
       }
-      state.activeCategory = state.activeCategory === category.id ? "" : category.id;
+      state.activeCategory = category.id;
       state.offset = 0;
-      renderCategoryFilters();
       renderResults();
     });
-    categoryFilters.append(button);
+    return { id: category.id, button };
+  });
+  categoryFilters.replaceChildren(...categoryButtons.map(({ button }) => button));
+}
+
+// The page before a search (samples, Browse and the entry count), or the results' filters.
+function showStart(start) {
+  startPanel.hidden = !start || Boolean(pageEntryId);
+  dataStatus.hidden = !start || Boolean(pageEntryId);
+  const browse = start || Boolean(pageEntryId);
+  const title = document.querySelector(".category-title");
+  if (title) title.hidden = !browse;
+  for (const { id, button } of categoryButtons) {
+    button.hidden = !id && browse;
+    if (browse) button.removeAttribute("aria-pressed");
+    else button.setAttribute("aria-pressed", String(state.activeCategory === id));
   }
 }
 
@@ -613,12 +465,8 @@ function renderReading(entry) {
   return wrapper;
 }
 
-// Listen and Copy for one reading. Copy gives the reading, a tab and its Lomari, in the reader's
-// sandhi preference.
-function renderReadingActions(entry) {
-  const actions = document.createElement("div");
-  actions.className = "reading-actions";
-
+// A button that plays one reading, in the reader's sandhi preference.
+function renderListenButton(entry) {
   const audioSegments = normalizeAudioSegments(entry.audio);
   const missingAudio = entry.audio?.missing || [];
   const playButton = document.createElement("button");
@@ -626,7 +474,6 @@ function renderReadingActions(entry) {
   playButton.type = "button";
   playButton.textContent = siteText("Listen");
   const reading = shownReading(entry.reading);
-  const lomariText = shownLomari(entry.lomari || "");
   playButton.setAttribute("aria-label", `${siteText("Listen to")} ${normalizeApostrophes(reading)}`);
   if (!audioSegments.length) {
     playButton.disabled = true;
@@ -648,6 +495,16 @@ function renderReadingActions(entry) {
       showToast("Could not play audio");
     }
   });
+  return playButton;
+}
+
+// Listen and Copy for one reading. Copy gives the reading, a tab and its Lomari, in the reader's
+// sandhi preference.
+function renderReadingActions(entry) {
+  const actions = document.createElement("div");
+  actions.className = "reading-actions";
+  const reading = shownReading(entry.reading);
+  const lomariText = shownLomari(entry.lomari || "");
 
   const copyButton = document.createElement("button");
   copyButton.className = "copy-reading";
@@ -666,7 +523,7 @@ function renderReadingActions(entry) {
     }
   });
 
-  actions.append(playButton, copyButton);
+  actions.append(renderListenButton(entry), copyButton);
   return actions;
 }
 
@@ -709,7 +566,7 @@ function categoryLabel(id) {
   return siteText(state.categories.find(category => category.id === id)?.label || id);
 }
 
-// A result row's headword: Hanri as written, or a Hangul entry with its tone marks. No ruby reading.
+// A related entry's headword: Hanri as written, or a Hangul entry with its tone marks. No ruby reading.
 function renderResultHeadword(group) {
   const node = document.createElement("span");
   if (group.kind === "hangul_override") {
@@ -722,8 +579,8 @@ function renderResultHeadword(group) {
   return node;
 }
 
-// One search result: the headword (the link) and its Lomari, then the meaning on one line. The whole
-// row opens the entry's page; nothing in it plays or copies.
+// On an entry page, a card for a related entry: the headword (the link) and its Lomari, then the
+// meaning. The whole card opens that entry's page; nothing in it plays or copies.
 function renderResultRow(group) {
   const entry = group.canonicalEntry;
   const row = makeElement("li", "result-row");
@@ -749,20 +606,182 @@ function renderResultList(groups) {
   return list;
 }
 
-// "There is an entry for 公" above the results when the query is exactly a headword.
-function renderExactNote(groups) {
-  const note = makeElement("p", "exact-note");
-  const label = siteText(groups.length === 1 ? "There is an entry for" : "There are entries for");
-  note.append(/[：:]$/.test(label) ? label : `${label} `);
-  groups.forEach((group, index) => {
-    if (index) note.append(siteText(", "));
-    const link = makeElement("a", "exact-link");
-    link.href = entryHref(group.canonicalEntry.id);
-    link.setAttribute("aria-label", entryHeadword(group.canonicalEntry.id));
-    link.append(renderResultHeadword(group));
-    note.append(link);
+// Text with the parts that match the search marked. `draw` makes the node for each piece of it.
+function appendMarked(node, text, ranges, draw = displayTextNode) {
+  let last = 0;
+  for (const [start, end] of [...ranges, [text.length, text.length]]) {
+    if (start > last) node.append(draw(text.slice(last, start), last, start));
+    if (end > start) {
+      const mark = makeElement("mark", "word-match");
+      mark.append(draw(text.slice(start, end), start, end));
+      node.append(mark);
+    }
+    last = end;
+  }
+  return node;
+}
+
+// The parts of a Hangul reading that match, as whole syllables with their tone marks. None when every
+// syllable matches.
+function readingMatchRanges(reading, queries) {
+  const matched = matchRanges(reading, queries);
+  const units = [];
+  for (let index = 0; matched.length && index < reading.length;) {
+    const unit = readingUnitAt(reading, index);
+    if (!unit) break;
+    const end = readingUnitToneEnd(reading, unit);
+    units.push({ start: index, end, hit: matched.some(([from, to]) => from < end && to > index) });
+    index = end;
+  }
+  return units.every(unit => unit.hit) ? [] : units.filter(unit => unit.hit).map(unit => [unit.start, unit.end]);
+}
+
+function renderHangul(entry, queries, render) {
+  const reading = normalizeApostrophes(shownReading(entry.reading));
+  const varies = readingVaries(entry.reading);
+  return appendMarked(document.createDocumentFragment(), reading, readingMatchRanges(entry.reading, queries),
+    (text, start, end) => render(text, variesFrom(varies, start, end)));
+}
+
+// Lomari with its matching part marked. Which tones vary depends on the whole reading, so the drawn
+// parts are divided rather than the text.
+function renderMarkedLomari(entry, queries) {
+  const node = makeElement("span", "word-lomari");
+  const text = normalizeApostrophes(entry.lomari || "");
+  const ranges = matchRanges(text, queries);
+  const lengths = (window.TliSandhiDisplay?.lomariParts(text) || [{ text }]).map(part => part.text.length);
+  let marked = null;
+  let mark = null;
+  const put = (part, index) => {
+    const range = ranges.find(([start, end]) => index >= start && index < end) || null;
+    if (range !== marked) {
+      marked = range;
+      if (range) node.append(mark = makeElement("mark", "word-match"));
+    }
+    (range ? mark : node).append(part);
+  };
+  let at = 0;
+  lomariShownParts(text).forEach((part, index) => {
+    const end = at + lengths[index];
+    if (typeof part !== "string") put(part, at);
+    else {
+      const cuts = [at, ...ranges.flat().filter(cutAt => cutAt > at && cutAt < end), end];
+      for (let piece = 1; piece < cuts.length; piece += 1) put(part.slice(cuts[piece - 1] - at, cuts[piece] - at), cuts[piece - 1]);
+    }
+    at = end;
   });
-  return note;
+  return node;
+}
+
+// The matching readings of a word: readings that sound the same are one, and readings that mean the
+// same share one meaning.
+function wordSenses(word) {
+  const readings = new Map();
+  for (const entry of word.readings) {
+    const key = `${entry.reading}\u0000${entry.lomari}`;
+    if (!readings.has(key)) readings.set(key, []);
+    readings.get(key).push(entry);
+  }
+  const joined = (entries, field) => [...new Set(entries.map(entry => entry[field]).filter(Boolean))].join("; ");
+  const mandarinField = window.TliSiteLanguage?.language === "zh-Hans" ? "mandarin_simp" : "mandarin_trad";
+  const senses = new Map();
+  for (const entries of readings.values()) {
+    const gloss = joined(entries, "english");
+    const mandarin = joined(entries, mandarinField) || joined(entries, "mandarin_trad");
+    const key = `${gloss}\u0000${mandarin}`;
+    if (!senses.has(key)) senses.set(key, { gloss, mandarin, entries: [] });
+    senses.get(key).entries.push(entries[0]);
+  }
+  return [...senses.values()];
+}
+
+// One search result: the headword, then each reading with its Lomari and a Listen button, and what it
+// means in English and Mandarin. The row opens the first reading's page; another reading opens its own.
+function renderWordRow(word, queries) {
+  const first = word.canonicalEntry;
+  const hangulHeadword = word.kind === "hangul_override";
+  const row = makeElement("li", "word-row");
+  const link = makeElement("a", "word-title");
+  link.href = entryHref(first.id);
+  // The headword is drawn for the eye; screen readers hear the headword and its Lomari as words.
+  const spoken = entry => normalizeApostrophes(shownLomari(entry.lomari || ""));
+  link.setAttribute("aria-label", [entryHeadword(first.id), spoken(first)].filter(Boolean).join(", "));
+  if (hangulHeadword) link.append(renderHangul(first, queries, renderToneMarkedReading));
+  else {
+    const simplified = first.simplified || "";
+    const ranges = matchRanges(word.hanri, queries);
+    appendMarked(link, word.hanri, ranges.length || simplified.length !== word.hanri.length ? ranges : matchRanges(simplified, queries));
+  }
+  const body = makeElement("div", "word-body");
+  for (const { gloss, mandarin, entries } of wordSenses(word)) {
+    const sense = makeElement("div", "word-sense");
+    for (const entry of entries) {
+      const line = makeElement("div", "word-reading");
+      const own = entry.id === first.id;
+      const text = makeElement(own ? "span" : "a", own ? "word-sound" : "word-sound word-reading-link");
+      if (!own) {
+        text.href = entryHref(entry.id);
+        text.setAttribute("aria-label", [entryHeadword(entry.id), spoken(entry)].filter(Boolean).join(", "));
+      }
+      if (!hangulHeadword || !own) {
+        const hangul = makeElement("span", "word-hangul");
+        hangul.append(renderHangul(entry, queries, renderInlineUpperToneReading));
+        text.append(hangul);
+      }
+      text.append(renderMarkedLomari(entry, queries));
+      const listen = renderListenButton(entry);
+      listen.className = "audio-reading word-listen";
+      listen.textContent = "";
+      if (!listen.title) listen.title = siteText("Listen");
+      line.append(text, listen);
+      sense.append(line);
+    }
+    const meaning = makeElement("div", "word-meaning");
+    if (gloss) meaning.append(appendMarked(makeElement("p", "word-gloss"), gloss, matchRanges(gloss, queries)));
+    if (mandarin) {
+      const line = makeElement("p", "word-mandarin");
+      const label = makeElement("abbr", "word-mandarin-label", window.TliSiteLanguage?.language === "zh-Hans" ? "华" : "華");
+      label.title = siteText("Mandarin");
+      line.append(label, appendMarked(makeElement("span"), mandarin, matchRanges(mandarin, queries)));
+      meaning.append(line);
+    }
+    if (gloss || mandarin) sense.append(meaning);
+    body.append(sense);
+  }
+  row.append(link, body);
+  return row;
+}
+
+// Why the words under a heading match the search (matchKind in shared/web-dictionary-search.js).
+function matchHeading(kind, query) {
+  const start = query.charAt(0).toUpperCase() + query.slice(1);
+  const own = (window.TliSiteLanguage?.language || "en") === "en" ? start : query;
+  return siteText({
+    word: `The word “${query}”`,
+    sound: `Pronounced “${query}”`,
+    meaning: `Means “${query}”`,
+    mandarin: `“${own}” in Mandarin`,
+    "part-of-word": `“${own}” in a longer word`,
+    "part-of-mandarin": `“${own}” in a longer Mandarin word`,
+    "part-of-meaning": `“${own}” in a longer meaning`,
+  }[kind]);
+}
+
+// This page of words, under a heading for each reason they match. Browsing a category has no reasons.
+function renderWords(words, query, queries) {
+  const sections = [];
+  for (const word of words) {
+    if (sections.at(-1)?.kind !== word.match) sections.push({ kind: word.match, words: [] });
+    sections.at(-1).words.push(word);
+  }
+  return sections.map(({ kind, words: listed }) => {
+    const section = makeElement("section", `word-section${kind.startsWith("part-") ? " word-section-part" : ""}`);
+    if (kind) section.append(makeElement("h2", "match-heading", matchHeading(kind, query)));
+    const list = makeElement("ul", "word-list");
+    list.append(...listed.map(word => renderWordRow(word, queries)));
+    section.append(list);
+    return section;
+  });
 }
 
 // The page-size menu and First, Previous and Next, as on Wiktionary (which has no Last).
@@ -968,6 +987,7 @@ function renderWordLinks(group) {
 // with the same headword as result rows.
 function renderEntryPage(entryId = pageEntryId) {
   hidePager();
+  showStart(false);
   summaryBar.hidden = true;
   resultSummary.textContent = "";
   const from = pageFrom.get("from") || "";
@@ -1017,11 +1037,12 @@ function renderResults() {
     return;
   }
 
-  const { rawQuery, queries, groups, shown, total, offset } = searchGroups();
+  const { rawQuery, queries, shown, total, offset } = searchGroups();
   dictionaryRoot.dataset.categories = state.activeCategory;
   state.offset = offset;
   writeAddress();
 
+  showStart(!rawQuery && !state.activeCategory);
   if (!rawQuery && !state.activeCategory) {
     summaryBar.hidden = true;
     hidePager();
@@ -1040,17 +1061,15 @@ function renderResults() {
         : siteText("Try Hanri, Tangliengim Hangul, Lomari, or English meanings.")),
     );
     results.append(empty);
-    resultSummary.textContent = siteText("0 results");
+    resultSummary.textContent = siteText("0 words");
     hidePager();
     return;
   }
 
-  const exact = rawQuery ? exactMatches(groups, queries).slice(0, 5) : [];
-  if (exact.length) results.append(renderExactNote(exact));
-  results.append(renderResultList(shown));
-
-  const categoryPrefix = state.activeCategory ? `${activeCategoryLabel()} · ` : "";
-  resultSummary.textContent = siteText(`${categoryPrefix}Results ${offset + 1} – ${offset + shown.length} of ${total.toLocaleString("en")}`);
+  results.append(...renderWords(shown, rawQuery, queries));
+  resultSummary.textContent = siteText(shown.length === total
+    ? `${total.toLocaleString("en")} ${total === 1 ? "word" : "words"}`
+    : `${offset + 1}–${offset + shown.length} of ${total.toLocaleString("en")} words`);
   renderPager(total, offset);
 }
 
@@ -1072,8 +1091,7 @@ async function loadDictionary() {
     state.groups = groupEntries(state.entries);
     resolveDictionary({ entries: state.entries, index: state.dictionaryIndex });
     state.loaded = true;
-    dataStatus.textContent = siteText(`${data.counts?.active_entries || state.entries.length} active TSV entries`);
-    if (pageEntryId) dataStatus.hidden = true;
+    dataStatus.textContent = siteText(`${(data.counts?.active_entries || state.entries.length).toLocaleString("en")} entries, still growing`);
     renderCategoryFilters();
     renderResults();
   } catch (error) {

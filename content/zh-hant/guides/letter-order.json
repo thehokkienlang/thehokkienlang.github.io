@@ -1,0 +1,18 @@
+{
+  "id": "letter-order",
+  "type": "guides",
+  "language": "zh-Hant",
+  "title": "字母排序",
+  "route": "/zh-hant/learn/letter-order/",
+  "sourceUrl": "/zh-hant/learn/letter-order/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Spelling guidelines"
+  },
+  "body": "",
+  "lesson": "content/zh-hant/guides/letter-order.lesson.html",
+  "layout": "reference",
+  "number": "A"
+}

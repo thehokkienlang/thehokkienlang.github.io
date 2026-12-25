@@ -1,0 +1,18 @@
+{
+  "id": "letter-order",
+  "type": "guides",
+  "language": "en",
+  "title": "Jamo letter order",
+  "route": "/learn/letter-order/",
+  "sourceUrl": "/learn/letter-order/",
+  "sourceId": null,
+  "orthography": {
+    "target": "3.2",
+    "review": "pending",
+    "scope": "Split from Spelling guidelines"
+  },
+  "body": "",
+  "lesson": "content/guides/letter-order.lesson.html",
+  "layout": "reference",
+  "number": "A"
+}

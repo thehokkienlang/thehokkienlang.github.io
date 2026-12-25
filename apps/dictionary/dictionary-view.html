@@ -1,23 +1,33 @@
 <main class="app-shell">
-  <div class="data-status" id="dataStatus">Loading dictionary...</div>
-  <p class="construction-notice">
-    This website is still under construction. Entries, translations, and features are being actively refined.
-  </p>
-
   <section class="search-panel" aria-label="Dictionary search">
     __SEARCH_BOX__
   </section>
 
-  <nav class="category-browser" aria-label="Browse dictionary categories">
-    <span class="category-title">Browse:</span>
-    <div id="categoryFilters" class="category-filters"></div>
+  <nav id="startPanel" class="start-panel" aria-label="Sample searches" hidden>
+    <span class="start-title">Try:</span>
+    <a class="sample-search" href="/dictionary/?q=water">water</a>
+    <a class="sample-search" href="/dictionary/?q=kang">kang</a>
+    <a class="sample-search" href="/dictionary/?q=%E5%A5%BD">好</a>
+    <a class="sample-search" href="/dictionary/?q=%EA%B0%95">강</a>
   </nav>
 
-  <section id="summaryBar" class="summary-bar" aria-live="polite" hidden>
-    <span id="resultSummary">Loading entries...</span>
-  </section>
+  <div class="results-toolbar">
+    <nav class="category-browser" aria-label="Browse dictionary categories">
+      <span class="category-title">Browse:</span>
+      <div id="categoryFilters" class="category-filters"></div>
+    </nav>
+
+    <section id="summaryBar" class="summary-bar" aria-live="polite" hidden>
+      <span id="resultSummary">Loading entries...</span>
+    </section>
+  </div>
 
   <section id="results" class="results" aria-label="Dictionary results"></section>
 
   <nav id="pagination" class="pagination" aria-label="Search result pages" hidden></nav>
+
+  <div class="data-status" id="dataStatus">Loading dictionary...</div>
+  <p class="construction-notice">
+    This website is still under construction. Entries, translations, and features are being actively refined.
+  </p>
 </main>

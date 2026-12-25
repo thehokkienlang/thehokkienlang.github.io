@@ -50,6 +50,7 @@ function enableSound(el,label){
        if(!e.repeat)el.click()
      }
    }
+   return updateLabel
  }
 
 function trackOf(el){
@@ -114,14 +115,18 @@ document.addEventListener('DOMContentLoaded',()=>{
 const questions=Array.from(document.querySelectorAll('#exercises .exercise'))
 const progress=document.getElementById('quiz-progress'),bar=progress.querySelector('progress')
 const back=document.getElementById('quiz-back'),next=document.getElementById('quiz-next')
-back.textContent='← '+previous
+const puzzle=!!questions[0]?.querySelector('.prompt')
+if(!puzzle)back.textContent='← '+previous
 let index=0
 bar.max=questions.length
 function updateNav(){
  const last=index===questions.length-1
  back.hidden=index===0
- next.hidden=!questions[index].hasAttribute('data-checked')
+ const checked=questions[index].hasAttribute('data-checked')
+ next.hidden=puzzle||!checked
+ if(puzzle)lesson.classList.toggle('quiz-pending',!last||!checked)
  next.textContent=last?retry+' ↻':more+' →'
+
 }
 function showQuestion(n,focus=true){
  if(focus)stop()
@@ -138,19 +143,19 @@ function showQuestion(n,focus=true){
  }
 }
 back.onclick=()=>showQuestion(index-1)
-next.onclick=()=>{
+function advance(){
  if(index<questions.length-1)return showQuestion(index+1)
  for(const task of questions)task.dispatchEvent(new Event('quiz-reset'))
  showQuestion(0)
 }
+next.onclick=advance
 for(const task of questions){
-
  const setup=task.classList.contains('choice')?choice:task.classList.contains('typing-task')?window.learnLesson.typing:window.learnLesson.gap
- setup(task,updateNav)
+ setup(task,updateNav,advance,task===questions.at(-1)?retry+' ↻':more+' →')
 }
 showQuestion(0,false)
 progress.hidden=false
-document.getElementById('quiz-nav').hidden=false
+document.getElementById('quiz-nav').hidden=puzzle
 })
 // ---- Pages
 ;(()=>{

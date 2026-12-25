@@ -123,4 +123,20 @@ const split = (api, dictionary) => {
 assert.equal(split(engine, headless), '[[0,1,"U+53BB_00"],[1,3,"U+98DF_U+98EF_00"]]', 'Headless phrase split');
 assert.equal(split(core, reference), split(engine, headless), 'Headless phrase split differs');
 
+// A long run skips the endings that are too long to be a word. None that could be one may be skipped,
+// even typed as loose letters or with a tone after every syllable.
+const longest = engine.longestReadingKey(headless.candidatesByReading);
+const longText = [...'학싱진제'.repeat(50)];
+assert.ok(engine.firstLookupEnding(longText, longest) >= longText.length - longest, 'A long run must be skipped');
+for (const [key, entries] of headless.candidatesByReading) {
+  for (const base of [entries[0].readingBase, entries[0].readingBase.normalize('NFD'), hangul.readingKeys(entries[0].readingBase) || '']) {
+    const chars = [...base].flatMap(char => [char, '1']);
+    assert.equal(engine.firstLookupEnding([...longText, ...chars], longest) <= longText.length, true, `Skipped a word: ${key}`);
+  }
+}
+for (const loose of ['ㅗㅏ', 'ㅗㅣ', 'ㅜㅓ', 'ㅡㅣ', 'ㄱㅗㅏㄱㅅ', 'ㅂㅜㅓㄹㅎ']) {
+  const key = engine.normalizeText(hangul.normalizeReadingBase(hangul.normalizeNativeCandidateInput(loose)));
+  assert.equal(engine.firstLookupEnding([...loose], key.length), 0, `Loose letters can join: ${loose}`);
+}
+
 console.log(`OK: the TLI engine runs with no browser; ${headless.candidatesByReading.size} reading keys match the browser core.`);

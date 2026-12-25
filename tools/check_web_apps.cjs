@@ -45,7 +45,18 @@ function element() {
   };
 }
 
-// page: an entry page's path and data-entry-id, and the address's search, for the Dictionary.
+// A tab's session storage, which the IME keeps its text in.
+function storage(items = {}) {
+  return {
+    items,
+    getItem(key) { return key in items ? items[key] : null; },
+    setItem(key, value) { items[key] = String(value); },
+    removeItem(key) { delete items[key]; },
+  };
+}
+
+// page: an entry page's path and data-entry-id, and the address's search, for the Dictionary; the
+// tab's session storage, for the IME.
 async function loadApp(route, script, page = {}) {
   const elements = new Map();
   const requests = [];
@@ -53,13 +64,15 @@ async function loadApp(route, script, page = {}) {
   const context = vm.createContext({
     console, setTimeout, clearTimeout, URL, URLSearchParams, Event,
     navigator: { userAgent: 'Headless test browser' },
-    location: { href: `https://example.test${page.path || `/${route}/`}${search}`, pathname: page.path || `/${route}/`, search },
+    location: { href: `https://example.test${page.path || `/${route}/`}${search}${page.hash || ''}`, pathname: page.path || `/${route}/`, search, hash: page.hash || '' },
+    sessionStorage: page.storage,
     // Every address the app writes, newest last.
     history: {
       state: null, written: [],
       replaceState(state, title, url) {
         this.written.push(String(url));
-        Object.assign(context.location, { href: String(url), search: new URL(url).search });
+        const { href, search: query, hash } = new URL(url, context.location.href);
+        Object.assign(context.location, { href, search: query, hash });
       },
     },
     document: {
@@ -84,7 +97,8 @@ async function loadApp(route, script, page = {}) {
   });
   context.window = context;
   const files = ['shared/web-sandhi-preference.js', 'shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'shared/web-audio-player.js', 'shared/web-phonetic-output.js'];
-  if (route === 'dictionary') files.push('shared/web-shift-shortcut.js', 'shared/web-search-box.js');
+  if (route === 'ime') files.push('shared/web-text-link.js');
+  if (route === 'dictionary') files.push('shared/web-dictionary-search.js', 'shared/web-shift-shortcut.js', 'shared/web-search-box.js');
   files.push(path.posix.join(appRoot, route, script));
   for (const file of files) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
@@ -112,7 +126,8 @@ async function loadApp(route, script, page = {}) {
   assert.ok(vm.runInContext(`${controllerName}.candidatesByReading.size > 0`, context));
   assert.ok(vm.runInContext('typeof TangliengimImeCore.createCandidatePopupPositioner === "function"', context));
   assert.ok(vm.runInContext('typeof TangliengimWebAudio.createPlayer === "function"', context));
-  if (route === 'ime') {
+  // A page that opens with text of its own is for the checks on that text, below.
+  if (route === 'ime' && !page.search && !page.storage) {
     const hints = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../tests/fixtures/keyboard-romanisation-hints.json'), 'utf8'));
     for (const [key, expected] of Object.entries(hints)) {
       const actual = vm.runInContext(`(() => {
@@ -317,6 +332,14 @@ async function loadApp(route, script, page = {}) {
     return searchGroups().shown.some(group => group.hanri === '公里'
       && group.readings.some(entry => entry.id === 'U+516C_U+91CC_00' && entry.english === 'kilometre'));
   })()`, dictionary.context), 'Corrected whole-word English must search the existing 公里 entry');
+  assert.deepEqual(JSON.parse(vm.runInContext(`(() => {
+    const readings = (query, hanri) => {
+      searchInput.value = query;
+      return searchGroups().groups.filter(group => group.hanri === hanri).map(group => group.readings[0].raw.reading);
+    };
+    return JSON.stringify([readings('咖啡', '咖啡'), readings('coffee', '咖啡'), readings('kā-pî', '咖啡')]);
+  })()`, dictionary.context)), [['고5비1', '가5비1'], ['고5비1', '가5비1'], ['가5비1']],
+  "Search must list a headword's default reading before its other readings");
   vm.runInContext("searchInput.value = ''", dictionary.context);
   assert.ok(
     vm.runInContext(`(() => {
@@ -365,64 +388,98 @@ async function loadApp(route, script, page = {}) {
         state.activeCategory = ${JSON.stringify(category)};
         const result = searchGroups();
         const expected = state.categories.find(item => item.id === ${JSON.stringify(category)}).entryCount;
-        return result.rawQuery === '' && result.total === expected && result.shown.length === Math.min(20, expected);
+        const listed = new Set(result.groups.map(group => group.hanri));
+        return result.rawQuery === '' && result.groups.length === expected && result.total === listed.size
+          && result.shown.length === Math.min(20, listed.size);
       })()`, dictionary.context),
       `${category} must browse all categorised entries, twenty to a page`
     );
   }
   vm.runInContext('state.activeCategory = ""', dictionary.context);
-  // Search results are compact rows that link to each entry's page and carry the search back with
-  // them; nothing in them plays or copies (docs/dictionary-search-redesign-plan.md).
+  // Search results are words grouped by why they match; each row links to its entry's page, carries the
+  // search back with it, and plays its readings (docs/dictionary-search-redesign-plan.md).
   const resultPage = JSON.parse(vm.runInContext(`(() => {
     const walk = (node, out = []) => {
       out.push(node);
       for (const child of node?.children || []) if (child && typeof child === 'object') walk(child, out);
       return out;
     };
-    const classes = node => String(node.className || '').split(' ');
-    searchInput.value = 'kang';
-    state.offset = 0;
-    renderResults();
+    const named = (name, node = results) => walk(node).filter(item => String(item.className || '').split(' ').includes(name));
+    const search = query => {
+      searchInput.value = query;
+      state.offset = 0;
+      renderResults();
+      return named('match-heading').map(node => node.textContent);
+    };
+    const row = headword => named('word-row').find(node => named('word-title', node)[0].textContent === headword);
+    const headings = Object.fromEntries(['water', 'kang', '水', '什么'].map(query => [query, search(query)]));
+    search('water');
+    const water = row('水');
+    const merged = {
+      rows: named('word-title').filter(node => node.textContent === '水').length,
+      lomari: named('word-lomari', water).map(node => node.textContent),
+      listen: named('word-listen', water).length,
+      glosses: named('word-gloss', water).map(node => node.textContent),
+      others: named('word-reading-link', water).map(node => node.href),
+    };
+    const marked = named('word-match', row('飲水')).map(node => node.textContent);
+    search('kang');
     const first = searchGroups();
-    const nodes = walk(results);
-    const rows = nodes.filter(node => classes(node).includes('result-row'));
-    const links = nodes.filter(node => classes(node).includes('result-title'));
+    const rows = named('word-row');
+    const links = named('word-title');
     const firstPage = {
       rows: rows.length,
       shown: first.shown.length,
       linked: links.every((link, index) => link.href === entryPath(first.shown[index].canonicalEntry.id) + '?from=kang'),
-      buttons: nodes.filter(node => ['audio-reading', 'copy-reading'].some(name => classes(node).includes(name))).length,
-      exact: nodes.some(node => classes(node).includes('exact-note')),
+      listen: rows.every(item => named('word-listen', item).length > 0),
+      nested: links.some(link => named('word-listen', link).length > 0),
       summary: resultSummary.textContent,
+      start: startPanel.hidden && dataStatus.hidden,
     };
     searchInput.value = 'a';
     state.limit = 50;
     state.offset = 50;
     renderResults();
     const second = searchGroups();
-    const secondLinks = walk(results).filter(node => classes(node).includes('result-title'));
     const page = {
       shown: second.shown.length,
       address: history.written.at(-1),
       summary: resultSummary.textContent,
-      linked: secondLinks[0].href === entryPath(second.shown[0].canonicalEntry.id) + '?from=a&fromOffset=50&fromLimit=50',
+      linked: named('word-title')[0].href === entryPath(second.shown[0].canonicalEntry.id) + '?from=a&fromOffset=50&fromLimit=50',
       total: second.total,
     };
     state.limit = 20;
-    state.offset = 0;
-    searchInput.value = '';
-    renderResults();
-    return JSON.stringify({ firstPage, page, cleared: history.written.at(-1) });
+    search('');
+    return JSON.stringify({ headings, merged, marked, firstPage, page, cleared: history.written.at(-1),
+      start: [startPanel.hidden, dataStatus.hidden, dataStatus.textContent] });
   })()`, dictionary.context));
+  assert.deepEqual(resultPage.headings, {
+    water: ['Means “water”', '“Water” in a longer meaning'],
+    kang: ['Pronounced “kang”', '“Kang” in a longer word'],
+    '水': ['The word “水”', '“水” in a longer word', '“水” in a longer Mandarin word'],
+    '什么': ['“什么” in Mandarin', '“什么” in a longer Mandarin word'],
+  }, 'Dictionary results must be grouped by why they match, whole matches first');
+  assert.deepEqual({ ...resultPage.merged, lomari: resultPage.merged.lomari.map(text => text.normalize('NFC')).sort(), others: resultPage.merged.others.length },
+    { rows: 1, lomari: ['jùi', 'sùi'], listen: 2, glosses: ['water'], others: 1 },
+    'Readings of one word must share its row, each with its own Listen button');
+  assert.deepEqual(resultPage.marked, ['water'], 'The matching part of a result must be marked');
   assert.ok(resultPage.firstPage.shown === 20 && resultPage.firstPage.rows === 20 && resultPage.firstPage.linked,
     'Dictionary results must be 20 rows that link to their entry pages with the search');
-  assert.equal(resultPage.firstPage.buttons, 0, 'Dictionary results must not play or copy');
-  assert.ok(resultPage.firstPage.exact, 'A query that is exactly a headword must note its entry');
-  assert.match(resultPage.firstPage.summary, /^Results 1 – 20 of [\d,]+$/);
+  assert.ok(resultPage.firstPage.listen && !resultPage.firstPage.nested, 'Every result must have a Listen button outside its link');
+  assert.match(resultPage.firstPage.summary, /^1–20 of [\d,]+ words$/);
+  assert.ok(resultPage.firstPage.start, 'Results must replace the samples and the entry count');
   assert.ok(resultPage.page.total > 100 && resultPage.page.shown === 50 && resultPage.page.linked);
-  assert.equal(resultPage.page.summary, `Results 51 – 100 of ${resultPage.page.total.toLocaleString('en')}`);
+  assert.equal(resultPage.page.summary, `51–100 of ${resultPage.page.total.toLocaleString('en')} words`);
   assert.equal(new URL(resultPage.page.address).search, '?limit=50&offset=50', 'The address must keep the page of results');
   assert.equal(new URL(resultPage.cleared).search, '', 'Default paging must stay out of the address');
+  assert.deepEqual(resultPage.start.slice(0, 2), [false, false], 'Without a search the samples and the entry count must show');
+  assert.match(resultPage.start[2], /^[\d,]+ entries, still growing$/);
+  // What the marks point at: whole syllables whatever their tones, and never across two meanings.
+  assert.deepEqual(JSON.parse(vm.runInContext(`(() => {
+    const parts = (text, query) => TliDictionarySearch.matchRanges(text, queryVariants(query)).map(([start, end]) => text.slice(start, end));
+    return JSON.stringify([parts('kâng-tiúⁿ', 'kang'), parts('close neighbours', 'neighbors'), parts('that place; at', 'eat'),
+      parts('water', 'water'), parts('台灣人', '人')]);
+  })()`, dictionary.context)), [['kâng'], ['neighbours'], [], [], ['人']]);
   assert.equal(
     vm.runInContext('TangliengimImeCore.normalizeEnglishSearch("neighbors")', dictionary.context),
     'neighbours',
@@ -499,6 +556,65 @@ async function loadApp(route, script, page = {}) {
   })()`, searching.context)), {
     several: true, single: '/dictionary/%E7%B0%A1%E5%96%AE/?from=k%C3%A2n-t%C3%A2n',
   }, 'Search must open the only exact entry, and stay on the results when there are several');
+  // The site search lists the entries that the Dictionary lists, in its order.
+  assert.ok(vm.runInContext(`(() => {
+    const listed = query => { searchInput.value = query; return searchGroups().groups.map(group => group.canonicalEntry.id); };
+    const { groupEntries, rankGroups } = TliDictionarySearch;
+    const groups = groupEntries(state.entries);
+    const site = query => rankGroups(groups, TangliengimImeCore.queryVariants(query), 'lomari').map(group => group.canonicalEntry.id);
+    return ['coffee', '咖啡', 'kang'].every(query => {
+      const ids = listed(query);
+      return ids.length > 0 && JSON.stringify(ids) === JSON.stringify(site(query));
+    });
+  })()`, searching.context), 'The site search must find the same dictionary entries as the Dictionary');
+
+  // Long text with no punctuation must not freeze the page: a key once took over ten seconds here.
+  const unpunctuated = await loadApp('ime', 'ime.js', { search: '?desktop=1' });
+  for (const text of ['學生真濟'.repeat(150), '학싱진제'.repeat(40), '學生진제'.repeat(150)]) {
+    unpunctuated.context.longText = text;
+    const started = performance.now();
+    vm.runInContext(`imeController.composer.setText(longText, longText.length);
+      imeController.updateControlFromComposer();
+      imeController.insertText('가');`, unpunctuated.context);
+    const elapsed = performance.now() - started;
+    assert.equal(vm.runInContext('imeText.value', unpunctuated.context), `${text}가`);
+    assert.ok(elapsed < 3000, `Typing after ${text.length} characters took ${Math.round(elapsed)} ms`);
+  }
+
+  // The IME's text stays out of the address and is kept for the tab instead.
+  const tab = storage();
+  const imePage = (search, hash) => loadApp('ime', 'ime.js', { search, hash, storage: tab });
+  const padText = page => vm.runInContext('imeText.value', page.context);
+  const linked = await imePage(`?desktop=1&text=${encodeURIComponent('學生')}`);
+  assert.equal(padText(linked), '學生', 'A ?text= link must open with its text');
+  assert.equal(linked.context.location.search, '?desktop=1', 'The text must leave the address, and nothing else');
+  // Longer than an address the web server accepts (it refused 1,500 syllables).
+  const long = '今仔日的天氣真好，咱來去食飯。\n'.repeat(120);
+  vm.runInContext(`(() => {
+    imeController.clear();
+    imeController.composer.setText(${JSON.stringify(long)}, ${long.length});
+    imeController.updateControlFromComposer({ allowCandidateMenu: false });
+    imeController.insertText('rk');
+  })()`, linked.context);
+  assert.equal(padText(linked), `${long}가`);
+  assert.equal(linked.context.history.written.length, 1, 'Typing must never write the address');
+  const reloaded = await imePage('?desktop=1');
+  assert.equal(padText(reloaded), `${long}가`, 'Long text must survive a reload');
+  assert.equal(padText(await imePage(`?text=${encodeURIComponent('人')}`)), '人', 'A link comes before the text kept');
+  // A copied link holds its text after the #, which also leaves the address.
+  const shared = await imePage('?lang=zh-Hant', '#text=%E5%AD%B8%E7%94%9F%2E');
+  assert.equal(padText(shared), '學生.');
+  assert.equal(shared.context.location.href, 'https://example.test/ime/?lang=zh-Hant');
+  assert.equal(vm.runInContext("textLink.link('/ime/', imeText.value)", shared.context),
+    'https://hokkienlang.org/ime/#text=%E5%AD%B8%E7%94%9F%2E', 'A link must open the public site and end in no bare punctuation');
+  vm.runInContext('imeController.clear()', reloaded.context);
+  assert.deepEqual(tab.items, {}, 'Clearing the pad must clear the text kept');
+  assert.equal(padText(await imePage('')), '');
+  // With storage turned off, a link still opens, and keeps its address for the next reload.
+  const unstored = await loadApp('ime', 'ime.js', { search: '?text=%E4%BA%BA' });
+  assert.equal(padText(unstored), '人');
+  assert.equal(unstored.context.location.search, '?text=%E4%BA%BA');
+  assert.equal(vm.runInContext('textLink.unsavedHash()', unstored.context), '#text=%E4%BA%BA', 'and a language link carries the text');
   const { context, elements } = await loadApp('ime', 'ime.js');
   const imeMarkup = fs.readFileSync(path.join(root, appRoot, 'ime', 'index.html'), 'utf8');
   for (const attribute of [

@@ -49,7 +49,7 @@ pattern diagrams (`assets/content/wordpress/singapore-sandhi*.png`).
 - **Default:** Taipei for visitors without a saved choice. Selecting Singapore
   or Taipei saves that preference for future visits.
 - **Labels:** "Taipei / 臺北 / 台北" and "Singapore / 新加坡 / 新加坡", plus a
-  one-line note in all three languages: "Changes how tone sandhi is marked.
+  one-line note in all three languages: "Changes how tone sandhi is marked in Hokkien.
   Stored readings use Taipei."
 
 ## Behaviour per place

@@ -14,9 +14,14 @@ async function fetchDictionaryJson(url) {
 }
 const siteText = window.TliSiteLanguage?.text || (value => value);
 
+const textLink = window.TliTextLink; // keeps the pad's text for this tab, and reads and writes links
+const DRAFT_KEY = "tli-ime-draft";
+let draftReady = false; // set once the page has read the text it opens with
+
 const imeText = document.querySelector("#imeText");
 const clearButton = document.querySelector("#clearButton");
 const copyButton = document.querySelector("#copyButton");
+const copyLinkButton = document.querySelector("#copyLinkButton");
 const audioButton = document.querySelector("#audioButton");
 const candidateBar = document.querySelector("#candidateBar");
 const imeToneOverlay = document.querySelector("#imeToneOverlay");
@@ -318,10 +323,7 @@ function updateToneOverlay() {
 function updateImePresentation() {
   updateToneOverlay();
   updateLomariPreview();
-  const url = new URL(window.location.href);
-  if (imeText.value) url.searchParams.set("text", imeText.value);
-  else url.searchParams.delete("text");
-  window.history.replaceState(window.history.state, "", url);
+  if (draftReady) textLink.saveDraft(DRAFT_KEY, imeText.value);
 }
 
 function audioPlanFromText(text) {
@@ -413,6 +415,20 @@ copyButton.addEventListener("click", async () => {
   }
 });
 
+// A link that opens this page with the text in the pad.
+copyLinkButton.addEventListener("click", async () => {
+  if (!imeText.value.trim()) showToast("No text to share");
+  else if (imeText.value.length > textLink.LIMIT) showToast("This text is too long for a link");
+  else {
+    try {
+      await copyText(textLink.link("/ime/", imeText.value));
+      showToast("Link copied");
+    } catch {
+      showToast("Could not copy");
+    }
+  }
+});
+
 // Forget which candidates this browser has learned to offer first.
 resetLearnedButton.addEventListener("click", () => {
   imeController.preferences.reset();
@@ -485,13 +501,19 @@ if (typeof window.addEventListener === "function") {
 }
 
 renderKeyboardGuide();
-if (typeof URLSearchParams === "function" && window.location?.search) {
-  const initialText = new URLSearchParams(window.location.search).get("text");
-  if (initialText) {
-    imeController.composer.setText(initialText.slice(0, 12000), Math.min(initialText.length, 12000));
+// Opens with a link's text; otherwise the pad opens as this tab left it. A link's text leaves the
+// address once it is stored, so that a reload shows the text as edited since.
+function openText(text) {
+  if (text) {
+    imeController.composer.setText(text, text.length);
     imeController.updateControlFromComposer({ allowCandidateMenu: false });
   }
+  if (textLink.saveDraft(DRAFT_KEY, imeText.value)) textLink.clear();
 }
+const initialText = textLink.read() || textLink.readDraft(DRAFT_KEY);
+draftReady = true;
+openText(initialText);
+textLink.onLink(() => openText(textLink.read()));
 updateImePresentation();
 
 loadDictionary();

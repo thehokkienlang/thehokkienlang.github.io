@@ -5,6 +5,7 @@
   const APP_SCRIPTS = [
     "/shared/web-hangul-ime.js",
     "/shared/web-ime-core.js",
+    "/shared/web-dictionary-search.js",
     "/shared/web-phonetic-output.js",
     "/shared/web-sandhi-display.js",
     "/shared/web-audio-player.js",
@@ -38,7 +39,7 @@
         // Opening an entry should not focus the search field or summon a phone keyboard.
         view.content.querySelector("#searchInput").removeAttribute("autofocus");
         const main = view.content.querySelector("main");
-        main.append(main.querySelector(".category-browser"), main.querySelector(".construction-notice"));
+        main.append(main.querySelector(".results-toolbar"), main.querySelector(".construction-notice"));
       }
       dictionaryRoot.replaceChildren(view.content);
       window.TliSiteLanguage?.apply(dictionaryRoot);

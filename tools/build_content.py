@@ -57,7 +57,8 @@ NAV_GROUPS = (
                ("/learn/tones/", "Tones", "5"), ("/learn/tone-sandhi/", "Reading tone changes", "6"),
                ("/learn/tone-sandhi/spaces/", "Where the spaces go", "7"),
                ("/learn/tone-sandhi/patterns/", "Tone patterns", "8"), ("/learn/typing/", "Typing TLI", "9"),
-               ("/learn/spelling/", "Spelling", "A"), ("/learn/romanisation/", "Romanisation", "B"))),
+               ("/learn/letter-order/", "Jamo letter order", "A"),
+               ("/learn/spelling/", "Spelling", "B"), ("/learn/romanisation/", "Romanisation", "C"))),
     ("/songs/", "Songs"),
     ("/stories/", "Stories"),
     ("Tools", (("/ime/", "Type Hokkien (IME)"), ("/dictionary/", "Dictionary"), ("/translate/", "Translator"))),
@@ -174,7 +175,9 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     `<box_id>Candidates`; `ids` overrides any of them (keys input, clear, candidates) or gives the
     keyboard switch an id (key toggle), so a page's existing ids stay. `variant` is "full"
     (a page's main search) or "compact" (the Songs sub-header box: its label is for screen readers
-    only and the keyboard switch sits inside the input). results="dropdown" adds a results list.
+    only and the keyboard switch sits inside the input) or "large" (the Dictionary's: like compact,
+    with 한글 beside the switch, and what Shift does under the box while the keyboard is on).
+    results="dropdown" adds a results list.
     """
     labels_by_language = {
         locale: {**words, "keyboardShortcut": HANGUL_SHORTCUT_HINTS[locale],
@@ -183,16 +186,18 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
     }
     words = {key: html.escape(value, quote=True) for key, value in labels_by_language[language].items()}
     ids = {"input": f"{box_id}Input", "clear": f"{box_id}Clear", "candidates": f"{box_id}Candidates", **(ids or {})}
+    inside = variant in {"compact", "large"}
     toggle = (
         (f'<button id="{ids["toggle"]}" ' if "toggle" in ids else '<button ') + 'class="hangul-keyboard-toggle" type="button" aria-pressed="false"'
         + (f' aria-label="{words["keyboard"]}"' if variant == "compact" else "")
         + f' title="{words["keyboard"]} ({words["keyboardShortcut"]})">'
-        f'<span class="toggle-label{" visually-hidden" if variant == "compact" else ""}">{words["keyboard"]}</span>'
+        f'<span class="toggle-label{" visually-hidden" if inside else ""}">{words["keyboard"]}</span>'
+        + ('<span class="toggle-script" aria-hidden="true">한글</span>' if variant == "large" else "") +
         '<span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span></button>'
     )
     if not show_toggle:
         toggle = ""
-    hidden_class = ' class="visually-hidden"' if variant == "compact" else ""
+    hidden_class = ' class="visually-hidden"' if inside else ""
     label = f'<label for="{ids["input"]}"{hidden_class}>{words["label"]}</label>'
     # A song page is one page shown in three languages, switched when it loads, so the box carries
     # every language's labels and TliSearchBox applies the page's.
@@ -204,17 +209,17 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
                        f'data-more-href="{html.escape(more_href, quote=True)}"')
         dropdown = (f'<div id="{box_id}Results" class="tli-search-dropdown" role="listbox" '
                     f'aria-label="{words["label"]}" hidden></div>')
-    # In the compact variant the label is for screen readers and the switch sits inside the input's
-    # box; elsewhere the label and the switch head the box.
-    heading = "" if variant == "compact" else f'<div class="tli-search-heading">{label}{toggle}</div>'
-    # A full box says what Shift does under its input; a compact one says it when the switch is used.
+    # In the compact and large variants the label is for screen readers and the switch sits inside the
+    # input's box; elsewhere the label and the switch head the box.
+    heading = "" if inside else f'<div class="tli-search-heading">{label}{toggle}</div>'
+    # A full or large box says what Shift does under its input; a compact one says it when the switch is used.
     switch_hint = (f'<p class="tli-search-switch-hint">{words["keyboardSwitch"]}</p>'
-                   if show_toggle and variant == "full" else "")
+                   if show_toggle and variant != "compact" else "")
     return (
         f'<div class="tli-search tli-search--{variant}{"" if show_toggle else " tli-search--no-toggle"}" data-tli-search{attributes}>'
         + heading +
         '<div class="tli-search-input-wrap">'
-        + (label if variant == "compact" else "") +
+        + (label if inside else "") +
         f'<input id="{ids["input"]}" class="tli-search-input" type="text"'
         + (f' name="{html.escape(input_name, quote=True)}"' if input_name else "")
         + ' inputmode="search" enterkeyhint="search" '
@@ -223,7 +228,7 @@ def search_box_html(box_id, language, variant, labels, results="none", more_href
         + (f' role="combobox" aria-expanded="false" aria-controls="{box_id}Results" aria-autocomplete="list"'
            if results == "dropdown" else "") + '>'
         f'<button id="{ids["clear"]}" class="tli-search-clear" type="button" aria-label="{words["clear"]}" hidden>&times;</button>'
-        + (toggle if variant == "compact" else "") +
+        + (toggle if inside else "") +
         f'<div id="{ids["candidates"]}" class="hanri-candidate-menu" role="listbox" '
         f'aria-label="{words["candidates"]}" hidden></div></div>'
         + switch_hint + dropdown + '</div>'
@@ -275,6 +280,21 @@ def split_song_notes(body):
         f'<span data-content-lang="zh-Hant">{match[1]}</span>'
         f'<span data-content-lang="zh-Hans">{simplified_markup(match[1])}</span>'
         f'<span data-content-lang="en">{match[2]}</span>{match[3]}'), body)
+
+
+UNTITLED_EMBED = re.compile(r'<iframe\b(?![^>]*\stitle=)(?=[^>]*\ssrc="https://([^/"]+)/)', re.I)
+EMBED_TITLES = {
+    "video": {"en": "Video: ", "zh-Hant": "影片：", "zh-Hans": "视频："},
+    "audio": {"en": "Recording: ", "zh-Hant": "錄音：", "zh-Hans": "录音："},
+}
+
+
+def title_embeds(body, title, language):
+    """Name each embedded player after its page, for screen readers. A title in the source stays."""
+    def titled(match):
+        kind = "audio" if match[1].lower() == "w.soundcloud.com" else "video"
+        return f'<iframe title="{html.escape(EMBED_TITLES[kind][language] + title, quote=True)}"'
+    return UNTITLED_EMBED.sub(titled, body)
 
 
 def song_version(record):
@@ -355,6 +375,10 @@ LEARN_PATH = (
         "en": "Build your first Hangul blocks on the TLI keyboard and practise typing them.",
         "zh-Hant": "在東寧音鍵盤上練習逐字輸入諺文。",
         "zh-Hans": "在东宁音键盘上练习逐字输入谚文。"}),
+    ("/learn/letter-order/", "reference", {
+        "en": "Look up the sorting order for initials, vowels and finals.",
+        "zh-Hant": "查閱起始子音、母音和結尾子音的排列順序。",
+        "zh-Hans": "查阅起始辅音、元音和结尾辅音的排列顺序。"}),
     ("/learn/spelling/", "reference", {
         "en": "The conventions behind TLI spellings across regional varieties and for foreign words.",
         "zh-Hant": "查閱各地腔調的拼寫慣例和外來語的轉寫原則。",
@@ -469,11 +493,11 @@ def learn_next_link(route, language, records):
 # shared/web-sandhi-preference.js; a test checks the two agree.
 SANDHI_NAV_LABELS = {
     "en": {"sandhi": "Tone pattern", "change": "", "term": "tone sandhi", "taipei": "Taipei", "singapore": "Singapore",
-           "note": "Changes how tone sandhi is marked."},
+           "note": "Changes how tone sandhi is marked in Hokkien."},
     "zh-Hant": {"sandhi": "聲調形式", "change": "", "term": "變調", "taipei": "臺北", "singapore": "新加坡",
-                "note": "調整變調的標示方式。"},
+                "note": "調整閩南語變調的標示方式。"},
     "zh-Hans": {"sandhi": "声调形式", "change": "", "term": "变调", "taipei": "台北", "singapore": "新加坡",
-                "note": "调整变调的标示方式。"},
+                "note": "调整闽南语变调的标示方式。"},
 }
 
 
@@ -922,18 +946,21 @@ def search_page(language):
         "en": {
             "filters": "Filter search results",
             "results": "Search results",
+            "dictionary": "Dictionary results",
             "pages": "Search result pages",
             "noscript": "JavaScript is required for website search.",
         },
         "zh-Hant": {
             "filters": "篩選搜尋結果",
             "results": "搜尋結果",
+            "dictionary": "詞典結果",
             "pages": "搜尋結果頁面",
             "noscript": "網站搜尋需要啟用 JavaScript。",
         },
         "zh-Hans": {
             "filters": "筛选搜索结果",
             "results": "搜索结果",
+            "dictionary": "词典结果",
             "pages": "搜索结果页面",
             "noscript": "网站搜索需要启用 JavaScript。",
         },
@@ -944,6 +971,8 @@ def search_page(language):
         + search_box_html("siteSearch", language, "full", "site", ids={"toggle": "hangulKeyboardToggle"}) +
         f'<div id="siteSearchFilters" class="site-search-filters" role="group" '
         f'aria-label="{html.escape(labels["filters"], quote=True)}"></div></form>'
+        f'<section id="siteSearchDictionary" class="site-search-dictionary" '
+        f'aria-label="{html.escape(labels["dictionary"], quote=True)}" hidden></section>'
         '<p id="siteSearchSummary" class="site-search-summary" aria-live="polite"></p>'
         f'<section id="siteSearchResults" class="site-search-results" '
         f'aria-label="{html.escape(labels["results"], quote=True)}"></section>'
@@ -1296,14 +1325,14 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     navigation = navigation_links(route)
     home_headings = {"en": "A written voice for Hokkien.", "zh-Hant": "記錄著屬於閩南語的聲音。", "zh-Hans": "记录着属于闽南语的声音。"}
     home_heading_markup = {
-        "en": html.escape(home_headings["en"]),
-        "zh-Hant": '<span class="home-heading-segment">記錄著屬於</span><wbr><span class="home-heading-segment">閩南語的聲音。</span>',
-        "zh-Hans": '<span class="home-heading-segment">记录着属于</span><wbr><span class="home-heading-segment">闽南语的声音。</span>',
+        "en": 'A written voice for Hokkien<small class="home-heading-region" data-region-taiwan=" (Taiwanese)"></small>.',
+        "zh-Hant": '<span class="home-heading-segment">記錄著屬於</span><wbr><span class="home-heading-segment"><span class="no-break">閩南語<small class="home-heading-region" data-region-asean="（福建話）" data-region-taiwan="（台灣話）"></small></span><wbr>的聲音。</span>',
+        "zh-Hans": '<span class="home-heading-segment">记录着属于</span><wbr><span class="home-heading-segment"><span class="no-break">闽南语<small class="home-heading-region" data-region-asean="（福建话）" data-region-taiwan="（台湾话）"></small></span><wbr>的声音。</span>',
     }
     home_introductions = {
         "en": "Tangliengim (TLI) brings pronunciation, tone, and meaning into one readable system.",
-        "zh-Hant": "將發音、聲調和語意融為一體的東寧音（TLI）：一看就懂、一讀就通。",
-        "zh-Hans": "将发音、声调和语意融为一体的东宁音（TLI）：一看就懂、一读就通。",
+        "zh-Hant": "將發音、聲調和語意融為一體的<span class=\"no-break\">東寧音（TLI）</span>：一看就懂、一讀就通。",
+        "zh-Hans": "将发音、声调和语意融为一体的<span class=\"no-break\">东宁音（TLI）</span>：一看就懂、一读就通。",
     }
     home_kickers = {"en": "Hokkien language · writing · culture", "zh-Hant": "閩南語 · 文字 · 文化", "zh-Hans": "闽南语 · 文字 · 文化"}
     heading = home_headings[language] if base_route(route) == "/" else title
@@ -1323,7 +1352,7 @@ def document(root, title, route, body, content_type="index", source_url=None, he
     is_search = base_route(route) == "/search/"
     heading_markup = (heading_html if heading_html is not None else
                       home_heading_markup[language] if base_route(route) == "/" else html.escape(heading))
-    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "RELATED": related, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "")}
+    values = {"LANG": language, "HOME": PREFIXES[language] + "/", "SKIP": text("Skip to content", language), "ALTERNATES": alternates, "TITLE": html.escape(title), "HEADING": heading_markup, "INTRODUCTION": introduction, "EYEBROW": eyebrow, "ROUTE": html.escape(route, quote=True), "NAV": navigation, "BODY": body, "RELATED": related, "TYPE": content_type, "SECTION": html.escape(section), "LAUNCH": home_launch(language, listen_button(root, language, "聲音", "샬5임1")) if section == "home" else "", "PAGESTYLES": '<link rel="stylesheet" href="/shared/web-ime-menu.css"><link rel="stylesheet" href="/assets/search/styles.css">' if is_search else "", "PAGESCRIPTS": '<script src="/shared/web-site-search-variants.js" defer></script><script src="/shared/web-dictionary-search.js" defer></script><script src="/assets/search/search.js" defer></script>' if is_search else ('<script src="/shared/web-audio-player.js" defer></script>' if section == "home" or "data-tli-audio=" in body else "") + ('<script src="/shared/web-site-region.js" defer></script>' if base_route(route) == "/" else "")}
     # Audit A5: each page loads only the scripts it uses. The IME scripts draw tone marks in
     # Hangul titles (site.js) and run the search box; the lyric scripts run on song pages.
     launch = values["LAUNCH"]
@@ -1509,6 +1538,7 @@ def build_content(root: Path, output: Path):
         if record["type"] == "guides":
             body = expand_listen_tokens(root, record["language"], body)
         body = describe_images(body, record["language"])
+        body = title_embeds(body, page_title, record["language"])
         next_link = learn_next_link(route, record["language"], published_records) if record["type"] == "guides" else ""
         if lesson:
             page_body, body = render_lesson(root, record, body, next_link)

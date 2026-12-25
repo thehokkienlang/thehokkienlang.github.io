@@ -48,6 +48,13 @@ class InviteOnlyLabelTests(unittest.TestCase):
         for old_key in ("tangliengim.dictionary.access.v1", "tangliengim.translator.access.v1"):
             self.assertIn(old_key, shared)
 
+    def test_only_the_translator_is_described_as_invite_only(self):
+        import build_site
+        self.assertIn("Invite only", build_site.APP_DESCRIPTIONS["translate"])
+        for description in (build_site.APP_DESCRIPTIONS["dictionary"], build_site.APP_DESCRIPTIONS["ime"],
+                            build_site.ENTRY_DESCRIPTION):
+            self.assertNotIn("Invite only", description)
+
     def test_dictionary_is_not_locked(self):
         page = (ROOT / "apps/dictionary/index.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, r"access-gate|access-locked|lockScreen|passwordInput|invited visitors")

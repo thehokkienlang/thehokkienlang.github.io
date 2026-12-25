@@ -106,6 +106,159 @@ def check_story_sandhi(page, url):
     assert shown() == ['겅ˆ', '갛ˆ', '박ˆ헝ˆ'], url
 
 
+def check_spacing_puzzle(page, origin):
+    page.goto(origin + '/learn/tone-sandhi/spaces/#practice', wait_until='domcontentloaded')
+    question = page.locator('.exercise:visible')
+    joints = question.locator('.slot')
+    first = question.locator('.piece .lesson-ruby').first
+    first.scroll_into_view_if_needed()
+    page.evaluate('document.fonts.ready')
+
+    def pull(dx, index=0):
+        pieces = question.locator('.piece')
+        box = pieces.nth(index).locator('.lesson-ruby').bounding_box()
+        x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx, y, steps=5)
+        assert pieces.evaluate_all(
+            "els => els.map(el => el.classList.contains('snap'))"
+        ) == [i == index for i in range(pieces.count())]
+        page.mouse.up()
+        assert not question.locator('.piece.snap').count()
+
+    # Start apart, join the first pair, then pull them apart again.
+    def check_defaults():
+        modes = page.locator('#exercises .exercise').evaluate_all(
+            "qs => qs.map(q => Array.from(q.querySelectorAll('.slot'), b => b.dataset.mode).join(''))"
+        )
+        assert modes == ['11', '1', '110', '110', '10111'], modes
+        glosses = page.locator('#exercises .exercise').evaluate_all(
+            "qs => qs.map(q => Array.from(q.querySelectorAll('.piece-gloss'), g => g.textContent))"
+        )
+        assert glosses == [
+            ['table', 'very', 'tall'], ['table', 'top'], ['know', 'things'],
+            ['photocopy', 'things'], ['I', 'know', 'his', 'name'],
+        ], glosses
+
+    def fills():
+        return question.locator('.piece .piece-outline').evaluate_all(
+            "els => els.map(el => getComputedStyle(el).fill)"
+        )
+
+    def highlighted():
+        return question.locator('.piece .piece-outline').evaluate_all(
+            "els => els.map(el => getComputedStyle(el).stroke === 'rgb(211, 74, 85)')"
+        )
+
+    check_defaults()
+    assert first.text_content() == '桌돟'
+    citation_id = first.get_attribute('data-id')
+    page.mouse.move(0, 0)
+    citation = fills()[0]
+    assert fills() == [citation] * 3
+    pull(28)
+    page.mouse.move(0, 0)
+    sandhi = fills()[0]
+    assert sandhi != citation
+    assert fills() == [sandhi, citation, citation]
+    assert first.text_content() == '桌돟ˆ'
+    assert first.get_attribute('data-id') != citation_id
+    assert joints.first.get_attribute('data-mode') == '0'
+    question.locator('summary').click()
+    question.locator('.retry').wait_for()
+    # 桌真 懸 has a missing space after 桌 and an extra one after 真.
+    assert highlighted() == [True, True, False]
+    assert fills() == [sandhi, citation, citation]
+    pull(-28)
+    page.mouse.move(0, 0)
+    assert highlighted() == [False, False, False]
+    assert fills() == [citation] * 3
+    assert first.text_content() == '桌돟'
+    assert first.get_attribute('data-id') == citation_id
+    assert joints.first.get_attribute('data-mode') == '1'
+    question.locator('summary').click()
+    question.locator('.retry').wait_for()
+    assert highlighted() == [False, True, False]
+    assert question.locator('summary').inner_text() == 'Next question →'
+    assert not question.locator('.apostrophe').count()
+    pull(-28, index=1)
+    pull(-28)
+    assert not question.locator('details[open]').count()
+
+    back = page.locator('#quiz-progress #quiz-back')
+    assert back.is_hidden()
+    question.locator('summary').click()
+    question.locator('summary', has_text='Next question').click()
+    back.wait_for()
+    centres = page.locator('#quiz-progress > *').evaluate_all(
+        'els => els.map(el => {const r = el.getBoundingClientRect(); return r.top + r.height / 2})'
+    )
+    assert len(centres) == 3 and max(centres) - min(centres) < 1
+    assert page.locator('#q2').is_visible()
+    assert page.locator('#quiz-nav').is_hidden()
+    back.click()
+    assert page.locator('#q1').is_visible()
+    assert back.is_hidden()
+
+    # Complete all five questions, including the neutral-tone apostrophe.
+    onward = page.locator('#later')
+    for modes in ('10', '0', '010', '000', '10121'):
+        assert onward.is_hidden()
+        assert joints.evaluate_all("els => els.map(el => el.dataset.mode).join('')") != modes
+        token = question.locator('.apostrophe')
+        assert token.count() == modes.count('2')
+        if modes == '000':
+            # Join 影印, push 影 towards 物件, then repeat from the opposite end.
+            for dx, piece, expected in [(28, 0, '010'), (28, 0, '000'),
+                                        (-28, 1, '010'), (-28, 3, '000')]:
+                pull(dx, piece)
+                assert joints.evaluate_all("els => els.map(el => el.dataset.mode).join('')") == expected
+        for index, mode in enumerate(modes):
+            joint = joints.nth(index)
+            if mode == '0' and joint.get_attribute('data-mode') != '0':
+                question.locator('.piece .lesson-ruby').nth(index).press('ArrowRight')
+            elif mode == '2':
+                token.click()
+                joint.click()
+                assert question.locator('.seam .apostrophe').is_visible()
+                token.click()
+                assert question.locator('.apostrophes .apostrophe').is_visible()
+                token.click()
+                joint.click()
+        assert joints.evaluate_all("els => els.map(el => el.dataset.mode).join('')") == modes
+        if modes == '000':
+            page.evaluate("TliSandhiPreference.set('singapore')")
+            assert first.text_content() == '影얄ˊ'
+            singapore_id = first.get_attribute('data-id')
+            page.evaluate("TliSandhiPreference.set('taipei')")
+            assert first.text_content() == '影얄ˆ'
+            assert first.get_attribute('data-id') != singapore_id
+        if modes == '10121':
+            page.mouse.move(0, 0)
+            page.locator('#q5').focus()
+            neutral = fills()[4]
+            assert neutral not in (citation, sandhi)
+            assert fills() == [citation, sandhi, citation, citation, neutral, citation]
+            assert question.locator('.piece .lesson-rt').all_text_contents() == ['ˎ', '재ˉ', '얄ˋ', 'ˍ', '', '먀ˊ']
+        summary = question.locator('summary')
+        summary.scroll_into_view_if_needed()
+        before = summary.bounding_box()
+        summary.click()
+        question.locator('.verdict:not(:empty)').wait_for()
+        assert not question.locator('.retry').count()
+        assert page.locator('#quiz-next').is_hidden()
+        assert onward.is_visible() == (modes == '10121')
+        assert summary.inner_text() == ('Try again ↻' if modes == '10121' else 'Next question →')
+        after = summary.bounding_box()
+        for key in ('x', 'y', 'width', 'height'):
+            assert abs(before[key] - after[key]) < 1, (before, after)
+        summary.click()
+    assert page.locator('#q1').is_visible()
+    assert onward.is_hidden()
+    check_defaults()
+
+
 def check_learn_sandhi(page, origin):
     page.goto(origin + '/learn/tones/#everyday-phrases', wait_until='domcontentloaded')
     examples = page.locator('[aria-labelledby="everyday-phrases"]')
@@ -256,6 +409,7 @@ def main():
                         footnotes.screenshot(path=str(args.output / f"{engine_name}-{width}-{language}-egg-footnotes.png"))
                     if not args.diagnose:
                         check_learn_sandhi(page, args.url.rstrip('/'))
+                        check_spacing_puzzle(page, args.url.rstrip('/'))
                         check_song_search_sandhi(page, args.url.rstrip('/'))
                         for prefix in ('', '/zh-hant', '/zh-hans'):
                             check_story_sandhi(page, args.url.rstrip('/') + prefix + '/stories/the-north-wind-and-the-sun/')

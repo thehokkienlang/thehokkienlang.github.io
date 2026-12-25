@@ -2,8 +2,8 @@ category	label	entry	entry_id
 food	Food	鹹	U+9E79_00
 food	Food	鹹酥雞	U+9E79_U+9165_U+96DE_00
 food	Food	糊	U+7CCA_00
-food	Food	고ˉ비ˆ	U+ACE0_U+BE44_00
-food	Food	고ˉ비ˉ店	U+ACE0_U+BE44_U+5E97_00
+food	Food	咖啡	U+5496_U+5561_00
+food	Food	咖啡店	U+5496_U+5561_U+5E97_00
 food	Food	雞	U+96DE_00
 food	Food	雞卵	U+96DE_U+5375_00
 food	Food	雞肉	U+96DE_U+8089_00
@@ -186,3 +186,4 @@ food	Food	木瓜	U+6728_U+74DC_00
 place-names	Place names	天福宮	U+5929_U+798F_U+5BAE_00
 place-names	Place names	新加坡	U+65B0_U+52A0_U+5761_01
 place-names	Place names	烏敏島	U+70CF_U+654F_U+5CF6_00
+food	Food	咖啡	U+5496_U+5561_01

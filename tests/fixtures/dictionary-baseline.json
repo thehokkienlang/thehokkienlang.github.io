@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "880168388cb231045edda37599bf28bcd2f8452ac3bbab0a765699313bbb5a6f",
-    "categorySourceSha256": "007ba82ab16813b159bb4d170ec50b4fc5ab350ff9aea1e2d5b064d8be30202d",
-    "entryCount": 7678
+    "sourceSha256": "df2cb395deaa87b42eaca9bf66985ca6d4faf6b6bce3d9ef50c9d6d0f3afc2bb",
+    "categorySourceSha256": "01179d3ca365513cfeccf98eafe692b7510d254041c90d3bd2fe16ca49705cb1",
+    "entryCount": 7682
   },
   "jsonSections": {
-    "entries": "8cb2d654523d3e8902539a108a207ce8ef6da82348d0d62fcc7ca0584d9dee83",
-    "entryIdentity": "0aefa9c19688d8aadd3c5bb44b60e206d9d9d7da850740ec2fc6da82cfaaecaa",
-    "indexes": "308bff34eecfa6d0fbe6f2d8214bf0a7024f4ce49c7596c191a5370c9296d6bc",
-    "categories": "ba02aac326a2f65fc62a560f826a652df0486a5c4c23b13cd276dec8bfc16b42",
+    "entries": "24cf6a4726e53b75fc552a89d96900bc0bfbcf647cc6d8e7ba1b7db863a288b1",
+    "entryIdentity": "e6183d6df7f8937943a209e4c65de04b06ba8d787c828c364f0dfbfa78d16975",
+    "indexes": "b40fd0f1ea688b46e09ff0d4c27ba07372941cebf61b3764c1e7409a7108cc02",
+    "categories": "3a9bdaa2322a00082a5b679b28d0f6993c0e6ed3c986743f8372c370ba9ee418",
     "runtime": "ceb24c80b5c899d0c13d8a70c8a5b984703d1f8faa20aaa7cce150a661295e0a",
-    "counts": "3f2fb717c4894973d715f6fe9703ca295e2391c3d3d57ae3507b60c0874319fc",
+    "counts": "f032a563ab85f7e66cf750dda889da6b03168d12f88edae2ff1032777eba1211",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "e88608448e3cf62fb80ba567d9f74e40569e606cf232a822bbff51b67cbabd61",
-    "staticRanking": "51386ced5265972a29050f7960ec7bc56ec1f35ff6190cac89bd9a49b133e5a5"
+    "lookupMetadata": "d30ed56e29daa1de1547416320fab0858ceef3878ae52ba3bf7c5ad535815e1f",
+    "staticRanking": "eb28ce7d300c37c538fcea40944f08d917118fbe992ef941020e89bec2e87ce6"
   },
   "candidateOrder": [
     [
@@ -56,13 +56,6 @@
       [
         "U+AC00_U+C57C_U+B610_U+B514_00",
         "U+AC00_U+C57C_U+B610_U+B514_00-sandhi"
-      ]
-    ],
-    [
-      "고비",
-      [
-        "U+ACE0_U+BE44_00",
-        "U+ACE0_U+BE44_00-sandhi"
       ]
     ],
     [
@@ -420,6 +413,13 @@
       [
         "U+9278_U+5200_00",
         "U+9278_U+5200_00-sandhi"
+      ]
+    ],
+    [
+      "가비",
+      [
+        "U+5496_U+5561_01",
+        "U+5496_U+5561_01-sandhi"
       ]
     ],
     [
@@ -1614,10 +1614,24 @@
       ]
     ],
     [
+      "고비",
+      [
+        "U+5496_U+5561_00",
+        "U+5496_U+5561_00-sandhi"
+      ]
+    ],
+    [
       "고비댬",
       [
-        "U+ACE0_U+BE44_U+5E97_00",
-        "U+ACE0_U+BE44_U+5E97_00-sandhi"
+        "U+5496_U+5561_U+5E97_00",
+        "U+5496_U+5561_U+5E97_00-sandhi"
+      ]
+    ],
+    [
+      "고비어",
+      [
+        "U+5496_U+5561_U+70CF_00",
+        "U+5496_U+5561_U+70CF_00-sandhi"
       ]
     ],
     [
@@ -3832,10 +3846,10 @@
       [
         "U+9EDE_00",
         "U+9EDE_00-sandhi",
-        "U+8E2E_00",
-        "U+8E2E_00-sandhi",
         "U+5E97_00",
         "U+5E97_00-sandhi",
+        "U+8E2E_00",
+        "U+8E2E_00-sandhi",
         "U+606C_00",
         "U+606C_00-sandhi"
       ]
@@ -21342,21 +21356,6 @@
       ]
     ],
     [
-      "고비",
-      [
-        [
-          "U+ACE0_U+BE44_00",
-          "고비",
-          "고5비1"
-        ],
-        [
-          "fallback",
-          "고비",
-          "고비"
-        ]
-      ]
-    ],
-    [
       "꽈",
       [
         [
@@ -22177,6 +22176,21 @@
           "fallback",
           "가도",
           "가도"
+        ]
+      ]
+    ],
+    [
+      "가비",
+      [
+        [
+          "U+5496_U+5561_01",
+          "咖啡",
+          "가5비1"
+        ],
+        [
+          "fallback",
+          "가비",
+          "가비"
         ]
       ]
     ],
@@ -24906,17 +24920,47 @@
       ]
     ],
     [
+      "고비",
+      [
+        [
+          "U+5496_U+5561_00",
+          "咖啡",
+          "고5비1"
+        ],
+        [
+          "fallback",
+          "고비",
+          "고비"
+        ]
+      ]
+    ],
+    [
       "고비댬",
       [
         [
-          "U+ACE0_U+BE44_U+5E97_00",
-          "고비店",
-          "고5비5댬5"
+          "U+5496_U+5561_U+5E97_00",
+          "咖啡店",
+          "고5비5댬"
         ],
         [
           "fallback",
           "고비댬",
           "고비댬"
+        ]
+      ]
+    ],
+    [
+      "고비어",
+      [
+        [
+          "U+5496_U+5561_U+70CF_00",
+          "咖啡烏",
+          "고5비5어1"
+        ],
+        [
+          "fallback",
+          "고비어",
+          "고비어"
         ]
       ]
     ],
@@ -29979,14 +30023,14 @@
           "댬2"
         ],
         [
-          "U+8E2E_00",
-          "踮",
+          "U+5E97_00",
+          "店",
           "댬"
         ],
         [
-          "U+5E97_00",
-          "店",
-          "댬5"
+          "U+8E2E_00",
+          "踮",
+          "댬"
         ],
         [
           "U+606C_00",

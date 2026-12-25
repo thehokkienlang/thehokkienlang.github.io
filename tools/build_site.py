@@ -20,11 +20,11 @@ from dictionary_pages import entry_page, entry_page_routes, entry_redirect_route
 from dictionary_schema import entry_identity
 
 APP_DESCRIPTIONS = {
-    "dictionary": "A Hokkien dictionary in Tangliengim (TLI) with Hanri, Hangul readings, Lomari, audio and English glosses. Invite only.",
+    "dictionary": "A Hokkien dictionary in Tangliengim (TLI) with Hanri, Hangul readings, Lomari, audio and English glosses.",
     "ime": "Type Hokkien in Tangliengim (TLI) Hangul and Hanri in your browser, with Lomari and audio.",
     "translate": "A local English and Hokkien translator preview powered by TLI. Invite only.",
 }
-ENTRY_DESCRIPTION = "{headword} in the HokkienLang dictionary of Hokkien in Tangliengim (TLI): Hanri, Hangul readings, Lomari, audio and English glosses. Invite only."
+ENTRY_DESCRIPTION = "{headword} in the HokkienLang dictionary of Hokkien in Tangliengim (TLI): Hanri, Hangul readings, Lomari, audio and English glosses."
 
 
 def android_keyboard_version() -> str:
@@ -217,7 +217,7 @@ def main() -> int:
     # The dictionary's search box is the shared one, written here so no page keeps its own copy.
     view = OUTPUT / "dictionary" / "dictionary-view.html"
     view.write_text(view.read_text(encoding="utf-8").replace("__SEARCH_BOX__", search_box_html(
-        "dictionarySearch", "en", "full", "dictionary", autofocus=True,
+        "dictionarySearch", "en", "large", "dictionary", autofocus=True,
         ids={"input": "searchInput", "clear": "clearButton", "candidates": "imeCandidates",
              "toggle": "hangulKeyboardToggle"})), encoding="utf-8")
     shutil.copytree(ROOT / "public" / "audio", OUTPUT / "public" / "audio",

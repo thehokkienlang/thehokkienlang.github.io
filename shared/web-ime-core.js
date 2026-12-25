@@ -750,6 +750,31 @@ const TangliengimEngine = (() => {
     return byReading;
   }
 
+  // The length of the longest lookup key. Built once for each dictionary, when first needed.
+  const longestReadingKeys = new WeakMap();
+
+  function longestReadingKey(candidatesByReading) {
+    if (!longestReadingKeys.has(candidatesByReading)) {
+      longestReadingKeys.set(candidatesByReading,
+        [...candidatesByReading.keys()].reduce((longest, key) => Math.max(longest, key.length), 0));
+    }
+    return longestReadingKeys.get(candidatesByReading);
+  }
+
+  // Where the endings of a typed run (its characters) become short enough to be a dictionary
+  // reading: every longer ending has a lookup key longer than longestKey. A lookup key keeps at
+  // least one letter of each syllable and Hanri, and one of every four loose letters, since
+  // letters typed apart can join (ㅗㅏ is ㅘ). Tones are not in the key.
+  function firstLookupEnding(chars, longestKey) {
+    let letters = 0;
+    for (let index = chars.length - 1; index >= 0; index -= 1) {
+      const char = chars[index];
+      if (!/[ˆˋ`ˊˉꞈˎˏˍ12345]/u.test(char)) letters += isPrecomposedHangul(char) || isHanriChar(char) ? 1 : 0.25;
+      if (letters > longestKey) return index + 1;
+    }
+    return 0;
+  }
+
   function tonesByBasePosition(reading) {
     const base = [];
     const tones = new Map();
@@ -1313,7 +1338,16 @@ const TangliengimEngine = (() => {
     const exactReadingEntries = new Map();
     const hangulOverrides = new Map();
     const hangulOverrideKeys = [];
-    const hanriMatchCache = new Map();
+    const hangulOverrideKeysByFirst = new Map();
+    // The text contextualHanriMatch() was last asked about, and by maximumEnd its answers by position.
+    let matchedText = null;
+    const hanriMatches = new Map();
+
+    // Each entry's place in hanriEntries, longest headword first and then in canonical order:
+    // comparing two numbers is much quicker than comparing two entries.
+    const hanriOrder = new Map(hanriEntries.map((entry, position) => [entry, position]));
+    const longestStaticKey = hanriEntries.reduce((longest, entry) =>
+      Object.keys(entry.staticRanks || {}).reduce((length, key) => Math.max(length, key.length), longest), 0);
 
     for (const entry of hanriEntries) {
       if (entry.kind !== "plain_hanri") continue;
@@ -1354,6 +1388,10 @@ const TangliengimEngine = (() => {
     }
 
     hangulOverrideKeys.sort((a, b) => [...b].length - [...a].length || b.length - a.length);
+    for (const key of hangulOverrideKeys) {
+      if (!hangulOverrideKeysByFirst.has(key[0])) hangulOverrideKeysByFirst.set(key[0], []);
+      hangulOverrideKeysByFirst.get(key[0]).push(key);
+    }
     for (const candidates of exactReadingEntries.values()) {
       candidates.splice(0, candidates.length, ...rankEntries(candidates,
         TangliengimHangulIme.normalizeReadingBase(candidates[0]?.reading || "")));
@@ -1366,26 +1404,39 @@ const TangliengimEngine = (() => {
       return 0;
     }
 
+    // The first word of the best split of the Hanri run at index. The best split from any character
+    // depends only on what follows it in the run, so one pass from the end of the run answers every
+    // position in it, and those answers are kept until another text is asked about.
     function contextualHanriMatch(text, index, maximumEnd = text.length) {
-      const cacheKey = `${text}\u0000${index}\u0000${maximumEnd}`;
-      if (hanriMatchCache.has(cacheKey)) return hanriMatchCache.get(cacheKey);
+      if (text !== matchedText) {
+        matchedText = text;
+        hanriMatches.clear();
+      }
+      if (!hanriMatches.has(maximumEnd)) hanriMatches.set(maximumEnd, new Map());
+      const matches = hanriMatches.get(maximumEnd);
+      if (matches.has(index)) return matches.get(index);
 
+      const positions = [];
       let runEnd = index;
       while (runEnd < text.length) {
         const char = String.fromCodePoint(text.codePointAt(runEnd));
         if (!isHanriChar(char)) break;
+        positions.push(runEnd);
         runEnd += char.length;
       }
 
       runEnd = Math.min(runEnd, maximumEnd);
       const memo = new Map();
-      function bestAt(position) {
-        if (position >= runEnd) return { score: [0, 0], first: null };
-        if (memo.has(position)) return memo.get(position);
+      const bestAt = position => (position >= runEnd ? { score: [0, 0], first: null } : memo.get(position));
+      for (const position of positions.reverse()) {
+        if (position >= runEnd) {
+          matches.set(position, null);
+          continue;
+        }
 
+        const char = String.fromCodePoint(text.codePointAt(position));
         const choices = [];
-        const currentChar = String.fromCodePoint(text.codePointAt(position));
-        for (const { key, entry } of plainHanriByFirst.get(currentChar) || []) {
+        for (const { key, entry } of plainHanriByFirst.get(char) || []) {
           if (!key || !text.startsWith(key, position) || position + key.length > runEnd) continue;
           const rest = bestAt(position + key.length);
           const candidate = {
@@ -1395,21 +1446,21 @@ const TangliengimEngine = (() => {
           choices.push(candidate);
         }
 
-        const char = String.fromCodePoint(text.codePointAt(position));
         const rest = bestAt(position + char.length);
         const unmatched = {
           score: [1 + rest.score[0], 1 + rest.score[1]],
           first: null,
         };
         choices.sort((a, b) => compareScore(a.score, b.score) ||
-          [...b.first.hanri].length - [...a.first.hanri].length || compareCanonicalEntries(a.first, b.first));
+          hanriOrder.get(a.first) - hanriOrder.get(b.first));
         const minimumUnmatched = choices[0]?.score[0];
         for (let i = choices.length - 1; i >= 0; i--) {
           if (choices[i].score[0] !== minimumUnmatched) choices.splice(i, 1);
         }
         let best = choices[0] || unmatched;
-        const key = rankingLookupKey(text.slice(position, runEnd));
-        if (choices.some(item => item.first.staticRanks?.[key] !== undefined)) {
+        // A priority is set for a whole run, so none applies to a run longer than all of them.
+        const key = runEnd - position > longestStaticKey ? null : rankingLookupKey(text.slice(position, runEnd));
+        if (key !== null && choices.some(item => item.first.staticRanks?.[key] !== undefined)) {
           const first = rankEntries(choices.map(item => item.first), key, true)[0];
           best = choices.find(item => item.first === first);
         } else if (best.first) {
@@ -1420,13 +1471,9 @@ const TangliengimEngine = (() => {
         }
         if (unmatched.score[0] < best.score[0]) best = unmatched;
         memo.set(position, best);
-        return best;
+        matches.set(position, best.first);
       }
-
-      const match = bestAt(index).first;
-      if (hanriMatchCache.size > 3000) hanriMatchCache.clear();
-      hanriMatchCache.set(cacheKey, match);
-      return match;
+      return matches.get(index) ?? null;
     }
 
     function findHanriEntry(text, index = 0, maximumEnd = text.length) {
@@ -1452,7 +1499,7 @@ const TangliengimEngine = (() => {
     }
 
     function findHangulOverrideAt(text, index = 0, maximumEnd = text.length) {
-      for (const key of hangulOverrideKeys) {
+      for (const key of hangulOverrideKeysByFirst.get(text[index]) || []) {
         if (!text.startsWith(key, index) || index + key.length > maximumEnd) continue;
         const normalized = normalizeText(key);
         let end = index + key.length;
@@ -1499,7 +1546,7 @@ const TangliengimEngine = (() => {
     readingUnitToneEnd, toneOverlaySpansFromReading, compareCanonicalValue, compareCanonicalEntries,
     rankingLookupKey, sourceEntryId, sameCandidateRecord, rankEntries, MAX_SELECTION_COUNT,
     PREFERENCE_STORAGE_KEY, adaptiveLookupKey, adaptiveScore, sanitizeCandidatePreferences,
-    createCandidatePreferences, buildReadingCandidateMap, tonesByBasePosition,
+    createCandidatePreferences, buildReadingCandidateMap, longestReadingKey, firstLookupEnding, tonesByBasePosition,
     typedTonesAreCompatibleWithEntry, filterCandidateEntries, createSimplifiedNormalizationIndex,
     createSimplifiedNormalizationSession, createDictionaryIndex, isImeCandidateChar,
     candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup, segmentReadingRun,
@@ -1523,7 +1570,7 @@ const TangliengimImeCore = (() => {
     readingUnitToneEnd, toneOverlaySpansFromReading, compareCanonicalEntries, rankingLookupKey,
     sourceEntryId, sameCandidateRecord, rankEntries, MAX_SELECTION_COUNT, PREFERENCE_STORAGE_KEY,
     adaptiveLookupKey, adaptiveScore, sanitizeCandidatePreferences, createCandidatePreferences,
-    buildReadingCandidateMap, tonesByBasePosition, typedTonesAreCompatibleWithEntry, filterCandidateEntries,
+    buildReadingCandidateMap, longestReadingKey, firstLookupEnding, tonesByBasePosition, typedTonesAreCompatibleWithEntry, filterCandidateEntries,
     createSimplifiedNormalizationIndex, createSimplifiedNormalizationSession, createDictionaryIndex,
     isImeCandidateChar, candidateReplacementStart, PHRASE_SYLLABLE_LIMIT, phraseSpanLookup,
     segmentReadingRun, phraseForRun, followsApostrophe, hangulEntriesAfterApostrophe,
@@ -1598,6 +1645,11 @@ const TangliengimImeCore = (() => {
 
     return fragment;
   }
+
+  // Hit-tested mark positions by control. A hit test takes longer the longer the text is, so a mark
+  // keeps its answer for as long as its line is the same up to the character after it.
+  const hitTestedMarks = new WeakMap();
+  const HIT_TESTED_MARKS_LIMIT = 4000;
 
   function toneOverlayPositions(control, source, spans) {
     const positions = new Map();
@@ -1674,11 +1726,25 @@ const TangliengimImeCore = (() => {
       if (start !== null && end !== null && end >= start) lines.push({ start, end, y });
     }
 
+    if (!hitTestedMarks.has(control) || hitTestedMarks.get(control).size > HIT_TESTED_MARKS_LIMIT) {
+      hitTestedMarks.set(control, new Map());
+    }
+    const known = hitTestedMarks.get(control);
+    const layout = [style.font, style.letterSpacing, style.textAlign, control.clientWidth].join("|");
+
     for (const span of spans) {
       const line = lines.find(({ start, end }) => start <= span.start && span.end <= end);
       if (!line) continue;
       const measured = positions.get(span.start);
       if (!measured) continue;
+      const top = line.y - controlRect.top - lineHeight / 2 + control.scrollTop;
+      // The mirror's estimate is part of the key, so a font that loads later is tested again.
+      const key = [layout, measured.left, span.start - line.start, span.end - line.start,
+        source.slice(line.start, span.end + 1)].join("|");
+      if (known.has(key)) {
+        positions.set(span.start, { left: known.get(key), top });
+        continue;
+      }
       const estimate = controlRect.left + measured.left - control.scrollLeft;
       let lower = Math.max(left, Math.min(right, estimate - 1));
       let upper = Math.max(lower, Math.min(right, estimate + 1));
@@ -1708,10 +1774,9 @@ const TangliengimImeCore = (() => {
         if (offset >= span.end) upper = middle;
         else lower = middle;
       }
-      positions.set(span.start, {
-        left: (lower + upper) / 2 - controlRect.left + control.scrollLeft,
-        top: line.y - controlRect.top - lineHeight / 2 + control.scrollTop,
-      });
+      const hitTested = (lower + upper) / 2 - controlRect.left + control.scrollLeft;
+      known.set(key, hitTested);
+      positions.set(span.start, { left: hitTested, top });
     }
     return positions;
   }
@@ -2014,6 +2079,9 @@ const TangliengimImeCore = (() => {
       this.rememberedHanriReadings = [];
       this.rememberedHangulReadings = [];
       this.rememberedTextSnapshot = normalizeApostrophes(control.value || "");
+      // The last text syncRememberedReadings() was given, and that text normalised.
+      this.syncedText = null;
+      this.syncedSnapshot = null;
       this.nativeComposition = null;
       this.nativeCompositionActive = false;
       this.externalCompositionActive = false;
@@ -2078,7 +2146,11 @@ const TangliengimImeCore = (() => {
     }
 
     syncRememberedReadings(nextText = this.control.value) {
+      // The Lomari and tone marks ask about the same text again at every character.
+      if (nextText === this.syncedText && this.rememberedTextSnapshot === this.syncedSnapshot) return;
       const current = normalizeApostrophes(nextText || "");
+      this.syncedText = nextText;
+      this.syncedSnapshot = current;
       const previous = this.rememberedTextSnapshot;
       if (current === previous) return;
       if (!this.rememberedHanriReadings.length && !this.rememberedHangulReadings.length) {
@@ -3014,13 +3086,16 @@ const TangliengimImeCore = (() => {
     // than the typed one (lastStart). They are marked `twin`, which keeps learning from lifting
     // them above the typed spelling. With no word spelled as typed, the typed Hangul follows them.
     findTwinCandidates(range, chars, starts, afterApostrophe, typedMatched, lastStart = chars.length - 1) {
-      for (let index = 0; index <= Math.min(lastStart, chars.length - 1); index += 1) {
+      const longestKey = longestReadingKey(this.candidatesByReading);
+      for (let index = firstLookupEnding(chars, longestKey); index <= Math.min(lastStart, chars.length - 1); index += 1) {
         const suffix = chars.slice(index).join("");
         if ([...suffix].some(isHanriChar)) continue;
         const start = starts[index];
         const typedForm = typedSandhiToTaipei(TangliengimHangulIme.normalizeNativeCandidateInput(
           this.typedCandidateForm(start, range.end)
         ));
+        // Swapping vowels keeps the length of the lookup key.
+        if (normalizeText(TangliengimHangulIme.normalizeReadingBase(typedForm)).length > longestKey) continue;
         const directly = normalizeApostrophes(range.text.slice(0, start)).endsWith("’");
         const lookupKey = adaptiveLookupKey((directly ? "’" : "") +
           typedSandhiToTaipei(this.typedCandidateForm(start, range.end)));
@@ -3084,11 +3159,11 @@ const TangliengimImeCore = (() => {
         const at = start;
         start = readingUnitAt(text, at)?.end ?? at + 1;
         if (isToneMark(text[at])) continue;
+        // Longer than any word's keystrokes, even counting a tone mark after every one.
+        if (end - at > index.maxLength * 2) continue;
         const suffix = text.slice(at, end);
         if (syllableCount(suffix) < CORRECTION_MIN_SYLLABLES) break;
         if ([...suffix].some(isHanriChar)) continue;
-        // Longer than any word's keystrokes, even counting a tone mark after every one.
-        if (suffix.length > index.maxLength * 2) continue;
         const typed = this.typedCandidateForm(at, end);
         const typedForm = typedSandhiToTaipei(TangliengimHangulIme.normalizeNativeCandidateInput(typed));
         // Words spelled as typed are not looked up across a ’, so a word that has one and is
@@ -3148,7 +3223,7 @@ const TangliengimImeCore = (() => {
       const found = [];
       // Where the longest ending spelled as typed starts; twin words start there or earlier.
       let typedStart = chars.length;
-      for (let index = 0; index < chars.length; index += 1) {
+      for (let index = firstLookupEnding(chars, longestReadingKey(this.candidatesByReading)); index < chars.length; index += 1) {
         const suffix = chars.slice(index).join("");
         const normalizedSuffix = TangliengimHangulIme.normalizeNativeCandidateInput(suffix);
         const readingBase = TangliengimHangulIme.normalizeReadingBase(normalizedSuffix);

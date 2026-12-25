@@ -157,19 +157,6 @@
       article.before(contents);
     }
   }
-  const lookup = document.querySelector("#lookup-link");
-  const ime = document.querySelector("#ime-link");
-  document.addEventListener("selectionchange", () => {
-    const selection = window.getSelection();
-    if (!selection || !selection.rangeCount || selection.isCollapsed || !article.contains(selection.anchorNode) || !article.contains(selection.focusNode)) return;
-    const fragment = selection.getRangeAt(0).cloneContents();
-    fragment.querySelectorAll("rt, rp, .tli-rt, .tone-mark").forEach(node => node.remove());
-    const text = fragment.textContent.trim().slice(0, 12000);
-    if (!text) return;
-    const languageHref = window.TliSiteLanguage?.href || (value => value);
-    lookup.href = languageHref("/dictionary/?q=" + encodeURIComponent(text));
-    ime.href = languageHref("/ime/?text=" + encodeURIComponent(text));
-  });
   article.querySelectorAll("table").forEach(table => {
     if (table.parentElement.matches(".wp-block-table")) return;
     const wrapper = document.createElement("div");
