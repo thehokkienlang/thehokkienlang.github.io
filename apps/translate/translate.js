@@ -159,7 +159,7 @@
       }
       if (!match) { output.push({ text: tokens[index++] }); continue; }
       const [entry] = match.entries;
-      output.push({ text: displayHokkien(entry), word: true, categories: entry.categories }); used.push(...match.entries); index = match.end;
+      output.push({ text: displayHokkien(entry), word: true, source: tokens.slice(index, match.end).join(""), categories: entry.categories }); used.push(...match.entries); index = match.end;
     }
     return { text: spacing.joinPieces(output), alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
   }

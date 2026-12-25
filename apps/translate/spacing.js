@@ -1,66 +1,129 @@
 // Decides where the Translator puts spaces between Hokkien words.
 //
-// A space closes a tone-sandhi group (Learn, Lesson 7), so it must follow the Hokkien words
-// and never the English spacing. The rule of thumb taught there: look at the last character of
-// the word. An N ending (noun-like) usually closes the group and takes a space; any other (X)
-// ending joins the next word.
+// A space closes a tone-sandhi group (Learn, Lesson 7), so it must follow the Hokkien words and
+// never the English spacing. A noun usually closes its group; other words usually join the next
+// one. The same character can be either (生活 is both "life" and "to live"), so the choice comes
+// from the role the word plays in the English sentence, not from the character.
 //
-// DRAFT: these endings are waiting for Haru's review in docs/translator-spacing-review.md.
-// An ending that is not listed counts as X. An ending may be longer than one character.
+// DRAFT: the rules are waiting for Haru's review in docs/translator-spacing-review.md.
 window.TliSandhiSpacing = (() => {
   "use strict";
 
-  const N_ENDINGS = {
-    // The worked examples in Lesson 7.
-    lesson: "꽈 릐 이 人 飯 水 冊 粿 麵 桌 影 物件",
-    // Endings followed by a space in most of the songs' own spacing.
-    songs: `情 心 란 時 生 頭 工 風 物 天 日 路 內 花 雨 哪 陣 聲 總 間 後 己 家 暝 앟 酒 樣 界 事 夜
-      活 車 單 果 切 名 早 魂 份 쟈 光 子 歌 站 友 夢 囝 𡚸 漢 今 手 春 娘 力 母 金 門 神 錢 馬 爸
-      恨 境 喜 款 位 軀 誌 世 아 跤 勢 運 滴 話 誓 옿 頂 明 戀 샹 色 鄉 兵 䆀 君`,
-    // Endings the songs space both ways, proposed as N because they are nouns or pronouns.
-    mixed: "꾼 仔 底 命 滓 緣 中 面 前 氣 肝 年 月 身 地 福 步 冬 角",
-    // Endings with little or no evidence in the songs, proposed from their dictionary meaning.
-    meaning: `兒 孫 爺 父 媽 婆 翁 舅 妗 囡 夫 婦 妹 伯 弟 姨 叔 姊 姐 兄 婿 嬰 員 客 王 后 帝 皇 師 士 者 民
-      郎 女 仙 鬼 魔 妖
-      毛 胛 脊 眼 喉 牙 舌 膽 骨 口 腦 瀾 肚 腿 脣 血 淚 腹 目 喙 頷 腰 趺 指 鼻 耳 膚 皮 胸 胎 汗 屎
-      蟻 狗 猴 雞 龜 鵝 牛 貓 鼠 鹿 螺 狼 龍 驢 鱉 豬 蝨 獅 鳥 鴉 鴨 蟳 蝦 蚵 蚶 蟲 蛇 象 羊 兔 蜂 虎 魚
-      江 港 灣 墘 溝 火 山 海 嶼 島 岸 池 河 溪 川 湖 泉 星 霧 露 霜 雪 塗 石 沙 灘 雲 林 樹 草 葉 蕊 竹
-      田 園 木 洋 波 浪 湧 電 坑 颱 煙 烌
-      刀 劍 鼓 鏡 枷 機 旗 紙 巾 銀 銃 船 鼎 鐘 燈 袋 褲 衫 布 網 櫥 椅 床 灶 窗 傘 鎖 鞋 衣 碼 票 筆 書
-      輪 匙 絲 線 鬃 珠 釧 寶 晶 貨 品
-      菜 奶 啡 茶 湯 卵 肉 餅 粽 糜 米 粉 糖 鹽 薑 蒜 瓜 桃 豆 腐 芋 蔬 醋 油 藥
-      國 市 縣 城 村 街 巷 橋 井 厝 樓 房 室 廳 店 館 堂 宮 廟 窯 獄 府 州 社 區 域 裡 外 邊 爿 兜
-      語 文 字 詩 音 義 代 格 劇 局 景 卦 壇 樂 業 藝 術 諺 途 節 題 歲 宙 宇 職 薪 志 性 味 數 貌 態 病 災
-      禍 罪 債 戰 政 法 功 德 理 道 章 課 形 技 群 部 晝 晡 秋 夏 朝 期 紀 禮 趣 仇 壽 恩 姓 號 誼`,
+  // N noun, O pronoun, T time word, V verb, A adjective, R adverb, D determiner, P preposition,
+  // M helping verb, B "be", C word that starts a clause, S adverb that starts a new tone group.
+  const FUNCTION_WORDS = {
+    O: "i you he she it we they me him us them myself yourself himself herself itself ourselves themselves someone somebody something everyone everybody everything anyone anybody anything nobody nothing who mine yours ours theirs",
+    T: "now today tonight tomorrow yesterday nowadays sometimes afterwards",
+    D: "a an the my your his her our their its this that these those some any no every each both many much few several other another which whose more most one two three four five six seven eight nine ten hundred thousand half whole second",
+    P: "of in on at by for with from into onto about between through during without within against among toward towards under over behind near beside inside outside around across until since up down out off like as than past",
+    M: "can could will would shall should may might must do does did don't doesn't didn't can't cannot won't to let's please",
+    B: "am is are was were be been being i'm you're he's she's it's we're they're isn't aren't",
+    V: "have has had go goes went gone get got let come came",
+    R: "not very too so quite really never always often ever there here away together how where why well enough back else",
+    C: "and but or because if when although though while unless whether till",
+    S: "also then just already still only",
   };
-  const endings = new Set(Object.values(N_ENDINGS).flatMap(list => list.trim().split(/\s+/u)));
-  const longestEnding = Math.max(...[...endings].map(ending => [...ending].length));
+  const SUBJECTS = new Set("i he she we they".split(" "));
+  // Verbs that can take a whole clause: "I know he ..." stays joined, "you come, I ..." does not.
+  const CLAUSE_VERBS = new Set("know think hope say believe see hear fear wish feel want remember forget guess".split(" "));
+  // Words that behave the same way in any role. Haru's own answers.
+  const FIXED = { "哪": true, "攏總": true, "總": false };
 
-  /** Whether a word closes its tone group, so that a space follows it. */
-  function closesGroup(word, categories = []) {
-    // Syllables after an apostrophe are neutral until the next space.
-    if (/[’']/u.test(word)) return true;
-    if (categories.includes("place-names")) return true;
-    const characters = [...word];
-    for (let length = Math.min(longestEnding, characters.length); length > 0; length -= 1) {
-      if (endings.has(characters.slice(-length).join(""))) return true;
+  const roles = new Map();
+  for (const table of [window.TliEnglishWordRoles || {}, FUNCTION_WORDS]) {
+    for (const [role, words] of Object.entries(table)) for (const word of words.split(" ")) roles.set(word, role);
+  }
+
+  /** The roles an English word can have, likeliest first. */
+  function possibleRoles(word) {
+    const known = roles.get(word);
+    if (known) return known;
+    if (/'s$/u.test(word)) return "D"; // mother's
+    // "eats", "cats": the same as the word without its ending.
+    const stem = word.replace(/(?:es|s)$/u, "");
+    if (stem !== word) return (roles.get(stem) || roles.get(`${stem}e`) || "N").replace(/[AR]/gu, "");
+    if (/ly$/u.test(word)) return "R";
+    if (/(?:ing|ed)$/u.test(word)) return "V";
+    if (/(?:ful|less|ous|ive|able|ible)$/u.test(word)) return "A";
+    return "N";
+  }
+
+  /** Choose between a noun and another role from the neighbouring words. */
+  function chooseRole(word, before, after, previousWord) {
+    const possible = possibleRoles(word);
+    if (word === "her" || word === "that" || word === "this") {
+      return /^[NAV]/u.test(after) && !(word === "that" && before === "N") ? "D" : "O";
     }
-    return false;
+    if (word === "all" || word === "both") return /^[NAD]/u.test(after) ? "D" : "S";
+    if (possible.length === 1 || !possible.includes("N")) return possible[0];
+    const other = possible.replace("N", "");
+    const nounFollows = /^N/u.test(after);
+    if (other === "A" || other === "R") return nounFollows ? other : /^[DAP]$/u.test(before) ? "N" : /^[BR]$/u.test(before) ? other : possible[0];
+    if (/^[DAP]$/u.test(before)) return "N"; // the love, big love, in love
+    if (before === "O") return SUBJECTS.has(previousWord) || previousWord === "you" ? "V" : possible[0]; // I love, give him work
+    if (/^[MRS]$/u.test(before)) return "V"; // to love, also love
+    if (before === "N") return /^[ODNAP]/u.test(after) ? "V" : possible[0]; // dogs love meat
+    if (before === "V" || before === "B") return "N"; // drink water
+    if (/^[BM]/u.test(after)) return "N"; // love is, hope can
+    return /^[OD]/u.test(after) || (possible[0] === "V" && nounFollows) ? "V" : possible[0]; // love me
+  }
+
+  /** The role of each word in one unpunctuated stretch of English. */
+  function wordRoles(words) {
+    const lower = words.map(word => word.toLowerCase().replace(/’/gu, "'"));
+    const chosen = [];
+    lower.forEach((word, index) => {
+      const after = index + 1 < lower.length ? possibleRoles(lower[index + 1]) : "";
+      chosen.push(chooseRole(word, chosen[index - 1] || "", after, lower[index - 1]));
+    });
+    return chosen;
   }
 
   /**
-   * Join translated pieces in order. A piece is { text } for text carried over from the source,
-   * or { text, word: true, categories } for a Hokkien word. Only spaces between two Hokkien
-   * words are decided here; line breaks, punctuation and untranslated words are left alone.
+   * Join translated pieces in order. A piece is { text } for text carried over from the source, or
+   * { text, word: true, source, categories } for the Hokkien of the English in source. Only spaces
+   * between two Hokkien words are decided here; line breaks, punctuation and untranslated words
+   * are left alone, but untranslated words still help to tell the roles of their neighbours.
    */
   function joinPieces(pieces) {
-    return pieces.map((piece, index) => {
-      const before = pieces[index - 1], after = pieces[index + 1];
+    let run = [];
+    const finishRun = () => {
+      const chosen = wordRoles(run.map(item => item.english));
+      run.forEach((item, index) => {
+        const { piece } = item;
+        piece.firstRole ||= chosen[index];
+        piece.firstWord ||= item.english.toLowerCase();
+        piece.role = chosen[index];
+        piece.lastWord = item.english.toLowerCase();
+      });
+      run = [];
+    };
+    const marked = pieces.map(piece => ({ ...piece }));
+    for (const piece of marked) {
+      const english = (piece.word ? piece.source : piece.text).match(/[A-Za-z]+(?:[’'][A-Za-z]+)*/gu) || [];
+      if (!english.length && /\S|[\r\n]/u.test(piece.text)) finishRun();
+      for (const word of english) run.push({ piece, english: word });
+    }
+    finishRun();
+    return marked.map((piece, index) => {
+      const before = marked[index - 1], after = marked[index + 1];
       if (piece.word || !before?.word || !after?.word || !/^[^\S\r\n]+$/u.test(piece.text)) return piece.text;
       if (/^[’']/u.test(after.text)) return "";
-      return closesGroup(before.text, before.categories) ? " " : "";
+      return closesGroup(before, after) ? " " : "";
     }).join("");
   }
 
-  return { closesGroup, joinPieces, N_ENDINGS };
+  /** Whether a Hokkien word closes its tone group, given the word that follows it. */
+  function closesGroup(word, next) {
+    // Syllables after an apostrophe are neutral until the next space.
+    if (/[’']/u.test(word.text)) return true;
+    if (Object.hasOwn(FIXED, word.text)) return FIXED[word.text];
+    if (word.categories?.includes("place-names") || /[OT]/u.test(word.role)) return true;
+    if (word.role === "N") return next.firstRole !== "N"; // coffee shop stays together
+    if (/[DPMBCS]/u.test(word.role)) return false;
+    // "tall and big", "eat then sleep", "you come I cook": the next word starts a new group.
+    return /[CS]/u.test(next.firstRole) || (/[AV]/u.test(word.role) && SUBJECTS.has(next.firstWord) && !CLAUSE_VERBS.has(word.lastWord));
+  }
+
+  return { joinPieces, wordRoles };
 })();

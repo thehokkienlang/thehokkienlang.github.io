@@ -6,6 +6,7 @@
     "/shared/web-ime-core.js",
     "/shared/web-phonetic-output.js",
     "/shared/web-audio-player.js",
+    "word-roles.js",
     "spacing.js",
     "translate.js",
   ];

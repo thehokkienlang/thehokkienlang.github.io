@@ -1,4 +1,5 @@
-// The Translator spaces its Hokkien by tone group (Learn, Lesson 7), not by the English words,
+// The Translator spaces its Hokkien by tone group (Learn, Lesson 7), using the role each word plays
+// in the English sentence rather than the English spaces or the Hokkien character,
 // and translates Hokkien that ends in a dictionary word. Runs the real translator scripts on the
 // built dictionary, with stand-ins for the page.
 const assert = require('node:assert/strict');
@@ -47,7 +48,7 @@ async function openTranslator() {
   });
   context.window = context;
   context.globalThis = context;
-  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/spacing.js']) {
+  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js']) {
     vm.runInContext(read(file), context, { filename: file });
   }
   const realCore = context.TangliengimImeCore;
@@ -87,22 +88,47 @@ async function openTranslator() {
 (async () => {
   const { spacing, toHokkien, toEnglish } = await openTranslator();
 
-  // Lesson 7's own examples, as separate words.
-  const join = words => spacing.joinPieces(words.flatMap((text, index) => [...(index ? [{ text: ' ' }] : []), { text, word: true }]));
+  // Lesson 7's own examples, as [Hokkien, English] words.
+  const join = words => spacing.joinPieces(words.flatMap(([text, source, categories], index) => (
+    [...(index ? [{ text: ' ' }] : []), { text, source, categories, word: true }])));
   for (const [words, expected] of [
-    [['食', '飯'], '食飯'], [['人', '食', '飯'], '人 食飯'], [['桌', '真', '懸'], '桌 真懸'], [['꽈', '去', '睏'], '꽈 去睏'],
-    [['知影', '物件'], '知影 物件'], [['影印', '物件'], '影印物件'], [['讀冊', '真', '好'], '讀冊 真好'],
-    [['꽈', '知影', '이', '’에', '名'], '꽈 知影 이’에 名'], [['物件', '真', '好'], '物件 真好'],
+    [[['食', 'eat'], ['飯', 'rice']], '食飯'],
+    [[['人', 'person'], ['食', 'eat'], ['飯', 'rice']], '人 食飯'],
+    [[['桌', 'table'], ['真', 'very'], ['懸', 'tall']], '桌 真懸'],
+    [[['꽈', 'I'], ['去', 'go'], ['睏', 'sleep']], '꽈 去睏'],
+    [[['知影', 'know'], ['物件', 'thing']], '知影物件'],
+    [[['꽈', 'I'], ['知影', 'know'], ['이', 'he'], ['’에', 'of'], ['名', 'name']], '꽈 知影이’에 名'],
+    // Compounds stay together, and place names always close the group.
+    [[['咖啡', 'coffee'], ['店', 'shop']], '咖啡店'],
+    [[['日本', 'Japan', ['place-names']], ['人', 'person']], '日本 人'],
+    // Words that start a new tone group.
+    [[['大', 'big'], ['佮', 'and'], ['媠', 'beautiful']], '大 佮媠'],
   ]) assert.equal(join(words), expected);
 
-  // Place names close a group whatever their last character is.
-  assert.equal(spacing.closesGroup('日本', ['place-names']), true);
-  assert.equal(spacing.closesGroup('一本'), false);
-  const endings = Object.values(spacing.N_ENDINGS).flatMap(list => list.trim().split(/\s+/u));
-  assert.equal(new Set(endings).size, endings.length, 'an ending is listed twice');
+  // One word, two uses: the sentence decides.
+  const role = (sentence, word) => {
+    const words = sentence.split(' ');
+    return spacing.wordRoles(words)[words.indexOf(word)];
+  };
+  for (const [noun, other, word] of [
+    ['my love is big', 'I love you', 'love'], ['the work is good', 'I work today', 'work'],
+    ['drink cold water', 'I water flowers', 'water'], ['my sleep is good', 'I want to sleep', 'sleep'],
+    ['the answer is good', 'they answer him', 'answer'], ['in the dark', 'the dark house', 'dark'],
+    ['my hope is big', 'we hope he comes', 'hope'], ['he has a dream', 'I dream', 'dream'],
+    ['love is beautiful', 'love me', 'love'],
+  ]) {
+    assert.equal(role(noun, word), 'N', noun);
+    assert.notEqual(role(other, word), 'N', other);
+  }
+  assert.equal(role('my life', 'life'), 'N');
+  assert.equal(role('I live here', 'live'), 'V');
 
   // Only the spaces between two Hokkien words are ours to change.
-  assert.equal(spacing.joinPieces([{ text: 'zzz' }, { text: ' ' }, { text: '食', word: true }, { text: '\n' }, { text: '飯', word: true }]), 'zzz 食\n飯');
+  assert.equal(spacing.joinPieces([{ text: 'zzz' }, { text: ' ' }, { text: '食', source: 'eat', word: true }, { text: '\n' }, { text: '飯', source: 'rice', word: true }]), 'zzz 食\n飯');
+
+  // A new clause starts a new group, unless the verb takes the clause.
+  assert.equal(toHokkien('if you come I cook'), '若릐 來 꽈 煮');
+  assert.equal(toHokkien('you hope I come'), '릐 但願꽈 來');
 
   // The whole translator, English to Hokkien.
   assert.equal(toHokkien('eat rice'), '食飯');
