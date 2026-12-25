@@ -290,6 +290,7 @@
 .tone-lesson .lesson-page> :last-child { margin-bottom:0; }
 .tone-lesson .lesson-page>h3:not(:first-child) { margin-top:22px; }
 .tone-lesson .lesson-page>p:has(.lesson-ruby) { line-height:1.95; }
+.tone-lesson :is(h2, h3, th, .choice label, .verdict):has(.lesson-ruby) { line-height:2; }
 .tone-lesson #endings~p:last-child { line-height:2.45; }
 .tone-lesson #endings~p:last-child strong { white-space:nowrap; }
 .tone-lesson .lesson-page .figure img { width:min(100%,510px); }

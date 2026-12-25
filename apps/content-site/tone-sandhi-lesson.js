@@ -497,6 +497,32 @@ document.addEventListener('DOMContentLoaded',()=>{
   物件:'mih3 kial5',啥物:'sial1 mih1',閣愛:'koh1 ai2',一擺:'jit3 pai2',向前行:'hiong2 jien3 kial4',台灣話:'tai3 oan3 we5'
  }
  const sounds=new Map()
+ // Every Hanri that plays a recording shows its reading, written from the same key as the recording.
+ const hangul={
+  lang:'랑',khi:'킈',khun:'쿤',mia:'먀',lim:'림',ai:'애',toh:'돟',jin:'진',koail:'괠',tong:'덩',lai:'래',sim:'심',
+  yal:'얄',jai:'재',cheh:'쳏',kong:'겅',in:'인',pun:'분',jiah:'쟣',kial:'걀',thial:'턀',tieng:'뎽',mih:'밓',sial:'샬',
+  koh:'곻',jit:'짇',pai:'배',hiong:'형',jien:'졘',tai:'대',oan:'완',we:'웨'
+ }
+ function withReading(char,key,singaporeKey){
+   const ruby=document.createElement('span'),rt=document.createElement('span')
+   ruby.className='lesson-ruby'
+   rt.className='lesson-rt'
+   ruby.append(char,rt)
+   const mark=upperMarks[key.at(-1)]
+   rt.append(hangul[key.slice(0,-1)])
+   if(singaporeKey){
+     // The tone that differs by region follows the site-wide choice (shared/web-sandhi-display.js).
+     const varying=document.createElement('span')
+     varying.className='tli-sandhi-varies'
+     varying.dataset.sandhiKind='mark'
+     varying.dataset.sandhiTaipei=mark
+     varying.dataset.sandhiSingapore=upperMarks[singaporeKey.at(-1)]
+     varying.textContent=preference?.get()==='singapore'?varying.dataset.sandhiSingapore:mark
+     rt.append(varying)
+   }else rt.append(mark)
+   return ruby
+ }
+ const isHanri=char=>/[一-鿿]/u.test(char)
  function bindClip(el,id,label){
    el.dataset.id=id
    enableSound(el,label)
@@ -536,8 +562,12 @@ document.addEventListener('DOMContentLoaded',()=>{
      parts.push(str.slice(end,match.index))
      const word=match[0],keys=(node.parentElement.dataset.sound||plain[word]).split(' ')
      Array.from(word).forEach((char,i)=>{
-       const span=document.createElement('span')
-       span.textContent=char
+       let span
+       if(isHanri(char))span=withReading(char,keys[i],proseSingapore[keys[i]])
+       else{
+         span=document.createElement('span')
+         span.textContent=char
+       }
        sounds.set(span,[keys[i],proseSingapore[keys[i]]])
        parts.push(span)
      })
@@ -612,8 +642,14 @@ document.addEventListener('DOMContentLoaded',()=>{
      node.replaceWith(...parts.map(char=>{
        const source=[...prompt.querySelectorAll('.lesson-ruby')].find(r=>r.firstChild.textContent===char)
        if(!source)return char
-       const span=document.createElement('span')
-       span.textContent=char
+       let span
+       if(isHanri(char)){
+         const id=Number(source.dataset.citationId)
+         span=withReading(char,Object.keys(syllableIds).find(key=>syllableIds[key]===id))
+       }else{
+         span=document.createElement('span')
+         span.textContent=char
+       }
        bindClip(span,source.dataset.citationId,char)
        span.onclick=playCharacter
        return span
