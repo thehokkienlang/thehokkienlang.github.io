@@ -26,7 +26,7 @@ window.TliSandhiSpacing = (() => {
   const SUBJECTS = new Set("i he she we they".split(" "));
   // Verbs that can take a whole clause: "I know he ..." stays joined, "you come, I ..." does not.
   const CLAUSE_VERBS = new Set("know think hope say believe see hear fear wish feel want remember forget guess".split(" "));
-  // Yes-or-no states, which 真 ("very") does not suit: "the dog is dead" keeps 是.
+  // Yes-or-no states, which 真 ("very") does not suit: "the door is open" is only 門 開.
   const STATES = new Set("dead alive open closed shut married single same finished true real correct wrong".split(" "));
   // Words that behave the same way in any role. Haru's own answers.
   const FIXED = { "哪": true, "攏總": true, "總": false };
@@ -83,8 +83,9 @@ window.TliSandhiSpacing = (() => {
 
   /**
    * How "is", "am" or "are" at this place is said when it links a subject to a quality, by Haru's
-   * rule: "the table is tall" is 桌 真懸, with 真 and not 是. Gives { text, words }: the Hokkien, and
-   * how many English words it stands for ("is very" is one 真, "is too" is only 太).
+   * rules: "the table is tall" is 桌 真懸, "is not tall" is 桌 𣍐懸 and "the door is open" is 門 開.
+   * Gives { text, words }: the Hokkien, which can be empty, and how many English words it stands for
+   * ("is very" is one 真, "is too" is only 太, "is not very" is only 𣍐).
    * Gives null when 是 is right: "he is a teacher", "this is red paper", "is he tall".
    */
   function linkToQuality(words, index) {
@@ -92,14 +93,17 @@ window.TliSandhiSpacing = (() => {
     if (!/^(?:is|am|are)$/u.test(lower[index]) || !index) return null;
     const chosen = wordRoles(words);
     if (!/[NOTD]/u.test(chosen[index - 1]) || /^(?:what|which|whose)$/u.test(lower[index - 1])) return null;
-    const degree = /^(?:very|really|so|quite|too)$/u.test(lower[index + 1] || "") ? lower[index + 1] : "";
-    const quality = index + (degree ? 2 : 1);
-    if (chosen[quality] !== "A" || STATES.has(lower[quality])) return null;
+    const degree = /^(?:very|really|so|quite|too|not)$/u.test(lower[index + 1] || "") ? lower[index + 1] : "";
+    const notVery = degree === "not" && /^(?:very|really|so|quite)$/u.test(lower[index + 2] || "");
+    const quality = index + (notVery ? 3 : degree ? 2 : 1);
+    const state = STATES.has(lower[quality]);
+    if ((chosen[quality] !== "A" && !state) || (state && degree)) return null;
     if (/^[A-Z]/u.test(words[quality])) return null; // she is Chinese
     let next = quality + 1;
     while (chosen[next] === "A") next += 1;
     if (chosen[next] === "N") return null; // this is red paper
-    return { text: degree === "too" ? "太" : "真", words: degree ? 2 : 1 };
+    if (state) return { text: "", words: 1 };
+    return { text: { too: "太", not: "𣍐" }[degree] || "真", words: quality - index };
   }
 
   /**

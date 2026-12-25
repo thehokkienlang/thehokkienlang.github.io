@@ -104,6 +104,12 @@
     Chinese: "U+4E2D_U+6587_00", Mandarin: "U+83EF_U+8A9E_00",
   };
 
+  // Whether an entry only lists this meaning after others, or is a long compound (大鐵圍山 for "big").
+  function isIndirect(entry, key) {
+    const [first] = String(entry.english || "").split(";");
+    return Number(ImeCore.normalizeEnglishSearch(first.trim()) !== key) + Number([...displayHokkien(entry)].length > 2);
+  }
+
   function buildTranslationIndexes(entries) {
     state.englishMap.clear(); state.exactHanri.clear(); state.exactReading.clear(); state.maxEnglishWords = 1;
     for (const entry of canonicalEntries(entries)) {
@@ -120,6 +126,15 @@
     for (const map of [state.englishMap, state.exactHanri, state.exactReading]) {
       for (const [key, values] of map) map.set(key, ImeCore.rankEntries(values, key));
     }
+    for (const [key, values] of state.englishMap) {
+      state.englishMap.set(key, [...values].sort((a, b) => isIndirect(a, key) - isIndirect(b, key)));
+    }
+    // The everyday word leads (word-choices.js), even where the dictionary's meaning is worded differently.
+    const byWord = new Map(canonicalEntries(entries).map(entry => [`${displayHokkien(entry)} ${entry.reading}`, entry]));
+    for (const [english, word] of Object.entries(window.TliWordChoices || {})) {
+      const key = ImeCore.normalizeEnglishSearch(english), entry = byWord.get(word);
+      if (entry) state.englishMap.set(key, [entry, ...(state.englishMap.get(key) || []).filter(value => value.id !== entry.id)]);
+    }
     // The everyday words for these two languages lead, ahead of other entries sharing the gloss.
     for (const [english, entryId] of Object.entries(ENGLISH_DEFAULTS)) {
       const key = ImeCore.normalizeEnglishSearch(english);
@@ -129,7 +144,25 @@
     }
   }
 
-  function exactEnglishMatches(text) { return state.englishMap.get(ImeCore.normalizeEnglishSearch(text)) || []; }
+  function exactEnglishMatches(text) {
+    const key = ImeCore.normalizeEnglishSearch(text);
+    return state.englishMap.get(key) || state.englishMap.get(`to ${key}`) || []; // 歕 is listed as "to blow"
+  }
+  // "eats", "dogs", "called" and "went" use the plain word; Hokkien words do not change their form.
+  const IRREGULAR = Object.fromEntries(`went:go gone:go came:come took:take taken:take gave:give given:give saw:see seen:see
+    said:say told:tell knew:know known:know thought:think felt:feel found:find got:get left:leave made:make did:do done:do
+    ate:eat eaten:eat drank:drink slept:sleep bought:buy sold:sell brought:bring kept:keep held:hold heard:hear ran:run sat:sit
+    stood:stand wrote:write written:write spoke:speak spent:spend sent:send paid:pay lost:lose met:meet wore:wear grew:grow
+    fell:fall flew:fly sang:sing swam:swim broke:break chose:choose forgot:forget won:win caught:catch taught:teach built:build
+    began:begin became:become been:be being:be having:have men:man feet:foot teeth:tooth`.split(/\s+/u).map(pair => pair.split(":")));
+  function plainFormMatches(word) {
+    const lower = word.toLowerCase(), stems = IRREGULAR[lower] ? [IRREGULAR[lower]] : [];
+    const [, stem, ending] = /^([a-z]{2,}?)(ied|ies|es|s|ed|ing)$/u.exec(lower) || [];
+    if (stem && ending.startsWith("ie")) stems.push(`${stem}y`, `${stem}ie`);
+    else if (ending === "s" && !/[su]$/u.test(stem)) stems.push(stem);
+    else if (stem && ending !== "s" && /[aeiouy]/u.test(stem)) stems.push(`${stem}e`, stem, stem.replace(/([^aeiou])\1$/u, "$1"));
+    return stems.map(exactEnglishMatches).find(entries => entries.length) || [];
+  }
   function exactHokkienMatches(text) {
     const key = ImeCore.normalizeText(text);
     return [...new Map([...(state.exactHanri.get(key) || []), ...(state.exactReading.get(key) || [])].map(entry => [entry.id, entry])).values()];
@@ -150,9 +183,11 @@
     if (exact.length) return { text: displayHokkien(exact[0]), alternatives: exact };
     const tokens = text.match(/[A-Za-z]+(?:[’'][A-Za-z]+)*|\s+|[^\sA-Za-z]+/g) || [];
     const output = []; const used = [];
+    let silent = ""; // English that has no Hokkien word but still shows the roles of its neighbours
     for (let index = 0; index < tokens.length;) {
       if (!/^[A-Za-z]/.test(tokens[index])) { output.push({ text: tokens[index++] }); continue; }
       const link = linkToQualityAt(tokens, index);
+      if (link && !link.text) { silent = tokens.slice(index, link.end + 1).join(""); index = link.end + 1; continue; }
       if (link) {
         output.push({ text: link.text, word: true, source: tokens.slice(index, link.end).join("") });
         used.push(...exactHokkienMatches(link.text).slice(0, 1)); index = link.end; continue;
@@ -169,12 +204,15 @@
           }
         }
         if (count !== words) continue;
-        const entries = exactEnglishMatches(tokens.slice(index, end).join(""));
+        const phrase = tokens.slice(index, end).join("");
+        let entries = exactEnglishMatches(phrase);
+        if (!entries.length && words === 1) entries = plainFormMatches(phrase);
         if (entries.length) { match = { entries, end }; break; }
       }
-      if (!match) { output.push({ text: tokens[index++] }); continue; }
+      if (!match) { output.push({ text: tokens[index++] }); silent = ""; continue; }
       const [entry] = match.entries;
-      output.push({ text: displayHokkien(entry), word: true, source: tokens.slice(index, match.end).join(""), categories: entry.categories }); used.push(...match.entries); index = match.end;
+      output.push({ text: displayHokkien(entry), word: true, source: silent + tokens.slice(index, match.end).join(""), categories: entry.categories });
+      used.push(...match.entries); index = match.end; silent = "";
     }
     return { text: spacing.joinPieces(output), alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
   }

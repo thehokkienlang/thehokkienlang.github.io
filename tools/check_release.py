@@ -52,6 +52,7 @@ JAVASCRIPT_FILES = (
     "apps/dictionary/loader.js",
     "apps/translate/gate.js",
     "apps/translate/spacing.js",
+    "apps/translate/word-choices.js",
     "apps/translate/word-roles.js",
     "apps/translate/translate.js",
     "apps/dictionary/app.js",

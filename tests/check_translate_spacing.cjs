@@ -48,7 +48,7 @@ async function openTranslator() {
   });
   context.window = context;
   context.globalThis = context;
-  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js']) {
+  for (const file of ['shared/web-hangul-ime.js', 'shared/web-ime-core.js', 'apps/translate/word-choices.js', 'apps/translate/word-roles.js', 'apps/translate/spacing.js']) {
     vm.runInContext(read(file), context, { filename: file });
   }
   const realCore = context.TangliengimImeCore;
@@ -128,7 +128,7 @@ async function openTranslator() {
 
   // A new clause starts a new group, unless the verb takes the clause.
   assert.equal(toHokkien('if you come I cook'), '若릐 來 꽈 煮');
-  assert.equal(toHokkien('you hope I come'), '릐 但願꽈 來');
+  assert.equal(toHokkien('you hope I come'), '릐 希望꽈 來');
 
   // The whole translator, English to Hokkien.
   assert.equal(toHokkien('eat rice'), '食飯');
@@ -138,20 +138,42 @@ async function openTranslator() {
   assert.equal(toHokkien('eat rice\neat rice'), '食飯\n食飯');
   assert.equal(toHokkien('zzz eat rice'), 'zzz 食飯');
 
-  // "is" before a quality is 真 (Haru), and 是 everywhere else.
-  assert.equal(toHokkien('table is tall'), '桌 真高');
-  assert.equal(toHokkien('love is important'), '憐 真重要');
+  // By Haru's rules, "is" before a quality is 真, "is not" is 𣍐, and nothing is said before a plain
+  // state. It is 是 everywhere else.
+  assert.equal(toHokkien('table is tall'), '桌 真懸');
+  assert.equal(toHokkien('table is not tall'), '桌 𣍐懸');
+  assert.equal(toHokkien('table is not very tall'), '桌 𣍐懸');
+  assert.equal(toHokkien('door is open'), '門 開');
+  assert.equal(toHokkien('love is important'), '愛 真重要');
   assert.equal(toHokkien('I am hungry'), '꽈 真枵');
-  assert.equal(toHokkien('children are happy'), '囝兒 真快');
-  assert.equal(toHokkien('table is very tall'), '桌 真高');
-  assert.equal(toHokkien('table is too tall'), '桌 太高');
+  assert.equal(toHokkien('children are happy'), '囡仔 真歡喜');
+  assert.equal(toHokkien('table is very tall'), '桌 真懸');
+  assert.equal(toHokkien('table is too tall'), '桌 太懸');
   assert.equal(toHokkien('water is cold, tea is hot'), '水 真寒, 茶 真熱');
   for (const sentence of [
     'he is teacher', 'he is old friend', 'this is red flower', 'this is my friend', 'life is love', 'he is here',
-    'is he tall', 'where is he', 'what is good', 'the door is open', 'he is Chinese',
+    'is he tall', 'where is he', 'what is good', 'he is Chinese',
+    'he is not teacher', 'this is not red flower',
   ]) {
     assert.match(toHokkien(sentence), /是/u, sentence);
     assert.doesNotMatch(toHokkien(sentence), /真/u, sentence);
+  }
+
+  // An English word gives its everyday Hokkien word, also from "dogs", "eats", "called" or "went".
+  assert.equal(toHokkien('dogs eat rice'), '狗 食飯');
+  assert.equal(toHokkien('he eats rice'), '이 食飯');
+  assert.equal(toHokkien('he went'), '이 去');
+  assert.equal(toHokkien('she called me'), '이 叫’꽈');
+  assert.equal(toHokkien('big house'), '大厝');
+
+  // Each choice names a real entry, with its reading.
+  // Hangul-only words are listed without the tone mark they carry in the dictionary (이ˉ).
+  const known = new Set(JSON.parse(read('public/data/hokkien-hanri-dict.json')).entries
+    .map(entry => `${entry.hanri.replace(/[ˆˋˊˉ]/gu, '')} ${entry.reading}`.normalize('NFC')));
+  const choices = vm.createContext({ window: {} });
+  vm.runInContext(read('apps/translate/word-choices.js'), choices);
+  for (const [english, word] of Object.entries(choices.window.TliWordChoices)) {
+    assert.ok(known.has(word.normalize('NFC')), `${english}: ${word} is not in the dictionary`);
   }
 
   // Hokkien to English, ending in a dictionary word: this used to throw and leave the old result.

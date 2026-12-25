@@ -1,6 +1,7 @@
-# Translator spacing
+# Translator spacing and word choice
 
-**Status:** draft rules, waiting for Haru's review.
+**Status:** draft. Haru has given the rules for "is"; the spacing rules and the word list still wait for
+Haru's review.
 
 When the Translator turns English into Hokkien, it decides each space from the tone groups in Lesson 7.
 The rules are in `apps/translate/spacing.js`.
@@ -15,25 +16,44 @@ each English word from its neighbours: "my love" is a noun, "I love you" is a ve
 
 | After | Space? | Example |
 |---|---|---|
-| A noun | Yes | 桌 真高 |
+| A noun | Yes | 桌 真懸 |
 | A noun, before another noun | No, they are a compound | 咖啡店 |
-| A pronoun or a time word | Yes | 今日 꽈 買魚 |
+| A pronoun or a time word | Yes | 今仔日 꽈 買魚 |
 | A place name | Yes | 新加坡 真熱 |
-| A verb, adjective, adverb, preposition or "my", "this" | No | 食飯, 紅花, 꽌朋 |
-| A verb, adjective or adverb, before "and", "but", "also", "then" and similar | Yes | 𤺪 但快 |
-| A verb or adjective, before "I", "he", "she", "we" or "they" | Yes, unless the verb takes the clause | 若릐 來 꽈 煮, but 릐 但願꽈 來 |
+| A verb, adjective, adverb, preposition or "my", "this" | No | 食飯, 紅花, 꽌朋友 |
+| A verb, adjective or adverb, before "and", "but", "also", "then" and similar | Yes | 𤺪 但是歡喜 |
+| A verb or adjective, before "I", "he", "she", "we" or "they" | Yes, unless the verb takes the clause | 若릐 來 꽈 煮, but 릐 希望꽈 來 |
 | A syllable after an apostrophe | Yes | 이’에 名 |
 
 Haru's own answers come first: 哪 and 攏總 take a space, and 總 joins (`FIXED`).
 
 ## "Is"
 
-Before a quality, "is", "am" and "are" are 真, not 是 (Haru): "the table is tall" is 桌 真高.
+Haru's rules for "is", "am" and "are":
 
-- "Is very tall" has one 真, and "is too tall" is 太高.
-- 是 stays before a noun (이 是先生, 제 是紅花), in a question that starts with "is", and before states that are
-  simply true or not, such as "dead", "open" or "correct" (`STATES`). Haru has not yet confirmed the states.
-- "Is not tall" still gives 毋是高. It needs its own rule.
+| English | Hokkien |
+|---|---|
+| The table is tall | 桌 真懸 |
+| The table is not tall | 桌 𣍐懸 |
+| The door is open | 門 開 |
+
+- "Is" is left out before states that are simply true or not. `STATES` lists them; "open" is Haru's example
+  and the others are drafts.
+- "Is very tall" has one 真, "is too tall" is 太懸 and "is not very tall" is 𣍐懸. These are drafts.
+- 是 stays before a noun (이 是先生, 제 是紅花) and in a question that starts with "is".
+- "The door is not open" still gives 門 毋是開. It waits for Haru's answer.
+
+## Word choice
+
+The dictionary often lists several words with one meaning and cannot say which is the everyday one: "house"
+gave 大厝 and "people" gave 人格. `apps/translate/word-choices.js` names the word that comes first for about 980
+common English words. The draft follows how often each word appears in the songs and stories, then was
+corrected by hand. 懸 for "tall" and 開 for "open" are Haru's.
+
+For other words, an entry whose first meaning matches comes before one that lists it later or is a long
+compound. "Dogs", "eats", "called" and "went" use the entry for the plain word, and "blow" finds "to blow".
+
+This affects only English to Hokkien. It does not change the dictionary or the IME.
 
 ## Evidence
 
@@ -49,7 +69,7 @@ These figures do not measure the spacing of whole translations. Haru's review of
 ## Limits
 
 - Some English is ambiguous without more context ("dogs dream").
-- Word choice is separate: "house" still gives 大厝.
+- Words that depend on the sentence ("light" as 光 or 輕) get one choice for now.
 - Only English to Hokkien uses these rules. Hokkien that someone types keeps its own spaces.
 
 `apps/translate/word-roles.js` lists the possible roles of the dictionary's English words. Rebuild it with
