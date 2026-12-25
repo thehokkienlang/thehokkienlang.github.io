@@ -129,7 +129,7 @@ async function openTranslator() {
   assert.equal(spacing.joinPieces([{ text: 'zzz' }, { text: ' ' }, { text: '食', source: 'eat', word: true }, { text: '\n' }, { text: '飯', source: 'rice', word: true }]), 'zzz 食\n飯');
 
   // A new clause starts a new group, unless the verb takes the clause.
-  assert.equal(toHokkien('if you come I cook'), '若릐 來 꽈 煮');
+  assert.equal(toHokkien('if you come I cook'), '若릐 來 꽈 煮食');
   assert.equal(toHokkien('you hope I come'), '릐 希望꽈 來');
 
   // The whole translator, English to Hokkien.
@@ -197,19 +197,62 @@ async function openTranslator() {
     ['I have bought a book', '꽈 買’ᄅᆤ 冊'],
   ]) assert.equal(toHokkien(english), hokkien, english);
 
+  // "Can't", "won't", "when I …" and counting words, as Haru reviewed them.
+  for (const [english, hokkien] of [
+    ['I can’t go', '꽈 𣍐當去'],
+    ['he can’t come', '이 𣍐當來'],
+    ['I can’t swim', '꽈 𣍐曉泅水'],
+    ['he can’t sing', '이 𣍐曉唱歌'],
+    ['you can’t eat meat', '릐 𣍐使食肉'],
+    ['he won’t come', '이 𣍐來'],
+    ['I won’t cry', '꽈 𣍐哭'],
+    ['it won’t rain', '𣍐落雨'],
+    ['when I was small', '꽈 細漢’에 時陣'],
+    ['when I eat, I am happy', '꽈 食飯’에 時陣, 꽈 真歡喜'],
+    ['when you come, I cook', '릐 來’에 時陣, 꽈 煮食'],
+    ['when it rains, I sleep', '落雨’에 時陣, 꽈 睏'],
+    ['I am happy when you come', '릐 來’에 時陣 꽈 真歡喜'],
+    ['when he went home, I cried', '이 轉厝’에 時陣, 꽈 哭'],
+    ['two cars', '兩台車'],
+    ['two umbrellas', '兩支雨傘'],
+    ['three songs', '三條歌'],
+    ['two fish', '兩尾魚'],
+    ['two shirts', '兩領衫'],
+    ['two pairs of shoes', '兩雙鞋'],
+    ['five eggs', '五粒卵'],
+    ['three flowers', '三蕊花'],
+    ['two trees', '兩欉樹'],
+    ['two cups of tea', '兩杯茶'],
+    ['two boats', '兩隻船'],
+    ['two houses', '兩間厝'],
+    ['three tables', '三張桌'],
+    ['two letters', '兩張批'],
+    ['two mountains', '兩座山'],
+    ['this book', '這本冊'],
+    ['that shirt', '彼領衫'],
+    ['this house', '這間厝'],
+  ]) assert.equal(toHokkien(english), hokkien, english);
+  assert.equal(readingAt(toHokkien('two houses'), 1), '곙1'); // Haru: not 간ˆ
+  assert.equal(readingAt(toHokkien('between houses'), 0), '간1');
+
   // The same patterns in other sentences. These are drafts.
   for (const [english, hokkien] of [
     ['is he tall', '이 噉會懸'], ['where is he', '이 佇底位'], ['he is here', '이 佇쟈'], ['he is at home', '이 佇厝內'],
     ['did you eat?', '릐 噉有食?'], ['have you eaten?', '릐 噉食’ᄅᆤ?'], ['I have not eaten', '꽈 猶未食'],
     ['is she sleeping?', '이 噉有咧睏?'], ['he is not eating', '이 無咧食'], ['what is this?', '제 是啥物?'],
     ['do dogs eat meat?', '狗 噉食肉?'], ['is he taller than me?', '이 噉比꽈 較懸?'], ['he went home', '이 轉厝’ᄅᆤ'],
-    ['they have already gone home', '이 已經 轉厝’ᄅᆤ'], ['two big dogs', '兩隻大狗'], ['two houses', '兩厝'],
+    ['they have already gone home', '이 已經 轉厝’ᄅᆤ'], ['two big dogs', '兩隻大狗'],
     ['I know he eats at home', '꽈 知影이 佇厝內 食飯'], ['if it rains I sleep', '若落雨 꽈 睏'],
-    ['in the morning I eat rice', '早起 꽈 食飯'], ['John\'s house', 'John’에 厝'], ['I am not a teacher', '꽈 毋是先生'],
+    ['in the morning I eat rice', '早起 꽈 食飯'], ['I cannot go', '꽈 𣍐當去'], ['you can\'t swim', '릐 𣍐曉泅水'], ['can\'t you swim?', '릐 噉𣍐曉泅水?'],
+    ['it will not rain today', '今仔日 𣍐落雨'], ['when I am tired I sleep', '꽈 𤺪’에 時陣 꽈 睏'],
+    ['when do you eat?', '릐 底時 食?'], ['I know when he comes', '꽈 知影 底時이 來'],
+    ['but I am happy when you come', '但是릐 來’에 時陣 꽈 真歡喜'], ['a cup of tea', '一杯茶'], ['one hundred dogs', '一百隻狗'],
+    ['two red cars', '兩台紅車'], ['this big house', '這間大厝'], ['this is my house', '제 是꽌厝'], ['I like to eat', '꽈 佮意食'],
+    ['John\'s house', 'John’에 厝'], ['I am not a teacher', '꽈 毋是先生'],
   ]) assert.equal(toHokkien(english), hokkien, english);
 
   // Unfinished sentences, which the Translator sees while someone types.
-  for (const english of ['is it?', 'in the', 'have you', 'when I', 'than', 'his', 'what do', 'do not', 'more', 'there is', 'is']) toHokkien(english);
+  for (const english of ['is it?', 'can\'t', 'I won\'t', 'when he', 'when are you', 'two', 'a cup of', 'this', 'in the', 'have you', 'when I', 'than', 'his', 'what do', 'do not', 'more', 'there is', 'is']) toHokkien(english);
 
   // An English word gives its everyday Hokkien word, also from "dogs", "eats", "called" or "went".
   assert.equal(toHokkien('dogs eat rice'), '狗 食飯');
@@ -238,7 +281,7 @@ async function openTranslator() {
   // Hangul-only words are listed without the tone mark they carry in the dictionary (이ˉ).
   const known = new Set(JSON.parse(read('public/data/hokkien-hanri-dict.json')).entries
     .map(entry => `${entry.hanri.replace(/[ˆˋˊˉ]/gu, '')} ${entry.reading}`.normalize('NFC')));
-  known.add('會使 에새2');
+  for (const word of ['會使 에새2', '𣍐使 뾔새2', '間 곙1']) known.add(word); // from Haru, and not in the dictionary
   const choices = vm.createContext({ window: {} });
   vm.runInContext(read('apps/translate/word-choices.js'), choices);
   for (const [english, word] of Object.entries(choices.window.TliWordChoices)) {
