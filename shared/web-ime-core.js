@@ -1646,6 +1646,11 @@ const TangliengimImeCore = (() => {
     return fragment;
   }
 
+  // Hit-tested mark positions by control. A hit test takes longer the longer the text is, so a mark
+  // keeps its answer for as long as its line is the same up to the character after it.
+  const hitTestedMarks = new WeakMap();
+  const HIT_TESTED_MARKS_LIMIT = 4000;
+
   function toneOverlayPositions(control, source, spans) {
     const positions = new Map();
     if (!spans.length || !control || !document.body || typeof getComputedStyle !== "function") return positions;
@@ -1721,11 +1726,25 @@ const TangliengimImeCore = (() => {
       if (start !== null && end !== null && end >= start) lines.push({ start, end, y });
     }
 
+    if (!hitTestedMarks.has(control) || hitTestedMarks.get(control).size > HIT_TESTED_MARKS_LIMIT) {
+      hitTestedMarks.set(control, new Map());
+    }
+    const known = hitTestedMarks.get(control);
+    const layout = [style.font, style.letterSpacing, style.textAlign, control.clientWidth].join("|");
+
     for (const span of spans) {
       const line = lines.find(({ start, end }) => start <= span.start && span.end <= end);
       if (!line) continue;
       const measured = positions.get(span.start);
       if (!measured) continue;
+      const top = line.y - controlRect.top - lineHeight / 2 + control.scrollTop;
+      // The mirror's estimate is part of the key, so a font that loads later is tested again.
+      const key = [layout, measured.left, span.start - line.start, span.end - line.start,
+        source.slice(line.start, span.end + 1)].join("|");
+      if (known.has(key)) {
+        positions.set(span.start, { left: known.get(key), top });
+        continue;
+      }
       const estimate = controlRect.left + measured.left - control.scrollLeft;
       let lower = Math.max(left, Math.min(right, estimate - 1));
       let upper = Math.max(lower, Math.min(right, estimate + 1));
@@ -1755,10 +1774,9 @@ const TangliengimImeCore = (() => {
         if (offset >= span.end) upper = middle;
         else lower = middle;
       }
-      positions.set(span.start, {
-        left: (lower + upper) / 2 - controlRect.left + control.scrollLeft,
-        top: line.y - controlRect.top - lineHeight / 2 + control.scrollTop,
-      });
+      const hitTested = (lower + upper) / 2 - controlRect.left + control.scrollLeft;
+      known.set(key, hitTested);
+      positions.set(span.start, { left: hitTested, top });
     }
     return positions;
   }
