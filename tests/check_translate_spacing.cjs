@@ -138,6 +138,22 @@ async function openTranslator() {
   assert.equal(toHokkien('eat rice\neat rice'), '食飯\n食飯');
   assert.equal(toHokkien('zzz eat rice'), 'zzz 食飯');
 
+  // "is" before a quality is 真 (Haru), and 是 everywhere else.
+  assert.equal(toHokkien('table is tall'), '桌 真高');
+  assert.equal(toHokkien('love is important'), '憐 真重要');
+  assert.equal(toHokkien('I am hungry'), '꽈 真枵');
+  assert.equal(toHokkien('children are happy'), '囝兒 真快');
+  assert.equal(toHokkien('table is very tall'), '桌 真高');
+  assert.equal(toHokkien('table is too tall'), '桌 太高');
+  assert.equal(toHokkien('water is cold, tea is hot'), '水 真寒, 茶 真熱');
+  for (const sentence of [
+    'he is teacher', 'he is old friend', 'this is red flower', 'this is my friend', 'life is love', 'he is here',
+    'is he tall', 'where is he', 'what is good', 'the door is open', 'he is Chinese',
+  ]) {
+    assert.match(toHokkien(sentence), /是/u, sentence);
+    assert.doesNotMatch(toHokkien(sentence), /真/u, sentence);
+  }
+
   // Hokkien to English, ending in a dictionary word: this used to throw and leave the old result.
   assert.equal(toEnglish('人食飯'), 'person eat');
   assert.equal(toEnglish('桌 真懸'), 'table true tall');

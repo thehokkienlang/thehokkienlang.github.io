@@ -135,6 +135,16 @@
     return [...new Map([...(state.exactHanri.get(key) || []), ...(state.exactReading.get(key) || [])].map(entry => [entry.id, entry])).values()];
   }
 
+  // "is", "am" or "are" before a quality (spacing.linkToQuality), with the token its Hokkien ends before.
+  function linkToQualityAt(tokens, index) {
+    const isWord = token => /^[A-Za-z]/.test(token || ""), isGap = token => /^[^\S\r\n]+$/.test(token || "");
+    let start = index, end = index;
+    while (isGap(tokens[start - 1]) && isWord(tokens[start - 2])) start -= 2;
+    while (isGap(tokens[end + 1]) && isWord(tokens[end + 2])) end += 2;
+    const link = spacing.linkToQuality(tokens.slice(start, end + 1).filter(isWord), (index - start) / 2);
+    return link && { text: link.text, end: index + link.words * 2 - 1 };
+  }
+
   function translateEnglish(text) {
     const exact = exactEnglishMatches(text);
     if (exact.length) return { text: displayHokkien(exact[0]), alternatives: exact };
@@ -142,6 +152,11 @@
     const output = []; const used = [];
     for (let index = 0; index < tokens.length;) {
       if (!/^[A-Za-z]/.test(tokens[index])) { output.push({ text: tokens[index++] }); continue; }
+      const link = linkToQualityAt(tokens, index);
+      if (link) {
+        output.push({ text: link.text, word: true, source: tokens.slice(index, link.end).join("") });
+        used.push(...exactHokkienMatches(link.text).slice(0, 1)); index = link.end; continue;
+      }
       let match = null;
       for (let words = Math.min(state.maxEnglishWords, 8); words >= 1; words -= 1) {
         let cursor = index, count = 0, end = index;

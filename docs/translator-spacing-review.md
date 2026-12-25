@@ -15,16 +15,25 @@ each English word from its neighbours: "my love" is a noun, "I love you" is a ve
 
 | After | Space? | Example |
 |---|---|---|
-| A noun | Yes | 桌 是高 |
+| A noun | Yes | 桌 真高 |
 | A noun, before another noun | No, they are a compound | 咖啡店 |
 | A pronoun or a time word | Yes | 今日 꽈 買魚 |
-| A place name | Yes | 新加坡 是熱 |
+| A place name | Yes | 新加坡 真熱 |
 | A verb, adjective, adverb, preposition or "my", "this" | No | 食飯, 紅花, 꽌朋 |
 | A verb, adjective or adverb, before "and", "but", "also", "then" and similar | Yes | 𤺪 但快 |
 | A verb or adjective, before "I", "he", "she", "we" or "they" | Yes, unless the verb takes the clause | 若릐 來 꽈 煮, but 릐 但願꽈 來 |
 | A syllable after an apostrophe | Yes | 이’에 名 |
 
 Haru's own answers come first: 哪 and 攏總 take a space, and 總 joins (`FIXED`).
+
+## "Is"
+
+Before a quality, "is", "am" and "are" are 真, not 是 (Haru): "the table is tall" is 桌 真高.
+
+- "Is very tall" has one 真, and "is too tall" is 太高.
+- 是 stays before a noun (이 是先生, 제 是紅花), in a question that starts with "is", and before states that are
+  simply true or not, such as "dead", "open" or "correct" (`STATES`). Haru has not yet confirmed the states.
+- "Is not tall" still gives 毋是高. It needs its own rule.
 
 ## Evidence
 
