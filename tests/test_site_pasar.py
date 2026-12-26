@@ -53,11 +53,16 @@ class PasarTests(unittest.TestCase):
             for key, line in self.data[section].items():
                 used = {word.get("k") for group in line["g"] for word in group["w"]}
                 if not line["a"]:  # only a new word that has never been recorded may be silent
-                    self.assertTrue({"眩", "發燒"} & used, key)
+                    self.assertIn("眩", used, key)
 
     def test_a_low_syllable_is_not_played_as_the_word_this(self):
         heard = [(segment["unit"], str(segment["tone"])) for segment in self.data["lines"]["me.sitWell"]["a"]]
         self.assertIn(("제", "3"), heard)
+
+    def test_a_final_carries_over_to_a_joined_suffix_as_in_the_dictionary(self):
+        heard = lambda section, key: [segment["unit"] + str(segment["tone"]) for segment in self.data[section][key]["a"]]
+        self.assertEqual(heard("words", "今仔日"), ["긴5", "나4", "띧1"])
+        self.assertEqual(heard("lines", "me.window"), ["호2", "탕5", "ᅌᅡ4", "빌1"])
 
     def test_stored_readings_use_taipei_sandhi_and_the_page_shows_singapore(self):
         line = self.data["lines"]["me.isRice"]

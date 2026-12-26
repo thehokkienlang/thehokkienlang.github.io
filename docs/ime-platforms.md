@@ -13,6 +13,11 @@ The Hangul the IME types spells Hokkien, not Korean (see `AGENTS.md`).
 | **Python pronunciation engine** | `desktop/tangliengim_engine.py` (GUI-free: Lomari, audio planning, sandhi, menu match rules) | the desktop Pad, the site build, the editors |
 | **Dictionary** | `data/hokkien_hanri_dict.tsv`, built to `public/data/*.json` (generated, git-ignored) | everything |
 
+A ㅎ syllable in tone 1 loses its ㅎ in audio before a joined syllable. Ordinary words play open tone 2 (桌頂 is
+`to2` + `tieng2`). Grammar words (什 底 佮/徦 遮/才 遐 咧 閣 欲 較 猶) play a short, flat tone 1 (底位 is `to1s` + `wi5`).
+The lists are in `is_grammar_final_h()` in the Python engine and `isGrammarFinalH()` in `shared/web-phonetic-output.js`,
+and must match. `tools/shorten_grammar_audio.py` makes the `1s` recordings from the full tone 1 ones.
+
 The browser engine and the Python engine are **two implementations of the same rules** and must
 agree. Their shared rules are test-locked: tone-sandhi tables live once in `shared/tli-sandhi.json`
 (`tests/test_dictionary_orthography_spec.py`), and shared cases live in

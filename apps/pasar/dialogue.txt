@@ -2047,13 +2047,13 @@ Note:
 
 [doctor.fever]  Doctor
 Hokkien: 有發燒’뽀?
-Reading: 有[우]發燒[홛ˋ쇼ˆ]’뽀?
+Reading: 有[우]發燒[홛ˆ쇼ˆ]’뽀?
 English: Any fever?
 Note:
 
 [me.noFever]  You
 Hokkien: 無發燒.
-Reading: 無[뽀]發燒[홛ˋ쇼ˆ].
+Reading: 無[뽀]發燒[홛ˆ쇼ˆ].
 English: No fever.
 Note:
 
@@ -2513,12 +2513,6 @@ Hokkien: 量
 Reading: 뉴ˊ
 English: measure
 Note: As in 量血壓. Or 度?
-
-[word.fever]  New word
-Hokkien: 發燒
-Reading: 홛ˋ쇼ˆ
-English: have a fever
-Note: There is no recording for this reading yet.
 
 [word.troublesome]  New word
 Hokkien: 麻煩

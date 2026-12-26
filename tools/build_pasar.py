@@ -166,12 +166,14 @@ class Builder:
         # Taipei speakers keep the stored tones.
         shown = [[unit, "4" if not taipei and tone == "1" and index < len(flat) - 1 and not is_checked(unit) else tone]
                  for index, (unit, tone) in enumerate(flat)]
-        spoken = written(shown)
-        tokens, index = [], 0
+        tokens, spoken, index = [], "", 0
         for key, units, own_tail in parsed:
             part = shown[index:index + len(units)]
             index += len(units)
             base = self.words[key][0].partition("’")[0]
+            # The engine needs the Hanri to know 仔 and 个 once their tone has changed: 今仔日 plays 긴5나4띧1.
+            sounds = "".join(unit + tone for unit, tone in part)
+            spoken += sounds if HANGUL_WORD.fullmatch(base) else f"[{base}{sounds}]"
             if HANGUL_WORD.fullmatch(base):
                 token = {"b": units[0][0], "r": LOW_MARKS[part[0][1]], "k": key}
             else:
@@ -201,7 +203,7 @@ class Builder:
             spoken.append(singapore + chunk[len(body):])
             expected += shown
         try:
-            segments = self.right_words(expected, self.audio(" ".join(spoken)))
+            segments = self.audio(" ".join(spoken))
             self.check_tones(text, expected, segments)
         except ValueError:
             # A new word's syllable may not be recorded yet.
@@ -209,20 +211,6 @@ class Builder:
                 raise
             segments = []
         return {"g": groups, "en": english, "a": segments, "reading": " ".join(stored)}
-
-    def right_words(self, expected, segments):
-        """The engine hears an unmarked 제 as 제ˋ, “this”. In 坐好 it is 坐, so play that tone instead."""
-        segments, at = list(segments), 0
-        for unit, tone in expected:
-            found = next((index for index in range(at, len(segments)) if segments[index]["unit"] == unit), None)
-            if found is None:
-                continue
-            at = found + 1
-            if tone == "3" and str(segments[found]["tone"]) != "3":
-                parts, missing = self.engine.resolve_audio_parts_for_unit(ROOT / "public/audio", unit, 3)
-                if len(parts) == 1 and not missing:
-                    segments[found] = {**segments[found], "file": "/" + Path(parts[0][0]).relative_to(ROOT).as_posix(), "tone": "3"}
-        return segments
 
     @staticmethod
     def check_tones(text, expected, segments):

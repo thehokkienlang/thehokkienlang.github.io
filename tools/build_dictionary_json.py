@@ -645,6 +645,11 @@ def build_dictionary(
             continue
         for tone in "12345":
             runtime_raw_hangul_audio[f"{unit}{tone}"] = runtime_raw_hangul_audio[f"{canonical_unit}{tone}"]
+    # The short tone 1 of grammar words such as 底位 (도1s).
+    for unit in sorted(ime.AUDIO_GRAMMAR_FINAL_H):
+        initial, medial, _final = ime.audio_unit_initial_medial_final(unit)
+        opened = ime.compose_syllable(initial, medial, "")
+        runtime_raw_hangul_audio[f"{opened}1s"] = audio_for_unit_tone(ime, audio_root, opened, "1s")
     jamo_pronunciations = dict(getattr(ime, "JAMO_PRONUNCIATION_READINGS", {}))
     runtime_jamo_lomari = dict(reused_runtime.get("jamoLomari") or {})
     for unit, pronunciation in sorted(jamo_pronunciations.items()):

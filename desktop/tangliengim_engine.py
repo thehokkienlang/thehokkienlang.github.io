@@ -3059,11 +3059,53 @@ AUDIO_SUFFIX_INITIALS = {
 AUDIO_OPEN_SYLLABLES_NOT_RECORDED = frozenset('꾀꿰뱌브쳬탸퍄')
 
 
+# Grammar words keep a flat tone 1 when they lose their ㅎ, cut short (tone '1s', e.g. to1s.wav,
+# made by tools/shorten_grammar_audio.py); ordinary words fall to open tone 2 (Haru, 2026-12-27):
+# 什 底 佮/徦 遮/才 遐 咧 閣 欲 較 猶. shared/web-phonetic-output.js has the same lists.
+AUDIO_GRAMMAR_FINAL_H = frozenset('싷돟갛쟣햫렣곻뼇캏얗')
+
+
+# 什 and 底 only in these words: 爍爍 and 桌頂 have the same syllables.
+AUDIO_GRAMMAR_FINAL_H_BEFORE = {'싷': frozenset('밓'), '돟': frozenset(('위', '롷'))}
+
+
+# 쟣 after a number, 這, 彼, 每 or 大 is the classifier 隻. Singapore's tone 4 counts as 1 here.
+AUDIO_CLASSIFIER_BEFORE = frozenset((
+    '짇3', '짇1', '능3', '살5', '시2', '꺼3', '락3', '칟1', '뵣1', 'ᄀᅷ1', '잡3', '밯1',
+    '귀1', '힏1', '뮈1', '돠3',
+))
+
+
+def is_grammar_final_h(units: list[tuple[str, str, bool]], idx: int) -> bool:
+    """Whether the ㅎ syllable at idx, joined to the next, is a grammar word's.
+
+    units holds (unit, tone, joined to the next). The reading is all there is to go by.
+    """
+    unit = units[idx][0]
+    if unit not in AUDIO_GRAMMAR_FINAL_H:
+        return False
+    following, following_tone, following_joined = units[idx + 1] if idx + 1 < len(units) else ('', '', False)
+    if unit in AUDIO_GRAMMAR_FINAL_H_BEFORE:
+        return following in AUDIO_GRAMMAR_FINAL_H_BEFORE[unit]
+    if unit == '갛':
+        # Not 佮意 (佮伊 has another tone), 胛脊 or 蓋仔.
+        return not (
+            following == '아'
+            or (following == '이' and following_tone in {'2', '3'})
+            or (following == '쟣' and following_tone == '3' and not following_joined)
+        )
+    if unit == '쟣' and idx and units[idx - 1][2]:
+        previous, previous_tone, _joined = units[idx - 1]
+        return previous + ('1' if previous_tone == '4' else previous_tone) not in AUDIO_CLASSIFIER_BEFORE
+    return True
+
+
 def silence_connected_final_h(
     phrase_units: list[tuple[str, str, bool, bool, bool]],
     continued: set[int],
 ) -> list[tuple[str, str, bool, bool, bool]]:
     """Play 읗ˆ as 으ˋ before a directly connected syllable: 桌頂 is 도2 + 뎽2.
+    Grammar words play a short 으ˆ instead: 底位 is 도1s + 위5.
 
     Only tone 1 (the sandhi form of citation tone 3) loses its ㅎ. Tone 3 keeps it
     (食飯 is 쟣3 + 븡5), and so does any syllable with nothing joined after it.
@@ -3071,6 +3113,13 @@ def silence_connected_final_h(
     the indexes of units followed by a continuation mark or Latin text (둏1-).
     """
     result: list[tuple[str, str, bool, bool, bool]] = []
+    # One syllable at a time for is_grammar_final_h(): 위싷1 arrives as one unit, 위 having no mark.
+    context: list[tuple[str, str, bool]] = []
+    last_part: list[int] = []
+    for unit, tone, link_to_next, _separator_after, _eligible in phrase_units:
+        parts = split_untoned_hangul_units(unit) or [unit]
+        context += [(part, '3', True) for part in parts[:-1]] + [(parts[-1], str(tone), link_to_next)]
+        last_part.append(len(context) - 1)
     for idx, (unit, tone, link_to_next, separator_after, eligible) in enumerate(phrase_units):
         if tone == '1' and (link_to_next or idx in continued):
             # A grouped reading carries its tone on the last syllable.
@@ -3079,7 +3128,8 @@ def silence_connected_final_h(
             if parsed and parsed[2] == 'ᇂ':
                 opened = compose_syllable(parsed[0], parsed[1], '')
                 if opened not in AUDIO_OPEN_SYLLABLES_NOT_RECORDED:
-                    unit, tone = ''.join(parts[:-1]) + opened, '2'
+                    tone = '1s' if is_grammar_final_h(context, last_part[idx]) else '2'
+                    unit = ''.join(parts[:-1]) + opened
         result.append((unit, tone, link_to_next, separator_after, eligible))
     return result
 
@@ -4714,6 +4764,9 @@ ENGINE_NAMES = (
     'AUDIO_PHRASE_BOUNDARY_PUNCTUATION',
     'AUDIO_READING_INDEX',
     'AUDIO_READING_INDEX_BY_FIRST',
+    'AUDIO_CLASSIFIER_BEFORE',
+    'AUDIO_GRAMMAR_FINAL_H',
+    'AUDIO_GRAMMAR_FINAL_H_BEFORE',
     'AUDIO_OPEN_SYLLABLES_NOT_RECORDED',
     'AUDIO_SHORT_OVERLAP_FINALS',
     'AUDIO_TONE4_SPEED_FACTOR',

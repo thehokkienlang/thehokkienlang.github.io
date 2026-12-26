@@ -1,5 +1,6 @@
 """Keep generated audio lookup portable across fresh checkouts."""
 
+import re
 import sys
 import tempfile
 import unittest
@@ -77,6 +78,30 @@ class DictionaryReadingAudioTests(unittest.TestCase):
             for mode in ("taipei", "singapore"):
                 with self.subTest(text=text, mode=mode):
                     self.assertEqual(" ".join(self.played(text, mode)), expected)
+
+    def test_grammar_words_play_a_short_flat_tone_1(self) -> None:
+        for text, expected in (
+            ("什物", "si1s mih1"), ("為什物", "wi3 si1s mih1"), ("위싷1밓1", "wi3 si1s mih1"), ("듸돟1위랑4", "ti3 to1s wi3 lang4"), ("底位", "to1s wi5"), ("底落", "to1s loh1"),
+            ("돟1위3", "to1s wi3"), ("遮邇", "jia1s ni5"), ("遐邇", "hia1s ni5"), ("閣再", "ko1s jai3"),
+            ("猶未", "ya1s bue5"), ("較好", "kha1s ho2"), ("佮伊", "ka1s i1"), ("렣1쟣1", "le1s jiah1"),
+            ("뼇1쟣1", "be1s jiah1"), ("시3쟣1호2", "si3 jia1s ho2"),
+            # Ordinary words with the same syllables.
+            ("桌頂", "to2 tieng2"), ("佮意", "ka2 i3"), ("胛脊", "ka2 jiah3"), ("싷1싷3", "si2 sih3"),
+            ("짇3쟣1가2", "jit3 jia2 ka2"), ("시2쟣1가2", "si2 jia2 ka2"),
+        ):
+            for mode in ("taipei", "singapore"):
+                with self.subTest(text=text, mode=mode):
+                    self.assertEqual(" ".join(self.played(text, mode)), expected)
+
+    def test_the_website_has_the_same_grammar_word_lists(self) -> None:
+        script = (Path(__file__).resolve().parents[1] / "shared/web-phonetic-output.js").read_text(encoding="utf-8")
+        listed = re.search(r'GRAMMAR_FINAL_H = new Set\("(.+?)"\)', script)[1]
+        before = re.search(r"GRAMMAR_FINAL_H_BEFORE = \{(.+?)\};", script)[1]
+        classifier = re.search(r"CLASSIFIER_BEFORE = new Set\(\[(.+?)\]\)", script, re.S)[1]
+        self.assertEqual(set(listed), self.ime.AUDIO_GRAMMAR_FINAL_H)
+        self.assertEqual({key: set(re.findall(r'"(.+?)"', words)) for key, words in re.findall(r"(\w): \[(.+?)\]", before)},
+                         self.ime.AUDIO_GRAMMAR_FINAL_H_BEFORE)
+        self.assertEqual(set(re.findall(r'"(.+?)"', classifier)), self.ime.AUDIO_CLASSIFIER_BEFORE)
 
     def test_final_h_is_kept_only_where_the_open_form_is_not_recorded(self) -> None:
         self.assertEqual(self.played("月娘")[0], "gueh3")

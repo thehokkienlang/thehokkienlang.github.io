@@ -737,6 +737,33 @@ const TangliengimPhoneticOutput = (() => {
     "ᆸ": "ᄇ", "ᆼ": "ᅌ",
   };
 
+  // Grammar words (什 底 佮/徦 遮/才 遐 咧 閣 欲 較 猶) keep a short, flat tone 1 when they lose
+  // their ㅎ. Matches is_grammar_final_h() and its lists in the desktop engine.
+  const GRAMMAR_FINAL_H = new Set("싷돟갛쟣햫렣곻뼇캏얗");
+  const GRAMMAR_FINAL_H_BEFORE = { 싷: ["밓"], 돟: ["위", "롷"] };
+  const CLASSIFIER_BEFORE = new Set([
+    "짇3", "짇1", "능3", "살5", "시2", "꺼3", "락3", "칟1", "뵣1", "ᄀᅷ1", "잡3", "밯1",
+    "귀1", "힏1", "뮈1", "돠3",
+  ]);
+
+  function isGrammarFinalH(segments, index, joined) {
+    const { unit } = segments[index];
+    if (!GRAMMAR_FINAL_H.has(unit)) return false;
+    const next = segments[index + 1];
+    const nextTone = String(next?.tone);
+    if (GRAMMAR_FINAL_H_BEFORE[unit]) return GRAMMAR_FINAL_H_BEFORE[unit].includes(next?.unit);
+    if (unit === "갛") {
+      return !(next?.unit === "아"
+        || (next?.unit === "이" && (nextTone === "2" || nextTone === "3"))
+        || (next?.unit === "쟣" && nextTone === "3" && !joined.has(index + 1)));
+    }
+    if (unit === "쟣" && joined.has(index - 1)) {
+      const previous = segments[index - 1];
+      return !CLASSIFIER_BEFORE.has(`${previous.unit}${String(previous.tone) === "4" ? "1" : previous.tone}`);
+    }
+    return true;
+  }
+
   function createAudioPlanner({
     imeCore,
     getSandhiMode = () => "taipei",
@@ -853,7 +880,8 @@ const TangliengimPhoneticOutput = (() => {
       segments[next.start] = { ...segments[next.start], trimStart: true };
     }
 
-    // 읗ˆ plays as 으ˋ before a directly connected syllable (桌頂 is 도2 + 뎽2). Only tone 1, the
+    // 읗ˆ plays as 으ˋ before a directly connected syllable (桌頂 is 도2 + 뎽2), or as a short 으ˆ
+    // (tone "1s") in a grammar word (底位 is 도1s + 위5). Only tone 1, the
     // sandhi form of citation tone 3, loses its ㅎ: tone 3 keeps it, and so does a final -읗.
     // Runs after sandhi, because the ㅎ still decides the tone class. An open syllable with no
     // recording keeps the ㅎ one. Matches silence_connected_final_h() in the desktop engine.
@@ -863,9 +891,10 @@ const TangliengimPhoneticOutput = (() => {
         if (!joined.has(index) || String(segment.tone) !== "1" || parts?.[2] !== "ᇂ") return [segment];
         const unit = composeAudioUnit(parts[0], parts[1]);
         if (unit === "으") return []; // 으 is silent.
-        const audio = audioForCurrentSandhiMode(rawAudioForUnitTone(unit, "2"));
+        const tone = isGrammarFinalH(segments, index, joined) ? "1s" : "2";
+        const audio = audioForCurrentSandhiMode(rawAudioForUnitTone(unit, tone));
         if (!normalizeAudioSegments(audio).length) return [segment];
-        return [{ ...withAudioTone(segment, "2", unit), shortOverlapFinal: false }];
+        return [{ ...withAudioTone(segment, tone, unit), shortOverlapFinal: false }];
       });
     }
 
