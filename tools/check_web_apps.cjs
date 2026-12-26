@@ -240,10 +240,10 @@ async function loadApp(route, script, page = {}) {
   })()`, context), 'Supplementary Hanri and emoji must not split during navigation, insertion, selection or deletion');
   assert.equal(
     vm.runInContext(`TangliengimWebAudio.legacyPlaybackSegments([
-      { tone: '3' }, { tone: '4' }, { tone: '3' }, { tone: '3' },
+      { tone: '3' }, { tone: '4', trimEnd: true }, { tone: '3' }, { tone: '4' },
     ]).map(segment => segment.speed).join(',')`, context),
-    '1.1,1.03,1.1,1.1',
-    'Web playback must use the legacy multi-syllable speed factors'
+    '1.1,1.2,1.1,1.03',
+    'Web playback must use the desktop speed factors, with a faster tone 4 before another syllable'
   );
   assert.equal(vm.runInContext(`(() => {
     const composer = new TangliengimHangulIme.Composer();

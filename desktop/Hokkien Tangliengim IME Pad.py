@@ -747,7 +747,7 @@ AUDIO_TEMP_FILENAME = '_hokkien_ime_playback.wav'
 #   - start trim: skip the first 0.20s of every audio unit except the first
 #     unit of a phrase;
 #   - end trim: remove the final 0.15s of every audio unit except the final
-#     unit of a phrase.
+#     unit of a phrase.  Tone 4 is cut where the voice ends instead.
 # A phrase starts at the literal beginning of the IME text, or immediately after
 # comma/period/exclamation/question/colon/semicolon/hyphen/em-dash punctuation.
 # Spaces do not reset this. Apostrophes are deliberately not phrase boundaries.
@@ -758,16 +758,24 @@ AUDIO_TEMP_FILENAME = '_hokkien_ime_playback.wav'
 # Speed-up is not spacing-based: when the whole playback contains more than one
 # pronounceable syllable/audio unit, every segment is shortened using the
 # pitch-preserving routine.  Normal segments use 1.10x.  Tone 4 segments
-# use a gentler 1.03x so the 214 contour is not clipped into 21.
+# use a gentler 1.03x so the 214 contour is not clipped into 21.  Before another
+# unit of the phrase, tone 4 keeps its whole final rise (voice-end cut, short
+# overlap) and is shortened by a 1.20x speed-up instead.
 # Adjacent audio units inside the same phrase are also overlapped/crossfaded
 # slightly to reduce the stitched-together feeling.  The overlap is determined
 # by the boundary type:
 #   previous ㄱ/ㄷ/ㄶ/ㅀ/ㅂ/ㅎ-final unit -> 0.06s
+#   previous tone 4 unit -> 0.05s
 #   otherwise -> 0.12s
 AUDIO_CONNECTED_TRIM_SECONDS = 0.20
 AUDIO_END_TRIM_SECONDS = 0.15
 AUDIO_UNIT_OVERLAP_SECONDS = 0.12
 AUDIO_CHECKED_FINAL_UNIT_OVERLAP_SECONDS = 0.06
+# Tone 4 before another unit; shared/web-audio-player.js mirrors these.
+AUDIO_TONE4_JOINED_SPEED_FACTOR = 1.20
+AUDIO_TONE4_JOINED_OVERLAP_SECONDS = 0.05
+AUDIO_VOICE_END_WINDOW_SECONDS = 0.01
+AUDIO_VOICE_END_LEVEL = 0.05
 AUDIO_MAX_UNIT_OVERLAP_FRACTION = 0.25
 # Add a short leading silence so Windows/audio devices do not clip the first syllable.
 AUDIO_INITIAL_BUFFER_SECONDS = 0.25
@@ -1003,6 +1011,31 @@ def overlap_pcm16_audio_units(
     return prev_head + crossfade_pcm16(prev_tail, next_head, channels) + next_tail
 
 
+def voice_end_frame_pcm16(data: bytes, sample_rate: int, channels: int) -> int:
+    """Return the frame where the voice in 16-bit PCM data ends.
+
+    That is just after the last 10 ms window above 5% of the loudest window's
+    RMS level, plus one window of margin.
+    """
+    samples = array('h')
+    samples.frombytes(data)
+    if sys.byteorder != 'little':
+        samples.byteswap()
+
+    total_frames = len(samples) // max(1, channels)
+    window_frames = max(1, int(sample_rate * AUDIO_VOICE_END_WINDOW_SECONDS))
+    window_samples = window_frames * channels
+    energies = [
+        sum(sample * sample for sample in samples[index * window_samples:(index + 1) * window_samples])
+        for index in range(total_frames // window_frames)
+    ]
+    threshold = max(energies, default=0) * AUDIO_VOICE_END_LEVEL ** 2
+    for index in range(len(energies) - 1, -1, -1):
+        if energies[index] > threshold:
+            return min(total_frames, (index + 2) * window_frames)
+    return total_frames
+
+
 def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
     """Concatenate WAV files if they share audio parameters.
 
@@ -1011,6 +1044,7 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
         (path, trim_start, speed_up)                  # old format
         (path, trim_start, trim_end, speed_up)
         (path, trim_start, trim_end, speed_up, short_overlap_final, english_cluster_helper)
+        (..., english_cluster_helper, tone4_joined)
 
     trim_start skips AUDIO_CONNECTED_TRIM_SECONDS from the beginning.  English
     cluster helpers use their own smaller lead-in trim so the recorded silence
@@ -1020,15 +1054,18 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
     default multi-syllable factor; numeric factors allow the tone-4 contour to
     use its gentler speed.  short_overlap_final/english_cluster_helper control
     checked-final overlap or the shorter English-cluster crossfade.
+    tone4_joined cuts the clip where its voice ends, instead of trim_end's fixed
+    cut, and uses the tone-4 overlap so the final rise stays audible.
     """
     if not segments:
         return False
 
     params = None
     comparable_params = None
-    frames: list[tuple[bytes, bool, bool, bool]] = []
+    frames: list[tuple[bytes, bool, bool, bool, bool]] = []
     try:
         for segment in segments:
+            tone4_joined = False
             if len(segment) == 2:
                 path, trim_start = segment
                 trim_end = False
@@ -1049,6 +1086,8 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
                 english_cluster_helper = False
             elif len(segment) == 6:
                 path, trim_start, trim_end, speed_up, short_overlap_final, english_cluster_helper = segment
+            elif len(segment) == 7:
+                path, trim_start, trim_end, speed_up, short_overlap_final, english_cluster_helper, tone4_joined = segment
             else:
                 raise ValueError("Unsupported audio segment format")
 
@@ -1075,6 +1114,10 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
                 else:
                     start_trim_frames = int(wf.getframerate() * AUDIO_CONNECTED_TRIM_SECONDS) if trim_start else 0
                 end_trim_frames = int(wf.getframerate() * AUDIO_END_TRIM_SECONDS) if trim_end else 0
+                if tone4_joined and wf.getsampwidth() == 2:
+                    end_trim_frames = total_frames - voice_end_frame_pcm16(
+                        wf.readframes(total_frames), wf.getframerate(), wf.getnchannels())
+                    wf.rewind()
 
                 # Avoid trimming an extremely short recording down to empty.
                 max_total_trim = max(0, total_frames - 1)
@@ -1119,7 +1162,7 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
                 # preceding phrase across comma/period/etc.  Spaces and
                 # apostrophes do not reset the phrase, so they still allow
                 # connected overlap.
-                frames.append((data, bool(trim_start), bool(short_overlap_final), bool(english_cluster_helper)))
+                frames.append((data, bool(trim_start), bool(short_overlap_final), bool(english_cluster_helper), bool(tone4_joined)))
 
         if params is None:
             return False
@@ -1141,13 +1184,15 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
             combined = b''
             previous_short_overlap_final = False
             previous_english_cluster_helper = False
+            previous_tone4_joined = False
             previous_unit_frames = 0
             frame_size = channels * sample_width
             normal_overlap_frames = max(0, int(sample_rate * AUDIO_UNIT_OVERLAP_SECONDS))
             short_final_overlap_frames = max(0, int(sample_rate * AUDIO_CHECKED_FINAL_UNIT_OVERLAP_SECONDS))
+            tone4_joined_overlap_frames = max(0, int(sample_rate * AUDIO_TONE4_JOINED_OVERLAP_SECONDS))
             english_cluster_previous_overlap_frames = max(0, int(sample_rate * AUDIO_ENGLISH_CLUSTER_PREVIOUS_OVERLAP_SECONDS))
             english_cluster_next_overlap_frames = max(0, int(sample_rate * AUDIO_ENGLISH_CLUSTER_NEXT_OVERLAP_SECONDS))
-            for data, can_overlap_previous, current_short_overlap_final, current_english_cluster_helper in frames:
+            for data, can_overlap_previous, current_short_overlap_final, current_english_cluster_helper, current_tone4_joined in frames:
                 current_unit_frames = len(data) // frame_size
                 if not combined:
                     combined = data
@@ -1160,6 +1205,8 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
                     elif previous_english_cluster_helper:
                         # Boundary after an affected ㅡ-helper syllable.
                         overlap_frames = english_cluster_next_overlap_frames
+                    elif previous_tone4_joined:
+                        overlap_frames = tone4_joined_overlap_frames
                     else:
                         overlap_frames = normal_overlap_frames
                     overlap_frames = min(
@@ -1180,6 +1227,7 @@ def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
                     combined += data
                 previous_short_overlap_final = bool(current_short_overlap_final)
                 previous_english_cluster_helper = bool(current_english_cluster_helper)
+                previous_tone4_joined = bool(current_tone4_joined)
                 previous_unit_frames = current_unit_frames
 
             if combined:
@@ -9597,14 +9645,18 @@ class HokkienIMEPad:
             updated_segments = []
             total_segments = len(audio_segments)
             for path, trim_start, trim_end, _speed, short_overlap_final, segment_tone, english_cluster_reduction in audio_segments:
+                tone4_joined = str(segment_tone) == '4' and trim_end and not english_cluster_reduction
                 # English-cluster helper syllables such as 브 in 브레 or both
                 # 스/흐 in 스흐 are clipped during WAV assembly instead of
                 # being globally rushed.
                 if english_cluster_reduction:
                     speed_factor = AUDIO_ENGLISH_CLUSTER_SPEED_FACTOR
-                # Tone 4 is 214, so it needs a gentler speed-up to preserve
-                # the final rise in connected speech.  Keep trim/overlap rules
-                # unchanged; only the time-compression factor changes.
+                # Before another syllable, tone 4 keeps its whole final rise
+                # and is shortened by speed instead of by trimming.
+                elif tone4_joined:
+                    speed_factor = AUDIO_TONE4_JOINED_SPEED_FACTOR
+                # Tone 4 is 214, so a phrase-final one gets a gentler speed-up
+                # to preserve its rise.
                 elif str(segment_tone) == '4':
                     speed_factor = AUDIO_TONE4_SPEED_FACTOR
                 else:
@@ -9617,6 +9669,7 @@ class HokkienIMEPad:
                     speed_factor,
                     short_overlap_final,
                     english_cluster_reduction,
+                    tone4_joined,
                 ))
             audio_segments = updated_segments
         else:

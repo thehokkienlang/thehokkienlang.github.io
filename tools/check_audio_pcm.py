@@ -23,7 +23,7 @@ def main():
     args = parser.parse_args()
     # Load only the original DSP functions and constants, without starting Tk.
     names = {'crossfade_pcm16', 'fade_out_pcm16', 'speed_up_pcm_frames',
-             'overlap_pcm16_audio_units', 'concatenate_wav_segments'}
+             'overlap_pcm16_audio_units', 'voice_end_frame_pcm16', 'concatenate_wav_segments'}
     # The AUDIO_ constants partly live in the GUI-free engine beside the IME Pad.
     sources = [args.reference.with_name('tangliengim_engine.py'), args.reference]
     body = [node for source in sources if source.is_file()
@@ -77,19 +77,41 @@ def main():
              'shortOverlapFinal': stem == 'teh1'}
             for i, (stem, tone) in enumerate([('li2', '2'), ('si3', '3'), ('teh1', '1'), ('khau3', '3')])
         ]))
+        # Tone 4 before another syllable: the voice ends at a different point in each clip.
+        for first, second in [('kue4', 'tiau4'), ('ka4', 'si3'), ('tiau4', 'li2')]:
+            for stem in (first, second):
+                sources[stem] = next((ROOT / 'public/audio').rglob(stem + '.wav'))
+            cases.append((f'{first}-{second}', [
+                {'file': first, 'tone': '4', 'trimEnd': True},
+                {'file': second, 'tone': second[-1], 'trimStart': True},
+            ]))
+        cases.append(('tone4-medial', [
+            {'file': 'li2', 'tone': '2', 'trimEnd': True},
+            {'file': 'kue4', 'tone': '4', 'trimStart': True, 'trimEnd': True},
+            {'file': 'si3', 'tone': '3', 'trimStart': True},
+        ]))
+        cases.append(('tone4-before-cluster', [
+            {'file': 'kue4', 'tone': '4', 'trimEnd': True},
+            {'file': 'si3', 'tone': '3', 'trimStart': True, 'trimEnd': True, 'englishClusterHelper': True},
+            {'file': 'li2', 'tone': '2', 'trimStart': True},
+        ]))
         fixtures = []
         for name, segments in cases:
             native = []
             for i, segment in enumerate(segments):
                 speed = 1.0
+                tone4_joined = (segment['tone'] == '4' and segment.get('trimEnd', False)
+                                and not segment.get('englishClusterHelper', False))
                 if len(segments) > 1 and not segment.get('englishClusterHelper'):
-                    if segment['tone'] == '4':
+                    if tone4_joined:
+                        speed = reference['AUDIO_TONE4_JOINED_SPEED_FACTOR']
+                    elif segment['tone'] == '4':
                         speed = reference['AUDIO_TONE4_SPEED_FACTOR']
                     else:
                         speed = reference['AUDIO_MULTI_SYLLABLE_SPEED_FACTOR']
                 native.append((sources[segment['file']], segment.get('trimStart', False),
                                segment.get('trimEnd', False), speed,
-                               segment.get('shortOverlapFinal', False), segment.get('englishClusterHelper', False)))
+                               segment.get('shortOverlapFinal', False), segment.get('englishClusterHelper', False), tone4_joined))
             output_path = scratch / 'expected.wav'
             assert reference['concatenate_wav_segments'](native, output_path), name
             fixtures.append({'name': name, 'segments': segments,

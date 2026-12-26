@@ -1,9 +1,16 @@
 const TangliengimWebAudio = (() => {
   const MULTI_SYLLABLE_SPEED = 1.10;
   const TONE4_SPEED = 1.03;
+  // Tone 4 only rises at the very end, so before another syllable it is cut
+  // where the voice stops instead of by the fixed end trim, and is shortened by
+  // speed. Mirrors the AUDIO_TONE4_JOINED_ rules in the desktop IME Pad.
+  const TONE4_JOINED_SPEED = 1.20;
+  const VOICE_END_WINDOW_SECONDS = 0.01;
+  const VOICE_END_LEVEL = 0.05;
   const AUDIO_JOIN_TIMING = Object.freeze({
     normalOverlapSeconds: 0.12,
     checkedOverlapSeconds: 0.06,
+    tone4OverlapSeconds: 0.05,
     englishClusterOverlapSeconds: 0.04,
     maxClipFraction: 0.25,
   });
@@ -84,10 +91,13 @@ const TangliengimWebAudio = (() => {
       return segments;
     }
     return segments.map((segment, index) => {
+      const tone4Joined = String(segment.tone || "") === "4"
+        && Boolean(segment.trimEnd) && !segment.englishClusterHelper;
       let speed = MULTI_SYLLABLE_SPEED;
       if (segment.englishClusterHelper) speed = 1;
+      else if (tone4Joined) speed = TONE4_JOINED_SPEED;
       else if (String(segment.tone || "") === "4") speed = TONE4_SPEED;
-      return { ...segment, speed };
+      return { ...segment, speed, tone4Joined };
     });
   }
 
@@ -171,13 +181,36 @@ const TangliengimWebAudio = (() => {
     return channels;
   }
 
+  // The frame just after the last 10 ms window above 5% of the loudest window's
+  // RMS level, plus one window of margin.
+  function voiceEndFrame(buffer) {
+    const windowFrames = Math.max(1, Math.floor(buffer.sampleRate * VOICE_END_WINDOW_SECONDS));
+    const energies = new Float64Array(Math.floor(buffer.length / windowFrames));
+    for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+      const samples = buffer.getChannelData(channel);
+      for (let index = 0; index < energies.length; index += 1) {
+        const start = index * windowFrames;
+        for (let frame = start; frame < start + windowFrames; frame += 1) {
+          energies[index] += samples[frame] * samples[frame];
+        }
+      }
+    }
+    const threshold = energies.reduce((peak, energy) => Math.max(peak, energy), 0) * VOICE_END_LEVEL ** 2;
+    for (let index = energies.length - 1; index >= 0; index -= 1) {
+      if (energies[index] > threshold) return Math.min(buffer.length, (index + 2) * windowFrames);
+    }
+    return buffer.length;
+  }
+
   function audioTrimFrames(buffer, segment) {
     let startSeconds = 0;
     if (segment.englishClusterHelper) startSeconds = 0.24;
     else if (segment.trimStart) startSeconds = 0.2;
     const endSeconds = segment.trimEnd ? 0.15 : 0;
     let startFrame = Math.floor(buffer.sampleRate * startSeconds);
-    let endFrame = buffer.length - Math.floor(buffer.sampleRate * endSeconds);
+    let endFrame = segment.tone4Joined
+      ? voiceEndFrame(buffer)
+      : buffer.length - Math.floor(buffer.sampleRate * endSeconds);
 
     if (startFrame >= endFrame) {
       const overflow = startFrame - endFrame + 1;
@@ -202,6 +235,7 @@ const TangliengimWebAudio = (() => {
       Number(segment.speed) || 1,
       Boolean(segment.shortOverlapFinal),
       Boolean(segment.englishClusterHelper),
+      Boolean(segment.tone4Joined),
     ]);
   }
 
@@ -227,6 +261,7 @@ const TangliengimWebAudio = (() => {
         canOverlapPrevious: Boolean(segment.trimStart),
         shortOverlapFinal: Boolean(segment.shortOverlapFinal),
         englishClusterHelper: Boolean(segment.englishClusterHelper),
+        tone4Joined: Boolean(segment.tone4Joined),
       };
     })().catch((error) => {
       if (processedAudioCache.get(key) === processedPromise) processedAudioCache.delete(key);
@@ -241,6 +276,7 @@ const TangliengimWebAudio = (() => {
     if (current.englishClusterHelper || previous.englishClusterHelper) {
       return AUDIO_JOIN_TIMING.englishClusterOverlapSeconds;
     }
+    if (previous.tone4Joined) return AUDIO_JOIN_TIMING.tone4OverlapSeconds;
     return AUDIO_JOIN_TIMING.normalOverlapSeconds;
   }
 
