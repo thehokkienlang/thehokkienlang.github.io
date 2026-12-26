@@ -91,6 +91,10 @@ class PasarTests(unittest.TestCase):
         self.assertEqual(shown[0], shown[1])
         self.assertRegex(shown[0], r"^\d+\.\d+(\.[1-9]\d*)?$")
 
+    def test_the_map_is_drawn_the_same_for_every_home(self):
+        self.assertNotIn("home", MAP.split("// ---- Drawing")[1])
+        self.assertIn('draw(area || "world")', GAME)
+
     def test_the_page_loads_the_game_only_after_the_lock_opens(self):
         page = (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8")
         gate = (ROOT / "apps/pasar/gate.js").read_text(encoding="utf-8")

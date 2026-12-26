@@ -30,6 +30,8 @@ After changing the game, run `python -X utf8 tools/build_pasar.py` to refresh it
 
 Walk in any direction with the arrow keys, WASD or the on-screen joystick, or tap a spot to walk there.
 Press Enter beside someone, or tap them, to talk.
+The joystick is at the bottom centre on phones and tablets. On a phone held sideways it is at the right, because the
+centre would cover the player, and the header moves to the left side. **Settings** can put the joystick on the left.
 
 To travel, walk to the bus, station or check-in counter in each location and say where you're going (`RIDES` in
 `game.js`). The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
@@ -59,7 +61,7 @@ in both places in `apps/pasar/index.html`:
   directions.
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
   a right click: the areas, their places and the drawings. You can
-  start from Singapore or Taipei, which changes the routes and descriptions. Only the food centre, the wet market, the clinic, Taoyuan
+  start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the food centre, the wet market, the clinic, Taoyuan
   Airport, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
 - `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
   Taoyuan's arrivals hall, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,

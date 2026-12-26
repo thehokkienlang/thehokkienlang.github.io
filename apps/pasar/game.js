@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const SAVE = "tli-pasar-v5", FILES = "tli-game-files", FILE_COUNT = 4; // the automatic save, and the save files
+  const SAVE = "tli-pasar-v5", FILES = "tli-game-files", FILE_COUNT = 4, LEFT_STICK = "tli-game-left-joystick"; // the automatic save, and the save files
   const WIDTH = 2640, HEIGHT = 1400, VIEW = 760, SPEED = 300, REACH = 95; // VIEW: how much height the screen shows
   const START = { x: 1340, y: 1222 };
   // Where each person stands, where you stand to talk to them, and what that is measured from.
@@ -1032,6 +1032,17 @@
     if (!blocked(...spot)) { [x, y] = spot; [state.x, state.y] = spot; place(); save(); }
     $("card").close();
   }
+  // Kept apart from the saved game, so it stays the same on this device whichever file is loaded.
+  const leftStick = () => { try { return localStorage.getItem(LEFT_STICK) === "yes"; } catch { return false; } };
+  function moveStick(left) {
+    $("stage").classList.toggle("left", left);
+    try { localStorage.setItem(LEFT_STICK, left ? "yes" : "no"); } catch { /* It lasts until the page is closed. */ }
+  }
+  function settings() {
+    const input = el("input", { type: "checkbox", checked: $("stage").classList.contains("left"), onchange: event => moveStick(event.target.checked) });
+    card(el("h2", {}, "Settings"), el("label", { class: "setting" }, input, "Put the joystick on the left"),
+      el("p", {}, "The joystick appears on touch screens."), closeButton("Done"));
+  }
   function phrasebook() {
     card(el("h2", {}, "Phrasebook"), el("p", {}, state.met.length ? "Words you have heard, said or read so far." : "Words appear here as you hear them."),
       el("ul", { class: "book" }, ...state.met.filter(key => data.words[key]).map(key => el("li", {}, listen(data.words[key]), hokkien(data.words[key]), el("span", {}, data.words[key].en)))),
@@ -1049,21 +1060,21 @@
     const isStart = key => area ? area === hereArea && key === herePlace : key === hereArea;
     const canEnter = spot => home === "singapore" && spot.go;
     const pins = Object.entries(spots).map(([key, spot]) => {
-      const pin = el("button", { type: "button", class: `pin${area ? "" : " area"}${isStart(key) ? " here" : ""}${area && !canEnter(spot) ? " later" : ""}`, "aria-pressed": String(key === picked),
+      const pin = el("button", { type: "button", class: `pin${area ? "" : " area"}${isStart(key) ? " here" : ""}${area && !spot.go ? " later" : ""}`, "aria-pressed": String(key === picked),
         onclick: () => { if (!area && key === picked) return worldMap(key); worldMap(area, key); } },
       el("i", {}), el("span", { class: "tag" }, spot.line ? hokkien(lineOf(spot)) : null, el("span", {}, lineOf(spot).en)));
       pin.style.left = `${spot.at[0] / 6.4}%`; pin.style.top = `${spot.at[1] / 6}%`;
       return pin;
     });
     const sheet = el("div", { class: "sheet" });
-    sheet.innerHTML = draw(area || "world", home);
+    sheet.innerHTML = draw(area || "world");
     sheet.append(...pins);
     const zoomOut = () => worldMap(null, area);
     sheet.oncontextmenu = event => { event.preventDefault(); if (area) zoomOut(); };
     const homes = area ? null : el("div", { class: "homes", role: "group", "aria-label": "Where do you start?" }, el("span", {}, "Start from"),
       ...Object.keys(HOMES).map(key => el("button", { type: "button", "aria-pressed": String(key === home), onclick: () => { state.home = key; save(); worldMap(); } }, data.lines[AREAS[key].line].en)));
     const action = !area ? el("button", { type: "button", class: "main", onclick: () => worldMap(picked) }, `Explore ${name.en}`)
-      : isStart(picked) ? null : el("p", { class: "soon" }, canEnter(chosen) ? wayTo(chosen.go) : "Not built yet.");
+      : isStart(picked) ? null : el("p", { class: "soon" }, canEnter(chosen) ? wayTo(chosen.go) : chosen.go ? "You can visit this on the journey that starts in Singapore." : "Not built yet.");
     const tag = isStart(picked) ? (home === "singapore" ? "You are here" : "You start here") : area ? "" : chosen.how[home];
     card(el("div", { class: "row maphead" }, area ? el("button", { type: "button", title: "You can also right-click the map", onclick: zoomOut }, "Zoom out") : null,
       el("h2", {}, area ? data.lines[AREAS[area].line].en : "World map"), el("button", { type: "button", onclick: () => $("card").close() }, "Close")),
@@ -1827,6 +1838,8 @@
     $("talk").onclick = () => { const who = nearest(); if (who) talk(who); };
     $("leave").onclick = () => abort?.();
     $("bookButton").onclick = phrasebook;
+    $("settingsButton").onclick = settings;
+    $("stage").classList.toggle("left", leftStick());
     $("mapButton").onclick = localMap;
     $("saveButton").onclick = () => saveFiles();
     $("english").onchange = event => { wantsEnglish = event.target.checked; showEnglish(wantsEnglish); };

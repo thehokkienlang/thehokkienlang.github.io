@@ -1,5 +1,5 @@
 // The world map: Singapore, Taipei and Tainan, each with places joined by paths. You start from HOMES and can travel
-// to the other areas; `about` says what each means to someone from that home. See docs/pasar-storyline.md.
+// to the other areas. The map is the same for both; only `about` and `how` depend on the home. See docs/pasar-storyline.md.
 // Names come from the place.* lines in dialogue.txt. Positions are on a 640 x 600 sheet.
 const PASAR_MAP = (() => {
   "use strict";
@@ -84,13 +84,13 @@ const PASAR_MAP = (() => {
   const FLIGHT = "M200 330C230 230 300 170 404 196", MRT = "M424 200Q470 170 508 122", RAIL = "M508 122C486 230 456 300 438 374", FAST = "M424 200C420 260 428 320 438 374";
   const SCENES = {
     // Flights use Taoyuan Airport (TPE), which the MRT joins to Taipei and the high-speed rail to Tainan.
-    world: home => sea + land(SINGAPORE, 18) + land(TAIWAN, 20)
+    world: () => sea + land(SINGAPORE, 18) + land(TAIWAN, 20)
       + all([[530, 262, .5], [518, 318, .56], [496, 368, .48]], peak)
-      + (home === "singapore" ? FAST : RAIL).replace(/^.*$/, d => line(d, "#a04a12", 8) + line(d, "#ffd9b8", 4, 'stroke-dasharray="3 7"')) + line(MRT, "#5a2b74", 8) + line(MRT, "#e6ccf2", 4, 'stroke-dasharray="3 7"')
+      + [FAST, RAIL].map(d => line(d, "#a04a12", 8) + line(d, "#ffd9b8", 4, 'stroke-dasharray="3 7"')).join("") + line(MRT, "#5a2b74", 8) + line(MRT, "#e6ccf2", 4, 'stroke-dasharray="3 7"')
       + all([[482, 108, .52]], tower) + all([[396, 270, .7], [462, 230, .7], [392, 330, .7]], tree) + all([[474, 288, .7], [484, 404, .7]], pine)
       + all([[408, 372, .6]], temple)
       + all([[112, 428, .72]], flats("#f4ede0", "#e58f3a")) + all([[270, 434, .7]], shophouses) + all([[188, 480, .72]], hall) + all([[78, 446, .9], [298, 442, .7], [150, 408, .7]], palm)
-      + `<g class="dash">${line(FLIGHT, "#fff", 4, 'stroke-dasharray="4 12"')}</g>` + `<g transform="translate(276 206) rotate(-36) scale(${home === "singapore" ? 1 : -1} 1)">${plane}</g>`
+      + `<g class="dash">${line(FLIGHT, "#fff", 4, 'stroke-dasharray="4 12"')}</g>` + `<g transform="translate(276 206) rotate(-36)">${plane}</g>`
       + all([[92, 262, 1], [330, 540, .85]], boat) + `<g transform="translate(424 200)"><circle r="15" fill="#fff" stroke="#38617f" stroke-width="3"/><g transform="rotate(-30) scale(.34)">${plane}</g><rect x="-23" y="17" width="46" height="21" rx="6" fill="#38617f"/><text y="33" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">TPE</text></g>` + at(560, 520, 1.1, turtle) + at(70, 74, 1.1, compass)
       + `<g class="drift">${all([[214, 90, 1.2], [600, 330, .9], [404, 44, .8]], cloud)}</g><g class="drift late">${all([[40, 340, .9], [470, 556, 1.1]], cloud)}</g>`,
     // Two rows of three, so that every drawing has its pin and label to itself.
@@ -112,6 +112,6 @@ const PASAR_MAP = (() => {
       + all([[130, 280], [280, 350, .95], [420, 350], [270, 140, .9], [320, 440], [588, 340, .9]], tree) + all([[280, 480], [110, 230], [340, 490]], palm)
       + `<g class="drift">${all([[90, 80, 1.1], [540, 70, .9]], cloud)}</g><g class="drift late">${all([[590, 540, 1]], cloud)}</g>`,
   };
-  const draw = (name, home) => `<svg viewBox="0 0 640 600" aria-hidden="true">${SCENES[name](home)}</svg>`;
+  const draw = name => `<svg viewBox="0 0 640 600" aria-hidden="true">${SCENES[name]()}</svg>`;
   return { HOMES, AREAS, draw };
 })();
