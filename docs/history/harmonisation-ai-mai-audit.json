@@ -1,0 +1,693 @@
+{
+  "project": "Hanri for 애 and 매 (애 → 愛, 매 → 勿)",
+  "date": "2026-12-26",
+  "spellings": {
+    "애": "愛",
+    "매": "勿"
+  },
+  "scope": "Songs and stories in mixed writing; readings, neutral domains, headings and pure-Hangul texts preserved",
+  "changes": [
+    {
+      "base": "애",
+      "hanri": "愛",
+      "count": 36
+    },
+    {
+      "base": "매",
+      "hanri": "勿",
+      "count": 19
+    }
+  ],
+  "records": {
+    "content/songs/song-9996.json": {
+      "file": "content/songs/song-9996.json",
+      "route": "/songs/恬恬에夢/",
+      "beforeSha256": "dc0443a735274de91eb8c445cb4bb33a224f708a405fc92acd94abdc4e125f79",
+      "afterSha256": "a65b9ebc5d5db1a58473076a0e6910fc4d6f53cfbfebcf191101743f24d15f27",
+      "edits": [
+        {
+          "start": 3732,
+          "end": 3756,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 5557,
+          "end": 5581,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 7340,
+          "end": 7364,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-7997.json": {
+      "file": "content/songs/song-7997.json",
+      "route": "/songs/隨緣/",
+      "beforeSha256": "8a764a8f0d81606357e7744a18d2f74180470300ec0c8186fd146cdbdac3d299",
+      "afterSha256": "294e86fe8d8a2e34ba9638ae7465569ea8531e3441c56c4f5a8237fe0fa866af",
+      "edits": [
+        {
+          "start": 3524,
+          "end": 3548,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 4088,
+          "end": 4112,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 8235,
+          "end": 8259,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 8799,
+          "end": 8823,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-7884.json": {
+      "file": "content/songs/song-7884.json",
+      "route": "/songs/헤비運將情歌/",
+      "beforeSha256": "b1a91149e2d00bc5caa11d672a8a57dda27f6880e557599a24d56526ffd39f3a",
+      "afterSha256": "7617b495bf54b8be9c88530b0d7a8566d7307d3be3312974addd5aadbdb25b74",
+      "edits": [
+        {
+          "start": 4290,
+          "end": 4314,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6283,
+          "end": 6307,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6642,
+          "end": 6666,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 11289,
+          "end": 11313,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 13282,
+          "end": 13306,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 13641,
+          "end": 13665,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-6384.json": {
+      "file": "content/songs/song-6384.json",
+      "route": "/songs/足芳足芳/",
+      "beforeSha256": "2a08c79716d8c43bb0ef953dfcdd5730f80c5c16bce48d1e22c325b526e979d0",
+      "afterSha256": "95fc1b8d459a4b5e7506a4c16b63e7626d044bd9d435d7727dc6e438c55dde01",
+      "edits": [
+        {
+          "start": 1433,
+          "end": 1457,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-5947.json": {
+      "file": "content/songs/song-5947.json",
+      "route": "/songs/春夏秋冬/",
+      "beforeSha256": "f5ca6c927dbb6828372c687042ca63a0c00ad3a0d703d2c2a7648ee9eaae4018",
+      "afterSha256": "67e9bb8dd5eb2411660ada4ae918c37023aeb1e43c5cebb444e75db056a92d41",
+      "edits": [
+        {
+          "start": 1932,
+          "end": 1956,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 4561,
+          "end": 4585,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 7190,
+          "end": 7214,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-5458.json": {
+      "file": "content/songs/song-5458.json",
+      "route": "/songs/愛情릐比꽈想에閣較偉大/",
+      "beforeSha256": "80bd13df13c2b94649a7a10c08b5a90dd7e3848f45ece15226b16741d47068d6",
+      "afterSha256": "f784346e4e7e36094f7323da3022bbf647bf4a38bf35dafb194ca7b740511efb",
+      "edits": [
+        {
+          "start": 6012,
+          "end": 6036,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-5413.json": {
+      "file": "content/songs/song-5413.json",
+      "route": "/songs/夜市人生/",
+      "beforeSha256": "a6a8636f3152de2c05a074253d1c57757499a55e2f437c6ea4338d5f397636b6",
+      "afterSha256": "4f7d7f130dac9b66a451809986cb43156b072675dec258ec70e5b0a68012d171",
+      "edits": [
+        {
+          "start": 2192,
+          "end": 2216,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6653,
+          "end": 6677,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-5375.json": {
+      "file": "content/songs/song-5375.json",
+      "route": "/songs/꽈問天/",
+      "beforeSha256": "61e6b4505c852e3ad267153f44c739b0dd4d5eb13598bea6b547468543b4c991",
+      "afterSha256": "b76e5d22643d840a70df5cd95d8e8decf6b6eddd503f0dbafa75220738dd8e67",
+      "edits": [
+        {
+          "start": 3443,
+          "end": 3467,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 3788,
+          "end": 3789,
+          "before": "애",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.4em\">애</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 4494,
+          "end": 4518,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 8415,
+          "end": 8439,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 8760,
+          "end": 8761,
+          "before": "애",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.4em\">애</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 9466,
+          "end": 9490,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 11265,
+          "end": 11289,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 11610,
+          "end": 11611,
+          "before": "애",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.4em\">애</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 12316,
+          "end": 12340,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-4025.json": {
+      "file": "content/songs/song-4025.json",
+      "route": "/songs/浪溜嗹/",
+      "beforeSha256": "392c90837191dc7f8a1683736df6cd3000d7a10ef0a5d28a1a09eabc5f784d38",
+      "afterSha256": "3e77e368d9da9a7ded9e88c30b78e065d0363777229691d273f266ae0df62462",
+      "edits": [
+        {
+          "start": 2368,
+          "end": 2392,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 8955,
+          "end": 8979,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 11431,
+          "end": 11455,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 15046,
+          "end": 15070,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-1848.json": {
+      "file": "content/songs/song-1848.json",
+      "route": "/songs/寫一條歌寫릐꽈爾爾/",
+      "beforeSha256": "1cd1b789b7a986b865ba2312e661ccdb9c43d8c8a122f300f226c53ddb828268",
+      "afterSha256": "c1ab63bdaa3dffec3f36abd3528314cfd59cea8aa46c5d0d51e7c3fbce9e3e81",
+      "edits": [
+        {
+          "start": 8639,
+          "end": 8663,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-655.json": {
+      "file": "content/songs/song-655.json",
+      "route": "/songs/酒後에心聲/",
+      "beforeSha256": "98b01277f87acd622e25327cf601a44b67d1f17c6caaf73eacbcbed359522a44",
+      "afterSha256": "83faa5cf0519d0d85eeebe31617c72707470d1b412c8450430d96d2458348391",
+      "edits": [
+        {
+          "start": 1291,
+          "end": 1315,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 2267,
+          "end": 2291,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 3338,
+          "end": 3362,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 5687,
+          "end": 5711,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6663,
+          "end": 6687,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 7734,
+          "end": 7758,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-530.json": {
+      "file": "content/songs/song-530.json",
+      "route": "/songs/愛拚才會贏/",
+      "beforeSha256": "eb406621438ec42fa57775dafbf47bae0b45bd18f0965f1f1225cab1a6dfcab2",
+      "afterSha256": "56d41e83e23f25fd5df75f4d24846da8940cf0d13f779bbeb820df39f8e2b363",
+      "edits": [
+        {
+          "start": 3097,
+          "end": 3121,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 3795,
+          "end": 3819,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6243,
+          "end": 6267,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6941,
+          "end": 6965,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 9454,
+          "end": 9478,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 10152,
+          "end": 10176,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-486.json": {
+      "file": "content/songs/song-486.json",
+      "route": "/songs/阿媽에話/",
+      "beforeSha256": "54310a5407ab851382b5f387e4fa3ea864ad94305befebc0bc902a60f07fdd23",
+      "afterSha256": "55aa2e3ae79082c172b2b08c8064188ac4e86dad079ea82505a7bb28aebc5036",
+      "edits": [
+        {
+          "start": 3016,
+          "end": 3040,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-231.json": {
+      "file": "content/songs/song-231.json",
+      "route": "/songs/浪子回頭/",
+      "beforeSha256": "2ab22864f3b45e747924e4378ba6cad61ddb591f982f3bd10712613e04fde18b",
+      "afterSha256": "ce77d25edc9bd31dc0312ff5d57a010566c6b94005f4a12db476c15190c0dd27",
+      "edits": [
+        {
+          "start": 1526,
+          "end": 1550,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 1814,
+          "end": 1838,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6096,
+          "end": 6120,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 6384,
+          "end": 6408,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 10039,
+          "end": 10063,
+          "before": "<ruby>애<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">愛<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">애ˋ-</rt></ruby>",
+          "base": "애",
+          "hanri": "愛",
+          "reading": "애ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 10327,
+          "end": 10351,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    },
+    "content/songs/song-192.json": {
+      "file": "content/songs/song-192.json",
+      "route": "/songs/歡喜就好/",
+      "beforeSha256": "db708a5f9e21ae6b92426405426394e5a65d511cbee6be9fdd87e625602a9ba7",
+      "afterSha256": "09173b56f7735be5866079061a3d47cc5597262f740cc372718d18d990a68a30",
+      "edits": [
+        {
+          "start": 2094,
+          "end": 2118,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        },
+        {
+          "start": 7120,
+          "end": 7144,
+          "before": "<ruby>매<rt>ˎ</rt></ruby>",
+          "after": "<ruby style=\"position: relative;white-space: nowrap\">勿<rt style=\"font-size: 57%;position: absolute;top: -1.2em;left: 0.25em\">매ˋ-</rt></ruby>",
+          "base": "매",
+          "hanri": "勿",
+          "reading": "매ˋ",
+          "rule": "ai-mai"
+        }
+      ]
+    }
+  }
+}

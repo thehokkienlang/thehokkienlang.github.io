@@ -99,7 +99,9 @@ class StaticRankingTests(unittest.TestCase):
             self.assertEqual(retained['entry_type'],'lexical')
         self.assertNotIn('U+C2DC_00',entries)
         self.assertEqual((entries['U+662F_00']['hanri'],entries['U+662F_00']['reading']),('是','시5'))
-        self.assertEqual(entries['U+C560_00']['entry_type'],'hangul_override')
+        # 애 "want; should" is now a sense of 愛 (docs/history/harmonisation-ai-mai.md).
+        self.assertNotIn('U+C560_00',entries)
+        self.assertEqual((entries['U+611B_00']['entry_type'],entries['U+611B_00']['reading']),('lexical','애'))
         self.assertNotIn('U+AC10_00',entries)
         self.assertEqual((entries['U+5649_00']['entry_type'],entries['U+5649_00']['reading']),('lexical','감2'))
         for old, target, reading in (('U+BF94_00','U+23350_00','뾔5'), ('U+D5C8_00','U+4E88_00','허5')):

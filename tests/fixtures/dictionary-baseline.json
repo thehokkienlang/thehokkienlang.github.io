@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "1ce66c517b8dbf0088e46f48e1f84cf2d0b5771dd78307ee064da079bdffd031",
+    "sourceSha256": "b8038d61c8028093a41a05b33159a7a5eb61a977f6e2285ba879bf751e485188",
     "categorySourceSha256": "01179d3ca365513cfeccf98eafe692b7510d254041c90d3bd2fe16ca49705cb1",
-    "entryCount": 7684
+    "entryCount": 7682
   },
   "jsonSections": {
-    "entries": "8249a4b0ffc008f167dfae348a49123268d51fab3d0aa6ef3d91c2d6062bd240",
-    "entryIdentity": "133d153d69d03de468f3c8dbebe5606f2c3fe0748ca947672bbcb05082720221",
-    "indexes": "f5a9eee397d4a8f0ab90294a71b84fb17738a096e792bb5628f44e730fc62c3f",
+    "entries": "3a7d3c7e1c440bebe52232b5386714cab292346da83f386cda832ecb4c6bc42f",
+    "entryIdentity": "ae1e8e0227a7a7f9d3e5ece52042bc9cc55d2b138a4fd199c5ac0d5cce96bca7",
+    "indexes": "e3918229c720fe7324a405914c58fd30c3d4089381ac189824a8d7bfcd393456",
     "categories": "3a9bdaa2322a00082a5b679b28d0f6993c0e6ed3c986743f8372c370ba9ee418",
     "runtime": "ceb24c80b5c899d0c13d8a70c8a5b984703d1f8faa20aaa7cce150a661295e0a",
-    "counts": "0d69f017dbfcceb51ce8c88b3d1efef21198058632c62cca52dbc66608050007",
+    "counts": "9010287b360ad180c4ea5914227665b57763c07920ecb4a2d54f2c89e54cc7ea",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "16144220ecbf5c02a720d3fca48512eb02ea92c1880c0aa9fdc2cfd9a4639162",
-    "staticRanking": "50dbaf38b7c255868416d095fe9ab3c7701c3a088004f0af25a5044f17e46066"
+    "lookupMetadata": "04bcee9349f16e5e9eb11f1af3b03645f9495ee19ea3955e36b38d7d5569b4da",
+    "staticRanking": "845ee2d9590b9675c96082ccb4998f205f5985da262d424d551d3889f2e046c8"
   },
   "candidateOrder": [
     [
@@ -173,17 +173,6 @@
       ]
     ],
     [
-      "매",
-      [
-        "U+B9E4_00",
-        "U+B9E4_00-sandhi",
-        "U+8993_00",
-        "U+8993_00-sandhi",
-        "U+9081_00",
-        "U+9081_00-sandhi"
-      ]
-    ],
-    [
       "매로",
       [
         "U+B9E4_U+B85C_00",
@@ -231,17 +220,6 @@
         "U+4ED4_00-sandhi",
         "U+555E_00",
         "U+555E_00-sandhi"
-      ]
-    ],
-    [
-      "애",
-      [
-        "U+C560_00",
-        "U+C560_00-sandhi",
-        "U+54C0_00",
-        "U+54C0_00-sandhi",
-        "U+611B_00",
-        "U+611B_00-sandhi"
       ]
     ],
     [
@@ -6903,6 +6881,17 @@
       ]
     ],
     [
+      "매",
+      [
+        "U+52FF_00",
+        "U+52FF_00-sandhi",
+        "U+8993_00",
+        "U+8993_00-sandhi",
+        "U+9081_00",
+        "U+9081_00-sandhi"
+      ]
+    ],
+    [
       "먀",
       [
         "U+540D_00",
@@ -12212,6 +12201,15 @@
       [
         "U+5F8C_U+4E16_U+4EBA_00",
         "U+5F8C_U+4E16_U+4EBA_00-sandhi"
+      ]
+    ],
+    [
+      "애",
+      [
+        "U+611B_00",
+        "U+611B_00-sandhi",
+        "U+54C0_00",
+        "U+54C0_00-sandhi"
       ]
     ],
     [
@@ -21658,26 +21656,6 @@
       ]
     ],
     [
-      "매",
-      [
-        [
-          "U+B9E4_00",
-          "매",
-          "매"
-        ],
-        [
-          "U+8993_00",
-          "覓",
-          "매5"
-        ],
-        [
-          "U+9081_00",
-          "邁",
-          "매5"
-        ]
-      ]
-    ],
-    [
       "매로",
       [
         [
@@ -21789,26 +21767,6 @@
           "fallback",
           "아",
           "아"
-        ]
-      ]
-    ],
-    [
-      "애",
-      [
-        [
-          "U+C560_00",
-          "애",
-          "애"
-        ],
-        [
-          "U+54C0_00",
-          "哀",
-          "애1"
-        ],
-        [
-          "U+611B_00",
-          "愛",
-          "애"
         ]
       ]
     ],
@@ -36939,6 +36897,31 @@
       ]
     ],
     [
+      "매",
+      [
+        [
+          "U+52FF_00",
+          "勿",
+          "매"
+        ],
+        [
+          "U+8993_00",
+          "覓",
+          "매5"
+        ],
+        [
+          "U+9081_00",
+          "邁",
+          "매5"
+        ],
+        [
+          "fallback",
+          "매",
+          "매"
+        ]
+      ]
+    ],
+    [
       "먀",
       [
         [
@@ -49005,6 +48988,26 @@
           "fallback",
           "ᄋᅷ시랑",
           "ᄋᅷ시랑"
+        ]
+      ]
+    ],
+    [
+      "애",
+      [
+        [
+          "U+611B_00",
+          "愛",
+          "애"
+        ],
+        [
+          "U+54C0_00",
+          "哀",
+          "애1"
+        ],
+        [
+          "fallback",
+          "애",
+          "애"
         ]
       ]
     ],

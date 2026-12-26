@@ -51,10 +51,19 @@ class DictionaryHarmonisationTests(unittest.TestCase):
                 self.assertIn(target, self.rows)
 
     def test_distinct_hangul_senses_and_foreign_transcriptions_survive(self):
-        for identity, word in [('U+AC00_00', '가ˉ'), ('U+B9E4_00', '매'), ('U+C544_00', '아ˉ'),
+        for identity, word in [('U+AC00_00', '가ˉ'), ('U+C544_00', '아ˉ'),
                                ('U+AC00_U+C57C_00', '가ˉ야ˆ')]:
             self.assertEqual(self.rows[identity]['hanri'], word)
             self.assertEqual(self.rows[identity]['entry_type'], 'hangul_override')
+
+    def test_ai_and_mai_are_written_in_hanri(self):
+        # docs/history/harmonisation-ai-mai.md: 애 joined 愛, and 매 became 勿.
+        for old, new, hanri, reading in [('U+C560_00', 'U+611B_00', '愛', '애'), ('U+B9E4_00', 'U+52FF_00', '勿', '매')]:
+            self.assertNotIn(old, self.rows)
+            self.assertEqual(self.archived[old]['replacement_entry_id'], new)
+            self.assertEqual((self.rows[new]['hanri'], self.rows[new]['reading']), (hanri, reading))
+        # 覓 "try and see" is a different word and keeps its own entry.
+        self.assertEqual((self.rows['U+8993_00']['hanri'], self.rows['U+8993_00']['reading']), ('覓', '매5'))
 
     def test_approved_variants_do_not_replace_existing_readings(self):
         values = {(row['hanri'], row['reading']) for row in self.rows.values()}
