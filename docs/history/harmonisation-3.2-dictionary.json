@@ -560,6 +560,17 @@
           "reading": "컹1"
         }
       ]
+    },
+    {
+      "date": "2026-12-26",
+      "decision": "限 is tone 5 in every word, so 𣍐打限 is read 뾔다1한5; confirmed by the maintainer",
+      "added": [],
+      "reread": [
+        {
+          "entry_id": "U+23350_U+6253_U+9650_00",
+          "reading": "뾔다1한5"
+        }
+      ]
     }
   ]
 }
