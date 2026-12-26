@@ -119,7 +119,7 @@ customs differ between temples. `TASKS` in `game.js` lists what to set out and w
 ## Words Haru has chosen
 
 In Singapore, at the airports and in Taipei, people say 感謝 for thanks. 多謝 is only used at the Tainan temple. The drinks
-stall auntie is 安娣, and “what” is 什物. “Want” is 愛 in Singapore and 欲 in
+stall auntie is 安娣, “what” is 什物 and “this” is 제ˋ. “Want” is 愛 in Singapore and 欲 in
 Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’뽀? in Taiwan. Other yes-or-no questions end in ’뽀. Singapore shop signs spell 大 Toa, 發 Hoat
 and 古早 Kor Cha.
 

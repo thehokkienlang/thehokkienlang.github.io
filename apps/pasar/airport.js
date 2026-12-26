@@ -23,13 +23,12 @@ const PASAR_AIRPORT = {
       + each(9, i => rect(1372 + i * 4, 312 + i * 25, 176 - i * 8, 13, i % 2 ? "#7f8b96" : "#98a4ae")) + `<path d="M1336 540V300l40-14v254zM1584 540V300l-40-14v254z" fill="#c9d2d8"/>` + line("M1356 540V300M1564 540V300", "#2b2136", 7)
       + `<path d="M1460 350v64m-22-22l22 24 22-24" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>` + sign("down", 1460, 176, { colour: "#3c6e47", width: 250, height: 74 }));
     // Toilets
-    solids.push([2210, 440, 2470, 540]);
-    put(540, rect(2220, 250, 240, 290, "#dbe5ea") + [2280, 2400].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 2340, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
+    solids.push([2005, 440, 2265, 540]);
+    put(540, rect(2015, 250, 240, 290, "#dbe5ea") + [2075, 2195].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 2135, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
 
-    // Check-in for the flight home
-    solids.push([2478, 440, 2622, 540]);
-    put(540, `<g role="button" tabindex="0" data-person="departures" aria-label="Check-in for the flight home"><rect class="halo" x="2474" y="168" width="152" height="378" rx="10"/>` + rect(2480, 176, 140, 74, "#1f6f8f", 'stroke="#f7f3e6" stroke-width="3"') + `<text x="2550" y="206" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">CHECK-IN</text><path d="M2516 230h52l16-10 6 3-14 14h-60zM2536 230l14-13h7l-7 13z" fill="#ffd75e"/>`
-      + rect(2484, 250, 132, 200, "#dfe9ee") + at(2550, 504, traveller("#1f6f8f", "#2b2136"), "front") + rect(2480, 446, 140, 14, "#fbfcfd") + rect(2480, 460, 140, 80, "#1f6f8f") + "</g>");
+    // Flights home, as big as the train counters
+    counter(2440, "singapore", "#1f6f8f", "departures", rect(2276, 300, 118, 140, "#a9d8ee") + rect(2276, 410, 118, 30, "#9aa3a8") + `<g transform="translate(2335 392) scale(.36)"><path d="M-150 0Q-132-30-60-30H80Q140-24 150 0 140 22 80 26H-60Q-136 24-150 0z" fill="#fff"/><path d="M-138-14L-176-82h34l54 54z" fill="#d9452f"/><path d="M-20 6L-84 66h44L52 8z" fill="#cfd9df"/></g>` + rect(2270, 296, 130, 8, "#7d8f9b")
+      + rect(2490, 300, 116, 96, "#243240", 'rx="6"') + each(4, i => rect(2502, 314 + i * 19, 40 + (i * 23) % 34, 8, i ? "#9fd0c0" : "#ffd75e") + rect(2584, 314 + i * 19, 12, 8, "#9fd0c0")));
 
     // The passport desk and its barrier
     solid(470, 800, 250, 62);
@@ -57,10 +56,10 @@ const PASAR_AIRPORT = {
     // Seats, plants, columns and other travellers
     const seats = (cx, base) => { solid(cx, base, 250, 44); put(base, oval(cx, base, 136, 12, "#1d2a3a2e") + rect(cx - 120, base - 14, 240, 6, "#7d8890") + each(4, i => rect(cx - 118 + i * 60, base - 74, 54, 42, "#2f7f92", 'rx="8"') + rect(cx - 118 + i * 60, base - 36, 54, 20, "#3f9db3", 'rx="6"'))); };
     seats(1840, 960); seats(1840, 1130); seats(2300, 960);
-    for (const [x, y] of [[2140, 560], [800, 560], [2560, 1190]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e6e9ea", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
+    for (const [x, y] of [[800, 560], [2560, 1190]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e6e9ea", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
     for (const x of [1270, 1650, 2090]) { solid(x, 1190, 54, 30); put(1190, oval(x, 1190, 44, 11, "#1d2a3a33") + rect(x - 25, 760, 50, 430, "#dfe6ea") + rect(x - 25, 760, 14, 430, "#f3f6f8") + rect(x - 29, 1168, 58, 22, "#9aa7b0"), [x, 42, 400]); }
     const bag = (x, y, colour) => rect(x - 14, y - 46, 28, 42, colour, 'rx="5"') + line(`M${x - 7} ${y - 46}v-20h14v20`, "#4c5660", 4) + oval(x - 8, y - 3, 4, 4, "#2b2136") + oval(x + 8, y - 3, 4, 4, "#2b2136");
-    for (const [x, y, shirt, hair, view, colour] of [[2080, 700, "#7c9a4d", "#2b2136", "back", "#c8372b"], [2440, 760, "#c65d7b", "#5b3a29", "side", "#2f6f9f"], [1180, 860, "#e0a22e", "#b9b9c3", "side", "#4d8a5a"], [300, 1130, "#5b7fb0", "#2b2136", "side", "#e0a22e"]]) { solid(x + 14, y, 84, 16); put(y, at(x, y, traveller(shirt, hair), view) + bag(x + 42, y, colour)); }
+    for (const [x, y, shirt, hair, view, colour] of [[2080, 700, "#7c9a4d", "#2b2136", "back", "#c8372b"], [2560, 860, "#c65d7b", "#5b3a29", "side", "#2f6f9f"], [1180, 860, "#e0a22e", "#b9b9c3", "side", "#4d8a5a"], [300, 1130, "#5b7fb0", "#2b2136", "side", "#e0a22e"]]) { solid(x + 14, y, 84, 16); put(y, at(x, y, traveller(shirt, hair), view) + bag(x + 42, y, colour)); }
 
     // The walls, the windows and the floor
     const plane = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-150 0Q-132-30-60-30H80Q140-24 150 0 140 22 80 26H-60Q-136 24-150 0z" fill="#fff"/><path d="M-138-14L-176-82h34l54 54z" fill="#d9452f"/><path d="M-20 6L-84 66h44L52 8z" fill="#cfd9df"/>${each(9, i => oval(-52 + i * 17, -10, 5, 6, "#4d7f9c"))}<path d="M112-20q18 4 28 14h-30z" fill="#4d7f9c"/></g>`;

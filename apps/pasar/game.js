@@ -22,7 +22,7 @@
     gateLeft: { scene: "changi", x: 270, y: 540, spot: [270, 562], portal: true, name: "Gate A", action: "Go to Gate A" },
     gateRight: { scene: "changi", x: 2330, y: 540, spot: [2330, 562], portal: true, name: "Gate B", action: "Go to Gate B" },
     station: { scene: "night", x: 255, y: 540, spot: [255, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
-    departures: { scene: "airport", x: 2550, y: 540, spot: [2550, 590], name: "Check-in", action: "Fly home" },
+    departures: { scene: "airport", x: 2440, y: 540, spot: [2440, 562], portal: true, name: "Flights to Singapore", action: "Fly home to Singapore" },
     toWet: { scene: "market", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the wet market" },
     toFood: { scene: "wet", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the food centre" },
     fishmonger: { scene: "wet", as: "boss", x: 740, y: 504, spot: [740, 590], name: "頭家 · Fish" },
@@ -556,8 +556,8 @@
   // How to reach another place on the map from here.
   function wayTo(place) {
     const at505 = state.scene === "market" || state.scene === "wet", onward = place === "airport" ? "" : ` From Taoyuan, take ${place === "night" ? "the MRT to Taipei" : "the high-speed rail to Tainan"}.`;
-    if (place === "market" || place === "wet") return at505 ? "Go through the doorway in the back row." : state.scene === "changi" ? "Take the bus from the stop on the road outside." : state.scene === "airport" ? "Fly home from Check-in, on the right of the hall. Then take the bus from Changi." : state.scene === "night" ? "Take the MRT to the airport, then fly home." : "Take the bus towards the airport, then fly home.";
-    if (place === "changi") return at505 ? "Take the bus from the stop on the road outside." : state.scene === "airport" ? "Fly home from Check-in, on the right of the hall." : "Go to Taoyuan Airport, then fly home.";
+    if (place === "market" || place === "wet") return at505 ? "Go through the doorway in the back row." : state.scene === "changi" ? "Take the bus from the stop on the road outside." : state.scene === "airport" ? "Fly home from the Singapore counter, at the far right of the hall. Then take the bus from Changi." : state.scene === "night" ? "Take the MRT to the airport, then fly home." : "Take the bus towards the airport, then fly home.";
+    if (place === "changi") return at505 ? "Take the bus from the stop on the road outside." : state.scene === "airport" ? "Fly home from the Singapore counter, at the far right of the hall." : "Go to Taoyuan Airport, then fly home.";
     if (at505) return `Take the bus from the stop on the road outside to Changi, then fly to Taoyuan.${onward}`;
     if (state.scene === "changi") return `Check in, then board the flight to Taoyuan.${onward}`;
     if (state.scene === "airport") return place === "night" ? "Buy an MRT ticket to Taipei, then take the escalator down to the trains." : "Buy a high-speed rail ticket to Tainan, then take the escalator down to the trains.";
@@ -733,7 +733,7 @@
   function leaveTemple() {
     const { placed, prayed, looked } = state.temple;
     const did = [prayed ? "You worshipped the way the old lady showed you." : looked && "You looked around, quietly.", placed.length === TASKS.length ? "The table, the altar and the doorway are ready for the festival, thanks to you." : placed.length && "You helped set out a few things."].filter(Boolean);
-    card(el("h2", {}, "A morning at the temple"), ...(did.length ? did : ["You had a look inside. There is more to do if you go back."]).map(text => el("p", {}, text)), el("p", {}, "To go somewhere else, take the bus from the stop on the road outside."),
+    card(el("h2", {}, "A morning at the temple"), ...(did.length ? did : ["You had a look inside. There is more to do if you go back."]).map(text => el("p", {}, text)), el("p", {}, "The bus on the road outside goes to Taipei, and to the airport for your flight home."),
       ...recap("at a temple, or when you'd like to help", "me.whereEnter", "me.dontKnow", "me.howWorship", "me.mayLook", "me.askPeace", "me.help", "me.thanksBrother"),
       el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => { [x, y] = [760, 960]; [state.x, state.y] = [x, y]; stop(); $("card").close(); } }, "Stay in Tainan"),
         el("button", { type: "button", onclick: temple }, "Start the visit again")));
@@ -1138,6 +1138,7 @@
   LOOKS.grocer = long(cook("#d9707a", "#3a2622", "#5d9a3f"));
   LOOKS.tofu = long(cook("#e8c25a", "#3a2622", "#f3ecdd"));
   LOOKS.fruiter = cook("#e58f3a", "#2b2136", "#3f7d3f", cap("#e2c044"));
+  LOOKS.departures = long(uniform("#1f6f8f", "#3a2622", "#ffd75e"));
   LOOKS.checkin = long(uniform("#6b4a9c", "#3a2622", "#f0c419"));
   LOOKS.diner = passer("#e0a22e", "#2b2136", "#dba47a");
   function figure(look, legs = true) {
@@ -1503,11 +1504,11 @@
   };
   const nightQuest = () => {
     const wants = [["sweet", state.supper.dou], ["salty, no oysters", state.supper.chicken], ["explain 菜頭粿", state.described]];
-    if (state.ate) return "To go somewhere else, take the MRT from the station on the left.";
+    if (state.ate) return "The MRT station on the left goes to Tainan, and to the airport for your flight home.";
     return wants.every(([, done]) => done) ? "Now find a seat at a shared table." : `Ask the stalls: ${wants.map(([want, done]) => `${done ? "✓" : "○"} ${want}`).join("  ")}`;
   };
   const airportQuest = () => !state.passed ? "Show your passport at the desk." : state.ticket ? "The train is 樓跤. Go down the escalator."
-    : "Get to Taipei by MRT or Tainan by high-speed rail. Ask the way, then buy a ticket.";
+    : "Take the MRT to Taipei or the high-speed rail to Tainan: ask the way, then buy a ticket. To fly home to Singapore, go to the far right.";
   function refresh() {
     const { purse, sign: money, title } = SCENES[state.scene];
     document.querySelector("h1").textContent = title;
