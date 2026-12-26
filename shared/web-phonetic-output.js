@@ -731,9 +731,9 @@ const TangliengimPhoneticOutput = (() => {
   }
 
   // Match desktop AUDIO_SUFFIX_INITIALS, including the pronounced ng onset, which carries
-  // over to 仔 and 个 but not to ’에. Final ㅎ and ㅀ never carry over.
+  // over to 仔 and 个 but not to ’에. Final ㄹ, ㅎ and ㅀ never carry over.
   const suffixInitials = {
-    "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄄ", "ᆯ": "ᄅ", "ᆷ": "ᄆ",
+    "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄄ", "ᆷ": "ᄆ",
     "ᆸ": "ᄇ", "ᆼ": "ᅌ",
   };
 
