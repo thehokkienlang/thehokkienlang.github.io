@@ -25,7 +25,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|kway|street|diner|uncle|granny|helper|seller|driver|staff)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|kway|street|diner|uncle|granny|helper|seller|driver|staff|checkin|gate)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -39,7 +39,7 @@ class PasarTests(unittest.TestCase):
         named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook"}
         named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + TEMPLE)}
         named |= set(re.findall(r'"(place\.\w+)"', MAP))
-        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", *sellers)})
+        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "checkin", "gate", *sellers)})
 
     def test_every_word_and_line_has_audio(self):
         for section in ("lines", "tiles", "words"):

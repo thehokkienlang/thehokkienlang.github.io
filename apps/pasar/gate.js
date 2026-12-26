@@ -7,6 +7,7 @@
     "airport.js",
     "night.js",
     "temple.js",
+    "changi.js",
     "transport.js",
     "game.js",
   ];

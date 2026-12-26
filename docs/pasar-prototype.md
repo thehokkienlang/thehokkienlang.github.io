@@ -1,13 +1,15 @@
 # The game
 
-A short RPG that teaches what to say in Hokkien in real situations. Five scenes can be played:
+A short RPG that teaches what to say in Hokkien in real situations. Six scenes can be played:
 
 - **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
   from the hawker (頭家) and the drinks stall (安娣).
 - **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks five sellers what
   things are, how to cook them and what they cost, then buys or not.
+- **Changi Airport, Singapore.** Take the bus from Block 505. The player checks in, then finds the right gate from what
+  the staff say. Flights home land here too.
 - **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei or a
-  high-speed rail ticket to Tainan. Take the bus from Block 505.
+  high-speed rail ticket to Tainan. Fly there from Changi.
 - **A night market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
   the 菜頭粿 from home, and asks for a seat. Take the MRT from the airport.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
@@ -48,8 +50,8 @@ The game saves by itself. **Save** also keeps up to four save files, in the brow
 - `apps/pasar/map.js`: the world map (the Map button or M): the areas, their places and the drawings. You can
   start from Singapore or Taipei, which changes the routes and descriptions. Only the food centre, the wet market, Taoyuan
   Airport, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
-- `apps/pasar/airport.js`, `night.js` and `temple.js`: the drawings of the arrivals hall, the night market and the
-  temple. `SCENES` in `game.js` gives each scene its starting point,
+- `apps/pasar/changi.js`, `airport.js`, `night.js` and `temple.js`: the drawings of Changi, Taoyuan's arrivals hall, the
+  night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
 - `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
@@ -110,6 +112,13 @@ It is invented, not a real temple. Going in on the right and out on the left, an
 is [usual in Taiwan](https://taiwanese-gods.pages.dev/en/culture/rituals/temple-etiquette). The order of worship (one
 stick of incense, say where you are from, ask for safety, bow three times) is simplified and needs Haru's check, because
 customs differ between temples. `TASKS` in `game.js` lists what to set out and where each thing goes.
+
+## Words Haru has chosen
+
+In Singapore, at the airports and in Taipei, people say 感謝 for thanks. 多謝 is only used at the Tainan temple. The drinks
+stall auntie is 安娣, and “what” is 什物. “Want” is 愛 in Singapore and 欲 in
+Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’뽀? in Taiwan. Other yes-or-no questions end in ’뽀. Singapore shop signs spell 大 Toa, 發 Hoat
+and 古早 Kor Cha.
 
 ## Vetting the Hokkien
 

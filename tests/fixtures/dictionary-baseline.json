@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "b8038d61c8028093a41a05b33159a7a5eb61a977f6e2285ba879bf751e485188",
-    "categorySourceSha256": "01179d3ca365513cfeccf98eafe692b7510d254041c90d3bd2fe16ca49705cb1",
-    "entryCount": 7682
+    "sourceSha256": "6477eefca199b16ef12ed694981d83e8cce8bd333d82ef30c949dea3a2c852cd",
+    "categorySourceSha256": "0f1adff54271b347f84d0c0c04f2c48778b59c523ee74d981f3956391f808ffc",
+    "entryCount": 7686
   },
   "jsonSections": {
-    "entries": "3a7d3c7e1c440bebe52232b5386714cab292346da83f386cda832ecb4c6bc42f",
-    "entryIdentity": "ae1e8e0227a7a7f9d3e5ece52042bc9cc55d2b138a4fd199c5ac0d5cce96bca7",
-    "indexes": "e3918229c720fe7324a405914c58fd30c3d4089381ac189824a8d7bfcd393456",
+    "entries": "a0192640b39c6f5655400176e40f3a642efc1f5dd233d413fda5d345cee50f7a",
+    "entryIdentity": "8b1c1277dd65c2f779eebfe40d4e0af455eb23134524ab9e90f63f57b8707c08",
+    "indexes": "3e2e097b59cbc20c476bde2a72673a3b2505a37ad1915262d9e51a438875bbe1",
     "categories": "3a9bdaa2322a00082a5b679b28d0f6993c0e6ed3c986743f8372c370ba9ee418",
-    "runtime": "ceb24c80b5c899d0c13d8a70c8a5b984703d1f8faa20aaa7cce150a661295e0a",
-    "counts": "9010287b360ad180c4ea5914227665b57763c07920ecb4a2d54f2c89e54cc7ea",
+    "runtime": "d31494859dcc6edc683e2954fc30c98d83b86070a392dc95191a9f00259091d4",
+    "counts": "185a3cd93513a2a377c30a46b0a2b610d00ee2b388135ba1e5084c0bc994a3d1",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "04bcee9349f16e5e9eb11f1af3b03645f9495ee19ea3955e36b38d7d5569b4da",
-    "staticRanking": "845ee2d9590b9675c96082ccb4998f205f5985da262d424d551d3889f2e046c8"
+    "lookupMetadata": "eb9a60e973b8e6cafc681bf2bb3cb0b4edbb7bb0617c597b38824b1774bbb2dd",
+    "staticRanking": "29f5577d5beead51847c6b2252adb25c8e4186b6b8b489bf35b5d8d53777a4a7"
   },
   "candidateOrder": [
     [
@@ -3639,6 +3639,13 @@
       [
         "U+8C46_U+7CBD_00",
         "U+8C46_U+7CBD_00-sandhi"
+      ]
+    ],
+    [
+      "ᄃᅷ카츄",
+      [
+        "U+9B25_U+8DE4_U+624B_00",
+        "U+9B25_U+8DE4_U+624B_00-sandhi"
       ]
     ],
     [
@@ -14632,6 +14639,13 @@
       [
         "U+6298_U+78E8_00",
         "U+6298_U+78E8_00-sandhi"
+      ]
+    ],
+    [
+      "졛운",
+      [
+        "U+6377_U+904B_00",
+        "U+6377_U+904B_00-sandhi"
       ]
     ],
     [
@@ -29581,6 +29595,21 @@
           "fallback",
           "ᄃᅷ장",
           "ᄃᅷ장"
+        ]
+      ]
+    ],
+    [
+      "ᄃᅷ카츄",
+      [
+        [
+          "U+9B25_U+8DE4_U+624B_00",
+          "鬥跤手",
+          "ᄃᅷ2카5츄2"
+        ],
+        [
+          "fallback",
+          "ᄃᅷ카츄",
+          "ᄃᅷ카츄"
         ]
       ]
     ],
@@ -54548,6 +54577,21 @@
           "fallback",
           "졛뽜",
           "졛뽜"
+        ]
+      ]
+    ],
+    [
+      "졛운",
+      [
+        [
+          "U+6377_U+904B_00",
+          "捷運",
+          "졛운5"
+        ],
+        [
+          "fallback",
+          "졛운",
+          "졛운"
         ]
       ]
     ],

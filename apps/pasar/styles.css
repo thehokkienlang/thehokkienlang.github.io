@@ -136,6 +136,14 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 @keyframes passing { from { transform:translateX(-400px); } to { transform:translateX(0); } }
 .riding { animation:riding .5s ease-in-out infinite alternate; }
 @keyframes riding { to { transform:translateY(-2px); } }
+#cuddle { position:absolute; left:50%; top:14px; z-index:1; display:flex; flex-direction:column; align-items:center; padding:8px 18px; border-radius:16px; background:var(--paper); box-shadow:0 4px 14px #1b122655; transform:translateX(-50%); }
+#cuddle .word { border-bottom:0; }
+.love { opacity:0; }
+.happy .love { opacity:1; }
+.happy .love path { animation:love 1.3s ease-out 2 both; }
+@keyframes love { from { transform:translateY(8px); opacity:0; } 30% { opacity:1; } to { transform:translateY(-34px); opacity:0; } }
+.happy .body { animation:purr .16s linear infinite alternate; }
+@keyframes purr { from { transform:translateX(-.8px); } to { transform:translateX(.8px); } }
 .picture { flex:none; width:104px; padding:4px; border-radius:12px; background:#ffe9c4; }
 .picture svg { display:block; }
 .goal { flex-basis:100%; margin:4px 0 0; padding:6px 10px; border-radius:10px; background:#ffe9a8; }
@@ -144,4 +152,4 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 @media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:22px; height:22px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
-@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .pin.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .happy .body, .happy .love path, .pin.here::before { animation:none; } }

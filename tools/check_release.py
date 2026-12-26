@@ -31,6 +31,7 @@ JAVASCRIPT_FILES = (
     "apps/pasar/airport.js",
     "apps/pasar/night.js",
     "apps/pasar/temple.js",
+    "apps/pasar/changi.js",
     "apps/pasar/transport.js",
     "apps/search/search.js",
     "shared/web-site-language.js",

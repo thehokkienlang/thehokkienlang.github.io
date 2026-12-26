@@ -129,10 +129,10 @@ English: The white one.
 Note:
 
 [boss.chilli]  頭家
-Hokkien: 欲薟椒’뽀?
-Reading: 欲[뼇ˆ]薟椒[햠ˉ죠ˆ]’뽀?
+Hokkien: 愛薟椒’매?
+Reading: 愛[애ˋ]薟椒[햠ˉ죠ˆ]’매?
 English: Want chilli?
-Note: Would Singapore speakers use 愛 here instead of 欲? The dictionary only has 愛 as “love”.
+Note: Singapore lines use 愛 … ’매? for “do you want … or not?”, and Taiwan lines use 欲 … ’뽀?
 
 [me.noChilli]  You
 Hokkien: 毋免薟椒.
@@ -140,11 +140,17 @@ Reading: 毋免[음뼨ˊ]薟椒[햠ˉ죠ˆ].
 English: No chilli.
 Note:
 
+[me.want]  You
+Hokkien: 愛.
+Reading: 愛[애].
+English: Yes. (lit. want)
+Note: In Singapore.
+
 [me.chilli]  You
 Hokkien: 欲.
 Reading: 欲[뼇].
 English: Yes. (lit. want)
-Note: Can 欲 stand alone, or would it be 愛?
+Note: In Taiwan. Can 欲 stand alone?
 
 [boss.here]  頭家
 Hokkien: 佇쟈食? 包?
@@ -211,14 +217,14 @@ English: Never mind.
 Note:
 
 [boss.paid]  頭家
-Hokkien: 好, 多謝.
-Reading: 好[호ˋ], 多謝[도ˉ샤ˉ].
+Hokkien: 好, 感謝.
+Reading: 好[호ˋ], 感謝[감ˊ샤ˉ].
 English: OK, thanks.
 Note:
 
 [me.thanksBoss]  You
-Hokkien: 多謝, 頭家!
-Reading: 多謝[도ˉ샤ˉ], 頭家[ᄐᅷ게ˆ]!
+Hokkien: 感謝, 頭家!
+Reading: 感謝[감ˊ샤ˉ], 頭家[ᄐᅷ게ˆ]!
 English: Thanks, boss!
 Note:
 
@@ -296,8 +302,8 @@ English: OK.
 Note:
 
 [me.thanksAuntie]  You
-Hokkien: 多謝, 安娣!
-Reading: 多謝[도ˉ샤ˉ], 安娣[안ˉ디ˆ]!
+Hokkien: 感謝, 安娣!
+Reading: 感謝[감ˊ샤ˉ], 安娣[안ˉ디ˆ]!
 English: Thanks, Auntie!
 Note:
 
@@ -347,14 +353,14 @@ English: Where is the tea?
 Note:
 
 [ama.wrongFood]  阿媽
-Hokkien: 毋著. 꽈 欲食菜頭粿.
-Reading: 毋著[음둏ˆ]. 꽈[ˎ] 欲[뼇ˆ]食[쟣]菜頭粿[채ˋᄐᅷ궤ˋ].
+Hokkien: 毋著. 꽈 愛食菜頭粿.
+Reading: 毋著[음둏ˆ]. 꽈[ˎ] 愛[애ˋ]食[쟣]菜頭粿[채ˋᄐᅷ궤ˋ].
 English: That's not right. I want to eat fried carrot cake.
 Note:
 
 [ama.white]  阿媽
-Hokkien: 白’에! 꽈 欲烏’에.
-Reading: 白[벻ˆ]’에! 꽈[ˎ] 欲[뼇ˆ]烏[어ˆ]’에.
+Hokkien: 白’에! 꽈 愛烏’에.
+Reading: 白[벻ˆ]’에! 꽈[ˎ] 愛[애ˋ]烏[어ˆ]’에.
 English: The white one! I want the black one.
 Note:
 
@@ -371,8 +377,8 @@ English: This is coffee.
 Note:
 
 [ama.cold]  阿媽
-Hokkien: 冷’에! 꽈 欲燒’에.
-Reading: 冷[롕ˋ]’에! 꽈[ˎ] 欲[뼇ˆ]燒[쇼ˆ]’에.
+Hokkien: 冷’에! 꽈 愛燒’에.
+Reading: 冷[롕ˋ]’에! 꽈[ˎ] 愛[애ˋ]燒[쇼ˆ]’에.
 English: A cold one! I want a hot one.
 Note:
 
@@ -537,7 +543,7 @@ Note: Closed stall.
 [sign.pork]
 Hokkien: 成發 豬肉
 Reading: 成[솅]發[홛] 豬肉[듸ˉ빻]
-English: Seng Huat Pork
+English: Seng Hoat Pork
 Note:
 
 [sign.fish]
@@ -555,13 +561,13 @@ Note:
 [sign.tofu]
 Hokkien: 古早 豆腐
 Reading: 古早[거ˊ자ˋ] 豆腐[ᄃᅷ후ˉ]
-English: Koo Cha Tofu
+English: Kor Cha Tofu
 Note:
 
 [sign.fruit]
 Hokkien: 大利 果子
 Reading: 大[돠]利[리ˉ] 果子[궤ˊ즤ˋ]
-English: Tua Lee Fruits
+English: Toa Lee Fruits
 Note: The dictionary glosses 果子 as “child; son”; the game says fruit.
 
 
@@ -745,9 +751,9 @@ Note:
 
 [info.taipei]  Information
 Hokkien: 捷運. 佇倒手.
-Reading: 捷[졛]運[운ˉ]. 佇[듸]倒手[도ˋ츄ˋ].
+Reading: 捷運[졛운ˉ]. 佇[듸]倒手[도ˋ츄ˋ].
 English: The MRT. It's on the left.
-Note: 捷運 is not in the dictionary, so it is made from 捷 (졛1) and 運 (운5). Is 졛운5 right? Would you add it?
+Note:
 
 [info.tainan]  Information
 Hokkien: 高鐵. 佇正手.
@@ -762,8 +768,8 @@ English: It's on the right.
 Note:
 
 [me.thanksMiss]  You
-Hokkien: 多謝, 小姐.
-Reading: 多謝[도ˉ샤ˉ], 小姐[쇼ˊ쟈ˋ].
+Hokkien: 感謝, 小姐.
+Reading: 感謝[감ˊ샤ˉ], 小姐[쇼ˊ쟈ˋ].
 English: Thank you, miss.
 Note: Is 小姐 still a polite way to address staff?
 
@@ -827,7 +833,7 @@ Note:
 
 [hsr.wrong]  High-speed rail clerk
 Hokkien: 去台北, 買捷運.
-Reading: 去[킈ˋ]台北[대박], 買[뾔ˆ]捷[졛]運[운ˉ].
+Reading: 去[킈ˋ]台北[대박], 買[뾔ˆ]捷運[졛운ˉ].
 English: For Taipei, buy an MRT ticket.
 Note:
 
@@ -918,7 +924,7 @@ Note:
 
 [sign.mrt]
 Hokkien: 捷運
-Reading: 捷[졛]運[운ˉ]
+Reading: 捷運[졛운ˉ]
 English: MRT
 Note:
 
@@ -975,8 +981,8 @@ English: OK, I'll have one.
 Note: Is 來一份 natural for ordering in Taiwan?
 
 [me.noThanks]  You
-Hokkien: 毋免, 多謝.
-Reading: 毋免[음뼨ˋ], 多謝[도ˉ샤ˉ].
+Hokkien: 毋免, 感謝.
+Reading: 毋免[음뼨ˋ], 感謝[감ˊ샤ˉ].
 English: No, thank you.
 Note: For turning something down politely.
 
@@ -999,8 +1005,8 @@ English: Never mind.
 Note:
 
 [street.paid]  Stallholder
-Hokkien: 好, 多謝.
-Reading: 好[호ˋ], 多謝[도ˉ샤ˉ].
+Hokkien: 好, 感謝.
+Reading: 好[호ˋ], 感謝[감ˆ샤ˉ].
 English: OK, thanks.
 Note:
 
@@ -1162,8 +1168,8 @@ English: Not this one.
 Note:
 
 [me.fineThis]  You
-Hokkien: 好, 多謝.
-Reading: 好[호ˋ], 多謝[도ˉ샤ˉ].
+Hokkien: 好, 感謝.
+Reading: 好[호ˋ], 感謝[감ˊ샤ˉ].
 English: OK, thanks.
 Note:
 
@@ -1446,9 +1452,9 @@ Note:
 
 [me.help]  You
 Hokkien: 欲鬥跤手’뽀?
-Reading: 欲[뼇ˆ]鬥[ᄃᅷˋ]跤[카ˉ]手[츄ˋ]’뽀?
+Reading: 欲[뼇ˆ]鬥跤手[ᄃᅷˋ카ˉ츄ˋ]’뽀?
 English: Do you need a hand?
-Note: 鬥跤手 is not in the dictionary, so it is made from 鬥, 跤 and 手. Is that right, and would you add it?
+Note:
 
 [helper.yes]  阿兄
 Hokkien: 好! 多謝!
@@ -1524,8 +1530,8 @@ English: How do I cook this?
 Note:
 
 [me.buyIt]  You
-Hokkien: 好, 꽈 欲買.
-Reading: 好[호ˋ], 꽈[ˎ] 欲[뼇ˆ]買[뾔ˋ].
+Hokkien: 好, 꽈 愛買.
+Reading: 好[호ˋ], 꽈[ˎ] 愛[애ˋ]買[뾔ˋ].
 English: OK, I'll buy it.
 Note:
 
@@ -1643,7 +1649,7 @@ Note:
 Hokkien: 好, 上車.
 Reading: 好[호ˋ], 上[쥴]車[챠ˆ].
 English: OK, get on.
-Note: Is 上車 right for getting on a bus?
+Note:
 
 [staff.where]  Bus and station staff
 Hokkien: 去底位?
@@ -1681,8 +1687,99 @@ Reading: 去[킈ˋ]新加坡[신ˉ가ˉ보ˆ].
 English: To Singapore.
 Note:
 
+[me.goHomeSg]  You
+Hokkien: 꽈 愛轉厝.
+Reading: 꽈[ˎ] 愛[애ˋ]轉厝[등ˊ추].
+English: I'm going home.
+Note: Said in Singapore.
+
 [me.goHome]  You
 Hokkien: 꽈 欲轉厝.
 Reading: 꽈[ˎ] 欲[뼇ˆ]轉厝[등ˊ추].
 English: I'm going home.
+Note: Said in Taiwan.
+
+
+# ==== 28. The cat ====
+
+[me.cute]  You
+Hokkien: 真古錐!
+Reading: 真[진ˉ]古錐[거ˊ쥐ˆ]!
+English: So cute!
+Note: Said when the player pets the cat in the food centre.
+
+
+# ==== 29. Changi Airport ====
+# The bus from Block 505 stops here. The player checks in, then has to find the plane from what the staff say.
+
+[checkin.notThere]  Check-in
+Hokkien: 去台南? 先去桃園!
+Reading: 去[킈ˋ]台南[대람ˊ]? 先[솅ˉ]去[킈ˋ]桃園[토흥ˊ]!
+English: To Tainan? Go to Taoyuan first!
 Note:
+
+[checkin.passport]  Check-in
+Hokkien: 護照.
+Reading: 護照[허죠].
+English: Passport.
+Note:
+
+[checkin.luggage]  Check-in
+Hokkien: 有行李’뽀?
+Reading: 有[우]行李[혱리ˋ]’뽀?
+English: Any luggage?
+Note:
+
+[me.yesHave]  You
+Hokkien: 有.
+Reading: 有[우ˉ].
+English: Yes. (lit. have)
+Note:
+
+[me.noHave]  You
+Hokkien: 無.
+Reading: 無[뽀ˊ].
+English: No. (lit. not have)
+Note:
+
+[checkin.window]  Check-in
+Hokkien: 愛窗仔邊’매?
+Reading: 愛[애ˋ]窗仔[탕ˉ아ˊ]邊[빌ˆ]’매?
+English: Do you want a window seat?
+Note:
+
+[me.window]  You
+Hokkien: 好, 窗仔邊.
+Reading: 好[호ˋ], 窗仔[탕ˉ아ˊ]邊[빌ˆ].
+English: Yes, by the window.
+Note:
+
+[me.either]  You
+Hokkien: 攏會當.
+Reading: 攏[렁ˊ]會當[에당].
+English: Either is fine.
+Note:
+
+[checkin.done]  Check-in
+Hokkien: 好. 飛機 佇正手.
+Reading: 好[호ˋ]. 飛機[붸ˉ기ˆ] 佇[듸]正手[쟐ˋ츄ˋ].
+English: OK. The plane is on the right.
+Note: The right-hand gate is Gate B.
+
+[gate.ticket]  Gate staff
+Hokkien: 票.
+Reading: 票[표].
+English: Ticket.
+Note:
+
+[gate.wrong]  Gate staff
+Hokkien: 毋是! 佇正手!
+Reading: 毋是[음시ˉ]! 佇[듸]正手[쟐ˋ츄ˋ]!
+English: No! On the right!
+Note: At the left-hand gate.
+
+[driver.isAirport]  運將
+Hokkien: 쟈 是機場!
+Reading: 쟈[ꞈ] 是[시]機場[기ˉ듈ˊ]!
+English: This is the airport!
+Note: When the player asks for the airport at the airport.

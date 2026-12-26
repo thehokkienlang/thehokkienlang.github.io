@@ -39,6 +39,11 @@ dinner from 頭家 and 安娣. *(This part is built.)* Over dinner you mention t
 family friends in Taiwan, and an opinion about everything you should eat there. She gives you some snacks to take to
 them.
 
+### Leaving from Changi
+
+*(This part is built.)* The bus from Block 505 takes you to Changi. You check in: 護照. 有行李’뽀? 愛窗仔邊’매? The staff only
+tell you the plane is on the right, so you have to catch that to find your gate.
+
 ### Landing at Taoyuan Airport (TPE)
 
 *(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 來𨑨迌’뽀? 幾日? Then you are
@@ -135,6 +140,7 @@ the shelf, and someone mentions "the one from Singapore".
 | --- | --- | --- |
 | **Ordering food and drinks** *(built)* | Block 505 | What you want and how many, no chilli, hot or cold, eat here or packed, how much |
 | **Shopping at a wet market** *(built)* | Block 505 | What is this, how do I cook this, how much, I'll buy it, no thank you |
+| **Checking in for a flight** *(built)* | Changi Airport | Where you're going, any luggage, a window seat, finding the gate |
 | **Going through passport control** *(built)* | Taoyuan Airport | Here it is, I'm on holiday, I'm visiting friends, three days |
 | **Asking the way** *(built)* | Taoyuan Airport | Excuse me, where is…, left and right, please say that again |
 | **Taking a bus or train** *(built)* | Everywhere | To the airport, to Taipei, to Tainan, I'm going home |
@@ -161,6 +167,4 @@ tones until the site has its own.
 ## Questions for Haru
 
 1. **Situations.** Which real-life situations matter most to you, and is any missing from the table?
-2. **MRT.** 捷運 is not in the dictionary. The game builds it from 捷 (졛1) and 運 (운5). Is that right, and would you
-   add it?
-3. **Local words.** Which other words differ between Singapore, Taipei and Tainan?
+2. **Local words.** Which other words differ between Singapore, Taipei and Tainan?

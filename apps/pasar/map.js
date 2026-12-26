@@ -13,7 +13,7 @@ const PASAR_MAP = (() => {
         wet: { line: "place.market", at: [92, 388], go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
         home: { line: "place.home", at: [168, 226], about: { singapore: "阿媽's flat. She has opinions about what you should eat in Taiwan.", taipei: "阿媽's flat. She has been told you're coming, and has cooked too much." } },
         chinatown: { line: "place.chinatown", at: [430, 440], about: { singapore: "Pick up something nice to bring to your hosts.", taipei: "The shopfronts and temples feel familiar. The weather doesn't." } },
-        airport: { line: "place.airport", at: [500, 230], go: "fly", about: { singapore: "Flights to Taoyuan (TPE), for Taipei and Tainan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
+        airport: { line: "place.airport", at: [500, 230], go: "changi", about: { singapore: "Changi. Check in, find your gate and fly to Taoyuan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
       } },
     taipei: { line: "place.taipei", at: [508, 122], how: { singapore: "Fly to Taoyuan, then take the MRT" },
       about: { singapore: "Your Hokkien sounds a little foreign here. It's a good way to start a conversation.", taipei: "Home. 阿公 thinks it's time you used your Hokkien with strangers." },
