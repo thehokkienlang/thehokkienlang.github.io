@@ -3084,94 +3084,6 @@ def silence_connected_final_h(
     return result
 
 
-def apply_d_final_onset_tensing_to_audio_phrase(
-    phrase_units: list[tuple[str, str, bool, bool, bool]]
-) -> list[tuple[str, str, bool, bool, bool]]:
-    """Use ㄸ-initial audio after a directly connected ㄷ/ㅈ-final syllable.
-
-    Examples:
-        raw 짇에       -> audio units 짇 + 떼
-        raw 짖에       -> audio units 짖 + 떼
-        TSV 짇에4     -> audio units 짇3 + 떼4
-        TSV 짖에4     -> audio units 짖3 + 떼4
-
-    TSV readings may package several unmarked syllables plus one final tone as
-    a single audio unit, e.g. 짇에4 becomes ('짇에', '4').  Before applying
-    onset tensing, split only such a multi-syllable unit when it contains the
-    target ㄷ/ㅈ-final + ㅇ-initial boundary.  Earlier split syllables keep
-    implicit tone 3; the original tone stays on the final syllable.
-
-    Final ㅈ belongs to the same pronunciation class as final ㄷ for this audio
-    rule, matching the existing sandhi/audio equivalence rules.
-
-    Only audio lookup units are rewritten.  The IME spelling and Lomari preview
-    are unchanged.  Spaces, apostrophes, and punctuation still block the rule.
-    """
-    expanded: list[tuple[str, str, bool, bool, bool]] = []
-
-    def is_d_class_final(unit: str) -> bool:
-        parsed = audio_unit_initial_medial_final(unit)
-        return bool(
-            parsed is not None
-            and canonicalize_sandhi_final_jamo(parsed[2]) == 'ᆮ'
-        )
-
-    for unit, tone, link_to_next, separator_after, eligible in phrase_units:
-        parts = split_untoned_hangul_units(unit)
-
-        has_internal_trigger = False
-        if len(parts) > 1:
-            for idx in range(len(parts) - 1):
-                next_parsed = audio_unit_initial_medial_final(parts[idx + 1])
-                if (
-                    is_d_class_final(parts[idx])
-                    and next_parsed is not None
-                    and next_parsed[0] == 'ᄋ'
-                ):
-                    has_internal_trigger = True
-                    break
-
-        if not has_internal_trigger:
-            expanded.append((unit, tone, link_to_next, separator_after, eligible))
-            continue
-
-        last_part_index = len(parts) - 1
-        for idx, part in enumerate(parts):
-            is_last_part = idx == last_part_index
-            expanded.append((
-                part,
-                tone if is_last_part else '3',
-                link_to_next if is_last_part else True,
-                separator_after if is_last_part else False,
-                eligible if is_last_part else False,
-            ))
-
-    result = list(expanded)
-
-    for idx in range(len(result) - 1):
-        current_unit, _current_tone, link_to_next, _separator_after, _eligible = result[idx]
-        if not link_to_next:
-            continue
-
-        next_unit, next_tone, next_link, next_separator, next_eligible = result[idx + 1]
-        next_parsed = audio_unit_initial_medial_final(next_unit)
-
-        if (
-            is_d_class_final(current_unit)
-            and next_parsed is not None
-            and next_parsed[0] == 'ᄋ'
-        ):
-            result[idx + 1] = (
-                replace_audio_unit_initial(next_unit, 'ᄄ'),
-                next_tone,
-                next_link,
-                next_separator,
-                next_eligible,
-            )
-
-    return result
-
-
 def audio_unit_is_u_syllable(unit: str, initial: str) -> bool:
     """True for a short English-cluster helper syllable like 브/스/트."""
     parsed = audio_unit_initial_medial_final(unit)
@@ -3564,7 +3476,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
         return replace_audio_unit_initial(unit, initial) if initial else unit
 
     def suffix_audio(reading: str, hanri: str = '') -> str:
-        # Split grouped readings such as 받아2 before the general ㄷ tensing rule.
+        # Only 仔 and 个 take over the preceding final; 捷運 stays 졛 + 운.
         # Without Hanri, require the citation tone to distinguish homophones.
         if hanri:
             if '仔' not in hanri and '个' not in hanri:
@@ -3725,12 +3637,6 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
 
         phrase_units = silence_connected_final_h(phrase_units, continued_units)
         continued_units.clear()
-
-        # Audio-only onset tensing:
-        # a directly connected ㄷ-final syllable makes a following ㅇ-initial
-        # syllable use its ㄸ-initial audio counterpart.
-        # Example: 짇에 is looked up as 짇 + 떼.
-        phrase_units = apply_d_final_onset_tensing_to_audio_phrase(phrase_units)
 
         english_reduction = english_cluster_reduction_flags(phrase_units)
         last_index = len(phrase_units) - 1
@@ -4883,7 +4789,6 @@ ENGINE_NAMES = (
     '_AUDIO_FILENAME_CONVERTER_LOAD_FAILED',
     '_AUDIO_FILE_INDEX_CACHE',
     '_fallback_hanri_dict',
-    'apply_d_final_onset_tensing_to_audio_phrase',
     'audio_collision_safe_filename_stem',
     'audio_file_index',
     'audio_filename_candidates',

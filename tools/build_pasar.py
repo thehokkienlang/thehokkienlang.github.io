@@ -171,7 +171,7 @@ class Builder:
         for unit, tone in expected:
             if is_checked(unit) and tone == "1":
                 continue  # recorded as its open tone 2 form (앟1 is played as 아2)
-            # 捷運 is recorded as 졛 뚠: a final consonant may carry over to a syllable with no initial.
+            # 菝仔 is recorded as 받 따: a final consonant carries over to 仔, 个 and ’에.
             heard = lambda spoken: spoken == unit or unit[0] == "ᄋ" and spoken[1:] == unit[1:]
             unit = unicodedata.normalize("NFD", unit)
             if not any(heard(unicodedata.normalize("NFD", segment["unit"])) and str(segment["tone"]) == tone for segment in remaining):

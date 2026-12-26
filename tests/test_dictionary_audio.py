@@ -101,6 +101,23 @@ class DictionaryReadingAudioTests(unittest.TestCase):
                 self.assertFalse(audio["missing"])
                 self.assertTrue(audio["files"][-1].endswith("/" + ending))
 
+    def test_other_characters_do_not_take_over_the_final(self) -> None:
+        for text, expected in (
+            ("捷運", "졛3운5"), ("做一下", "죄2짇3에5"), ("白賊話", "벻3찯3웨5"),
+            ("孽緣", "꼗3옌4"), ("日日夜夜", "띧3띧3야3야5"), ("짇1이5", "짇1이5"),
+            ("這个", "짇1떼4"), ("菝仔", "받3따2"),
+        ):
+            for mode in ("taipei", "singapore"):
+                with self.subTest(text=text, mode=mode):
+                    units, missing = self.ime.visible_text_to_audio_segments(text, mode)
+                    self.assertFalse(missing)
+                    self.assertEqual("".join(
+                        part + (tone if last else "3")
+                        for unit, tone, *_ in units
+                        for parts in [self.ime.split_untoned_hangul_units(unit)]
+                        for last, part in [(i == len(parts) - 1, p) for i, p in enumerate(parts)]
+                    ), expected)
+
     def test_d_final_suffix_uses_tta(self) -> None:
         for text in ("菝仔", "姼仔", "받아ˋ", "칟ˆ아ˋ", "[菝仔받아2]"):
             for mode in ("taipei", "singapore"):
