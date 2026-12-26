@@ -40,6 +40,15 @@ face right in Singapore and left in Taiwan.
 
 The game saves by itself. **Save** also keeps up to four save files, in the browser's storage on that device.
 
+## Version number
+
+The lock screen and the line under the game show the version, such as 0.1 beta. When publishing a change to the game, raise it
+in both places in `apps/pasar/index.html`:
+
+- **First number:** a big update. The others start again from 0, so 0.3.2 becomes 1.0.
+- **Second number:** a minor update. 0.1.1 becomes 0.2.
+- **Third number:** a bug fix, left out when there is none. 0.1 becomes 0.1.1.
+
 ## How it is made
 
 - `apps/pasar/dialogue.txt`: every line, order piece, shop sign and place name. Edit the Hokkien and English here.
@@ -121,7 +130,7 @@ customs differ between temples. `TASKS` in `game.js` lists what to set out and w
 
 In Singapore, at the airports and in Taipei, people say 感謝 for thanks. 多謝 is only used at the Tainan temple. The drinks
 stall auntie is 安娣, “what” is 什物 and “this” is 제ˋ. “Want” is 愛 in Singapore and 欲 in
-Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’뽀? in Taiwan. Other yes-or-no questions end in ’뽀. Singapore shop signs spell 大 Toa, 發 Hoat
+Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’뽀ˊ? in Taiwan. Other yes-or-no questions end in ’뽀ˊ. Singapore shop signs spell 大 Toa, 發 Hoat
 and 古早 Kor Cha.
 
 ## Vetting the Hokkien

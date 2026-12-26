@@ -261,6 +261,6 @@
     "梅": ["梅", "뮈4", "plum blossom"],
     "龍": ["龍", "령4", "dragon"]
   },
-  "neutral": {"ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀": "makes a yes-or-no question", "매": "“…or not?”, after 愛 (want)"},
+  "neutral": {"ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀ˊ": "makes a yes-or-no question", "매": "“…or not?”, after 愛 (want)"},
   "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}
 }

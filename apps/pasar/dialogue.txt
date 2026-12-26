@@ -132,7 +132,7 @@ Note:
 Hokkien: 愛薟椒’매?
 Reading: 愛[애ˋ]薟椒[햠ˉ죠ˆ]’매?
 English: Want chilli?
-Note: Singapore lines use 愛 … ’매? for “do you want … or not?”, and Taiwan lines use 欲 … ’뽀?
+Note: Singapore lines use 愛 … ’매? for “do you want … or not?”, and Taiwan lines use 欲 … ’뽀ˊ?
 
 [me.noChilli]  You
 Hokkien: 毋免薟椒.
@@ -693,8 +693,8 @@ English: What?
 Note:
 
 [officer.purpose]  Officer
-Hokkien: 來𨑨迌’뽀?
-Reading: 來[래]𨑨迌[칟ˆ토ˊ]’뽀?
+Hokkien: 來𨑨迌’뽀ˊ?
+Reading: 來[래]𨑨迌[칟ˆ토ˊ]’뽀ˊ?
 English: Here on holiday?
 Note:
 
@@ -981,8 +981,8 @@ English: What's in it?
 Note:
 
 [me.isSpicy]  You
-Hokkien: 會薟’뽀?
-Reading: 會[에]薟[햠ˆ]’뽀?
+Hokkien: 會薟’뽀ˊ?
+Reading: 會[에]薟[햠ˆ]’뽀ˊ?
 English: Is it spicy?
 Note:
 
@@ -1140,8 +1140,8 @@ English: It can be, if you want.
 Note: Is 欲薟嘛會當 natural?
 
 [chicken.chilli]  鹹酥雞 stall
-Hokkien: 欲薟’뽀?
-Reading: 欲[뼇ˆ]薟[햠ˆ]’뽀?
+Hokkien: 欲薟’뽀ˊ?
+Reading: 欲[뼇ˆ]薟[햠ˆ]’뽀ˊ?
 English: Do you want it spicy?
 Note:
 
@@ -1252,8 +1252,8 @@ English: There are oysters in it.
 Note: A wrong description.
 
 [kway.oyster]  菜頭粿 stall
-Hokkien: 蚵仔? 是蚵仔煎’뽀?
-Reading: 蚵仔[오아ˋ]? 是[시]蚵仔煎[오아ˆ졘ˆ]’뽀?
+Hokkien: 蚵仔? 是蚵仔煎’뽀ˊ?
+Reading: 蚵仔[오아ˋ]? 是[시]蚵仔煎[오아ˆ졘ˆ]’뽀ˊ?
 English: Oysters? Is it oyster omelette?
 Note:
 
@@ -1297,8 +1297,8 @@ Note:
 # ==== 19. Taipei night market: finding a seat ====
 
 [me.seat]  You
-Hokkien: 請問, 쟈 有人’뽀?
-Reading: 請問[챨ˊ믕ˉ], 쟈[ꞈ] 有[우]人[랑ˊ]’뽀?
+Hokkien: 請問, 쟈 有人’뽀ˊ?
+Reading: 請問[챨ˊ믕ˉ], 쟈[ꞈ] 有[우]人[랑ˊ]’뽀ˊ?
 English: Excuse me, is anyone sitting here?
 Note: Is this how you would ask for a free seat?
 
@@ -1309,8 +1309,8 @@ English: No. Come and sit.
 Note:
 
 [diner.tasty]  Diner
-Hokkien: 好食’뽀?
-Reading: 好食[호ˆ쟣ˆ]’뽀?
+Hokkien: 好食’뽀ˊ?
+Reading: 好食[호ˆ쟣ˆ]’뽀ˊ?
 English: Is it good?
 Note:
 
@@ -1393,8 +1393,8 @@ English: Excuse me, how do I worship?
 Note:
 
 [me.mayLook]  You
-Hokkien: 會當看’뽀?
-Reading: 會當[에당ˋ]看[콸]’뽀?
+Hokkien: 會當看’뽀ˊ?
+Reading: 會當[에당ˋ]看[콸]’뽀ˊ?
 English: May I look around?
 Note: For visitors who would rather not worship.
 
@@ -1463,8 +1463,8 @@ Note:
 # He says where each thing goes, and the player has to carry it there.
 
 [me.help]  You
-Hokkien: 欲鬥跤手’뽀?
-Reading: 欲[뼇ˆ]鬥跤手[ᄃᅷˋ카ˉ츄ˋ]’뽀?
+Hokkien: 欲鬥跤手’뽀ˊ?
+Reading: 欲[뼇ˆ]鬥跤手[ᄃᅷˋ카ˉ츄ˋ]’뽀ˊ?
 English: Do you need a hand?
 Note:
 
@@ -1743,8 +1743,8 @@ English: Passport.
 Note:
 
 [checkin.luggage]  Check-in
-Hokkien: 有行李’뽀?
-Reading: 有[우]行李[혱리ˋ]’뽀?
+Hokkien: 有行李’뽀ˊ?
+Reading: 有[우]行李[혱리ˋ]’뽀ˊ?
 English: Any luggage?
 Note:
 
@@ -2046,8 +2046,8 @@ English: Three days now.
 Note:
 
 [doctor.fever]  Doctor
-Hokkien: 有發燒’뽀?
-Reading: 有[우]發燒[홛ˆ쇼ˆ]’뽀?
+Hokkien: 有發燒’뽀ˊ?
+Reading: 有[우]發燒[홛ˆ쇼ˆ]’뽀ˊ?
 English: Any fever?
 Note:
 
@@ -2076,8 +2076,8 @@ English: You told the doctor!
 Note:
 
 [doctor.throat]  Doctor
-Hokkien: 嚨喉 會疼’뽀?
-Reading: 嚨喉[나ᄋᅷˊ] 會[에]疼[턀]’뽀?
+Hokkien: 嚨喉 會疼’뽀ˊ?
+Reading: 嚨喉[나ᄋᅷˊ] 會[에]疼[턀]’뽀ˊ?
 English: Does your throat hurt?
 Note:
 
@@ -2100,8 +2100,8 @@ English: Come, open your mouth.
 Note: Is 擘開 right for a doctor to say?
 
 [doctor.eat]  Doctor
-Hokkien: 食會落’뽀?
-Reading: 食[쟣]會[에]落[롷ˆ]’뽀?
+Hokkien: 食會落’뽀ˊ?
+Reading: 食[쟣]會[에]落[롷ˆ]’뽀ˊ?
 English: Can you eat?
 Note:
 
@@ -2112,8 +2112,8 @@ English: Yes! I eat a lot!
 Note:
 
 [doctor.sleep]  Doctor
-Hokkien: 暗時 有好睏’뽀?
-Reading: 暗時[암ˋ시ˊ] 有[우]好[호ˊ]睏[쿤]’뽀?
+Hokkien: 暗時 有好睏’뽀ˊ?
+Reading: 暗時[암ˋ시ˊ] 有[우]好[호ˊ]睏[쿤]’뽀ˊ?
 English: Do you sleep well at night?
 Note:
 
@@ -2148,8 +2148,8 @@ English: You should exercise every day.
 Note:
 
 [doctor.know]  Doctor
-Hokkien: 知影’뽀?
-Reading: 知影[재ˉ얄ˋ]’뽀?
+Hokkien: 知影’뽀ˊ?
+Reading: 知影[재ˉ얄ˋ]’뽀ˊ?
 English: Do you understand?
 Note:
 
@@ -2224,8 +2224,8 @@ English: Correct. Thirty dollars.
 Note:
 
 [pharmacist.remember]  Pharmacist
-Hokkien: 會記得’뽀?
-Reading: 會[에]記得[기ˋ딛]’뽀?
+Hokkien: 會記得’뽀ˊ?
+Reading: 會[에]記得[기ˋ딛]’뽀ˊ?
 English: Will you remember?
 Note:
 

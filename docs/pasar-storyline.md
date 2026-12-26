@@ -41,12 +41,12 @@ them.
 
 ### Leaving from Changi
 
-*(This part is built.)* The bus from Block 505 takes you to Changi. You check in: 護照. 有行李’뽀? 愛窗仔邊’매? The staff only
+*(This part is built.)* The bus from Block 505 takes you to Changi. You check in: 護照. 有行李’뽀ˊ? 愛窗仔邊’매? The staff only
 tell you the plane is on the right, so you have to catch that to find your gate.
 
 ### Landing at Taoyuan Airport (TPE)
 
-*(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 來𨑨迌’뽀? 幾日? Then you are
+*(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 來𨑨迌’뽀ˊ? 幾日? Then you are
 on your own in the arrivals hall, with NT$2,000 and a choice to make.
 
 - **Take the MRT to Taipei.** Ask the way, find the counter, and buy one ticket.

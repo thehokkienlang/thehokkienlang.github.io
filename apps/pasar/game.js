@@ -135,9 +135,12 @@
   function speak(entry) { if (!entry.a.length) return player.stop(); player.play(entry.a).catch(() => { $("gloss").hidden = false; $("gloss").textContent = "The recording could not be played."; }); }
 
   // A neutral ending such as ’ᄅᆤˋ: like any word written only in Hangul, its tone mark goes above it.
-  function tail(text) {
+  function tail(text, tappable) {
     const [, syllable, mark] = /^’(.*?)([ˆˋˊˉ]?)$/.exec(text);
-    return [el("span", { class: "word plain" }, "’"), el("span", { class: "word plain low" }, el("small", {}, { "ˆ": "ꞈ", "ˋ": "ˎ", "ˊ": "ˏ", "ˉ": "ˍ" }[mark] || ""), syllable)];
+    const known = tappable && data.neutral[syllable + mark];
+    const node = el(known ? "button" : "span", { class: `word low${known ? "" : " plain"}` }, el("small", {}, { "ˆ": "ꞈ", "ˋ": "ˎ", "ˊ": "ˏ", "ˉ": "ˍ" }[mark] || ""), syllable);
+    if (known) { node.type = "button"; node.onclick = () => explain({ b: text, n: syllable + mark }); }
+    return [el("span", { class: "word plain" }, "’"), node];
   }
   // Each word of a spoken line can be tapped for its meaning; inside a button it is plain text.
   function hokkien(entry, tappable = false) {
@@ -149,7 +152,7 @@
         const node = el(tappable ? "button" : "span", { class: "word" + (low ? " low" : "") }, el("small", {}, word.r), word.b);
         if (tappable) { node.type = "button"; node.onclick = () => explain(word); }
         box.append(node);
-        if (word.t) box.append(...tail(word.t));
+        if (word.t) box.append(...tail(word.t, tappable));
       }
       if (group.p) box.append(el("span", { class: "word plain" }, group.p));
       row.append(box);

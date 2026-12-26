@@ -84,6 +84,13 @@ class PasarTests(unittest.TestCase):
         text = block.format("me.ok") + build_pasar.DRAFTS + block.format("me.draft")
         self.assertEqual(list(build_pasar.read_dialogue(text)), ["me.ok"])
 
+    def test_the_version_is_the_same_on_the_lock_screen_and_in_the_game(self):
+        page = (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8")
+        shown = re.findall(r'<span class="version">Version (.*?) beta</span>', page)
+        self.assertEqual(len(shown), 2)
+        self.assertEqual(shown[0], shown[1])
+        self.assertRegex(shown[0], r"^\d+\.\d+(\.[1-9]\d*)?$")
+
     def test_the_page_loads_the_game_only_after_the_lock_opens(self):
         page = (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8")
         gate = (ROOT / "apps/pasar/gate.js").read_text(encoding="utf-8")
