@@ -127,6 +127,15 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .files li { padding:10px 14px; border:2px solid var(--line); border-radius:12px; background:#fff; }
 .files li > div:first-child { display:flex; flex-direction:column; }
 .files span { color:#6b5a5f; font-size:14px; }
+.rides { display:grid; gap:8px; margin:8px 0; }
+.ride { border:3px solid var(--ink); border-radius:12px; overflow:hidden; }
+.ride svg { display:block; width:100%; }
+.passing { animation:passing 9s linear infinite; }
+.passing.fast { animation-duration:2.5s; }
+.passing.rightward { animation-direction:reverse; }
+@keyframes passing { from { transform:translateX(-400px); } to { transform:translateX(0); } }
+.riding { animation:riding .5s ease-in-out infinite alternate; }
+@keyframes riding { to { transform:translateY(-2px); } }
 .picture { flex:none; width:104px; padding:4px; border-radius:12px; background:#ffe9c4; }
 .picture svg { display:block; }
 .goal { flex-basis:100%; margin:4px 0 0; padding:6px 10px; border-radius:10px; background:#ffe9a8; }
@@ -135,4 +144,4 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 @media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:22px; height:22px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
-@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .pin.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .pin.here::before { animation:none; } }

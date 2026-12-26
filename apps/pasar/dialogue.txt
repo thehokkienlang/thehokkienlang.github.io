@@ -534,12 +534,6 @@ Reading: 永[옝ˊ]福[헉] 米粉[삐ˊ훈ˋ]
 English: Eng Hock Bee Hoon
 Note: Closed stall.
 
-[sign.kueh]
-Hokkien: 金春 粿
-Reading: 金[김ˉ]春[춘ˆ] 粿[궤ˋ]
-English: Kim Choon Kueh
-Note: Closed stall.
-
 [sign.pork]
 Hokkien: 成發 豬肉
 Reading: 成[솅]發[홛] 豬肉[듸ˉ빻]
@@ -595,7 +589,7 @@ Note:
 [place.market]
 Hokkien: 巴剎
 Reading: 巴剎[바ˉ삳]
-English: Block 505 market
+English: Wet market
 Note:
 
 [place.home]
@@ -1512,3 +1506,183 @@ Hokkien: 媽祖廟
 Reading: 媽祖[마ˊ저ˊ]廟[뾰ˉ]
 English: Mazu Temple
 Note: A description, not the name of a real temple.
+
+
+# ==== 25. Wet market: asking and buying ====
+# Block 505 is now two areas: the food centre, where dinner is, and this one. The sellers are as brisk as the hawkers.
+
+[seller.order]  Seller
+Hokkien: 買什物?
+Reading: 買[뾔ˊ]什物[심ˊ밓ˆ]?
+English: What are you buying?
+Note: Used at every wet market stall.
+
+[me.howCook]  You
+Hokkien: 這 按怎煮?
+Reading: 這[짇] 按怎[않ˆ좔ˊ]煮[주ˋ]?
+English: How do I cook this?
+Note:
+
+[me.buyIt]  You
+Hokkien: 好, 꽈 欲買.
+Reading: 好[호ˋ], 꽈[ˎ] 欲[뼇ˆ]買[뾔ˋ].
+English: OK, I'll buy it.
+Note:
+
+[fishmonger.whatIs]  Fishmonger
+Hokkien: 魚. 今仔日’에.
+Reading: 魚[희ˊ]. 今仔日[긴ˉ아ˊ띧ˆ]’에.
+English: Fish. Today's.
+Note: 今仔日’에 is meant as “fresh today”. Is there a better way to say it?
+
+[fishmonger.price]  Fishmonger
+Hokkien: 八箍.
+Reading: 八[뵣ˆ]箍[커ˆ].
+English: Eight dollars.
+Note:
+
+[fishmonger.howCook]  Fishmonger
+Hokkien: 煮湯, 抑是煎.
+Reading: 煮[주ˊ]湯[틍ˆ], 抑是[앟시]煎[졘ˆ].
+English: In soup, or pan-fried.
+Note:
+
+[butcher.whatIs]  Butcher
+Hokkien: 豬肉.
+Reading: 豬肉[듸ˉ빻].
+English: Pork.
+Note:
+
+[butcher.price]  Butcher
+Hokkien: 五箍.
+Reading: 五[꺼]箍[커ˆ].
+English: Five dollars.
+Note:
+
+[butcher.howCook]  Butcher
+Hokkien: 炒’에 好食.
+Reading: 炒[차ˋ]’에 好食[호ˊ쟣ˆ].
+English: It's good stir-fried.
+Note: Is 炒’에好食 natural?
+
+[grocer.whatIs]  Vegetable seller
+Hokkien: 菜.
+Reading: 菜[채].
+English: Vegetables.
+Note: What are these leafy greens called in Hokkien?
+
+[grocer.price]  Vegetable seller
+Hokkien: 兩箍.
+Reading: 兩[능]箍[커ˆ].
+English: Two dollars.
+Note:
+
+[grocer.howCook]  Vegetable seller
+Hokkien: 炒, 抑是煮湯.
+Reading: 炒[차ˋ], 抑是[앟시]煮[주ˊ]湯[틍ˆ].
+English: Stir-fried, or in soup.
+Note:
+
+[tofu.whatIs]  Tofu seller
+Hokkien: 豆腐.
+Reading: 豆腐[ᄃᅷ후ˉ].
+English: Tofu.
+Note:
+
+[tofu.price]  Tofu seller
+Hokkien: 一箍.
+Reading: 一[짇]箍[커ˆ].
+English: One dollar.
+Note:
+
+[tofu.howCook]  Tofu seller
+Hokkien: 煎’에 好食.
+Reading: 煎[졘ˆ]’에 好食[호ˊ쟣ˆ].
+English: It's good pan-fried.
+Note:
+
+[fruiter.whatIs]  Fruit seller
+Hokkien: 果子. 真甜.
+Reading: 果子[궤ˊ즤ˋ]. 真[진ˉ]甜[딜ˆ].
+English: Fruit. Very sweet.
+Note: What would you call watermelon and durian?
+
+[fruiter.price]  Fruit seller
+Hokkien: 五箍.
+Reading: 五[꺼]箍[커ˆ].
+English: Five dollars.
+Note:
+
+
+# ==== 26. Sign between the two areas ====
+# The other sign says FOOD CENTRE in English only, because the dictionary has no word for a hawker centre. What do you call it?
+
+[sign.wet]
+Hokkien: 巴剎
+Reading: 巴剎[바ˉ삳]
+English: Wet market
+Note:
+
+
+# ==== 27. Buses and trains ====
+# To travel, the player walks to the bus or station and says where they are going. The driver (運將) in Singapore uses Singapore tones, and the staff in Taiwan use Taipei tones.
+
+[driver.where]  運將
+Hokkien: 去底位?
+Reading: 去[킈ˋ]底位[도ˊ위ˉ]?
+English: Where to?
+Note:
+
+[driver.notThere]  運將
+Hokkien: 去台北? 先去機場!
+Reading: 去[킈ˋ]台北[대박]? 先[솅ˉ]去[킈ˋ]機場[기ˉ듈ˊ]!
+English: To Taipei? Go to the airport first!
+Note:
+
+[driver.on]  運將
+Hokkien: 好, 上車.
+Reading: 好[호ˋ], 上[쥴]車[챠ˆ].
+English: OK, get on.
+Note: Is 上車 right for getting on a bus?
+
+[staff.where]  Bus and station staff
+Hokkien: 去底位?
+Reading: 去[킈ˋ]底位[도ˆ위ˉ]?
+English: Where to?
+Note:
+
+[staff.on]  Bus and station staff
+Hokkien: 好, 上車.
+Reading: 好[호ˋ], 上[쥴]車[챠ˆ].
+English: OK, get on.
+Note:
+
+[me.goAirport]  You
+Hokkien: 去機場.
+Reading: 去[킈ˋ]機場[기ˉ듈ˊ].
+English: To the airport.
+Note:
+
+[me.goTaipei]  You
+Hokkien: 去台北.
+Reading: 去[킈ˋ]台北[대박].
+English: To Taipei.
+Note:
+
+[me.goTainan]  You
+Hokkien: 去台南.
+Reading: 去[킈ˋ]台南[대람ˊ].
+English: To Tainan.
+Note:
+
+[me.goSingapore]  You
+Hokkien: 去新加坡.
+Reading: 去[킈ˋ]新加坡[신ˉ가ˉ보ˆ].
+English: To Singapore.
+Note:
+
+[me.goHome]  You
+Hokkien: 꽈 欲轉厝.
+Reading: 꽈[ˎ] 欲[뼇ˆ]轉厝[등ˊ추].
+English: I'm going home.
+Note:

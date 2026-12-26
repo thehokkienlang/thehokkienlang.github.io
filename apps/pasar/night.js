@@ -34,7 +34,7 @@ const PASAR_NIGHT = {
 
     // The MRT exit and the temple gate at either end
     solids.push([90, 440, 420, 540]);
-    put(540, rect(100, 250, 310, 290, "#59656f") + rect(130, 300, 250, 240, "#dfe9ef") + each(7, i => rect(140 + i * 4, 330 + i * 30, 230 - i * 8, 16, i % 2 ? "#aebac2" : "#c9d3d9")) + rect(92, 238, 326, 18, "#39424b") + sign("mrt", 255, 160, { colour: "#2f6fb0", width: 250, height: 70 }));
+    put(540, `<g role="button" tabindex="0" data-person="station" aria-label="MRT station"><rect class="halo" x="88" y="150" width="334" height="396" rx="12"/>` + rect(100, 250, 310, 290, "#59656f") + rect(130, 300, 250, 240, "#dfe9ef") + each(7, i => rect(140 + i * 4, 330 + i * 30, 230 - i * 8, 16, i % 2 ? "#aebac2" : "#c9d3d9")) + rect(92, 238, 326, 18, "#39424b") + sign("mrt", 255, 160, { colour: "#2f6fb0", width: 250, height: 70 }) + "</g>");
     solids.push([2210, 440, 2290, 540], [2490, 440, 2570, 540]);
     put(540, [2250, 2530].map(x => rect(x - 22, 230, 44, 310, "#b8372b") + rect(x - 28, 516, 56, 24, "#cfc4b4") + rect(x - 26, 230, 52, 12, "#e2b93b")).join("") + `<path d="M2170 190Q2200 200 2214 160H2566Q2580 200 2610 190 2600 236 2570 230H2210Q2180 236 2170 190z" fill="#e58a2c" stroke="#5b2c23" stroke-width="4"/><path d="M2250 160Q2270 158 2280 120H2500Q2510 158 2530 160z" fill="#f0a63a" stroke="#5b2c23" stroke-width="4"/>` + line("M2310 118q18-26 36-8 20-18 44 0 24-18 44 0 18-18 36 8", "#3f8f7a", 9) + [2310, 2390, 2470].map(x => lantern(x, 236)).join(""));
 

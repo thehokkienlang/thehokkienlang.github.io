@@ -1,15 +1,17 @@
 # The game
 
-A short RPG that teaches what to say in Hokkien in real situations. Four scenes can be played:
+A short RPG that teaches what to say in Hokkien in real situations. Five scenes can be played:
 
-- **505 Jurong West Market & Food Centre, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
+- **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
   from the hawker (頭家) and the drinks stall (安娣).
+- **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks five sellers what
+  things are, how to cook them and what they cost, then buys or not.
 - **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei or a
-  high-speed rail ticket to Tainan. Fly there from the world map: Singapore, then Airport.
+  high-speed rail ticket to Tainan. Take the bus from Block 505.
 - **A night market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
-  the 菜頭粿 from home, and asks for a seat. Take the MRT from the airport, or open it from the world map.
+  the 菜頭粿 from home, and asks for a seat. Take the MRT from the airport.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
-  things to where they are told. Take the high-speed rail from the airport, or open it from the world map.
+  things to where they are told. Take the high-speed rail from the airport.
 
 The other places on the map are not built.
 
@@ -27,6 +29,12 @@ After changing the game, run `python -X utf8 tools/build_pasar.py` to refresh it
 Walk in any direction with the arrow keys, WASD or the on-screen joystick, or tap a spot to walk there.
 Press Enter beside someone, or tap them, to talk.
 
+To travel, walk to the bus, station or check-in counter in each location and say where you're going (`RIDES` in
+`game.js`). The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
+building, joined by a doorway. Any new location needs its own bus or station.
+Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the far side of the road, so vehicles beside it
+face right in Singapore and left in Taiwan.
+
 The game saves by itself. **Save** also keeps up to four save files, in the browser's storage on that device.
 
 ## How it is made
@@ -38,11 +46,12 @@ The game saves by itself. **Save** also keeps up to four save files, in the brow
   each one blocks. 頭家 must stay to the right of 阿媽 and 安娣 to the left, because the dialogue gives those
   directions.
 - `apps/pasar/map.js`: the world map (the Map button or M): the areas, their places and the drawings. You can
-  start from Singapore or Taipei, which changes the routes and descriptions. Only the Singapore market, Taoyuan
+  start from Singapore or Taipei, which changes the routes and descriptions. Only the food centre, the wet market, Taoyuan
   Airport, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
 - `apps/pasar/airport.js`, `night.js` and `temple.js`: the drawings of the arrivals hall, the night market and the
   temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
+- `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
   group, and attaches the recordings. It stops if a word, reading or recording is missing.
 
@@ -57,8 +66,9 @@ seen from the service road.
 
 - **Front:** the yellow four-language sign, the cream front with yellow awning strips, the roof vents, the ringed
   columns, the hydrant and the striped kerb.
-- **Inside:** the row of lit stall signs under silver ducts, the grey tiles, the lanterns, the fixed tables with
-  round stools (orange and blue), and the wet market's low counters. `roof()` fades when the player walks in.
+- **Food centre:** the row of lit stall signs under silver ducts, the grey tiles, the lanterns, and the fixed tables with
+  round stools (orange and blue).
+- **Wet market:** tiled counters under red lamps, baskets of goods, a wet floor and drain, and the fruit sellers outside. `roof()` fades when the player walks in.
 - **Around it:** Block 503 and the fruit sellers' tree on the left, Block 506 and the steps on the right.
 
 The stall names, stallholders and customers are invented. Do not put real stall names, unit numbers or shop

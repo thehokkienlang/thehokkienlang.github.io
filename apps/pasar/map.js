@@ -7,12 +7,13 @@ const PASAR_MAP = (() => {
   const AREAS = {
     singapore: { line: "place.singapore", at: [176, 366], how: { taipei: "Fly there" },
       about: { singapore: "Home. 阿媽 is hungry, and you have a few days off.", taipei: "Hokkien in another country, with Malay and English words mixed in." },
-      paths: ["M232 416C190 350 166 290 168 226", "M232 416C290 446 350 456 420 440", "M232 416C340 340 430 330 500 230"],
+      paths: ["M262 414C210 350 172 290 168 226", "M262 414C320 446 370 452 430 440", "M262 414C350 340 430 330 500 230", "M262 414C200 420 140 410 92 388"],
       places: {
-        market: { line: "place.market", at: [232, 416], go: "market", about: { singapore: "Block 505 in Jurong West. Buy 阿媽 her dinner.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
+        market: { name: "Food centre", at: [262, 414], go: "market", about: { singapore: "Block 505 in Jurong West. Buy 阿媽 her dinner.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
+        wet: { line: "place.market", at: [92, 388], go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
         home: { line: "place.home", at: [168, 226], about: { singapore: "阿媽's flat. She has opinions about what you should eat in Taiwan.", taipei: "阿媽's flat. She has been told you're coming, and has cooked too much." } },
-        chinatown: { line: "place.chinatown", at: [420, 440], about: { singapore: "Pick up something nice to bring to your hosts.", taipei: "The shopfronts and temples feel familiar. The weather doesn't." } },
-        airport: { line: "place.airport", at: [500, 230], go: "fly", about: { singapore: "Fly to Taoyuan (TPE), then choose Taipei or Tainan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
+        chinatown: { line: "place.chinatown", at: [430, 440], about: { singapore: "Pick up something nice to bring to your hosts.", taipei: "The shopfronts and temples feel familiar. The weather doesn't." } },
+        airport: { line: "place.airport", at: [500, 230], go: "fly", about: { singapore: "Flights to Taoyuan (TPE), for Taipei and Tainan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
       } },
     taipei: { line: "place.taipei", at: [508, 122], how: { singapore: "Fly to Taoyuan, then take the MRT" },
       about: { singapore: "Your Hokkien sounds a little foreign here. It's a good way to start a conversation.", taipei: "Home. 阿公 thinks it's time you used your Hokkien with strangers." },
@@ -92,8 +93,8 @@ const PASAR_MAP = (() => {
       + `<g class="drift">${all([[214, 90, 1.2], [600, 330, .9], [404, 44, .8]], cloud)}</g><g class="drift late">${all([[40, 340, .9], [470, 556, 1.1]], cloud)}</g>`,
     singapore: () => sea + land("M36 336C54 250 84 170 170 154 270 136 330 164 420 150 520 130 604 176 606 260 604 330 540 360 506 420 470 500 400 520 320 512 226 520 130 500 76 446 40 410 30 376 36 336z", 26)
       + line("M330 160C320 220 372 250 356 312 340 372 300 400 306 508", "#6cc0dc", 16) + AREAS.singapore.paths.map(track).join("")
-      + all([[102, 214], [226, 204, .92]], flats("#f4ede0", "#e58f3a")) + at(168, 188, 1, flats("#e7f0ec", "#4d9a8a")) + at(232, 384, 1.15, hall) + at(420, 408, 1.05, shophouses) + at(470, 194, 1, control) + `<g transform="translate(556 150) rotate(-14)">${plane}</g>`
-      + all([[84, 330], [120, 396], [280, 260, .9], [410, 262], [540, 330]], tree) + all([[70, 400], [502, 440], [140, 470], [582, 262]], palm) + at(560, 520, 1, boat) + at(66, 90, 1, boat)
+      + all([[102, 214], [226, 204, .92]], flats("#f4ede0", "#e58f3a")) + at(168, 188, 1, flats("#e7f0ec", "#4d9a8a")) + at(262, 382, 1.1, hall) + at(92, 358, .9, awnings) + at(430, 408, 1.05, shophouses) + at(470, 194, 1, control) + `<g transform="translate(556 150) rotate(-14)">${plane}</g>`
+      + all([[280, 260, .9], [410, 262], [540, 330]], tree) + all([[512, 440], [582, 262]], palm) + at(560, 520, 1, boat) + at(66, 90, 1, boat)
       + `<g class="drift">${all([[250, 70, 1.2], [470, 80, .8]], cloud)}</g><g class="drift late">${all([[80, 560, 1]], cloud)}</g>`,
     taipei: () => sea + land("M60 236C70 150 160 110 250 92 350 66 470 60 548 128 610 190 606 320 560 410 520 500 420 540 320 530 210 534 100 500 72 400 52 340 54 290 60 236z", 26)
       + all([[250, 178, 1], [350, 156, 1.15], [528, 330, .8]], peak) + line("M84 330C150 350 210 340 250 392 280 440 340 450 352 526", "#6cc0dc", 16) + AREAS.taipei.paths.map(track).join("")

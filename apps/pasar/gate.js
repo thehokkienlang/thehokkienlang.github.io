@@ -7,6 +7,7 @@
     "airport.js",
     "night.js",
     "temple.js",
+    "transport.js",
     "game.js",
   ];
   // tools/build_site.py replaces the next line with content hashes, so a deployed

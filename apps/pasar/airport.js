@@ -26,6 +26,11 @@ const PASAR_AIRPORT = {
     solids.push([2210, 440, 2470, 540]);
     put(540, rect(2220, 250, 240, 290, "#dbe5ea") + [2280, 2400].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 2340, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
 
+    // Check-in for the flight home
+    solids.push([2478, 440, 2622, 540]);
+    put(540, `<g role="button" tabindex="0" data-person="departures" aria-label="Check-in for the flight home"><rect class="halo" x="2474" y="168" width="152" height="378" rx="10"/>` + rect(2480, 176, 140, 74, "#1f6f8f", 'stroke="#f7f3e6" stroke-width="3"') + `<text x="2550" y="206" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">CHECK-IN</text><path d="M2516 230h52l16-10 6 3-14 14h-60zM2536 230l14-13h7l-7 13z" fill="#ffd75e"/>`
+      + rect(2484, 250, 132, 200, "#dfe9ee") + at(2550, 504, traveller("#1f6f8f", "#2b2136"), "front") + rect(2480, 446, 140, 14, "#fbfcfd") + rect(2480, 460, 140, 80, "#1f6f8f") + "</g>");
+
     // The passport desk and its barrier
     solid(470, 800, 250, 62);
     put(772, stand("officer", true));
@@ -52,7 +57,7 @@ const PASAR_AIRPORT = {
     // Seats, plants, columns and other travellers
     const seats = (cx, base) => { solid(cx, base, 250, 44); put(base, oval(cx, base, 136, 12, "#1d2a3a2e") + rect(cx - 120, base - 14, 240, 6, "#7d8890") + each(4, i => rect(cx - 118 + i * 60, base - 74, 54, 42, "#2f7f92", 'rx="8"') + rect(cx - 118 + i * 60, base - 36, 54, 20, "#3f9db3", 'rx="6"'))); };
     seats(1840, 960); seats(1840, 1130); seats(2300, 960);
-    for (const [x, y] of [[2140, 560], [2540, 560], [800, 560], [2560, 1190]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e6e9ea", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
+    for (const [x, y] of [[2140, 560], [800, 560], [2560, 1190]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e6e9ea", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
     for (const x of [1270, 1650, 2090]) { solid(x, 1190, 54, 30); put(1190, oval(x, 1190, 44, 11, "#1d2a3a33") + rect(x - 25, 760, 50, 430, "#dfe6ea") + rect(x - 25, 760, 14, 430, "#f3f6f8") + rect(x - 29, 1168, 58, 22, "#9aa7b0"), [x, 42, 400]); }
     const bag = (x, y, colour) => rect(x - 14, y - 46, 28, 42, colour, 'rx="5"') + line(`M${x - 7} ${y - 46}v-20h14v20`, "#4c5660", 4) + oval(x - 8, y - 3, 4, 4, "#2b2136") + oval(x + 8, y - 3, 4, 4, "#2b2136");
     for (const [x, y, shirt, hair, view, colour] of [[2080, 700, "#7c9a4d", "#2b2136", "back", "#c8372b"], [2440, 760, "#c65d7b", "#5b3a29", "side", "#2f6f9f"], [1180, 860, "#e0a22e", "#b9b9c3", "side", "#4d8a5a"], [300, 1130, "#5b7fb0", "#2b2136", "side", "#e0a22e"]]) { solid(x + 14, y, 84, 16); put(y, at(x, y, traveller(shirt, hair), view) + bag(x + 42, y, colour)); }

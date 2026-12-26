@@ -88,7 +88,6 @@
     "果子": ["果子", "궤1즤2", "fruit"],
     "豆花": ["豆花", "ᄃᅷ훼1", "tofu pudding"],
     "米粉": ["米粉", "삐1훈2", "rice vermicelli"],
-    "粿": ["粿", "궤2", "kueh"],
     "新加坡": ["新加坡", "신5가5보1", "Singapore"],
     "台北": ["台北", "대박", "Taipei"],
     "台南": ["台南", "대람4", "Tainan"],
@@ -188,7 +187,14 @@
     "門口": ["門口", "믕ᄏᅷ2", "doorway"],
     "𠢕": ["𠢕", "ᄁᅷ4", "good at it; capable"],
     "感謝": ["感謝", "감1샤5", "thank"],
-    "阿兄": ["阿兄", "아5햘1", "older brother"]
+    "阿兄": ["阿兄", "아5햘1", "older brother"],
+    "今仔日": ["今仔日", "긴5아1띧1", "today"],
+    "煮": ["煮", "주2", "cook"],
+    "湯": ["湯", "틍1", "soup"],
+    "煎": ["煎", "졘1", "pan-fry"],
+    "五": ["五", "꺼5", "five"],
+    "轉厝": ["轉厝", "등1추", "go home"],
+    "上": ["上", "쥴5", "get on (上車)"]
   },
   "neutral": {"에": "links or describes, like “the … one”", "뽀": "makes a yes-or-no question"},
   "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}

@@ -2,10 +2,10 @@
 // when you walk in. You go in by the right-hand door and out by the left; the middle one is kept shut for the gods.
 // It is invented, not a real temple. game.js passes in its drawing tools as `t`.
 const PASAR_TEMPLE = {
-  start: { x: 1080, y: 1190 },
+  start: { x: 1440, y: 1190 },
   room: { left: 560, right: 2080, front: 900 },
   paint(t) {
-    const { rect, oval, line, each, put, solid, solids, at, traveller, stand, sign, lantern, column } = t;
+    const { rect, oval, line, each, put, solid, solids, at, traveller, stand, sign, lantern, busStop } = t;
     const { left, right, front } = PASAR_TEMPLE.room, wide = right - left, DOORS = [760, 1320, 1880];
     const gold = "#e2b93b", red = "#b8372b", dark = "#7d1f18";
     // Walls: solid except for the right-hand door
@@ -53,6 +53,8 @@ const PASAR_TEMPLE = {
     const festive = (x, y) => { solid(x, y, 190, 50); put(y, oval(x, y, 106, 12, "#1d1b2244") + rect(x - 86, y - 46, 8, 46, "#8a5a34") + rect(x + 78, y - 46, 8, 46, "#8a5a34") + `<path d="M${x - 98} ${y - 46}l12-26h172l12 26z" fill="#d9452f"/>` + rect(x - 98, y - 46, 196, 18, red) + each(3, i => oval(x - 52 + i * 52, y - 60, 21, 7, "#fff") + oval(x - 52 + i * 52, y - 66, 14, 8, ["#f0a63a", "#86b04c", "#f3e9d2"][i]))); };
     festive(2240, 1080); festive(420, 1090);
     for (const [x, y, shirt, hair, view] of [[2140, 1150, "#5b7fb0", "#b9b9c3", "side"], [560, 1130, "#7c9a4d", "#2b2136", "side"], [860, 1050, "#c65d7b", "#5b3a29", "back"], [1450, 760, "#e0a22e", "#b9b9c3", "back"]]) { solid(x, y, 40, 14); put(y, at(x, y, traveller(shirt, hair), view)); }
+
+    busStop("busTemple", "#f3e7c9", "#2f7a9e");
 
     // Sky, neighbours and the ground
     const house = (x, top, width, wall, tiles) => rect(x, top, width, 476 - top, wall) + `<path d="M${x - 14} ${top}l24-34h${width - 20}l24 34z" fill="${tiles}"/>` + each(Math.floor(width / 74), i => rect(x + 20 + i * 74, top + 34, 42, 56, "#7f98a3", 'stroke="#fff3dc" stroke-width="5"'));
