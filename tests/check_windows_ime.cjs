@@ -451,12 +451,12 @@ function checkKeys(pime) {
   assert.deepEqual([pime.commits, pime.shown], [[], '랑ˋ']);
 
   // Punctuation finishes the composition as Space does, converted to the first candidate, and
-  // both reach the app in one commit (Haru, 2026-12-05: 심밓? gave 심밓?, not 什物?).
+  // both reach the app in one commit (Haru, 2026-12-05: 심밓? gave 싷밓?, not 什物?).
   pime.restart();
   pime.type(`${KHI_CHIAH_PNG},`);
   assert.deepEqual(pime.commits, ['去食飯,']);
   pime.restart();
-  pime.type('tlaalg?'); // 심밓, then Shift+/
+  pime.type('tlgalg?'); // 싷밓, then Shift+/
   assert.deepEqual([pime.commits, pime.composing, pime.showing], [['什物?'], false, false]);
   for (const [typed, written] of fixture.space) {
     const keys = keysFor(typed);

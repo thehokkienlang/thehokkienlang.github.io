@@ -72,7 +72,7 @@ Note: Are 正手 and 倒手 what Singapore speakers would say?
 
 [me.again]  You
 Hokkien: 什物? 閣講一擺.
-Reading: 什物[심ˊ밓ˆ]? 閣[곻ˆ]講[겅ˊ]一[짇]擺[배ˋ].
+Reading: 什物[싷ˆ밓ˆ]? 閣[곻ˆ]講[겅ˊ]一[짇]擺[배ˋ].
 English: What? Say it again.
 Note: Used with all three people. Too blunt to 阿媽?
 
@@ -90,7 +90,7 @@ Note: Said as she hands over the money.
 
 [ama.huh]  阿媽
 Hokkien: 什物?
-Reading: 什物[심ˊ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
@@ -100,13 +100,13 @@ Note:
 
 [boss.order]  頭家
 Hokkien: 食什物?
-Reading: 食[쟣]什物[심ˊ밓ˆ]?
+Reading: 食[쟣]什物[싷ˆ밓ˆ]?
 English: What do you want to eat?
 Note:
 
 [boss.huh]  頭家
 Hokkien: 什物?
-Reading: 什物[심ˊ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note: When the order makes no sense.
 
@@ -240,13 +240,13 @@ Note:
 
 [auntie.order]  安娣
 Hokkien: 飲什物?
-Reading: 飲[림ˉ]什物[심ˊ밓ˆ]?
+Reading: 飲[림ˉ]什物[싷ˆ밓ˆ]?
 English: What do you want to drink?
 Note:
 
 [auntie.huh]  安娣
 Hokkien: 什物?
-Reading: 什物[심ˊ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
@@ -312,7 +312,7 @@ Note:
 
 [ama.what]  阿媽
 Hokkien: 買什物?
-Reading: 買[뾔ˊ]什物[심ˊ밓ˆ]?
+Reading: 買[뾔ˊ]什物[싷ˆ밓ˆ]?
 English: What did you buy?
 Note:
 
@@ -342,13 +342,13 @@ Note:
 
 [ama.noFood]  阿媽
 Hokkien: 菜頭粿 佇底位?
-Reading: 菜頭粿[채ˋᄐᅷ궤ˋ] 佇[듸]底位[도ˊ위ˉ]?
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ] 佇[듸]底位[돟ˆ위ˉ]?
 English: Where is the carrot cake?
 Note:
 
 [ama.noTea]  阿媽
 Hokkien: 茶 佇底位?
-Reading: 茶[데ˊ] 佇[듸]底位[도ˊ위ˉ]?
+Reading: 茶[데ˊ] 佇[듸]底位[돟ˆ위ˉ]?
 English: Where is the tea?
 Note:
 
@@ -682,7 +682,7 @@ Note: A silly reply; the officer answers 什物?
 
 [officer.huh]  Officer
 Hokkien: 什物?
-Reading: 什物[심ˆ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
@@ -733,19 +733,19 @@ Note:
 
 [me.toTaipei]  You
 Hokkien: 請問, 去台北 佇底位買票?
-Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台北[대박] 佇[듸]底位[도ˊ위]買[뾔ˊ]票[표]?
+Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台北[대박] 佇[듸]底位[돟ˆ위]買[뾔ˊ]票[표]?
 English: Excuse me, where do I buy a ticket to Taipei?
 Note: The dictionary has 底位 but not 佗位. Which would you use in Taiwan?
 
 [me.toTainan]  You
 Hokkien: 請問, 去台南 佇底位買票?
-Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台南[대람ˊ] 佇[듸]底位[도ˊ위]買[뾔ˊ]票[표]?
+Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台南[대람ˊ] 佇[듸]底位[돟ˆ위]買[뾔ˊ]票[표]?
 English: Excuse me, where do I buy a ticket to Tainan?
 Note:
 
 [me.toilet]  You
 Hokkien: 請問, 便所 佇底位?
-Reading: 請問[챨ˊ믕ˉ], 便所[볜서ˋ] 佇[듸]底位[도ˊ위ˉ]?
+Reading: 請問[챨ˊ믕ˉ], 便所[볜서ˋ] 佇[듸]底位[돟ˆ위ˉ]?
 English: Excuse me, where is the toilet?
 Note:
 
@@ -779,13 +779,13 @@ Note: Is 小姐 still a polite way to address staff?
 
 [mrt.order]  MRT clerk
 Hokkien: 去底位?
-Reading: 去[킈ˋ]底位[도ˆ위ˉ]?
+Reading: 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Where to?
 Note:
 
 [mrt.huh]  MRT clerk
 Hokkien: 什物?
-Reading: 什物[심ˆ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
@@ -821,13 +821,13 @@ Note: I wanted 月台 (platform), but 꽏 with tone 3 has no recording. Nor does
 
 [hsr.order]  High-speed rail clerk
 Hokkien: 去底位?
-Reading: 去[킈ˋ]底位[도ˆ위ˉ]?
+Reading: 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Where to?
 Note:
 
 [hsr.huh]  High-speed rail clerk
 Hokkien: 什物?
-Reading: 什物[심ˆ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
@@ -958,7 +958,7 @@ Note:
 
 [me.whatIs]  You
 Hokkien: 請問, 제 是什物?
-Reading: 請問[챨ˊ믕ˉ], 제[ˎ] 是[시]什物[심ˊ밓ˆ]?
+Reading: 請問[챨ˊ믕ˉ], 제[ˎ] 是[시]什物[싷ˆ밓ˆ]?
 English: Excuse me, what is this?
 Note:
 
@@ -970,7 +970,7 @@ Note: Is this how you would ask it?
 
 [me.inside]  You
 Hokkien: 內底 有什物?
-Reading: 內底[래되ˋ] 有[우]什物[심ˊ밓ˆ]?
+Reading: 內底[래되ˋ] 有[우]什物[싷ˆ밓ˆ]?
 English: What's in it?
 Note:
 
@@ -1151,7 +1151,7 @@ Note:
 
 [kway.order]  菜頭粿 stall
 Hokkien: 食什物?
-Reading: 食[쟣]什物[심ˆ밓ˆ]?
+Reading: 食[쟣]什物[싷ˆ밓ˆ]?
 English: What do you want to eat?
 Note:
 
@@ -1187,7 +1187,7 @@ Note: When the player asks what it is.
 
 [kway.whatThen]  菜頭粿 stall
 Hokkien: 毋是? 릐 欲食什物?
-Reading: 毋是[음시ˉ]? 릐[ˎ] 欲[뼇ˆ]食[쟣]什物[심ˆ밓ˆ]?
+Reading: 毋是[음시ˉ]? 릐[ˎ] 欲[뼇ˆ]食[쟣]什物[싷ˆ밓ˆ]?
 English: No? What do you want to eat?
 Note:
 
@@ -1253,7 +1253,7 @@ Note:
 
 [kway.whereFrom]  菜頭粿 stall
 Hokkien: 릐 是底位人?
-Reading: 릐[ˎ] 是[시]底位[도ˆ위]人[랑ˊ]?
+Reading: 릐[ˎ] 是[시]底位[돟ˆ위]人[랑ˊ]?
 English: Where are you from?
 Note: Is 底位人 right, or 佗位人?
 
@@ -1265,7 +1265,7 @@ Note:
 
 [kway.huh]  菜頭粿 stall
 Hokkien: 什物?
-Reading: 什物[심ˆ밓ˆ]?
+Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
@@ -1348,7 +1348,7 @@ Note: The dictionary only gives the Singapore meaning, fried carrot cake.
 
 [me.whereEnter]  You
 Hokkien: 請問, 對底位入?
-Reading: 請問[챨ˊ믕ˉ], 對[뒤ˋ]底位[도ˊ위]入[띱ˆ]?
+Reading: 請問[챨ˊ믕ˉ], 對[뒤ˋ]底位[돟ˆ위]入[띱ˆ]?
 English: Excuse me, which way do I go in?
 Note: Is 對底位入 how you would ask?
 
@@ -1424,7 +1424,7 @@ Note:
 
 [granny.from]  阿婆
 Hokkien: 先講 릐 是底位人.
-Reading: 先[솅ˉ]講[겅ˋ] 릐[ˎ] 是[시]底位[도ˆ위]人[랑ˊ].
+Reading: 先[솅ˉ]講[겅ˋ] 릐[ˎ] 是[시]底位[돟ˆ위]人[랑ˊ].
 English: First, say where you're from.
 Note:
 
@@ -1525,7 +1525,7 @@ Note: A description, not the name of a real temple.
 
 [seller.order]  Seller
 Hokkien: 買什物?
-Reading: 買[뾔ˊ]什物[심ˊ밓ˆ]?
+Reading: 買[뾔ˊ]什物[싷ˆ밓ˆ]?
 English: What are you buying?
 Note: Used at every wet market stall.
 
@@ -1641,7 +1641,7 @@ Note:
 
 [driver.where]  運將
 Hokkien: 去底位?
-Reading: 去[킈ˋ]底位[도ˊ위ˉ]?
+Reading: 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Where to?
 Note:
 
@@ -1659,7 +1659,7 @@ Note:
 
 [staff.where]  Bus and station staff
 Hokkien: 去底位?
-Reading: 去[킈ˋ]底位[도ˆ위ˉ]?
+Reading: 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Where to?
 Note:
 

@@ -29,4 +29,5 @@ tone 3 in origin; its regular sandhi form 안2 appears to have levelled to 안1 
 - 않 plays the recordings of 안, with the checked-final timing.
 - Typing ㄴ then ㅎ makes ㄶ, and a following vowel takes the ㅎ back (문화).
 - The old spellings 안네, 안니, 안좔 and 안좔율 still find the words, through `correction_alias` rows.
-- 什物 (심1밓1, Singapore 심4밓1) is regular and unchanged.
+- 什物 was regular (심1밓1, Singapore 심4밓1) until 2026-12-26, when it became 싷1밓1. It is now in the
+  checked class, so Singapore shows the same. 底位 (돟1위5) and 底落 (돟1롷1) changed with it.

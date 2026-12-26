@@ -953,7 +953,7 @@ window.TliWordChoices = {
   wet: "澹 담4",
   what: "啥物 샬1밓1",
   when: "底時 디시4",
-  where: "底位 도1위5",
+  where: "底位 돟1위5",
   which: "底 도2",
   whine: "哭爸 ᄏᅷ2베5",
   white: "白 벻1",

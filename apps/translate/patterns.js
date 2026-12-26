@@ -22,7 +22,7 @@ window.TliSentencePatterns = (() => {
   const ALONE = [[/^cook(?:s|ed|ing)?$/u, say("煮食 주1쟣1", "V")], [/^(?:sings?|sang|singing)$/u, say("唱歌 츌2과1", "V")]];
   const WEATHER = { rain: say("落雨 롷허5", "V"), snow: say("落雪 롷셓", "V") };
   const QUESTION_WORDS = {
-    when: say("底時 디시4", "T"), where: say("底位 도1위5", "N"), what: say("啥物 샬1밓1", "N"), who: say("啥人 샬1랑4", "N"),
+    when: say("底時 디시4", "T"), where: say("底位 돟1위5", "N"), what: say("啥物 샬1밓1", "N"), who: say("啥人 샬1랑4", "N"),
     why: say("為啥物 위샬1밓1", "R"), how: say("按怎 않1좔2", "R"),
   };
   const OWNERS = { his: say("이 이5", "O"), her: say("이 이5", "O"), their: say("인 인5", "O") };

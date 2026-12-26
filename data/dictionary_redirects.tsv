@@ -2,14 +2,18 @@ kind	source	source_reading	target_entry_id	reason	sources	date
 reading	능잡1	능잡1	U+4E8C_U+5341_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
 reading	능잡커1	능잡커1	U+4E8C_U+5341_U+7B8D_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
 reading	능쳰5커1	능쳰5커1	U+5169_U+5343_U+7B8D_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
+reading	도1롷1	도1롷1	U+5E95_U+843D_00	什物, 底位 and 底落 are now written with a final ㅎ (sih, toh); keeps old input working.	docs/anh-final.md	2026-12-26
+reading	도1위5	도1위5	U+5E95_U+4F4D_00	什物, 底位 and 底落 are now written with a final ㅎ (sih, toh); keeps old input working.	docs/anh-final.md	2026-12-26
 headword	𨘗	뒤	U+5689_00	Motion tuì/uì now written 嚉 (renders in standard fonts; 𨘗 is an Ext-B Nôm character).	docs/tui-motion-hanri-plan.md	2026-11-22
 reading	먀4재	먀4재	U+660E_U+4ED4_U+8F09_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
 headword	米粉粿	삐1훈1궤2	U+9EB5_U+7C89_U+7CBF_00	Wheat-flour dish: 麵粉粿, not rice-flour 米粉粿.	https://en.wiktionary.org/wiki/麵粉粿 https://www.zaobao.com.sg/lifestyle/food/story20240216-1468240	2026-10-14
 reading	삐1훈1궤2	삐1훈1궤2	U+9EB5_U+7C89_U+7CBF_00	Preserve old bi-hun-kue input; correct to mi-hun-kue.	https://en.wiktionary.org/wiki/麵粉粿 https://www.zaobao.com.sg/lifestyle/food/story20240216-1468240	2026-10-14
+reading	심1밓1	심1밓1	U+4EC0_U+7269_00	什物, 底位 and 底落 are now written with a final ㅎ (sih, toh); keeps old input working.	docs/anh-final.md	2026-12-26
 reading	안1네1	안1네1	U+6309_U+5462_00	按 in 按呢, 按怎 and 按怎樣 is now written 않 (checked tone pattern, silent ㅎ); keeps old input working.	docs/anh-final.md	2026-12-17
 reading	안1니1	안1니1	U+6309_U+5462_01	按 in 按呢, 按怎 and 按怎樣 is now written 않 (checked tone pattern, silent ㅎ); keeps old input working.	docs/anh-final.md	2026-12-17
 reading	안1좔2	안1좔2	U+6309_U+600E_00	按 in 按呢, 按怎 and 按怎樣 is now written 않 (checked tone pattern, silent ㅎ); keeps old input working.	docs/anh-final.md	2026-12-17
 reading	안1좔1율5	안1좔1율5	U+6309_U+600E_U+6A23_00	按 in 按呢, 按怎 and 按怎樣 is now written 않 (checked tone pattern, silent ㅎ); keeps old input working.	docs/anh-final.md	2026-12-17
+reading	위심1밓1	위심1밓1	U+70BA_U+4EC0_U+7269_00	什物, 底位 and 底落 are now written with a final ㅎ (sih, toh); keeps old input working.	docs/anh-final.md	2026-12-26
 reading	짇쳰5커1	짇쳰5커1	U+4E00_U+5343_U+7B8D_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
 reading	쳰5커1	쳰5커1	U+5343_U+7B8D_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
 reading	퇀솯	퇀솯	U+50B3_U+8AAA_00	Existing nonstandard reading correction; original rationale not recorded.	data/hokkien_hanri_dict.tsv	unknown
