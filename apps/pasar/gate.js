@@ -4,6 +4,7 @@
   const APP_SCRIPTS = [
     "/shared/web-audio-player.js",
     "map.js",
+    "money.js",
     "airport.js",
     "night.js",
     "temple.js",

@@ -33,7 +33,8 @@ Press Enter beside someone, or tap them, to talk.
 
 To travel, walk to the bus, station or check-in counter in each location and say where you're going (`RIDES` in
 `game.js`). The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
-building, joined by a doorway. Any new location needs its own bus or station.
+building, joined by a doorway. Every way into another area has a portal (`portal` in `PEOPLE`): stepping inside goes through the doorway, or starts the
+conversation at a station or gate. Any new location needs its own bus or station.
 Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the far side of the road, so vehicles beside it
 face right in Singapore and left in Taiwan.
 
@@ -53,6 +54,8 @@ The game saves by itself. **Save** also keeps up to four save files, in the brow
 - `apps/pasar/changi.js`, `airport.js`, `night.js` and `temple.js`: the drawings of Changi, Taoyuan's arrivals hall, the
   night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
+- `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
+  `game.js`). They are simplified game money, not copies of the real designs.
 - `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
   group, and attaches the recordings. It stops if a word, reading or recording is missing.

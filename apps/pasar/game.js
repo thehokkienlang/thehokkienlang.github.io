@@ -19,12 +19,12 @@
     busTemple: { scene: "temple", x: 1700, y: 1290, spot: [1700, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     busChangi: { scene: "changi", x: 900, y: 1290, spot: [900, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     checkin: { scene: "changi", x: 780, y: 504, spot: [780, 590], name: "小姐 · Check-in" },
-    gateLeft: { scene: "changi", x: 270, y: 540, spot: [270, 590], name: "Gate A", action: "Go to Gate A" },
-    gateRight: { scene: "changi", x: 2330, y: 540, spot: [2330, 590], name: "Gate B", action: "Go to Gate B" },
-    station: { scene: "night", x: 255, y: 540, spot: [255, 590], name: "MRT staff", action: "Take the MRT" },
+    gateLeft: { scene: "changi", x: 270, y: 540, spot: [270, 562], portal: true, name: "Gate A", action: "Go to Gate A" },
+    gateRight: { scene: "changi", x: 2330, y: 540, spot: [2330, 562], portal: true, name: "Gate B", action: "Go to Gate B" },
+    station: { scene: "night", x: 255, y: 540, spot: [255, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
     departures: { scene: "airport", x: 2550, y: 540, spot: [2550, 590], name: "Check-in", action: "Fly home" },
-    toWet: { scene: "market", x: 1351, y: 540, spot: [1351, 590], name: "Doorway", action: "Go to the wet market" },
-    toFood: { scene: "wet", x: 1351, y: 540, spot: [1351, 590], name: "Doorway", action: "Go to the food centre" },
+    toWet: { scene: "market", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the wet market" },
+    toFood: { scene: "wet", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the food centre" },
     fishmonger: { scene: "wet", as: "boss", x: 740, y: 504, spot: [740, 590], name: "頭家 · Fish" },
     butcher: { scene: "wet", as: "boss", x: 1080, y: 504, spot: [1080, 590], name: "頭家 · Pork" },
     grocer: { scene: "wet", as: "boss", x: 1623, y: 504, spot: [1623, 590], name: "安娣 · Vegetables" },
@@ -34,7 +34,7 @@
     info: { scene: "airport", x: 1460, y: 782, spot: [1460, 850], name: "小姐 · Information" },
     mrt: { scene: "airport", x: 1080, y: 504, spot: [1080, 590], name: "小姐 · MRT tickets" },
     hsr: { scene: "airport", x: 1840, y: 504, spot: [1840, 590], name: "小姐 · High-speed rail tickets" },
-    down: { scene: "airport", x: 1460, y: 540, spot: [1460, 590], name: "Escalator", action: "Go down" },
+    down: { scene: "airport", x: 1460, y: 540, spot: [1460, 562], portal: true, name: "Escalator", action: "Go down" },
     // `as` is whose voice says the lines every stall shares.
     dou: { scene: "night", as: "street", x: 700, y: 504, spot: [700, 590], name: "頭家 · Stall" },
     oyster: { scene: "night", as: "street", x: 1110, y: 504, spot: [1110, 590], name: "頭家 · Stall" },
@@ -239,25 +239,66 @@
     });
   }
 
+  // A drawn note or coin. Its value is there as text for screen readers.
+  function piece(money, value, tag = "button") {
+    const node = el(tag, { class: `cash${PASAR_MONEY.isCoin(money, value) ? " coin" : ""}` }, el("img", { src: PASAR_MONEY.picture(money, value), alt: "", draggable: false }), el("span", { class: "unseen" }, `${money}${value}`));
+    if (tag === "button") node.type = "button";
+    return node;
+  }
+  // Drag `node`, or just press it. moved(event) is told where it was dropped; pressed() covers taps and the keyboard.
+  function draggable(node, moved, pressed) {
+    let from = null, ghost = null, dragged = false;
+    const drop = () => { ghost?.remove(); from = ghost = null; $("actions").classList.remove("dragging"); };
+    node.addEventListener("pointerdown", event => { dragged = false; if (node.disabled || event.button) return; from = [event.clientX, event.clientY]; node.setPointerCapture(event.pointerId); });
+    node.addEventListener("pointermove", event => {
+      if (!from) return;
+      if (!ghost) {
+        if (Math.hypot(event.clientX - from[0], event.clientY - from[1]) < 6) return;
+        dragged = true;
+        ghost = node.cloneNode(true); ghost.classList.add("ghost"); ghost.style.width = `${node.offsetWidth}px`;
+        document.body.append(ghost); $("actions").classList.add("dragging");
+      }
+      ghost.style.left = `${event.clientX}px`; ghost.style.top = `${event.clientY}px`;
+    });
+    node.addEventListener("pointerup", event => { const was = ghost; drop(); if (was) moved(event); });
+    node.addEventListener("pointercancel", drop);
+    node.addEventListener("click", () => { if (dragged) dragged = false; else pressed(); });
+  }
+  // Your purse and the seller's counter: drag money onto the counter, or off it to take it back.
+  function counter(money, values, purse, price, done) {
+    const laid = [], tray = el("div", { class: "tray", role: "group", "aria-label": "On the counter" }), amount = el("output", { class: "total" });
+    const give = el("button", { type: "button", class: "main", onclick: () => done(total()) }, "Hand it over");
+    const total = () => laid.reduce((sum, value) => sum + value, 0);
+    const over = event => { const box = tray.getBoundingClientRect(); return event.clientX > box.left - 12 && event.clientX < box.right + 12 && event.clientY > box.top - 12 && event.clientY < box.bottom + 12; };
+    const notes = values.map(value => {
+      const node = piece(money, value), lay = () => { if (total() + value <= purse) { laid.push(value); draw(); } };
+      draggable(node, event => { if (over(event)) lay(); }, lay);
+      return [value, node];
+    });
+    function draw() {
+      tray.replaceChildren(...(laid.length ? laid.map((value, i) => {
+        const node = piece(money, value), take = () => { laid.splice(i, 1); draw(); };
+        node.setAttribute("aria-label", `Take back ${money}${value}`);
+        draggable(node, event => { if (!over(event)) take(); }, take);
+        return node;
+      }) : [el("span", { class: "hint" }, "Drag money here")]));
+      amount.textContent = `${money}${total()}`; give.disabled = !laid.length;
+      for (const [value, node] of notes) node.disabled = total() + value > purse;
+    }
+    const broke = el("button", { type: "button", onclick: () => done(null) }, hokkien(data.lines["me.noMoney"]));
+    $("actions").replaceChildren(tray, el("div", { class: "row" }, amount, el("button", { type: "button", onclick: () => { laid.length = 0; draw(); } }, "Clear"), give, price > purse ? broke : null),
+      el("p", { class: "purse" }, `Your purse: ${money}${purse}`), el("div", { class: "row notes" }, ...notes.map(([, node]) => node)));
+    draw();
+    $("panel").focus({ preventScroll: true });
+  }
+
   // The price is said once. Too little is refused; a bigger note gets change. Returns the change, or null.
   async function pay(who, priceLine, price) {
     let prompt = priceLine;
     const { purse, sign: money, notes: values } = SCENES[state.scene];
     for (;;) {
       showLine(data.lines[prompt], PEOPLE[who].name);
-      const given = await waitFor(done => {
-        let total = 0;
-        const amount = el("output", { class: "total" }, `${money}0`);
-        const give = el("button", { type: "button", class: "main", disabled: true, onclick: () => done(total) }, "Hand it over");
-        const set = value => { total = value; amount.textContent = `${money}${total}`; give.disabled = !total; notes.forEach(([value, node]) => { node.disabled = total + value > state[purse]; }); };
-        const notes = values.map(value => [value, el("button", { type: "button", onclick: () => set(total + value) }, `${money}${value}`)]);
-        const broke = el("button", { type: "button", onclick: () => done(null) }, hokkien(data.lines["me.noMoney"]));
-        $("actions").replaceChildren(el("p", {}, `You have ${money}${state[purse]}. How much do you hand over?`),
-          el("div", { class: "row" }, ...notes.map(([, node]) => node), amount, el("button", { type: "button", onclick: () => set(0) }, "Clear"), give),
-          el("div", { class: "row" }, price > state[purse] ? broke : null));
-        set(0);
-        $("panel").focus({ preventScroll: true });
-      });
+      const given = await waitFor(done => counter(money, values, state[purse], price, done));
       if (given === null) { await say("me", "me.noMoney"); return null; }
       if (given >= price) { state[purse] -= price; refresh(); return given - price; }
       prompt = `${voice(who)}.short`;
@@ -350,7 +391,10 @@
   }
   async function closing(who, change, thanks) {
     const answer = reply(who, `${voice(who)}.paid`, ["me.ok", thanks]);
-    if (change) $("line").append(el("p", {}, `You get ${SCENES[state.scene].sign}${change} change.`));
+    if (change) {
+      const money = SCENES[state.scene].sign;
+      $("line").append(el("div", { class: "change" }, el("p", {}, `You get ${money}${change} change.`), el("div", { class: "row" }, ...PASAR_MONEY.split(money, change).map(value => piece(money, value, "span")))));
+    }
     if (await answer === thanks) manners(who, "thanks");
   }
 
@@ -440,7 +484,7 @@
     airportFromTainan: { kinds: ["bus", "hsr", "mrt"], title: "On the way to the airport", text: "The bus takes you to the high-speed rail station. The fast train runs north to Taoyuan, and the MRT to the airport.", off: "Get off at the airport", arrive: () => backToAirport() },
     tainan: { kinds: ["mrt", "hsr", "bus"], title: "On the way to Tainan", text: "The MRT takes you to the high-speed rail, the fast train heads south, and a bus brings you to the temple.", off: "Get off in Tainan", arrive: () => temple() },
     taipei: { kinds: ["bus", "hsr", "mrt"], title: "On the way to Taipei", text: "The bus takes you to the high-speed rail station. The fast train runs north to Taipei, and the MRT to the night market.", off: "Get off in Taipei", arrive: () => nightMarket() },
-    home: { kinds: ["plane"], title: "On the way to Singapore", text: "Changi is about four and a half hours away.", off: "Land at Changi", arrive: () => { state.checkedIn = false; enter("changi", PEOPLE.gateRight.spot); $("card").close(); } },
+    home: { kinds: ["plane"], title: "On the way to Singapore", text: "Changi is about four and a half hours away.", off: "Land at Changi", arrive: () => { state.checkedIn = false; enter("changi", [2330, 650]); $("card").close(); } },
   };
   function ride(name, ...more) {
     const { kinds, title, text, off, arrive } = RIDES[name];
@@ -507,7 +551,7 @@
   }
   function backToAirport() {
     Object.assign(state, { ticket: null, passed: true, twd: Math.max(state.twd, 1500) });
-    enter("airport", [1460, 610]); $("card").close();
+    enter("airport", [1460, 640]); $("card").close();
   }
   // How to reach another place on the map from here.
   function wayTo(place) {
@@ -534,7 +578,7 @@
   // Through the doorway between the food centre and the wet market.
   function cross(scene) {
     const first = scene === "market" && Object.keys(state.groceries).length && !state.shopped;
-    enter(scene, [1351, 610]); // the doorway is in the middle of both
+    enter(scene, [1351, 612]); // just outside the portal, which is in the middle of both
     if (!first) return;
     state.shopped = true; save();
     card(el("h2", {}, "Back from the wet market"), ...recap("at a wet market", "me.whatIs", "me.howCook", "me.howMuch", "me.buyIt", "me.noThanks", "me.thanksBoss"), closeButton());
@@ -833,7 +877,7 @@
     if (busy) abort?.(); // leave any conversation first
     state.scene = scene;
     [x, y] = at; [state.x, state.y] = at;
-    stop(); camera = null; nearNow = undefined;
+    stop(); camera = null; nearNow = undefined; stepped = portalHere();
     paint(); face($("me"), scene === "market" ? 0 : 1, scene === "market" ? -1 : 0); place(); save(); refresh();
   }
   function fly() {
@@ -1227,6 +1271,7 @@
     const ground = state.scene === "market" ? paintMarket() : state.scene === "wet" ? paintWet()
       : { night: PASAR_NIGHT, airport: PASAR_AIRPORT, temple: PASAR_TEMPLE, changi: PASAR_CHANGI }[state.scene].paint({ rect, oval, line, each, put, solid, solids, sign, stand, table, string, lantern, busStop, person: who => LOOKS[who], traveller: (shirt, hair) => passer(shirt, hair, "#e2ac80"),
         at: (cx, base, drawing, view, size = .8) => `<g transform="translate(${cx} ${base}) scale(${size})" class="face-${view}">${typeof drawing === "string" ? drawing : person(drawing)}</g>` });
+    for (const who of here()) if (PEOPLE[who].portal) put(541, `<g data-person="${who}">${portalArt(PEOPLE[who].x)}</g>`);
     sprites.sort((a, b) => a.base - b.base);
 
     const bubbles = here().filter(who => !PEOPLE[who].action || who === "diner" || who === "down").map(who => [who, PEOPLE[who]]).map(([who, spot]) => `<g class="bubble" data-bubble="${who}" transform="translate(${spot.x + 62} ${spot.y - 128})"><path d="M-26-22h52a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9h-38l-16 12 3-14a9 9 0 0 1-10-7v-22a9 9 0 0 1 9-9z" fill="#fff" stroke="#2b2136" stroke-width="3"/><g fill="#b8372b"><circle cx="-12" cy="-2" r="4"/><circle cx="1" cy="-2" r="4"/><circle cx="14" cy="-2" r="4"/></g></g>`).join("");
@@ -1241,7 +1286,7 @@
       + pattern("bumps", 18, 18, rect(0, 0, 18, 18, "#e5b93c") + `<circle cx="9" cy="9" r="4.5" fill="#f3d06a"/>`)
       + pattern("shutter", 20, 14, rect(0, 0, 20, 14, "#b9bfc1") + rect(0, 11, 20, 3, "#979fa3"))
       + pattern("rooftiles", 20, 16, rect(0, 0, 20, 16, "#c26a4e") + `<path d="M0 16q10-14 20 0" fill="#a9553f"/>`)
-      + fade("nightsky", [0, "#14122b"], [1, "#4a3a6e"]) + pattern("asphalt", 90, 90, rect(0, 0, 90, 90, "#46415a") + each(20, i => `<circle cx="${(i * 37) % 90}" cy="${(i * 23 + 7) % 90}" r="1.5" fill="${i % 2 ? "#3a354d" : "#575170"}"/>`))
+      + fade("portal", [0, "#6a4be0", 0], [.4, "#6d7dff", .42], [1, "#57c4ff", .82]) + fade("nightsky", [0, "#14122b"], [1, "#4a3a6e"]) + pattern("asphalt", 90, 90, rect(0, 0, 90, 90, "#46415a") + each(20, i => `<circle cx="${(i * 37) % 90}" cy="${(i * 23 + 7) % 90}" r="1.5" fill="${i % 2 ? "#3a354d" : "#575170"}"/>`))
       + pattern("hall", 80, 60, rect(0, 0, 80, 60, "#a8604a") + rect(1, 1, 78, 28, "#bd7258") + rect(-39, 31, 78, 28, "#b56a50") + rect(41, 31, 78, 28, "#c07a60"))
       + pattern("terrazzo", 120, 120, rect(0, 0, 120, 120, "#dfe5e8") + rect(0, 0, 118, 118, "#e9eef0") + each(16, i => `<circle cx="${(i * 41) % 116}" cy="${(i * 29 + 11) % 116}" r="1.8" fill="${i % 2 ? "#cdd6da" : "#f7fafb"}"/>`))
       + pattern("leaves", 26, 22, rect(0, 0, 26, 22, "#4d7a3a") + oval(7, 7, 7, 5, "#6fa055") + oval(19, 16, 7, 5, "#5d8f47")) + `</defs>`
@@ -1264,9 +1309,14 @@
   // gap: extra room to leave around things, so that a planned route never clips a corner.
   const blocked = (px, py, gap = 0) => px < 40 || px > WIDTH - 40 || py < 476 || py > 1250
     || solids.some(([l, t, r, b]) => px + HALF.x + gap > l && px - HALF.x - gap < r && py + HALF.y + gap > t && py - HALF.y - gap < b);
-  function clear(ax, ay, bx, by, gap = 4) {
+  // Ground that planned routes keep off, so that walking past a portal doesn't take you through it.
+  const byPortal = (px, py) => py < 592 && here().some(who => PEOPLE[who].portal && Math.abs(px - PEOPLE[who].spot[0]) < 54);
+  function clear(ax, ay, bx, by, gap = 4, around = false) {
     const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 6);
-    for (let i = 0; i <= steps; i++) if (blocked(ax + (bx - ax) * i / Math.max(1, steps), ay + (by - ay) * i / Math.max(1, steps), gap)) return false;
+    for (let i = 0; i <= steps; i++) {
+      const px = ax + (bx - ax) * i / Math.max(1, steps), py = ay + (by - ay) * i / Math.max(1, steps);
+      if (blocked(px, py, gap) || around && byPortal(px, py)) return false;
+    }
     return true;
   }
   // The way round things to a point, or as near to it as someone can stand.
@@ -1275,23 +1325,24 @@
   let open = null;
   function findRoute(tx, ty) {
     open ||= Array.from({ length: COLUMNS * ROWS }, (_, cell) => !blocked(...middle(cell), 4));
+    const around = !byPortal(tx, ty), free = open.map((usable, cell) => usable && !(around && byPortal(...middle(cell))));
     const from = new Int32Array(open.length).fill(-1);
     const distance = (cell, px, py) => Math.hypot(middle(cell)[0] - px, middle(cell)[1] - py);
     const closest = (px, py, usable) => { let best = -1; for (let cell = 0; cell < open.length; cell++) if (usable(cell) && (best < 0 || distance(cell, px, py) < distance(best, px, py))) best = cell; return best; };
-    const start = closest(x, y, cell => open[cell]);
+    const start = closest(x, y, cell => free[cell]);
     const queue = [start];
     from[start] = start;
     for (let at = 0; at < queue.length; at++) {
       const cell = queue[at], column = cell % COLUMNS;
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const next = cell + dc + dr * COLUMNS;
-        if (column + dc < 0 || column + dc >= COLUMNS || next < 0 || next >= open.length || !open[next] || from[next] >= 0) continue;
+        if (column + dc < 0 || column + dc >= COLUMNS || next < 0 || next >= open.length || !free[next] || from[next] >= 0) continue;
         from[next] = cell;
         queue.push(next);
       }
     }
     let cell = closest(tx, ty, other => from[other] >= 0);
-    const points = blocked(tx, ty) || !clear(...middle(cell), tx, ty, 0) ? [] : [[tx, ty]];
+    const points = blocked(tx, ty) || !clear(...middle(cell), tx, ty, 0, around) ? [] : [[tx, ty]];
     for (; cell !== start; cell = from[cell]) points.unshift(middle(cell));
     points.unshift(middle(start));
     // Cut the corners: always head for the furthest point in a straight, open line.
@@ -1299,7 +1350,7 @@
     let [px, py] = [x, y];
     for (let i = 0; i < points.length;) {
       let furthest = i;
-      for (let j = points.length - 1; j > i; j--) if (clear(px, py, ...points[j])) { furthest = j; break; }
+      for (let j = points.length - 1; j > i; j--) if (clear(px, py, ...points[j], 4, around)) { furthest = j; break; }
       path.push(points[furthest]);
       [px, py] = points[furthest];
       i = furthest + 1;
@@ -1308,6 +1359,18 @@
   }
   function walkTo(tx, ty, who = null) { route = findRoute(tx, ty); pending = who; }
   function stop() { route = []; pending = null; keys.clear(); stick.x = stick.y = 0; }
+  // Portals: step inside one and you go through, or the staff there speak to you, without pressing anything. You have
+  // to step out before the same one works again. The floor in front of the doorway is where each one stands.
+  let stepped = null;
+  const portalHere = () => here().find(who => PEOPLE[who].portal && Math.abs(x - PEOPLE[who].spot[0]) < 40 && y < 580);
+  function stepIn() {
+    const who = portalHere();
+    if (!who) { stepped = null; return; }
+    if (who === stepped || performance.now() - talkedAt < 350) return;
+    stepped = who; stop();
+    talk(who);
+  }
+  const portalArt = cx => oval(cx, 562, 56, 16, "#5a3bd6", 'opacity=".6"') + `<g class="portal"><path d="M${cx - 44} 562q-10-70 6-128h76q16 58 6 128z" fill="url(#portal)"/>${[[44, 13, 0], [33, 9.5, .5], [21, 6, 1]].map(([rx, ry, delay]) => oval(cx, 562, rx, ry, "none", `stroke="#eaf8ff" stroke-width="3.5" class="ring" style="animation-delay:-${delay}s"`)).join("")}${each(7, i => `<circle class="spark" cx="${cx - 36 + i * 12}" cy="${552 - (i % 3) * 8}" r="${2.4 + i % 2}" fill="#fff" style="animation-delay:-${i * .37}s"/>`)}</g>`;
   function approach(who) {
     if (who === "cat") Object.assign(cat, { goal: null, rest: 8 }); // it waits for you
     if (nearest() === who) return talk(who);
@@ -1425,7 +1488,8 @@
     wander(seconds);
     $("cat").classList.toggle("walking", Boolean(cat.goal));
     place(); look(seconds);
-    if (!paused && pending && !route.length) { const who = pending; pending = null; if (nearest() === who) talk(who); }
+    if (!paused) stepIn();
+    if (!paused && !busy && pending && !route.length) { const who = pending; pending = null; if (nearest() === who) talk(who); }
     requestAnimationFrame(tick);
   }
 
@@ -1515,6 +1579,7 @@
     load();
     paint(); controls(); refresh();
     ({ x, y } = blocked(state.x, state.y) ? SCENES[state.scene].start : state);
+    stepped = portalHere();
     face($("me"), 0, -1);
     requestAnimationFrame(now => { last = now; tick(now); });
     if (!state.begun) welcome();

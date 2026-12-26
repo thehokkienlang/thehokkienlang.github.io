@@ -85,6 +85,21 @@ main { position:relative; flex:1; min-height:0; }
 .choice .word, .tile .word, .cardword .word { border-bottom:0; }
 #built { min-height:62px; padding:6px 10px; border:2px dashed var(--line); border-radius:12px; }
 #built .hint { color:#6b5a5f; }
+.unseen { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.cash { position:relative; flex:none; display:inline-block; width:112px; min-height:0; padding:0; border:0; border-radius:6px; background:none; line-height:0; cursor:grab; touch-action:none; user-select:none; }
+.cash.coin { width:52px; border-radius:50%; }
+.cash img { width:100%; pointer-events:none; filter:drop-shadow(0 2px 2px #1b122640); }
+.cash:hover:not(:disabled) { background:none; transform:translateY(-3px); }
+.cash.ghost { position:fixed; z-index:9; transform:translate(-50%, -60%) rotate(-4deg) scale(1.08); pointer-events:none; }
+span.cash { cursor:default; }
+.tray { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:74px; margin-top:8px; padding:9px 12px; border:3px solid #a8713c; border-radius:12px; background:#ecd0a2; box-shadow:inset 0 3px 8px #6d462940; }
+.tray .hint { margin:auto; color:#6d4629; font-weight:600; }
+.dragging .tray { border-color:var(--teal); background:#f4dfb8; }
+.purse { margin:8px 0 0; font-weight:600; }
+.change { flex-basis:100%; }
+.change p { margin:4px 0 0; }
+.change .cash { width:84px; }
+.change .cash.coin { width:40px; }
 .total { font-size:22px; font-weight:700; min-width:4ch; }
 dialog { width:min(560px, calc(100vw - 24px)); max-height:86vh; overflow:auto; padding:22px; border:0; border-radius:18px; background:var(--paper); color:var(--ink); }
 dialog::backdrop { background:#1b1226aa; }
@@ -118,6 +133,10 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .homes button { padding-inline:10px; border-color:#a8713c; background:#fffaeb; }
 .homes [aria-pressed="true"] { background:#a8713c; color:#fff; }
 .place .how { margin:0; color:#8a4a1f; font-weight:700; }
+.portal .ring { transform-box:fill-box; transform-origin:center; animation:ring 1.5s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { transform:scale(.86); opacity:.55; } 50% { transform:scale(1.08); opacity:1; } }
+.portal .spark { animation:spark 2.2s linear infinite; }
+@keyframes spark { from { transform:translateY(6px); opacity:0; } 25% { opacity:1; } to { transform:translateY(-104px); opacity:0; } }
 .placed { opacity:0; transition:opacity .4s; }
 .placed.shown { opacity:1; }
 #me.bowing .body { animation:bow .5s ease-in-out; }
@@ -151,5 +170,5 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .soon { padding:8px 12px; border-radius:10px; background:#e9d9ad; }
 @media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:22px; height:22px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
-@media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
-@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .happy .body, .happy .love path, .pin.here::before { animation:none; } }
+@media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .cash { width:77px; } .cash.coin { width:42px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
+@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, .happy .body, .happy .love path, .pin.here::before { animation:none; } }
