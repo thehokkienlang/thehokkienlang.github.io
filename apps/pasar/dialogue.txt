@@ -1,6 +1,6 @@
 # 巴剎 game: all the dialogue, for vetting
 #
-# Edit the Hokkien and English lines. The game is built from this file.
+# The game is built from this file. The easiest way to edit it is the dialogue editor, in Tangliengim Editors or at /game/editor/.
 #
 #   Hokkien   Write it as on the website: a space separates tone groups, and ’ comes before a neutral tone.
 #   Reading   Filled in from the dictionary, with Singapore sandhi (Taipei sandhi for people in Taiwan). If one is wrong, correct it here.
@@ -596,6 +596,12 @@ Note:
 Hokkien: 巴剎
 Reading: 巴剎[바ˉ삳]
 English: Wet market
+Note:
+
+[place.hawker]
+Hokkien: 小販中心
+Reading: 小販中心[쇼ˊ환ˋ뎡ˉ심ˆ]
+English: Hawker centre
 Note:
 
 [place.home]
@@ -1381,8 +1387,8 @@ Note: Is 阿婆 polite here?
 # Customs differ between temples. Is this right for a simple visit?
 
 [me.howWorship]  You
-Hokkien: 請問, 按怎拜?
-Reading: 請問[챨ˊ믕ˉ], 按怎[않ˆ좔ˊ]拜[배]?
+Hokkien: 請問, 按怎 拜?
+Reading: 請問[챨ˊ믕ˉ], 按怎[않ˆ좔ˋ] 拜[배]?
 English: Excuse me, how do I worship?
 Note:
 
@@ -1530,8 +1536,8 @@ English: What are you buying?
 Note: Used at every wet market stall.
 
 [me.howCook]  You
-Hokkien: 제 按怎煮?
-Reading: 제[ˎ] 按怎[않ˆ좔ˊ]煮[주ˋ]?
+Hokkien: 제 按怎 煮?
+Reading: 제[ˎ] 按怎[않ˆ좔ˋ] 煮[주ˋ]?
 English: How do I cook this?
 Note:
 
@@ -1627,7 +1633,13 @@ Note:
 
 
 # ==== 26. Sign between the two areas ====
-# The other sign says FOOD CENTRE in English only, because the dictionary has no word for a hawker centre. What do you call it?
+# Each half of Block 505 has the other one's name over the doorway.
+
+[sign.hawker]
+Hokkien: 小販中心
+Reading: 小販中心[쇼ˊ환ˋ뎡ˉ심ˆ]
+English: Hawker centre
+Note:
 
 [sign.wet]
 Hokkien: 巴剎
@@ -1789,3 +1801,731 @@ Hokkien: 쟈 是機場!
 Reading: 쟈[ꞈ] 是[시]機場[기ˉ듈ˊ]!
 English: This is the airport!
 Note: When the player asks for the airport at the airport.
+
+
+# ==== 30. Home: 阿媽 has a cough ====
+# These clinic scenes follow Singapore Hokkien clinic clips, but the lines are new: only the subtitles could be read, not the audio heard.
+# She has been coughing for three days and will not admit anything is wrong. You talk her into going.
+
+[ama.cough]  阿媽
+Hokkien: 咳嗽, 咳嗽.
+Reading: 咳嗽[가ˉᄉᅷ], 咳嗽[가ˉᄉᅷ].
+English: Cough, cough.
+Note: Or just a coughing sound, with no words?
+
+[me.youCough]  You
+Hokkien: 阿媽, 릐 咳嗽.
+Reading: 阿媽[아ˉ마ˋ], 릐[ˎ] 咳嗽[가ˉᄉᅷ].
+English: Grandma, you're coughing.
+Note:
+
+[ama.nothing]  阿媽
+Hokkien: 無代誌.
+Reading: 無[뽀]代誌[대지].
+English: It's nothing.
+Note: She says this all through the visit. Is 無代誌 what she would say?
+
+[me.howManyDays]  You
+Hokkien: 咳嗽 幾日’ᄅᆤˋ?
+Reading: 咳嗽[가ˉᄉᅷ] 幾[귀ˊ]日[띧ˆ]’ᄅᆤˋ?
+English: How many days have you been coughing?
+Note: Is ’ᄅᆤˋ right after 幾日 and 三日? So far the game only has it in 食飽’ᄅᆤˋ.
+
+[ama.threeDays]  阿媽
+Hokkien: 三日’ᄅᆤˋ.
+Reading: 三日[살ˉ띧ˆ]’ᄅᆤˋ.
+English: Three days now.
+Note: The player needs to remember this for the doctor.
+
+[me.goDoctor]  You
+Hokkien: 來, 去看醫生.
+Reading: 來[래ˊ], 去[킈ˋ]看[콸ˋ]醫生[이ˉ솅ˆ].
+English: Come, let's go and see the doctor.
+Note:
+
+[ama.trouble]  阿媽
+Hokkien: 毋免! 真麻煩!
+Reading: 毋免[음뼨ˋ]! 真[진ˉ]麻煩[마환ˊ]!
+English: No need! So troublesome!
+Note: From the SingHealth clip, where the mother calls the check-up troublesome.
+
+[me.goWith]  You
+Hokkien: 꽈 陪릐去.
+Reading: 꽈[ˎ] 陪[붸]릐[ˏ]去[킈].
+English: I'll go with you.
+Note: Is 陪 natural here, or would you say it another way?
+
+[ama.okGo]  阿媽
+Hokkien: 好, 好. 來去.
+Reading: 好[호ˋ], 好[호ˋ]. 來去[래킈].
+English: All right, all right. Let's go.
+Note:
+
+
+# ==== 31. On the bus: what she really feels ====
+# The driver asks 去底位? as he does now. On the way 阿媽 tells you the rest, and you need it later.
+
+[me.goClinic]  You
+Hokkien: 去診所.
+Reading: 去[킈ˋ]診所[진ˊ서ˋ].
+English: To the clinic.
+Note: What do people call a polyclinic?
+
+[ama.tired]  阿媽
+Hokkien: 꽈 真悿.
+Reading: 꽈[ˎ] 真[진ˉ]悿[턈ˋ].
+English: I'm very tired.
+Note: Is 悿 the word for tired in Singapore?
+
+[ama.dizzy]  阿媽
+Hokkien: 頭 嘛眩.
+Reading: 頭[ᄐᅷˊ] 嘛[마]眩[힌ˊ].
+English: I'm dizzy too.
+Note:
+
+[ama.dontTell]  阿媽
+Hokkien: 勿共醫生講!
+Reading: 勿[매ˋ]共[가]醫生[이ˉ솅ˉ]講[겅ˋ]!
+English: Don't tell the doctor!
+Note: 勿 (매) is in the dictionary for “don't”. Is it right here?
+
+[me.mustTell]  You
+Hokkien: 愛講!
+Reading: 愛[애ˋ]講[겅ˋ]!
+English: You have to tell him!
+Note: Is 愛 right for “must” here?
+
+
+# ==== 32. The clinic counter ====
+# Brisk, like the hawkers. You get number 8, and have to listen for it among the others.
+
+[clinic.hello]  Counter
+Hokkien: 看醫生?
+Reading: 看[콸ˋ]醫生[이ˉ솅ˆ]?
+English: Seeing the doctor?
+Note:
+
+[me.amaDoctor]  You
+Hokkien: 是, 阿媽 愛看醫生.
+Reading: 是[시ˉ], 阿媽[아ˉ마ˋ] 愛[애ˋ]看[콸ˋ]醫生[이ˉ솅ˆ].
+English: Yes, my grandma wants to see the doctor.
+Note:
+
+[clinic.days]  Counter
+Hokkien: 咳嗽 幾日’ᄅᆤˋ?
+Reading: 咳嗽[가ˉᄉᅷ] 幾[귀ˊ]日[띧ˆ]’ᄅᆤˋ?
+English: How many days has she been coughing?
+Note:
+
+[clinic.wait]  Counter
+Hokkien: 好, 八號. 去坐.
+Reading: 好[호ˋ], 八[뵣ˆ]號[호ˉ]. 去[킈ˋ]坐[제ˉ].
+English: OK, number 8. Go and sit down.
+Note:
+
+[clinic.five]  Counter
+Hokkien: 五號!
+Reading: 五[꺼]號[호ˉ]!
+English: Number 5!
+Note: Not yours. Getting up now is a mistake.
+
+[clinic.ten]  Counter
+Hokkien: 十號!
+Reading: 十[잡]號[호ˉ]!
+English: Number 10!
+Note: Not yours.
+
+[clinic.eight]  Counter
+Hokkien: 八號!
+Reading: 八[뵣ˆ]號[호ˉ]!
+English: Number 8!
+Note: Yours.
+
+[clinic.notYet]  Counter
+Hokkien: 猶未! 去坐.
+Reading: 猶未[얗ˆ쀄ˉ]! 去[킈ˋ]坐[제ˉ].
+English: Not yet! Go and sit down.
+Note: When you get up for the wrong number.
+
+[me.weAreEight]  You
+Hokkien: 佇쟈! 八號.
+Reading: 佇[듸]쟈[ꞈ]! 八[뵣ˆ]號[호ˉ].
+English: Here! Number 8.
+Note:
+
+
+# ==== 33. The nurse: blood pressure ====
+# 阿媽 will not sit still. From 吃飽沒 3, episode 3, where the grandmother keeps asking to go home.
+
+[nurse.sit]  Nurse
+Hokkien: 安娣, 坐. 手 放桌頂.
+Reading: 安娣[안ˉ디ˆ], 坐[제ˉ]. 手[츄ˋ] 放[방ˋ]桌頂[돟ˆ뎽ˋ].
+English: Auntie, sit. Put your hand on the table.
+Note: Would a nurse call her 安娣, or something else?
+
+[nurse.measure]  Nurse
+Hokkien: 꽈 量血壓.
+Reading: 꽈[ˎ] 量[뉴]血[휗ˆ]壓[압].
+English: I'll take your blood pressure.
+Note:
+
+[ama.goHome]  阿媽
+Hokkien: 꽈 愛轉厝!
+Reading: 꽈[ˎ] 愛[애ˋ]轉厝[등ˊ추]!
+English: I want to go home!
+Note:
+
+[nurse.still]  Nurse
+Hokkien: 勿振動!
+Reading: 勿[매ˋ]振動[딘ˊ당ˉ]!
+English: Don't move!
+Note:
+
+[me.sitWell]  You
+Hokkien: 阿媽, 坐好. 等’짇에.
+Reading: 阿媽[아ˉ마ˋ], 坐[제]好[호ˋ]. 等[단ˋ]’짇에.
+English: Grandma, sit properly. Wait a moment.
+Note:
+
+[ama.tight]  阿媽
+Hokkien: 真絚!
+Reading: 真[진ˉ]絚[안ˊ]!
+English: So tight!
+Note: The cuff on her arm.
+
+[nurse.high]  Nurse
+Hokkien: 血壓 較懸.
+Reading: 血[휗ˆ]壓[압] 較[캏ˆ]懸[괠ˊ].
+English: Her blood pressure is a bit high.
+Note: Is it 懸 for blood pressure, or 高?
+
+[nurse.next]  Nurse
+Hokkien: 好. 醫生 佇倒手.
+Reading: 好[호ˋ]. 醫生[이ˉ솅ˆ] 佇[듸]倒手[도ˋ츄ˋ].
+English: OK. The doctor is on the left.
+Note: You walk to the left-hand door. The right-hand one is the pharmacy.
+
+
+# ==== 34. The doctor ====
+# 阿媽 says she is fine, so you have to speak up with what she told you. Once found out, she complains about everything.
+
+[doctor.where]  Doctor
+Hokkien: 安娣, 底位疼?
+Reading: 安娣[안ˉ디ˆ], 底位[돟ˆ위]疼[턀]?
+English: Auntie, where does it hurt?
+Note:
+
+[ama.noPain]  阿媽
+Hokkien: 無疼! 꽈 真好!
+Reading: 無[뽀]疼[턀]! 꽈[ˎ] 真[진ˉ]好[호ˋ]!
+English: No pain! I'm very well!
+Note:
+
+[me.amaFine]  You
+Hokkien: 阿媽 無代誌.
+Reading: 阿媽[아ˉ마ˋ] 無[뽀]代誌[대지].
+English: Grandma is fine.
+Note: The wrong choice. 阿媽 coughs, and the doctor asks again.
+
+[me.amaCoughs]  You
+Hokkien: 阿媽 咳嗽.
+Reading: 阿媽[아ˉ마ˋ] 咳嗽[가ˉᄉᅷ].
+English: Grandma has a cough.
+Note:
+
+[doctor.howLong]  Doctor
+Hokkien: 幾日’ᄅᆤˋ?
+Reading: 幾[귀ˊ]日[띧ˆ]’ᄅᆤˋ?
+English: How many days now?
+Note:
+
+[me.coughThree]  You
+Hokkien: 三日’ᄅᆤˋ.
+Reading: 三日[살ˉ띧ˆ]’ᄅᆤˋ.
+English: Three days now.
+Note:
+
+[doctor.fever]  Doctor
+Hokkien: 有發燒’뽀?
+Reading: 有[우]發燒[홛ˋ쇼ˆ]’뽀?
+English: Any fever?
+Note:
+
+[me.noFever]  You
+Hokkien: 無發燒.
+Reading: 無[뽀]發燒[홛ˋ쇼ˆ].
+English: No fever.
+Note:
+
+[doctor.else]  Doctor
+Hokkien: 閣有什物?
+Reading: 閣[곻ˆ]有[우]什物[싷ˆ밓ˆ]?
+English: What else?
+Note:
+
+[me.tiredDizzy]  You
+Hokkien: 真悿. 頭 嘛眩.
+Reading: 真[진ˉ]悿[턈ˋ]. 頭[ᄐᅷˊ] 嘛[마]眩[힌ˊ].
+English: She's very tired, and dizzy too.
+Note: What 阿媽 told you on the bus.
+
+[ama.youTold]  阿媽
+Hokkien: 릐 共醫生講!
+Reading: 릐[ˎ] 共[가]醫生[이ˉ솅ˉ]講[겅ˋ]!
+English: You told the doctor!
+Note:
+
+[doctor.throat]  Doctor
+Hokkien: 嚨喉 會疼’뽀?
+Reading: 嚨喉[나ᄋᅷˊ] 會[에]疼[턀]’뽀?
+English: Does your throat hurt?
+Note:
+
+[ama.little]  阿媽
+Hokkien: 淡薄疼.
+Reading: 淡薄[담봏]疼[턀].
+English: It hurts a little.
+Note: From the comedy sketch: DPT, 淡薄疼.
+
+[ama.allOver]  阿媽
+Hokkien: 攏總疼!
+Reading: 攏總[렁ˊ정ˊ]疼[턀]!
+English: It hurts all over!
+Note: From the comedy sketch: LCT, 攏總疼.
+
+[doctor.open]  Doctor
+Hokkien: 來, 喙 擘開.
+Reading: 來[래ˊ], 喙[취] 擘[벻ˆ]開[퀴ˆ].
+English: Come, open your mouth.
+Note: Is 擘開 right for a doctor to say?
+
+[doctor.eat]  Doctor
+Hokkien: 食會落’뽀?
+Reading: 食[쟣]會[에]落[롷ˆ]’뽀?
+English: Can you eat?
+Note:
+
+[ama.eatLots]  阿媽
+Hokkien: 會! 食真㩼!
+Reading: 會[에ˉ]! 食[쟣]真[진ˉ]㩼[죄ˉ]!
+English: Yes! I eat a lot!
+Note:
+
+[doctor.sleep]  Doctor
+Hokkien: 暗時 有好睏’뽀?
+Reading: 暗時[암ˋ시ˊ] 有[우]好[호ˊ]睏[쿤]’뽀?
+English: Do you sleep well at night?
+Note:
+
+[ama.sleep]  阿媽
+Hokkien: 無好睏.
+Reading: 無[뽀]好[호ˊ]睏[쿤].
+English: I don't sleep well.
+Note:
+
+[doctor.cough]  Doctor
+Hokkien: 咳嗽 無要緊.
+Reading: 咳嗽[가ˉᄉᅷ] 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: The cough is nothing serious.
+Note:
+
+[doctor.pressure]  Doctor
+Hokkien: 血壓 較懸.
+Reading: 血[휗ˆ]壓[압] 較[캏ˆ]懸[괠ˊ].
+English: Your blood pressure is a bit high.
+Note:
+
+[doctor.salt]  Doctor
+Hokkien: 勿食鹹.
+Reading: 勿[매ˋ]食[쟣]鹹[걈ˊ].
+English: Don't eat salty food.
+Note:
+
+[doctor.exercise]  Doctor
+Hokkien: 逐日 愛運動.
+Reading: 逐日[닥띧ˆ] 愛[애ˋ]運動[운덩ˉ].
+English: You should exercise every day.
+Note:
+
+[doctor.know]  Doctor
+Hokkien: 知影’뽀?
+Reading: 知影[재ˉ얄ˋ]’뽀?
+English: Do you understand?
+Note:
+
+[me.know]  You
+Hokkien: 知影. 感謝, 醫生!
+Reading: 知影[재ˉ얄ˋ]. 感謝[감ˊ샤ˉ], 醫生[이ˉ솅ˆ]!
+English: Yes. Thank you, doctor!
+Note:
+
+[doctor.medicine]  Doctor
+Hokkien: 好, 去摕藥.
+Reading: 好[호ˋ], 去[킈ˋ]摕[텧]藥[욯ˆ].
+English: OK, go and get your medicine.
+Note: Is 摕藥 right for collecting medicine?
+
+
+# ==== 35. The pharmacy ====
+# Two packets with different instructions. You drag the tablets into a pillbox, then pay by dragging the money.
+
+[pharmacist.two]  Pharmacist
+Hokkien: 兩包藥.
+Reading: 兩[능]包[ᄇᅷˉ]藥[욯ˆ].
+English: Two packets of medicine.
+Note:
+
+[me.howTake]  You
+Hokkien: 請問, 제 按怎 食?
+Reading: 請問[챨ˊ믕ˉ], 제[ˎ] 按怎[않ˆ좔ˋ] 食[쟣ˆ]?
+English: Excuse me, how do you take this?
+Note:
+
+[pharmacist.pressure]  Pharmacist
+Hokkien: 제 是血壓藥. 一日 食一擺.
+Reading: 제[ˎ] 是[시]血[휗ˆ]壓[압ˆ]藥[욯ˆ]. 一日[짇띧ˆ] 食[쟣]一[짇]擺[배ˋ].
+English: This is for blood pressure. Take it once a day.
+Note:
+
+[pharmacist.cough]  Pharmacist
+Hokkien: 제 是咳嗽藥. 一日 食三擺.
+Reading: 제[ˎ] 是[시]咳嗽[가ˉᄉᅷˋ]藥[욯ˆ]. 一日[짇띧ˆ] 食[쟣]三[살ˉ]擺[배ˋ].
+English: This is for the cough. Take it three times a day.
+Note:
+
+[pharmacist.after]  Pharmacist
+Hokkien: 食飽 才食.
+Reading: 食飽[쟣바ˋ] 才[쟣ˆ]食[쟣ˆ].
+English: Take it only after food.
+Note:
+
+[me.howManyTimes]  You
+Hokkien: 一日 食幾擺?
+Reading: 一日[짇띧ˆ] 食[쟣]幾[귀ˊ]擺[배ˋ]?
+English: How many times a day?
+Note: If you want to hear it again.
+
+[pharmacist.once]  Pharmacist
+Hokkien: 毋著! 一日 一擺!
+Reading: 毋著[음둏ˆ]! 一日[짇띧ˆ] 一[짇]擺[배ˋ]!
+English: That's not right! Once a day!
+Note: When the pillbox is wrong.
+
+[pharmacist.thrice]  Pharmacist
+Hokkien: 毋著! 一日 三擺!
+Reading: 毋著[음둏ˆ]! 一日[짇띧ˆ] 三[살ˉ]擺[배ˋ]!
+English: That's not right! Three times a day!
+Note: When the pillbox is wrong.
+
+[pharmacist.price]  Pharmacist
+Hokkien: 著. 三十箍.
+Reading: 著[둏ˆ]. 三十[살ˉ잡]箍[커ˆ].
+English: Correct. Thirty dollars.
+Note:
+
+[pharmacist.remember]  Pharmacist
+Hokkien: 會記得’뽀?
+Reading: 會[에]記得[기ˋ딛]’뽀?
+English: Will you remember?
+Note:
+
+[me.remember]  You
+Hokkien: 會記得.
+Reading: 會[에]記得[기ˋ딛].
+English: I'll remember.
+Note:
+
+[pharmacist.again]  Pharmacist
+Hokkien: 後擺 閣來.
+Reading: 後擺[ᄋᅷ배ˋ] 閣[곻ˆ]來[래ˊ].
+English: Come back again next time.
+Note: Fine for a check-up, or does it sound like an invitation?
+
+
+# ==== 36. Going home ====
+# 阿媽 was not listening. You explain it all to her, and she has an answer for everything.
+
+[ama.whatSaid]  阿媽
+Hokkien: 醫生 講什物?
+Reading: 醫生[이ˉ솅ˆ] 講[겅ˊ]什物[싷ˆ밓ˆ]?
+English: What did the doctor say?
+Note:
+
+[me.noSalt]  You
+Hokkien: 勿食鹹.
+Reading: 勿[매ˋ]食[쟣]鹹[걈ˊ].
+English: Don't eat salty food.
+Note:
+
+[ama.noTaste]  阿媽
+Hokkien: 無鹹 無好食!
+Reading: 無[뽀]鹹[걈ˊ] 無[뽀]好食[호ˊ쟣ˆ]!
+English: If it isn't salty, it isn't tasty!
+Note:
+
+[me.exercise]  You
+Hokkien: 逐日 愛運動.
+Reading: 逐日[닥띧ˆ] 愛[애ˋ]運動[운덩ˉ].
+English: You should exercise every day.
+Note:
+
+[ama.market]  阿媽
+Hokkien: 꽈 逐日 去巴剎!
+Reading: 꽈[ˎ] 逐日[닥띧ˆ] 去[킈ˋ]巴剎[바ˉ삳]!
+English: I go to the market every day!
+Note:
+
+[me.onceDay]  You
+Hokkien: 血壓藥 一日 食一擺.
+Reading: 血[휗ˆ]壓[압ˆ]藥[욯ˆ] 一日[짇띧ˆ] 食[쟣]一[짇]擺[배ˋ].
+English: Take the blood pressure medicine once a day.
+Note:
+
+[me.thriceDay]  You
+Hokkien: 咳嗽藥 一日 食三擺.
+Reading: 咳嗽[가ˉᄉᅷˋ]藥[욯ˆ] 一日[짇띧ˆ] 食[쟣]三[살ˉ]擺[배ˋ].
+English: Take the cough medicine three times a day.
+Note:
+
+[ama.clever]  阿媽
+Hokkien: 𠢕! 來, 꽈 買咖啡 予릐飲.
+Reading: 𠢕[ᄁᅷˊ]! 來[래ˊ], 꽈[ˎ] 買[뾔ˊ]咖啡[고ˉ비ˆ] 予[허]릐[ˏ]飲[림ˆ].
+English: Clever! Come, I'll buy you a coffee.
+Note:
+
+[ama.sugar]  阿媽
+Hokkien: 愛糖’매?
+Reading: 愛[애ˋ]糖[틍ˊ]’매?
+English: Do you want sugar?
+Note:
+
+[me.littleSugar]  You
+Hokkien: 淡薄糖.
+Reading: 淡薄[담봏]糖[틍ˊ].
+English: A little sugar.
+Note: Is there a more natural way to say “less sugar”?
+
+[me.noSugar]  You
+Hokkien: 毋免糖.
+Reading: 毋免[음뼨ˊ]糖[틍ˊ].
+English: No sugar.
+Note:
+
+
+# ==== 37. Clinic signs ====
+
+[sign.clinic]  Sign
+Hokkien: 診所
+Reading: 診所[진ˊ서ˋ]
+English: Clinic
+Note:
+
+[sign.pharmacy]  Sign
+Hokkien: 藥房
+Reading: 藥[욯]房[방ˊ]
+English: Pharmacy
+Note:
+
+[sign.doctor]  Sign
+Hokkien: 醫生
+Reading: 醫生[이ˉ솅ˆ]
+English: Doctor
+Note:
+
+
+# ==== 38. Names ====
+# On the name tags, and above what each person says. The English is only for this list. Stallholders are still called 頭家 or 安娣.
+
+[name.boss]  Hawker
+Hokkien: 阿興
+Reading: 阿[아ˉ]興[혱ˆ]
+English: Ah Heng
+Note: From his sign, 春興.
+
+[name.auntie]  Drinks stall
+Hokkien: 阿珠
+Reading: 阿[아ˉ]珠[주ˆ]
+English: Ah Choo
+Note:
+
+[name.fishmonger]  Fish
+Hokkien: 阿順
+Reading: 阿[아ˉ]順[순ˉ]
+English: Ah Soon
+Note: From his sign, 永順.
+
+[name.butcher]  Pork
+Hokkien: 阿發
+Reading: 阿[아ˉ]發[홛]
+English: Ah Hoat
+Note: From his sign, 成發.
+
+[name.grocer]  Vegetables
+Hokkien: 阿蘭
+Reading: 阿[아ˉ]蘭[란ˊ]
+English: Ah Lan
+Note: Her sign says 阿明. Should she be 阿明 instead?
+
+[name.tofu]  Tofu
+Hokkien: 阿月
+Reading: 阿[아ˉ]月[뀋ˆ]
+English: Ah Goeh
+Note:
+
+[name.fruiter]  Fruit
+Hokkien: 阿利
+Reading: 阿[아ˉ]利[리ˉ]
+English: Ah Lee
+Note: From his sign, 大利.
+
+[name.checkin]  Check-in
+Hokkien: 美華
+Reading: 美[삐ˊ]華[화ˊ]
+English: Bee Hwa
+Note:
+
+[name.clinic]  Counter
+Hokkien: 春蘭
+Reading: 春[춘ˉ]蘭[란ˊ]
+English: Choon Lan
+Note:
+
+[name.nurse]  Nurse
+Hokkien: 美嬌
+Reading: 美[삐ˊ]嬌[ᄀᆤˆ]
+English: Bee Kiau
+Note:
+
+[name.doctor]  Doctor
+Hokkien: 林文輝
+Reading: 林[림]文[뿐]輝[휘ˆ]
+English: Lim Boon Hui
+Note:
+
+[name.pharmacist]  Pharmacist
+Hokkien: 陳惠英
+Reading: 陳[단]惠[휘]英[옝ˆ]
+English: Tan Hui Eng
+Note:
+
+[name.officer]  Passport officer
+Hokkien: 王志明
+Reading: 王[엉]志[지ˋ]明[뼹ˊ]
+English: Ong Chi-beng
+Note:
+
+[name.info]  Information
+Hokkien: 麗華
+Reading: 麗[레]華[화ˊ]
+English: Le-hoa
+Note:
+
+[name.mrt]  MRT tickets
+Hokkien: 惠美
+Reading: 惠[휘]美[삐ˋ]
+English: Hui-bi
+Note:
+
+[name.hsr]  High-speed rail
+Hokkien: 春嬌
+Reading: 春[춘ˉ]嬌[ᄀᆤˆ]
+English: Chhun-kiau
+Note:
+
+[name.dou]  Stall
+Hokkien: 阿桃
+Reading: 阿[아ˉ]桃[토ˊ]
+English: A-tho
+Note:
+
+[name.oyster]  Stall
+Hokkien: 阿海
+Reading: 阿[아ˉ]海[해ˋ]
+English: A-hai
+Note:
+
+[name.chicken]  Stall
+Hokkien: 阿花
+Reading: 阿[아ˉ]花[훼ˆ]
+English: A-hoe
+Note:
+
+[name.kway]  Stall
+Hokkien: 阿泉
+Reading: 阿[아ˉ]泉[좐ˊ]
+English: A-choan
+Note:
+
+[name.diner]  Diner
+Hokkien: 文雄
+Reading: 文[뿐]雄[형ˊ]
+English: Bun-hiong
+Note:
+
+[name.uncle]  At the gate
+Hokkien: 阿水
+Reading: 阿[아ˉ]水[쥐ˋ]
+English: A-chui
+Note:
+
+[name.granny]  By the incense
+Hokkien: 阿梅
+Reading: 阿[아ˉ]梅[뮈ˊ]
+English: A-mui
+Note: Is 뮈ˊ right for 梅 in a name?
+
+[name.helper]  Setting up
+Hokkien: 阿龍
+Reading: 阿[아ˉ]龍[령ˊ]
+English: A-liong
+Note: Read 령ˊ here. Or 롕ˊ?
+
+
+# ==== New words ====
+# The clinic uses these, but they are not in the dictionary yet, so the Hokkien and Reading are guesses. Correct a word here and it changes in every line.
+
+[word.doctor]  New word
+Hokkien: 醫生
+Reading: 이ˉ솅ˆ
+English: doctor
+Note: Or 老君?
+
+[word.clinic]  New word
+Hokkien: 診所
+Reading: 진ˊ서ˋ
+English: clinic (here for a polyclinic)
+Note: Or 老君厝?
+
+[word.dizzy]  New word
+Hokkien: 眩
+Reading: 힌ˊ
+English: dizzy
+Note: As in 頭 嘛眩. Or 暈? There is no recording for this reading yet.
+
+[word.pressure]  New word
+Hokkien: 壓
+Reading: 압
+English: pressure
+Note: As in 血壓.
+
+[word.measure]  New word
+Hokkien: 量
+Reading: 뉴ˊ
+English: measure
+Note: As in 量血壓. Or 度?
+
+[word.fever]  New word
+Hokkien: 發燒
+Reading: 홛ˋ쇼ˆ
+English: have a fever
+Note: There is no recording for this reading yet.
+
+[word.troublesome]  New word
+Hokkien: 麻煩
+Reading: 마환ˊ
+English: troublesome
+Note: Or 費氣?
+
+
+# ==== DRAFTS ====
+# The game ignores everything below this line. Scenes to be checked go here before they are built.

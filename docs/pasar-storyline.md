@@ -144,6 +144,7 @@ the shelf, and someone mentions "the one from Singapore".
 | **Going through passport control** *(built)* | Taoyuan Airport | Here it is, I'm on holiday, I'm visiting friends, three days |
 | **Asking the way** *(built)* | Taoyuan Airport | Excuse me, where is…, left and right, please say that again |
 | **Taking a bus or train** *(built)* | Everywhere | To the airport, to Taipei, to Tainan, I'm going home |
+| **Taking someone to the doctor** *(built)* | The clinic, with 阿媽 | She has a cough, for three days now, no fever, where does it hurt, how many times a day |
 | **Buying a train ticket** *(built)* | Taoyuan Airport | One ticket to…, what time, paying, understanding "downstairs" |
 | **Asking about food you don't know** *(built)* | Night market | What is this, is it sweet or salty, what's in it, is it spicy, I can't eat oysters, no thank you |
 | **Getting the wrong thing** *(built)* | Night market | Not this one, it's black, there's egg in it, it's stir-fried, I'm Singaporean |

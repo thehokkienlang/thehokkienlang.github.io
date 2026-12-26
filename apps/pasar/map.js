@@ -7,13 +7,14 @@ const PASAR_MAP = (() => {
   const AREAS = {
     singapore: { line: "place.singapore", at: [176, 366], how: { taipei: "Fly there" },
       about: { singapore: "Home. 阿媽 is hungry, and you have a few days off.", taipei: "Hokkien in another country, with Malay and English words mixed in." },
-      paths: ["M262 414C210 350 172 290 168 226", "M262 414C320 446 370 452 430 440", "M262 414C350 340 430 330 500 230", "M262 414C200 420 140 410 92 388"],
+      paths: ["M260 432C190 390 140 330 122 238", "M260 432C250 370 300 320 312 238", "M260 432C330 420 440 340 512 238", "M260 432C330 470 410 456 486 424", "M260 432C200 450 150 444 98 424"],
       places: {
-        market: { name: "Food centre", at: [262, 414], go: "market", about: { singapore: "Block 505 in Jurong West. Buy 阿媽 her dinner.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
-        wet: { line: "place.market", at: [92, 388], go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
-        home: { line: "place.home", at: [168, 226], about: { singapore: "阿媽's flat. She has opinions about what you should eat in Taiwan.", taipei: "阿媽's flat. She has been told you're coming, and has cooked too much." } },
-        chinatown: { line: "place.chinatown", at: [430, 440], about: { singapore: "Pick up something nice to bring to your hosts.", taipei: "The shopfronts and temples feel familiar. The weather doesn't." } },
-        airport: { line: "place.airport", at: [500, 230], go: "changi", about: { singapore: "Changi. Check in, find your gate and fly to Taoyuan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
+        market: { line: "place.hawker", at: [260, 432], go: "market", about: { singapore: "Block 505 in Jurong West. Buy 阿媽 her dinner.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
+        wet: { line: "place.market", at: [98, 424], go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
+        clinic: { line: "sign.clinic", at: [312, 238], go: "clinic", about: { singapore: "The polyclinic a few stops away. 阿媽 has a cough, and says it's nothing.", taipei: "The polyclinic near Block 505. 阿媽 says she doesn't need it." } },
+        home: { line: "place.home", at: [122, 238], about: { singapore: "阿媽's flat. She has opinions about what you should eat in Taiwan.", taipei: "阿媽's flat. She has been told you're coming, and has cooked too much." } },
+        chinatown: { line: "place.chinatown", at: [486, 424], about: { singapore: "Pick up something nice to bring to your hosts.", taipei: "The shopfronts and temples feel familiar. The weather doesn't." } },
+        airport: { line: "place.airport", at: [512, 238], go: "changi", about: { singapore: "Changi. Check in, find your gate and fly to Taoyuan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
       } },
     taipei: { line: "place.taipei", at: [508, 122], how: { singapore: "Fly to Taoyuan, then take the MRT" },
       about: { singapore: "Your Hokkien sounds a little foreign here. It's a good way to start a conversation.", taipei: "Home. 阿公 thinks it's time you used your Hokkien with strangers." },
@@ -65,6 +66,7 @@ const PASAR_MAP = (() => {
   const lanterns = line("M-52-44Q0-26 52-44", "#5b4636", 2) + each(5, i => oval(-40 + i * 20, -35 + (i === 2 ? 4 : i % 2 ? 2 : -2), 6, 7, "#e8402f", 'stroke="#f5c04a" stroke-width="2"'));
   const stage = rect(-46, -14, 92, 14, "#8b5a3c", 'stroke="#4c3b45" stroke-width="2"') + rect(-40, -56, 80, 42, "#7b2f4f", 'stroke="#4c3b45" stroke-width="2"') + shape("M-40-56h22q-4 24-22 38zM40-56H18q4 24 22 38z", "#d9452f") + oval(-8, -34, 4, 5, "#f3c9a5") + shape("M-8-30l9 16H-17z", "#f0c419") + oval(10, -34, 4, 5, "#f3c9a5") + shape("M10-30l9 16H1z", "#4d9a8a") + shape("M-54-56L-40-74H40l14 18z", "#e58a2c", 'stroke="#5b2c23" stroke-width="2"') + each(5, i => oval(-36 + i * 18, -52, 4, 5, "#f5c04a"));
   const house = rect(-30, -40, 60, 40, "#eadfd2", 'stroke="#4c3b45" stroke-width="2"') + shape("M-38-40L-26-58H26l12 18z", "#7a9aa8", 'stroke="#4c3b45" stroke-width="2"') + rect(-7, -22, 14, 22, "#6b4a3a") + rect(-24, -32, 12, 12, "#59758a") + rect(12, -32, 12, 12, "#59758a") + rect(-26, -18, 16, 4, "#4d8a5a") + rect(10, -18, 16, 4, "#4d8a5a");
+  const clinic = rect(-32, -40, 64, 40, "#f3faf7", 'stroke="#4c3b45" stroke-width="2"') + rect(-36, -46, 72, 8, "#2f9e8f", 'stroke="#4c3b45" stroke-width="2"') + rect(-8, -20, 16, 20, "#7fc4b8") + rect(-26, -30, 12, 12, "#59758a") + rect(14, -30, 12, 12, "#59758a") + rect(-4, -66, 8, 24, "#2f9e8f") + rect(-12, -58, 24, 8, "#2f9e8f");
   const pier = each(5, i => rect(-40 + i * 20, -4, 5, 16, "#6d4a2f")) + rect(-46, -10, 92, 9, "#b98550", 'stroke="#5b3c25" stroke-width="2"');
   const turtle = oval(-22, 4, 8, 6, "#8fc47d") + oval(-9, 11, 7, 4, "#8fc47d") + oval(11, 11, 7, 4, "#8fc47d") + oval(0, 0, 18, 12, "#4d8a5a") + line("M-9-7L-5 8M5-9L6 9M-15 0H15", "#7fb56c", 2) + oval(-25, 3, 1.5, 1.5, "#2b2136");
 
@@ -91,11 +93,13 @@ const PASAR_MAP = (() => {
       + `<g class="dash">${line(FLIGHT, "#fff", 4, 'stroke-dasharray="4 12"')}</g>` + `<g transform="translate(276 206) rotate(-36) scale(${home === "singapore" ? 1 : -1} 1)">${plane}</g>`
       + all([[92, 262, 1], [330, 540, .85]], boat) + `<g transform="translate(424 200)"><circle r="15" fill="#fff" stroke="#38617f" stroke-width="3"/><g transform="rotate(-30) scale(.34)">${plane}</g><rect x="-23" y="17" width="46" height="21" rx="6" fill="#38617f"/><text y="33" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">TPE</text></g>` + at(560, 520, 1.1, turtle) + at(70, 74, 1.1, compass)
       + `<g class="drift">${all([[214, 90, 1.2], [600, 330, .9], [404, 44, .8]], cloud)}</g><g class="drift late">${all([[40, 340, .9], [470, 556, 1.1]], cloud)}</g>`,
-    singapore: () => sea + land("M36 336C54 250 84 170 170 154 270 136 330 164 420 150 520 130 604 176 606 260 604 330 540 360 506 420 470 500 400 520 320 512 226 520 130 500 76 446 40 410 30 376 36 336z", 26)
-      + line("M330 160C320 220 372 250 356 312 340 372 300 400 306 508", "#6cc0dc", 16) + AREAS.singapore.paths.map(track).join("")
-      + all([[102, 214], [226, 204, .92]], flats("#f4ede0", "#e58f3a")) + at(168, 188, 1, flats("#e7f0ec", "#4d9a8a")) + at(262, 382, 1.1, hall) + at(92, 358, .9, awnings) + at(430, 408, 1.05, shophouses) + at(470, 194, 1, control) + `<g transform="translate(556 150) rotate(-14)">${plane}</g>`
-      + all([[280, 260, .9], [410, 262], [540, 330]], tree) + all([[512, 440], [582, 262]], palm) + at(560, 520, 1, boat) + at(66, 90, 1, boat)
-      + `<g class="drift">${all([[250, 70, 1.2], [470, 80, .8]], cloud)}</g><g class="drift late">${all([[80, 560, 1]], cloud)}</g>`,
+    // Two rows of three, so that every drawing has its pin and label to itself.
+    singapore: () => sea + land("M26 330C34 236 74 158 160 140 260 122 330 146 420 134 520 118 612 166 616 262 620 344 600 424 548 480 484 528 400 536 320 530 226 540 120 528 62 474 28 436 20 388 26 330z", 26)
+      + line("M404 146C370 214 420 262 396 330 378 384 352 420 372 520", "#6cc0dc", 16) + AREAS.singapore.paths.map(track).join("")
+      + all([[82, 206, .9], [162, 204, .9]], flats("#f4ede0", "#e58f3a")) + at(122, 212, 1, flats("#e7f0ec", "#4d9a8a")) + at(312, 210, 1.15, clinic) + at(494, 206, 1, control) + `<g transform="translate(566 150) rotate(-14)">${plane}</g>`
+      + at(98, 394, 1, awnings) + at(260, 402, 1.05, hall) + at(486, 394, 1.05, shophouses)
+      + all([[222, 216, .9], [440, 300, .8], [566, 330, .9], [186, 330, .7]], tree) + all([[582, 402, .9], [412, 226, .8], [44, 352, .8]], palm) + at(584, 552, .9, boat) + at(56, 78, 1, boat)
+      + `<g class="drift">${all([[250, 66, 1.2], [450, 78, .8]], cloud)}</g><g class="drift late">${all([[84, 568, 1]], cloud)}</g>`,
     taipei: () => sea + land("M60 236C70 150 160 110 250 92 350 66 470 60 548 128 610 190 606 320 560 410 520 500 420 540 320 530 210 534 100 500 72 400 52 340 54 290 60 236z", 26)
       + all([[250, 178, 1], [350, 156, 1.15], [528, 330, .8]], peak) + line("M84 330C150 350 210 340 250 392 280 440 340 450 352 526", "#6cc0dc", 16) + AREAS.taipei.paths.map(track).join("")
       + at(110, 180, .95, control) + `<g transform="translate(200 116) rotate(-12)">${plane}</g>` + at(300, 272, 1.1, station) + at(196, 408, 1.1, awnings) + at(196, 392, 1.1, lanterns) + at(474, 182, 1.05, stage) + at(520, 446, 1, tower) + at(408, 392, 1, house)

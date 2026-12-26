@@ -434,7 +434,10 @@ def main() -> None:
         'href="/editor/"',
         'href="/website-editor/song-editor.html"',
         'href="/website-editor/lyric-timing.html"',
+        'href="/game-editor/"',
     ))
+    assert shell._safe_repo_file(ROOT, "/game-editor/") == ROOT / "apps" / "pasar" / "editor" / "index.html"
+    assert shell._safe_repo_file(ROOT, "/game-editor/../dialogue.txt") is None
     for editor_page in (
         ROOT / "desktop" / "website_editor_ui" / "index.html",
         ROOT / "desktop" / "dictionary_editor_ui" / "index.html",

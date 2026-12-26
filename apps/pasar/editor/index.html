@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="tli-editor-token" content="__EDITOR_TOKEN__">
+  <title>Dialogue editor · HokkienLang game</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="/shared/web-access-gate.css">
+  <script src="/shared/web-access-gate.js" defer></script>
+  <script src="/shared/web-audio-player.js" defer></script>
+  <script src="editor.js" defer></script>
+</head>
+<body class="access-locked">
+  <div id="lockScreen" class="lock-screen" role="main">
+    <section class="lock-panel" aria-label="Editor access">
+      <p class="lock-note">Edit what everyone says in the game. This page has its own password.</p>
+      <form id="accessForm" class="access-form">
+        <label for="passwordInput">Editor password</label>
+        <input id="passwordInput" name="password" type="password" autocomplete="off" aria-describedby="accessError" required autofocus>
+        <label class="access-show" for="showPasswordInput"><input id="showPasswordInput" type="checkbox"><span>Show password</span></label>
+        <button id="enterToolButton" type="submit">Open editor</button>
+        <p id="accessError" class="access-error" role="status" aria-live="polite" hidden>That password is not correct.</p>
+      </form>
+      <p class="lock-home"><a data-game href="../">Back to the game</a></p>
+    </section>
+  </div>
+  <div id="editor" hidden>
+    <header>
+      <h1>Dialogue editor</h1>
+      <a data-game href="../">Play the game</a>
+      <input id="search" type="search" placeholder="Search all lines" aria-label="Search all lines">
+    </header>
+    <div id="bar">
+      <p id="status" role="status"></p>
+      <button id="discard" type="button">Discard all</button>
+      <button id="send" type="button" class="main"></button>
+    </div>
+    <div class="body">
+      <nav aria-label="Scenes"><label class="pick">Scene <select id="pick"></select></label><div id="scenes"></div></nav>
+      <main id="lines"></main>
+    </div>
+  </div>
+  <noscript>This editor needs JavaScript.</noscript>
+</body>
+</html>

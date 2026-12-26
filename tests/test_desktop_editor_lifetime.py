@@ -36,7 +36,7 @@ class EditorLifetimeTests(unittest.TestCase):
         thread.start()
         base = f'http://127.0.0.1:{server.server_port}'
         try:
-            for route in ('/editors/', '/editor/', '/website-editor/', '/website-editor/lyric-timing.html'):
+            for route in ('/editors/', '/editor/', '/website-editor/', '/website-editor/lyric-timing.html', '/game-editor/'):
                 with urlopen(base + route) as response:
                     page = response.read().decode()
                     self.assertIn('/desktop/editor-lifetime.js', page)

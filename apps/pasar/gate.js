@@ -9,6 +9,7 @@
     "night.js",
     "temple.js",
     "changi.js",
+    "clinic.js",
     "transport.js",
     "game.js",
   ];

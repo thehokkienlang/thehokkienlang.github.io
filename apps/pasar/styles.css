@@ -42,6 +42,12 @@ main { position:relative; flex:1; min-height:0; }
 .bubble { opacity:0; pointer-events:none; transition:opacity .15s; }
 .bubble.near { opacity:1; }
 .talking .bubble { opacity:0; }
+.bubble.covered { opacity:0; }
+.quest { opacity:0; pointer-events:none; transition:opacity .2s; }
+.quest.wanted { opacity:1; }
+.talking .quest { opacity:0; }
+.bob { animation:bob .7s ease-in-out infinite alternate; }
+@keyframes bob { to { transform:translateY(-7px); } }
 @keyframes breathe { from { transform:scaleY(1) } to { transform:scaleY(1.018) } }
 .steam { animation:steam 2.4s linear infinite; }
 @keyframes steam { from { transform:translateY(6px); opacity:0 } 40% { opacity:.7 } to { transform:translateY(-26px); opacity:0 } }
@@ -167,8 +173,30 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .picture svg { display:block; }
 .goal { flex-basis:100%; margin:4px 0 0; padding:6px 10px; border-radius:10px; background:#ffe9a8; }
 .wants { margin:0; padding-left:20px; }
+.figure { width:126px; margin:auto; }
+.figure svg { display:block; }
+.spot { cursor:pointer; }
+.spot circle { fill:#fff8; stroke:#0b6b68; stroke-width:2.5; }
+.spot .dot { fill:#0b6b68; stroke:none; }
+.spot:hover circle:first-child, .spot:focus-visible circle:first-child { fill:#ffe08a; }
+.spot:focus { outline:none; }
+.spot.wrong circle:first-child { fill:#f2b8ae; stroke:#b8372b; }
+.packets { flex-wrap:nowrap; gap:8px; }
+.packet { display:flex; align-items:center; gap:8px; padding:4px 10px; border:2px solid var(--line); border-radius:12px; background:#fff; }
+.packet .hok { font-size:18px; }
+.packet .word { border-bottom:0; }
+.tablet { width:46px; min-height:28px; height:28px; padding:0; border:2px solid #2b2136; border-radius:14px; cursor:grab; touch-action:none; }
+.tablet.pressure, .tablet.pressure:hover:not(:disabled) { background:linear-gradient(90deg, #d9452f 50%, #fff 50%); }
+.tablet.cough, .tablet.cough:hover:not(:disabled) { background:linear-gradient(90deg, #3b78b5 50%, #fff 50%); }
+.tablet.ghost { position:fixed; z-index:9; transform:translate(-50%, -60%) scale(1.15); pointer-events:none; }
+.packet .tablet { min-height:44px; height:44px; border-radius:22px; width:58px; }
+.pillbox { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; padding:6px; border:3px solid #7fa9b8; border-radius:14px; background:#dcecf2; }
+.pillbox > div { padding:4px 6px 8px; border-radius:9px; background:#fff; text-align:center; font-size:14px; }
+.slot { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:4px; min-height:36px; }
+.dragging .pillbox { border-color:var(--teal); }
+#line .hint { color:#6b5a5f; }
 .soon { padding:8px 12px; border-radius:10px; background:#e9d9ad; }
-@media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:22px; height:22px; } }
+@media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:18px; height:18px; border-width:3px; } .pin:not(.area) .hok { font-size:14px; } .pin:not(.area) .tag { padding:2px 4px; font-size:10px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .cash { width:77px; } .cash.coin { width:42px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
-@media (prefers-reduced-motion:reduce) { .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, .happy .body, .happy .love path, .pin.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, .happy .body, .happy .love path, .pin.here::before { animation:none; } }

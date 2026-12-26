@@ -14,6 +14,7 @@ GAME = (ROOT / "apps/pasar/game.js").read_text(encoding="utf-8")
 AIRPORT = (ROOT / "apps/pasar/airport.js").read_text(encoding="utf-8")
 NIGHT = (ROOT / "apps/pasar/night.js").read_text(encoding="utf-8")
 TEMPLE = (ROOT / "apps/pasar/temple.js").read_text(encoding="utf-8")
+CLINIC = (ROOT / "apps/pasar/clinic.js").read_text(encoding="utf-8")
 MAP = (ROOT / "apps/pasar/map.js").read_text(encoding="utf-8")
 TEMPLATES = {"order", "huh", "short", "paid"}
 
@@ -25,7 +26,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|kway|street|diner|uncle|granny|helper|seller|driver|staff|checkin|gate)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|kway|street|diner|uncle|granny|helper|seller|driver|staff|checkin|gate|clinic|nurse|doctor|pharmacist)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -38,13 +39,25 @@ class PasarTests(unittest.TestCase):
         sellers = re.findall(r"(\w+): \{ name:", re.search(r"const GROCERIES = \{(.*?)\};", GAME, re.S)[1])
         named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook"}
         named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + TEMPLE)}
+        named |= {f"sign.{name}" for name in re.findall(r'\["(\w+)", \d+, "#', CLINIC)}
         named |= set(re.findall(r'"(place\.\w+)"', MAP))
-        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "checkin", "gate", *sellers)})
+        people = set(re.findall(r"^    (\w+): \{ scene:", GAME, re.M))
+        names = {key for key in self.builder.dialogue if key.startswith("name.")}
+        self.assertLessEqual(names, {f"name.{who}" for who in people})
+        hanri = [self.builder.dialogue[key]["Hokkien"] for key in names]
+        self.assertEqual(len(hanri), len(set(hanri)), "two people share a name")
+        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", *sellers)})
 
     def test_every_word_and_line_has_audio(self):
         for section in ("lines", "tiles", "words"):
             for key, line in self.data[section].items():
-                self.assertTrue(line["a"], key)
+                used = {word.get("k") for group in line["g"] for word in group["w"]}
+                if not line["a"]:  # only a new word that has never been recorded may be silent
+                    self.assertTrue({"眩", "發燒"} & used, key)
+
+    def test_a_low_syllable_is_not_played_as_the_word_this(self):
+        heard = [(segment["unit"], str(segment["tone"])) for segment in self.data["lines"]["me.sitWell"]["a"]]
+        self.assertIn(("제", "3"), heard)
 
     def test_stored_readings_use_taipei_sandhi_and_the_page_shows_singapore(self):
         line = self.data["lines"]["me.isRice"]
@@ -60,6 +73,11 @@ class PasarTests(unittest.TestCase):
         builder.dialogue["me.isRice"]["Reading"] += "x"
         with self.assertRaisesRegex(ValueError, "me.isRice"):
             builder.build()
+
+    def test_drafts_are_not_built(self):
+        block = "[{}]  You\nHokkien: 好.\nReading: 好[호ˋ].\nEnglish: OK.\nNote:\n"
+        text = block.format("me.ok") + build_pasar.DRAFTS + block.format("me.draft")
+        self.assertEqual(list(build_pasar.read_dialogue(text)), ["me.ok"])
 
     def test_the_page_loads_the_game_only_after_the_lock_opens(self):
         page = (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8")

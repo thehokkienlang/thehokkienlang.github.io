@@ -1,0 +1,60 @@
+@import url("/shared/web-punctuation.css");
+@import url("/shared/web-hangul-font.css");
+@font-face { font-family:"TLI Menu Hanri"; src:url("/assets/fonts/tli-menu-hanri-v1.woff2") format("woff2"); font-display:swap; unicode-range:U+3400-3A7B, U+3A7D-4DBF, U+4E00-9FFF, U+20000-2EBEF; }
+:root { --ink:#2b2136; --paper:#fff8ea; --teal:#0b6b68; --red:#b8372b; --line:#dcc9a6; color-scheme:light; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { min-height:100vh; margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+[lang="nan"], h1, h2, h3, .top, nav, select, textarea { font-family:"TLI Western Punctuation", "TLI Menu Hanri", "Tangliengim Hangul", "Noto Sans TC", "Noto Sans KR", system-ui, sans-serif; }
+button, input, textarea, select { font:inherit; color:inherit; min-height:44px; padding:6px 12px; border:2px solid var(--line); border-radius:10px; background:#fff; }
+button { border-color:var(--teal); cursor:pointer; }
+button:hover:not(:disabled) { background:#e3f3ee; }
+button:disabled { opacity:.45; cursor:default; }
+button.main { background:var(--teal); color:#fff; }
+button.main:hover:not(:disabled) { background:#08524f; }
+:is(button, input, textarea, select, a):focus-visible { outline:3px solid #f0a202; outline-offset:2px; }
+a { color:var(--teal); }
+.access-form button { width:100%; }
+.lock-home { margin:18px 0 0; font-size:14px; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:12px 20px; background:var(--ink); color:#fff8ea; }
+header h1 { margin:0; font-size:22px; }
+header a { color:#ffe08a; }
+#search { flex:1 1 220px; max-width:420px; margin-left:auto; color:var(--ink); }
+#bar { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 20px; border-bottom:2px solid var(--line); background:#ffe9a8; }
+#status { flex:1 1 240px; margin:0; font-weight:600; }
+.body { display:grid; grid-template-columns:270px minmax(0, 1fr); gap:24px; max-width:1200px; margin:auto; padding:16px 20px 60px; }
+nav h3 { margin:14px 0 6px; font-size:14px; color:#6b5a5f; }
+nav button { display:block; width:100%; min-height:38px; border-color:transparent; background:none; text-align:left; line-height:1.3; }
+nav button[aria-current="true"] { border-color:var(--teal); background:#e3f3ee; font-weight:700; }
+.pick { display:none; }
+main h2 { margin:0 0 4px; }
+.about { margin:4px 0 0; color:#5b4b50; }
+.draft { display:inline-block; margin:4px 0; padding:2px 10px; border-radius:99px; background:#ffe08a; font-size:14px; font-weight:600; }
+.line { margin-top:14px; padding:10px 16px 14px; border:2px solid var(--line); border-radius:14px; background:#fff; scroll-margin-top:90px; }
+.line.changed { border-color:#f0a202; }
+.top { display:flex; align-items:center; gap:10px; min-height:44px; }
+.top .id { color:#6b5a5f; font-size:13px; overflow-wrap:anywhere; }
+.top .id:first-of-type { margin-right:auto; }
+.ruby, .ruby :is(ruby, rt) { ruby-align:center; }
+.ruby { margin:2px 0 10px; font-size:26px; line-height:1.9; }
+.ruby rt { font-size:.55em; color:var(--teal); }
+.changed .stale { margin:-6px 0 10px; color:#8a4a1f; }
+.fields { display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:8px 12px; }
+.fields label { color:#5b4b50; font-size:14px; }
+.fields [lang="nan"] { font-size:20px; }
+.fields textarea { min-height:44px; resize:vertical; field-sizing:content; }
+.problem { margin-top:10px; padding:8px 12px; border-left:5px solid var(--red); border-radius:8px; background:#fde8e3; }
+.problem p { margin:0; }
+.options { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+#lines > textarea { width:100%; }
+@media (max-width:760px) {
+  header, #bar { padding-inline:12px; }
+  #status { flex-basis:100%; font-size:14px; }
+  #bar button { flex:1; }
+  .body { display:block; padding:12px 12px 60px; }
+  #scenes { display:none; }
+  .pick { display:grid; gap:4px; margin-bottom:14px; font-size:14px; }
+  .fields { grid-template-columns:minmax(0, 1fr); gap:2px; }
+  .fields :is(input, textarea) { margin-bottom:6px; }
+  .line { scroll-margin-top:150px; }
+}

@@ -8,17 +8,17 @@ window.TliAccessGate = (() => {
   const OLD_KEYS = ["tangliengim.dictionary.access.v1", "tangliengim.translator.access.v1"];
   const text = window.TliSiteLanguage?.text || (value => value);
 
-  const isUnlocked = () => {
+  const isUnlocked = (digest, keys) => {
     try {
-      return [KEY, ...OLD_KEYS].some(key => localStorage.getItem(key) === DIGEST);
+      return keys.some(key => localStorage.getItem(key) === digest);
     } catch {
       return false;
     }
   };
 
-  const remember = () => {
+  const remember = (digest, key) => {
     try {
-      localStorage.setItem(KEY, DIGEST);
+      localStorage.setItem(key, digest);
     } catch {
       // Access still works for this page when browser storage is unavailable.
     }
@@ -43,7 +43,8 @@ window.TliAccessGate = (() => {
   };
 
   // open() shows the tool and rejects if it can't; failureMessage is then shown on the lock screen.
-  const start = ({ open, failureMessage }) => {
+  // A tool with a password of its own gives its SHA-256 digest and the storage key that remembers it.
+  const start = ({ open, failureMessage, digest: expected = DIGEST, keys = [KEY, ...OLD_KEYS] }) => {
     const form = document.querySelector("#accessForm");
     const password = document.querySelector("#passwordInput");
     const error = document.querySelector("#accessError");
@@ -91,13 +92,13 @@ window.TliAccessGate = (() => {
         return;
       }
       password.value = "";
-      if (digest !== DIGEST) {
+      if (digest !== expected) {
         password.setAttribute("aria-invalid", "true");
         showError("That password is not correct.");
         return;
       }
       setShown(false);
-      remember();
+      remember(expected, keys[0]);
       await openTool();
     });
 
@@ -106,7 +107,7 @@ window.TliAccessGate = (() => {
       error.hidden = true;
     });
 
-    if (isUnlocked()) openTool();
+    if (isUnlocked(expected, keys)) openTool();
   };
 
   return { start, lock };

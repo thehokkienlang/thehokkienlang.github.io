@@ -383,6 +383,11 @@ def _safe_repo_file(repo_root: Path, request_path: str) -> Path | None:
         if suffix not in {"index.html", "website-editor.css", "website-editor.js", "song-editor.html", "song-editor.js", "song-editor.css", "story-editor.html", "story-editor.js", "story-tli-field.js", "story-editor.css", "dictionary-word-prompt.js", "dictionary-word-prompt.css", "vendor/pinyin-pro.js", "lyric-timing.html", "lyric-timing.js", "lyric-timing.css", "lyric-companion.js", "youtube-setup.html"}:
             return None
         relative = Path("desktop") / "website_editor_ui" / suffix
+    elif path.startswith("/game-editor/"):
+        suffix = path.removeprefix("/game-editor/") or "index.html"
+        if suffix not in {"index.html", "editor.css", "editor.js"}:
+            return None
+        relative = Path("apps") / "pasar" / "editor" / suffix
     elif path.startswith("/preview-assets/"):
         suffix = path.removeprefix("/preview-assets/")
         if suffix not in {"site.css", "site.js"}:
@@ -482,6 +487,17 @@ class DesktopRequestHandler(BaseHTTPRequestHandler):
         if path == "/website-editor":
             self._redirect("/website-editor/")
             return
+        if path == "/game-editor":
+            self._redirect("/game-editor/")
+            return
+        if path == "/game-editor/dialogue.json":
+            from pasar_editor import current_sections
+            with self.server.game_editor_lock:
+                try:
+                    self._send_json(current_sections())
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, status=500)
+            return
         if path == "/desktop/desktop-shell.js":
             script = DESKTOP_SCRIPT.replace('__EDITOR_TOKEN__', self.server.editor_token)
             self._send_bytes(script.encode("utf-8"), "text/javascript; charset=utf-8")
@@ -519,6 +535,7 @@ class DesktopRequestHandler(BaseHTTPRequestHandler):
             self.server.repo_root / 'desktop/editor_hub_ui',
             self.server.repo_root / 'desktop/dictionary_editor_ui',
             self.server.repo_root / 'desktop/website_editor_ui',
+            self.server.repo_root / 'apps/pasar/editor',
         ):
             data = data.replace(b'</head>', b'<script src="/desktop/editor-lifetime.js" defer></script>\n'
                                 b'<link rel="stylesheet" href="/desktop/editor-messages.css">\n'
@@ -527,7 +544,8 @@ class DesktopRequestHandler(BaseHTTPRequestHandler):
                       self.server.repo_root / 'desktop/website_editor_ui/index.html',
                       self.server.repo_root / 'desktop/website_editor_ui/song-editor.html',
                       self.server.repo_root / 'desktop/website_editor_ui/story-editor.html',
-                      self.server.repo_root / 'desktop/website_editor_ui/lyric-timing.html'):
+                      self.server.repo_root / 'desktop/website_editor_ui/lyric-timing.html',
+                      self.server.repo_root / 'apps/pasar/editor/index.html'):
             data = data.replace(b'__EDITOR_TOKEN__', self.server.editor_token.encode())
         if target in (self.server.repo_root / 'desktop/dictionary_editor_ui/index.html',
                       self.server.repo_root / 'apps/ime/index.html'):
@@ -579,6 +597,12 @@ class DesktopRequestHandler(BaseHTTPRequestHandler):
                 if self.headers.get('X-Tangliengim-Editor') != self.server.editor_token:
                     raise EditorError('Editor session expired. Reload this page.', code='forbidden')
                 result = self.server.website_editor.dispatch(path.removeprefix('/desktop-api/website-editor/'), payload)
+            elif path == '/desktop-api/game-editor/save':
+                if self.headers.get('X-Tangliengim-Editor') != self.server.editor_token:
+                    raise EditorError('Editor session expired. Reload this page.', code='forbidden')
+                from pasar_editor import save_changes
+                with self.server.game_editor_lock:
+                    result = save_changes(payload['changes'], payload.get('choices'))
             elif path == "/desktop-api/copy-html":
                 result = self.server.copy_html(payload)
             elif path == "/desktop-api/html-confirmation":
@@ -626,6 +650,7 @@ class DesktopHttpServer(ThreadingHTTPServer):
         self.preference_receipts = OrderedDict()
         from dictionary_editor import DictionaryEditorController
         from website_editor import WebsiteEditorController
+        self.game_editor_lock = threading.Lock()
         self.editor_token = uuid.uuid4().hex
         self.instance = uuid.uuid4().hex
         self.editor_last_seen = None

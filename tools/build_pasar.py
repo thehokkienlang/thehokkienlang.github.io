@@ -11,6 +11,7 @@ a recording is missing, or if a Reading in the dialogue is not the one worked ou
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import re
 import shutil
@@ -22,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "apps" / "pasar"
 OUTPUT = ROOT / "_site" / "game"
-PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "night.js", "temple.js", "changi.js", "transport.js")
+PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "night.js", "temple.js", "changi.js", "clinic.js", "transport.js")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
 TAIPEI_SPEAKERS = {"officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "staff"}
@@ -32,11 +33,17 @@ SYLLABLE = re.compile(r"([가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ
 HANGUL_WORD = re.compile(r"[가-힣ᄀ-ᇿ]+[ˆˋˊˉ]?")
 
 
+# Scenes still being vetted sit below this line in dialogue.txt, and are not built.
+DRAFTS = "\n# ==== DRAFTS ====\n"
 BLOCK = re.compile(r"^\[(?P<id>[\w.]+)\]", re.M)
 
 
 def read_dialogue(text):
-    """{id: {"Hokkien", "Reading", "English", "Note"}} from dialogue.txt."""
+    """{id: {"Hokkien", "Reading", "English", "Note"}} from dialogue.txt, up to the drafts."""
+    return read_blocks(text.partition(DRAFTS)[0])
+
+
+def read_blocks(text):
     lines = {}
     for part in re.split(r"^(?=\[[\w.]+\])", text, flags=re.M)[1:]:
         key = BLOCK.match(part)["id"]
@@ -56,6 +63,18 @@ def shown_reading(line):
                             for word in group["w"]) + group["p"] for group in line["g"])
 
 
+def citation(reading):
+    """A new word's Reading, written as the game shows it, as a dictionary reading: 진ˊ서ˋ is 진1서2."""
+    digits = re.sub("[ˆˋˊˉ]", lambda mark: next(tone for tone, sign in MARKS.items() if sign == mark[0]), reading)
+    parts = [[match[1], match[2]] for match in SYLLABLE.finditer(digits)]
+    if not parts or "".join(unit + tone for unit, tone in parts) != digits:
+        raise ValueError(f"{reading} is not a Hangul reading with tone marks")
+    for part in parts[:-1]:
+        if part[1] == "4" and not is_checked(part[0]):
+            part[1] = "1"  # the Singapore rise, which group() puts back
+    return "".join(unit + tone for unit, tone in parts)
+
+
 def is_checked(unit: str) -> bool:
     last = unit[-1]
     if "가" <= last <= "힣":
@@ -65,19 +84,35 @@ def is_checked(unit: str) -> bool:
 
 
 class Builder:
-    def __init__(self):
+    def __init__(self, text=None, story=None):
         sys.path.insert(0, str(ROOT / "tools"))
         from build_content import lesson_engine
         from build_dictionary_json import audio_for_reading
         self.engine = lesson_engine()
         self.audio_for_reading = audio_for_reading
-        self.story = json.loads((SOURCE / "story.json").read_text(encoding="utf-8"))
-        self.dialogue = read_dialogue((SOURCE / "dialogue.txt").read_text(encoding="utf-8-sig"))
+        self.story = story or json.loads((SOURCE / "story.json").read_text(encoding="utf-8"))
+        self.text = text or (SOURCE / "dialogue.txt").read_text(encoding="utf-8-sig")
+        self.dialogue = read_dialogue(self.text)
+        self.drafts = read_blocks(self.text.partition(DRAFTS)[2])
+        # Words waiting to be checked: used in the game, but not in the dictionary yet.
+        self.new = {key: self.dialogue.pop(key) for key in [*self.dialogue] if key.startswith("word.")}
+        self.guesses = {line["Hokkien"]: [line["Hokkien"], citation(line["Reading"]), line["English"]] for line in self.new.values()}
+        self.words = {**self.guesses, **self.story["words"]}
         with (ROOT / "data/hokkien_hanri_dict.tsv").open(encoding="utf-8", newline="") as file:
             known = {(row["hanri"], row["reading"].rstrip("*")) for row in csv.DictReader(file, delimiter="\t")}
         for key, (hanri, reading, _gloss) in self.story["words"].items():
             if (hanri, reading) not in known:
                 raise ValueError(f"{key}: no dictionary entry {hanri} {reading}")
+
+    def draft(self, key):
+        """A draft's line. A ? marks a guessed word, and there is no audio if a recording is missing."""
+        value = self.drafts[key]
+        line = self.line(value["Hokkien"], value["English"], silent=True)
+        for group in line["g"]:
+            for word in group["w"]:
+                if word.get("k") in self.guesses:
+                    word["r"] += "?"
+        return line
 
     def units(self, reading):
         """The syllables of a stored reading with their tone digits (none means 3)."""
@@ -86,6 +121,7 @@ class Builder:
             raise ValueError(f"Cannot split the reading {reading}")
         return found
 
+    @functools.lru_cache(maxsize=None)  # the editor builds the game again at every save
     def audio(self, reading):
         """Recordings for a reading whose Singapore tones are already written out."""
         result = self.audio_for_reading(self.engine, ROOT / "public/audio", reading, "taipei")
@@ -97,7 +133,7 @@ class Builder:
         """The longest listed word at each place: 想欲食菜頭粿 is 想欲, 食 and 菜頭粿."""
         words, rest = [], text
         while rest:
-            word = next((rest[:end] for end in range(len(rest), 0, -1) if rest[:end] in self.story["words"]), None)
+            word = next((rest[:end] for end in range(len(rest), 0, -1) if rest[:end] in self.words), None)
             if not word:
                 raise ValueError(f"No word in story.json starts {rest!r} (in {text!r})")
             words.append(word)
@@ -108,7 +144,7 @@ class Builder:
         """One tone group: its display tokens, its stored (Taipei) reading and its Singapore one."""
         body, _, tail = text.partition("’")
         neutral = ""
-        if text in self.story["words"]:  # 食飽’쀄 is an entry of its own
+        if text in self.words:  # 食飽’쀄 is an entry of its own
             words = [text]
         else:
             words = self.split_words(body)
@@ -117,7 +153,7 @@ class Builder:
             neutral = tail
         parsed = []
         for key in words:
-            reading, _, own_tail = self.story["words"][key][1].partition("’")
+            reading, _, own_tail = self.words[key][1].partition("’")
             parsed.append((key, self.units(reading), own_tail))
         for _key, units, _tail in parsed[:-1]:
             unit, tone = units[-1]
@@ -135,7 +171,7 @@ class Builder:
         for key, units, own_tail in parsed:
             part = shown[index:index + len(units)]
             index += len(units)
-            base = self.story["words"][key][0].partition("’")[0]
+            base = self.words[key][0].partition("’")[0]
             if HANGUL_WORD.fullmatch(base):
                 token = {"b": units[0][0], "r": LOW_MARKS[part[0][1]], "k": key}
             else:
@@ -144,14 +180,18 @@ class Builder:
             if own_tail:
                 stored += "’" + own_tail
                 spoken += "’" + own_tail
-                token["t"] = "’" + self.story["words"][key][0].partition("’")[2]
+                token["t"] = "’" + self.words[key][0].partition("’")[2]
         if neutral:
-            stored += "’" + neutral
-            spoken += "’" + neutral
-            tokens.append({"b": "’" + neutral, "r": "", "n": neutral})
+            digits = re.sub("[ˆˋˊˉ]", lambda mark: next(tone for tone, sign in MARKS.items() if sign == mark[0]), neutral)
+            stored += "’" + digits
+            spoken += "’" + digits
+            if digits != neutral:  # like 食飽’ᄅᆤˋ: the game puts the mark above it
+                tokens[-1]["t"] = "’" + neutral
+            else:
+                tokens.append({"b": "’" + neutral, "r": "", "n": neutral})
         return tokens, stored, spoken, shown
 
-    def line(self, text, english, taipei=False):
+    def line(self, text, english, taipei=False, silent=False):
         groups, stored, spoken, expected = [], [], [], []
         for chunk in text.split(" "):
             body = chunk.rstrip(".,?!")
@@ -160,9 +200,29 @@ class Builder:
             stored.append(reading + chunk[len(body):])
             spoken.append(singapore + chunk[len(body):])
             expected += shown
-        segments = self.audio(" ".join(spoken))
-        self.check_tones(text, expected, segments)
+        try:
+            segments = self.right_words(expected, self.audio(" ".join(spoken)))
+            self.check_tones(text, expected, segments)
+        except ValueError:
+            # A new word's syllable may not be recorded yet.
+            if not silent and not any(word.get("k") in self.guesses for group in groups for word in group["w"]):
+                raise
+            segments = []
         return {"g": groups, "en": english, "a": segments, "reading": " ".join(stored)}
+
+    def right_words(self, expected, segments):
+        """The engine hears an unmarked 제 as 제ˋ, “this”. In 坐好 it is 坐, so play that tone instead."""
+        segments, at = list(segments), 0
+        for unit, tone in expected:
+            found = next((index for index in range(at, len(segments)) if segments[index]["unit"] == unit), None)
+            if found is None:
+                continue
+            at = found + 1
+            if tone == "3" and str(segments[found]["tone"]) != "3":
+                parts, missing = self.engine.resolve_audio_parts_for_unit(ROOT / "public/audio", unit, 3)
+                if len(parts) == 1 and not missing:
+                    segments[found] = {**segments[found], "file": "/" + Path(parts[0][0]).relative_to(ROOT).as_posix(), "tone": "3"}
+        return segments
 
     @staticmethod
     def check_tones(text, expected, segments):
@@ -206,7 +266,7 @@ class Builder:
                     key = ",".join(filter(None, (stall, call, *counted, end)))
                     lines[key] = self.line(hokkien, english[0].upper() + english[1:])
         words = {}
-        for key, (_hanri, _reading, gloss) in self.story["words"].items():
+        for key, (_hanri, _reading, gloss) in self.words.items():
             words[key] = {**self.line(key, gloss)}
         return {"lines": lines, "tiles": tiles, "words": words, "neutral": self.story["neutral"]}
 
@@ -214,12 +274,15 @@ class Builder:
         """Fill in every Reading line again from the Hokkien above it."""
         data = self.build(check_readings=False)
         path = SOURCE / "dialogue.txt"
-        parts = re.split(r"^(?=\[[\w.]+\])", path.read_text(encoding="utf-8-sig"), flags=re.M)
+        text, marker, drafts = path.read_text(encoding="utf-8-sig").partition(DRAFTS)
+        parts = re.split(r"^(?=\[[\w.]+\])", text, flags=re.M)
         for index, part in enumerate(parts[1:], 1):
             key = BLOCK.match(part)["id"]
+            if key.startswith("word."):
+                continue  # a new word's Reading is typed in, not worked out
             reading = shown_reading(data["lines"].get(key) or data["tiles"][key])
             parts[index] = re.sub(r"^Reading:.*$", lambda _match: f"Reading: {reading}", part, count=1, flags=re.M)
-        path.write_text("".join(parts), encoding="utf-8", newline="\n")
+        path.write_text("".join(parts) + marker + drafts, encoding="utf-8", newline="\n")
 
 
 def main() -> int:
@@ -232,14 +295,22 @@ def main() -> int:
     return 0
 
 
+def write_data(builder, data):
+    from pasar_editor import sections
+    for path, content in (("lines.json", data), ("editor/dialogue.json", sections(builder, data))):
+        (OUTPUT / path).write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def write_game():
-    data = Builder().build()
+    builder = Builder()
+    data = builder.build()
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir()
     for name in PAGE_FILES:
         shutil.copy2(SOURCE / name, OUTPUT / name)
-    (OUTPUT / "lines.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    shutil.copytree(SOURCE / "editor", OUTPUT / "editor")
+    write_data(builder, data)
     print(f"Built the game: {len(data['lines'])} lines, {len(data['words'])} words.")
 
 

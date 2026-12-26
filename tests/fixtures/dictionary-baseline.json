@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "54d3726474d7f35c7b4288a7d433fde4be5beed0292aa9c014cda05ff3ea4ee7",
+    "sourceSha256": "2b5e570cd6371ca4160bd4fa47c1c18c085d7096573f7c1b1e403d075277c1f5",
     "categorySourceSha256": "0f1adff54271b347f84d0c0c04f2c48778b59c523ee74d981f3956391f808ffc",
-    "entryCount": 7694
+    "entryCount": 7700
   },
   "jsonSections": {
-    "entries": "883091a1aa658a86d6ce4cb523c01d4f8b7604a80badb13cdacbc04a0f9956b0",
-    "entryIdentity": "f1694aa67ae38b983b8193326c4a7980b464a30ad58cfa8ce462b3886855a671",
-    "indexes": "cb25ae78d1d68a1813bd6cf3027d08fe74cfa72d591095c98e530e92eb456cb8",
+    "entries": "21f0031397ae6f5b75c67c41c5004c772783472bc0c3592df8396d9599610338",
+    "entryIdentity": "f52088a2b6cb47396ca1642e8ee59364d1078e657a8ef889d7fed6fd380415b3",
+    "indexes": "375f17a08d15af54661b55e6561fdc66ea0aaea606de52d801edb3fc1578c7f6",
     "categories": "3a9bdaa2322a00082a5b679b28d0f6993c0e6ed3c986743f8372c370ba9ee418",
     "runtime": "4c2eb93a0290d99eb54ec127abccc25c63761398b78a33bc8a7c12cd60dba479",
-    "counts": "f9fcaaeff1d4d27c8fae8fe5aa55b5da75d9baf04d95a1c52dff95e616e74bde",
+    "counts": "0371d763faf5ba5b8b00e610eea9d2af2ac09aef6f9c0e213005d95d3b1a70c1",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "a6098b29a2a3044d4604545bd9dc869cb26926919c07759fd9630b8f16050aae",
-    "staticRanking": "a78db556e11735421de466c15326f4c63dec8b165943f071bbe75ab0bdc170f9"
+    "lookupMetadata": "5df93a2018fdd8f3506c342b56c68391b5d164874c199c37bb7afeb48b726acc",
+    "staticRanking": "016a9913bbf33f061f4cd3ad13f6c07da82596af6b7ecf61cc07019bc8f3a0bc"
   },
   "candidateOrder": [
     [
@@ -4228,6 +4228,13 @@
       [
         "U+91CD_U+65B0_00",
         "U+91CD_U+65B0_00-sandhi"
+      ]
+    ],
+    [
+      "뎡심",
+      [
+        "U+4E2D_U+5FC3_00",
+        "U+4E2D_U+5FC3_00-sandhi"
       ]
     ],
     [
@@ -10802,6 +10809,20 @@
       [
         "U+5C0F_U+96E8_U+5098_00",
         "U+5C0F_U+96E8_U+5098_00-sandhi"
+      ]
+    ],
+    [
+      "쇼환",
+      [
+        "U+5C0F_U+8CA9_00",
+        "U+5C0F_U+8CA9_00-sandhi"
+      ]
+    ],
+    [
+      "쇼환뎡심",
+      [
+        "U+5C0F_U+8CA9_U+4E2D_U+5FC3_00",
+        "U+5C0F_U+8CA9_U+4E2D_U+5FC3_00-sandhi"
       ]
     ],
     [
@@ -30958,9 +30979,39 @@
           "뎡5산1"
         ],
         [
+          "U+4E2D_U+5FC3_00",
+          "中心",
+          "뎡5심1"
+        ],
+        [
           "fallback",
           "뎡신",
           "뎡신"
+        ]
+      ]
+    ],
+    [
+      "뎡심",
+      [
+        [
+          "U+4E2D_U+5FC3_00",
+          "中心",
+          "뎡5심1"
+        ],
+        [
+          "U+7528_U+5FC3_00",
+          "用心",
+          "영심1"
+        ],
+        [
+          "U+91CD_U+65B0_00",
+          "重新",
+          "뎡신1"
+        ],
+        [
+          "fallback",
+          "뎡심",
+          "뎡심"
         ]
       ]
     ],
@@ -45807,6 +45858,36 @@
       ]
     ],
     [
+      "쇼환",
+      [
+        [
+          "U+5C0F_U+8CA9_00",
+          "小販",
+          "쇼1환"
+        ],
+        [
+          "fallback",
+          "쇼환",
+          "쇼환"
+        ]
+      ]
+    ],
+    [
+      "쇼환뎡심",
+      [
+        [
+          "U+5C0F_U+8CA9_U+4E2D_U+5FC3_00",
+          "小販中心",
+          "쇼1환2뎡5심1"
+        ],
+        [
+          "fallback",
+          "쇼환뎡심",
+          "쇼환뎡심"
+        ]
+      ]
+    ],
+    [
       "숗",
       [
         [
@@ -50188,6 +50269,11 @@
           "U+7528_U+5FC3_00",
           "用心",
           "영심1"
+        ],
+        [
+          "U+4E2D_U+5FC3_00",
+          "中心",
+          "뎡5심1"
         ],
         [
           "U+826F_U+5FC3_00",
