@@ -118,7 +118,15 @@ These follow from the patterns, but Haru has not reviewed them:
 - 煮食 for "cook" and 唱歌 for "sing" whenever nothing follows them, and no word for "to" in "like to eat".
 - "Every day" is 每日 and "want to" is 欲, from Haru's examples.
 
-"Our", "these", "those" and numbers written as digits before a noun are not covered yet.
+- No word for "to" after a quality, as in "good to eat", and 會寒 for "will be cold".
+
+Haru's rule for "it": Hokkien has no word for an "it" that stands for nothing, as in "it is raining", "it is
+cold today", "it is late" or "it is hard to …", so it is left out. An "it" that means a thing stays, still in English.
+"It is cold" is always taken as the weather.
+
+Digits before something counted work like the words: "2 dogs" is 兩隻狗. Above ten the digits stay: 12 粒卵.
+
+"Our", "these" and "those" are not covered yet.
 
 ## Evidence
 

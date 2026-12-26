@@ -49,6 +49,7 @@ window.TliSentencePatterns = (() => {
   const ONE = say("一 짇1", "D"), TWO = say("兩 능5", "D"), THIS = say("這 짇", "D"), THAT = say("彼 힏", "D");
   const PAIR = say("雙 샹1", "D"), CUP = say("杯 붸1", "D");
   const NUMBERS = setOf("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million");
+  const isNumber = item => NUMBERS.has(item?.lower) || /^\d+$/u.test(item?.lower || "");
   const PLURALS = { people: "people", men: "man", women: "woman", children: "child", mice: "mouse", geese: "goose", sheep: "sheep", knives: "knife", fishes: "fish", trousers: "trousers" };
 
   const DO = setOf("do does did"), IS = setOf("am is are was were"), MAY = setOf("can will would should could");
@@ -287,6 +288,9 @@ window.TliSentencePatterns = (() => {
       const denied = next.lower === "not", { before, core } = splitVerbPhrase(rest.slice(denied ? 1 : 0));
       const rain = isIt && WEATHER[core[0]?.lower];
       if (rain) return [...before, denied ? WILL_NOT : verb, rain, ...core.slice(1)];
+      if (core[0]?.lower === "be" && core.length > 1 && core.slice(1).every(item => /[AR]/u.test(item.role))) { // will be cold
+        return arrange({ before, core: [denied ? WILL_NOT : verb, ...core.slice(1)] });
+      }
       if (denied && core.length) return arrange({ before, core: [verb.lower === "will" ? WILL_NOT : cannot(subject, core), ...core] });
     }
     if (verb.role === "M" && rest.length > 0 && next.lower !== "not") {
@@ -343,7 +347,7 @@ window.TliSentencePatterns = (() => {
     words.forEach((item, index) => {
       const previous = words[index - 1], rest = words.slice(index + 1);
       const starts = item.role === "C" ? rest.some(other => /[VMB]/u.test(other.role) || (rest[0].lower === "it" && WEATHER[plainVerb(other.lower).verb])) && !(item.lower === "when" && index === 0)
-        : verbSeen && (SUBJECTS.has(item.lower) || (inWhen && /^(?:you|it)$/u.test(item.lower))) && rest.length > 0 && !/[CPBM]/u.test(previous.role);
+        : verbSeen && (SUBJECTS.has(item.lower) || item.empty || (inWhen && /^(?:you|it)$/u.test(item.lower))) && rest.length > 0 && !/[CPBM]/u.test(previous.role);
       if (starts && index) { clauses.push([]); verbSeen = false; }
       clauses.at(-1).push(item);
       inWhen = clauses.at(-1)[0].lower === "when";
@@ -361,16 +365,22 @@ window.TliSentencePatterns = (() => {
     return clauses;
   }
 
+  /** A number before its counting word: "2 dogs" is 兩隻狗, the same as "two dogs". Above ten, digits stay. */
+  function counted(item) {
+    const word = /^(?:[1-9]|10)$/u.test(item.lower) ? [...NUMBERS][item.lower - 1] : item.lower;
+    return { one: ONE, two: TWO }[word] || { ...item, word: word === item.lower ? item.word : word, lower: word };
+  }
+
   /** "Two cups of tea" is 兩杯茶, and "a pair of shoes" is 一雙鞋. */
   function countedIn(items) {
     const said = [...items];
     for (let index = 0; index + 3 < said.length; index += 1) {
       const [number, measure, of, thing] = said.slice(index, index + 4), noun = (thing.lower || "").replace(/s$/u, "");
-      if (of.lower !== "of" || !(NUMBERS.has(number.lower) || /^an?$/u.test(number.lower || ""))) continue;
+      if (of.lower !== "of" || !(isNumber(number) || /^an?$/u.test(number.lower || ""))) continue;
       const word = /^cups?$/u.test(measure.lower || "") && /^(?:tea|coffee|water|beer|wine)$/u.test(thing.lower || "") ? CUP
         : /^pairs?$/u.test(measure.lower || "") && /^(?:shoe|sock|chopstick)$/u.test(noun) ? PAIR
           : /^pairs?$/u.test(measure.lower || "") && noun === "trouser" ? COUNTERS.find(([, nouns]) => nouns.has("trousers"))[0] : null;
-      if (word) said.splice(index, 3, /^(?:an?|one)$/u.test(number.lower) ? ONE : number.lower === "two" ? TWO : { ...number, at: -2 }, word);
+      if (word) said.splice(index, 3, /^an?$/u.test(number.lower) ? ONE : { ...counted(number), at: -2 }, word);
     }
     return said;
   }
@@ -387,18 +397,47 @@ window.TliSentencePatterns = (() => {
       const owner = /^(.+)['’]s$/u.exec(item.word || "");
       if (owner) return [{ ...item, word: owner[1], lower: owner[1].toLowerCase(), role: "N" }, OF];
       const pointing = item.role === "D" && { this: THIS, that: THAT }[item.lower];
-      if ((pointing || NUMBERS.has(item.lower)) && !NUMBERS.has(items[index + 1]?.lower)) {
+      if ((pointing || isNumber(item)) && !isNumber(items[index + 1])) {
         const end = phraseEnd(items, index), noun = end > index + 1 && items[end - 1].lower;
         const plain = noun && (PLURALS[noun] || noun.replace(/s$/u, ""));
         const counter = COUNTERS.find(([, nouns]) => nouns.has(plain));
-        if (counter) return [pointing || { one: ONE, two: TWO }[item.lower] || item, counter[0]];
+        if (counter) return [pointing || counted(item), counter[0]];
       }
       return [item];
     });
   }
 
+  // What "it" says nothing about: the weather, the time or how far it is.
+  const SURROUNDINGS = setOf("cold hot warm cool dark bright windy sunny cloudy rainy snowy foggy wet dry humid noisy quiet late early far time noon midnight o'clock monday tuesday wednesday thursday friday saturday sunday");
+
+  /** Whether this "it" stands for nothing, as in "it is raining", so Hokkien leaves it out (Haru). */
+  function isEmptyIt(words, index) {
+    if (words[index].lower !== "it") return false;
+    const asked = IS.has(words[index - 1]?.lower) && !/[NO]/u.test(words[index - 2]?.role || "");
+    let next = index + 1;
+    if (!asked) {
+      if (WEATHER[plainVerb(words[next]?.lower || "").verb] || /^seem(?:s|ed)?$/u.test(words[next]?.lower || "")) return true;
+      if (!MAY.has(words[next]?.lower) && !IS.has(words[next]?.lower)) return false;
+      next += 1;
+    }
+    while (/^(?:not|be|very|so|too|really|quite|already|still|almost)$/u.test(words[next]?.lower || "")) next += 1;
+    const said = words[next], after = words[next + 1];
+    if (!said) return false;
+    if (WEATHER[said.lower.replace(/ing$/u, "")] || DAY_PARTS.has(said.lower)) return true;
+    if (after?.lower === "o'clock" || (SURROUNDINGS.has(said.lower) && after?.role !== "N")) return true;
+    return said.role === "A" && /^(?:to|that)$/u.test(after?.lower || ""); // it is good to eat
+  }
+
   /** The words of one unpunctuated stretch of English, as { word, lower, role, at }, in Hokkien order. */
-  const arrange = words => arrangeWords(splitClauses(words).flatMap(clause => arrangeClause(clause, words)));
+  function arrange(words) {
+    const marked = words.map((item, index) => isEmptyIt(words, index) ? { ...item, empty: true } : item);
+    marked.forEach((item, index) => { // "it is important that you come": no word for "that" either
+      const that = item.empty ? marked.findIndex((other, at) => at > index && other.lower === "that" && marked[at - 1].role === "A") : -1;
+      if (that > 0) marked[that] = { ...marked[that], empty: true };
+    });
+    const said = splitClauses(marked).flatMap(clause => arrangeClause(clause, marked));
+    return arrangeWords(said.filter(item => !item.empty));
+  }
 
   // "don't" as two words.
   function expand(word, next = "") {

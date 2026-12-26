@@ -53,6 +53,7 @@ window.TliSandhiSpacing = (() => {
     const known = roles.get(word);
     if (known) return known;
     if (IRREGULAR_VERBS[word]) return "V";
+    if (/^\d+$/u.test(word)) return "D"; // 2 dogs
     if (/'s$/u.test(word)) return "D"; // mother's
     // "eats", "cats": the same as the word without its ending.
     const stem = word.replace(/(?:es|s)$/u, "");
@@ -111,7 +112,7 @@ window.TliSandhiSpacing = (() => {
     const notVery = degree === "not" && /^(?:very|really|so|quite)$/u.test(lower[index + 2] || "");
     const quality = index + (notVery ? 3 : degree ? 2 : 1);
     const state = STATES.has(lower[quality]);
-    if ((chosen[quality] !== "A" && !state) || (state && degree && !(degree === "not" && CHANGING_STATES.has(lower[quality])))) return null;
+    if ((chosen[quality] !== "A" && !state && lower[quality] !== "far") || (state && degree && !(degree === "not" && CHANGING_STATES.has(lower[quality])))) return null;
     if (/^[A-Z]/u.test(words[quality])) return null; // she is Chinese
     let next = quality + 1;
     while (chosen[next] === "A") next += 1;

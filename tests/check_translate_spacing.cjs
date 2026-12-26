@@ -235,6 +235,20 @@ async function openTranslator() {
   assert.equal(readingAt(toHokkien('two houses'), 1), '곙1'); // Haru: not 간ˆ
   assert.equal(readingAt(toHokkien('between houses'), 0), '간1');
 
+  // Haru: Hokkien has no word for the "it" of the weather or the time. An "it" that means a thing stays.
+  for (const [english, hokkien] of [
+    ['it is raining', '咧落雨'], ['it is cold today', '今仔日 真寒'], ['it\'s not hot', '𣍐熱'], ['is it cold?', '噉會寒?'],
+    ['is it raining today?', '今仔日 噉有咧落雨?'], ['it will be cold tomorrow', '明仔載 會寒'], ['it is late', '真晏'],
+    ['I think it is cold', '꽈 想真寒'], ['I know it is raining', '꽈 知影咧落雨'], ['when it is cold, I sleep', '寒’에 時陣, 꽈 睏'],
+    ['it is a dog', 'it 是狗'], ['it eats fish', 'it 食魚'], ['it is cold water', 'it 是寒水'],
+  ]) assert.equal(toHokkien(english), hokkien, english);
+
+  // Digits count things as the words do, and stay as they are everywhere else.
+  for (const [english, hokkien] of [
+    ['2 dogs', '兩隻狗'], ['I have 1 house', '꽈 有一間厝'], ['2 cups of tea', '兩杯茶'], ['12 eggs', '12 粒卵'],
+    ['I buy 2 books, he buys 3 books.', '꽈 買兩本冊, 이 買三本冊.'], ['1. eat rice', '1. 食飯'], ['$2 book', '$2 冊'], ['2 days', '2 日'],
+  ]) assert.equal(toHokkien(english), hokkien, english);
+
   // The same patterns in other sentences. These are drafts.
   for (const [english, hokkien] of [
     ['is he tall', '이 噉會懸'], ['where is he', '이 佇底位'], ['he is here', '이 佇쟈'], ['he is at home', '이 佇厝內'],

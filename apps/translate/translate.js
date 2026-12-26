@@ -209,8 +209,8 @@
     let articleRole = ""; // "the" and "a" have no Hokkien word (Haru) but still start a new noun
     for (let index = 0; index < items.length;) {
       const item = items[index];
-      // "Like to eat" is 佮意食, with no word for "to".
-      if (item.lower === "to" && item.role === "M" && (items[index - 1]?.role === "V" || /^like[sd]?$/u.test(items[index - 1]?.lower || "")) && items[index + 1]?.role === "V") { index += 1; continue; }
+      // "Like to eat" is 佮意食 and "good to eat" is 好食, with no word for "to".
+      if (item.lower === "to" && item.role === "M" && (/[VA]/u.test(items[index - 1]?.role || "") || /^like[sd]?$/u.test(items[index - 1]?.lower || "")) && items[index + 1]?.role === "V") { index += 1; continue; }
       const match = item.hokkien ? { entries: [listedEntry(item.hokkien)], count: 1 } : longestMatch(items, index);
       if (!match && /^(?:the|an?)$/u.test(item.lower) && index + 1 < items.length) { articleRole = item.role; index += 1; continue; }
       const last = items[index + (match?.count || 1) - 1], previous = items[index - 1];
@@ -231,13 +231,15 @@
   function translateEnglish(text) {
     const exact = exactEnglishMatches(text);
     if (exact.length) return { text: displayHokkien(exact[0]), pieces: [{ text: displayHokkien(exact[0]), entry: exact[0] }], alternatives: exact };
-    const tokens = text.match(/[A-Za-z]+(?:[’'][A-Za-z]+)*|[^\S\r\n]+|[\r\n]+|[^\sA-Za-z]+/g) || [];
-    const isWord = token => /^[A-Za-z]/.test(token || ""), isGap = token => /^[^\S\r\n]+$/.test(token || "");
+    // A number on its own before a word belongs to the sentence: "I have 2 dogs".
+    const tokens = text.match(/(?<!\S)\d+(?=[^\S\r\n]+[A-Za-z])|[A-Za-z]+(?:[’'][A-Za-z]+)*|[^\S\r\n]+|[\r\n]+|[^\sA-Za-z]+/g) || [];
+    const isGap = token => /^[^\S\r\n]+$/.test(token || "");
+    const isWord = (token, index) => /^[A-Za-z]/.test(token || "") || (/^\d+$/.test(token || "") && isGap(tokens[index + 1]) && /^[A-Za-z]/.test(tokens[index + 2] || ""));
     const output = [], used = [];
     for (let index = 0; index < tokens.length;) {
-      if (!isWord(tokens[index])) { output.push({ text: tokens[index++] }); continue; }
+      if (!isWord(tokens[index], index)) { output.push({ text: tokens[index++] }); continue; }
       let end = index + 1;
-      while (isGap(tokens[end]) && isWord(tokens[end + 1])) end += 2;
+      while (isGap(tokens[end]) && isWord(tokens[end + 1], end + 1)) end += 2;
       output.push(...translateStretch(tokens.slice(index, end), used)); index = end;
     }
     return { text: spacing.joinPieces(output), pieces: output, alternatives: [...new Map(used.map(entry => [entry.id, entry])).values()].slice(0, 12) };
