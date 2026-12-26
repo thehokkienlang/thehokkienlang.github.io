@@ -730,10 +730,11 @@ const TangliengimPhoneticOutput = (() => {
     return audio;
   }
 
-  // Match desktop AUDIO_SUFFIX_INITIALS. Final ㅇ, ㅎ and ㅀ never carry over.
+  // Match desktop AUDIO_SUFFIX_INITIALS, including the pronounced ng onset, which carries
+  // over to 仔 and 个 but not to ’에. Final ㅎ and ㅀ never carry over.
   const suffixInitials = {
     "ᆨ": "ᄀ", "ᆫ": "ᄂ", "ᆮ": "ᄄ", "ᆯ": "ᄅ", "ᆷ": "ᄆ",
-    "ᆸ": "ᄇ",
+    "ᆸ": "ᄇ", "ᆼ": "ᅌ",
   };
 
   function createAudioPlanner({
@@ -911,6 +912,7 @@ const TangliengimPhoneticOutput = (() => {
           if (!isA && !isE) continue;
           if (i === chunk.start && !connected) continue;
           const initial = suffixInitials[unitParts(segments[i - 1]?.unit)?.[2]];
+          if (possessive && initial === "ᅌ") continue;
           if (initial) segments[i] = withAudioTone(segment, segment.tone, composeAudioUnit(initial, isA ? "ᅡ" : "ᅦ"));
         }
       }

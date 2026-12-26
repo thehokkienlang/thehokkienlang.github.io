@@ -3046,11 +3046,11 @@ def replace_audio_unit_initial(unit: str, new_initial: str) -> str:
     return text
 
 
-# Audio only. Final ㅇ, ㅎ and ㅀ are left out: they never carry over, so 仔 stays 아
-# and 个 stays 에.
+# Audio only. Final ng uses yesieung, since initial ㅇ has no sound; it carries over
+# to 仔 and 个 but not to ’에. Final ㅎ and ㅀ are left out: they never carry over.
 AUDIO_SUFFIX_INITIALS = {
     'ᆨ': 'ᄀ', 'ᆫ': 'ᄂ', 'ᆮ': 'ᄄ', 'ᆯ': 'ᄅ', 'ᆷ': 'ᄆ',
-    'ᆸ': 'ᄇ',
+    'ᆸ': 'ᄇ', 'ᆼ': 'ᅌ',
 }
 
 
@@ -3782,7 +3782,7 @@ def visible_text_to_audio_segments(text: str, audio_mode: str = AUDIO_MODE_TAIPE
             for key, reading in AUDIO_READING_INDEX:
                 if key and key[0] in {"'", '’'} and normalized_tail.startswith('’' + key[1:]):
                     override = is_explicit_apostrophe_tone_override(key, reading)
-                    if key == '’에' and previous:
+                    if key == '’에' and previous and audio_unit_final_jamo(previous) != 'ᆼ':
                         reading = inherit_final(previous, '에')
                     run_parts.append((reading, True, True, not override, override))
                     i += len(key)
