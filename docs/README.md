@@ -27,6 +27,7 @@ Finished migrations, audits and their ledgers are in [`history/`](history/).
 - [ruby-layout.md](ruby-layout.md): how pronunciation ruby is laid out.
 - [Learn lesson review](learn-review.md) lists the English preview copy for Haru. The [earlier draft](history/learn-improvements-draft.md) is archived.
 - [learn-restructure-plan.md](learn-restructure-plan.md): the plan to give every Learn page the tone sandhi lesson's structure (for review).
+- [pasar-prototype.md](pasar-prototype.md): the game at `/game/`, behind the shared password lock, and its Hokkien lines for review.
 - [archived-content.md](archived-content.md): pages kept out of the public build.
 - [lomari-review.json](lomari-review.json): Lomari lines that differ from their Hangul and wait for review (audit B7).
 

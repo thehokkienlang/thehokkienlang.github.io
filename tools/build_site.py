@@ -15,6 +15,7 @@ from compressed_audio import EXTENSION as COMPRESSED_AUDIO_EXTENSION, write_comp
 from build_content import document as content_document, search_box_html
 from page_meta import NOT_FOUND_BODY, meta_tags, robots as robots_txt, sitemap as sitemap_xml
 from build_content import build_content, navigation_links, site_brand
+from build_pasar import write_game
 from import_wordpress import write_song_ime_data
 from dictionary_pages import entry_page, entry_page_routes, entry_redirect_routes, write_entry_pages, write_redirect_pages
 from dictionary_schema import entry_identity
@@ -23,6 +24,7 @@ APP_DESCRIPTIONS = {
     "dictionary": "A Hokkien dictionary in Tangliengim (TLI) with Hanri, Hangul readings, Lomari, audio and English glosses.",
     "ime": "Type Hokkien in Tangliengim (TLI) Hangul and Hanri in your browser, with Lomari and audio.",
     "translate": "A local English and Hokkien translator preview powered by TLI. Invite only.",
+    "game": "A game preview that teaches what to say in Hokkien in real situations. Invite only.",
 }
 ENTRY_DESCRIPTION = "{headword} in the HokkienLang dictionary of Hokkien in Tangliengim (TLI): Hanri, Hangul readings, Lomari, audio and English glosses."
 
@@ -170,8 +172,8 @@ def write_discovery_files(content_routes) -> None:
     """sitemap.xml, robots.txt and the 404 page (audit A8).
 
     The sitemap lists the published content pages and the public IME; the
-    Dictionary (not yet indexed), the password-gated Translator, and redirects
-    from old addresses, are left out.
+    Dictionary (not yet indexed), the password-gated Translator and game, and
+    redirects from old addresses, are left out.
     """
     def is_redirect(route):
         page = OUTPUT / route.lstrip("/") / "index.html"
@@ -204,6 +206,9 @@ def main() -> int:
         shutil.copytree(ROOT / "apps" / app, OUTPUT / app)
         index = OUTPUT / app / "index.html"
         index.write_text(app_meta(app_page(index.read_text(encoding="utf-8"), app, f"/{app}/"), app), encoding="utf-8")
+    write_game()
+    index = OUTPUT / "game" / "index.html"
+    index.write_text(app_meta(index.read_text(encoding="utf-8"), "game"), encoding="utf-8")
     # One gated page per listed entry, at the address its stable ID names (tools/dictionary_pages.py).
     data = json.loads(DEFAULT_OUTPUT_PATH.read_text(encoding="utf-8"))
     entry_routes = entry_page_routes(data["entries"])
@@ -236,7 +241,7 @@ def main() -> int:
     # Before the gate and HTML passes, which hash these scripts.
     for script in DATA_APP_SCRIPTS:
         version_data_urls(OUTPUT / script)
-    for loader in ("dictionary/loader.js", "translate/gate.js"):
+    for loader in ("dictionary/loader.js", "translate/gate.js", "game/gate.js"):
         version_gate_scripts(OUTPUT / loader)
     visited_css = set()
     for css_path in OUTPUT.rglob("*.css"):

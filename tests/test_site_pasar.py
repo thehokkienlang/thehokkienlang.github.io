@@ -1,0 +1,76 @@
+"""The game's dialogue resolves to dictionary words with recordings, and its page opens only through the shared lock."""
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_pasar
+
+GAME = (ROOT / "apps/pasar/game.js").read_text(encoding="utf-8")
+AIRPORT = (ROOT / "apps/pasar/airport.js").read_text(encoding="utf-8")
+NIGHT = (ROOT / "apps/pasar/night.js").read_text(encoding="utf-8")
+TEMPLE = (ROOT / "apps/pasar/temple.js").read_text(encoding="utf-8")
+MAP = (ROOT / "apps/pasar/map.js").read_text(encoding="utf-8")
+TEMPLATES = {"order", "huh", "short", "paid"}
+
+
+class PasarTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.builder = build_pasar.Builder()
+        cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
+
+    def test_every_line_the_game_names_exists_and_every_line_is_used(self):
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|kway|street|diner|uncle|granny|helper)\.\w+)"', GAME))
+        for who in ("boss", "auntie"):
+            named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
+        for clerk in ("mrt", "hsr"):
+            named |= {f"{clerk}.{name}" for name in (*TEMPLATES, "price", "never", "wrong")}
+        stalls = re.findall(r'\["(\w+)", \d+, "#', NIGHT)
+        questions = json.loads(re.search(r"const QUESTIONS = (\[.*?\]);", GAME)[1])
+        named |= {f"{stall}.{name}" for stall in stalls if stall != "kway" for name in ("hello", *questions)}
+        named |= {f"me.{name}" for name in questions} | {f"{stall}.price" for stall in stalls} | {f"sign.{stall}" for stall in stalls}
+        named |= {"street.short", "street.paid"}
+        named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, )"(\w+)"', GAME + AIRPORT + TEMPLE)}
+        named |= set(re.findall(r'"(place\.\w+)"', MAP))
+        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper")})
+
+    def test_every_word_and_line_has_audio(self):
+        for section in ("lines", "tiles", "words"):
+            for key, line in self.data[section].items():
+                self.assertTrue(line["a"], key)
+
+    def test_stored_readings_use_taipei_sandhi_and_the_page_shows_singapore(self):
+        line = self.data["lines"]["me.isRice"]
+        self.assertEqual(line["reading"], "래4, 차1븡5.")
+        self.assertEqual(line["g"][1]["w"][0]["r"], "차ˊ븡ˉ")
+
+    def test_people_in_taiwan_use_taipei_tones_and_the_player_singapore_ones(self):
+        clerk, player = (self.data["lines"][key]["g"][0]["w"][0]["r"] for key in ("hsr.time", "me.three"))
+        self.assertEqual((clerk, player), ("살ˉ댬ˆ졩ˆ", "살ˉ댬ˊ졩ˆ"))
+
+    def test_an_edited_reading_is_reported_not_ignored(self):
+        builder = build_pasar.Builder()
+        builder.dialogue["me.isRice"]["Reading"] += "x"
+        with self.assertRaisesRegex(ValueError, "me.isRice"):
+            builder.build()
+
+    def test_the_page_loads_the_game_only_after_the_lock_opens(self):
+        page = (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8")
+        gate = (ROOT / "apps/pasar/gate.js").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', page), ["/shared/web-access-gate.js", "gate.js"])
+        self.assertIn('<body class="access-locked">', page)
+        self.assertIn('<div id="game" hidden>', page)
+        self.assertIn('content="noindex, nofollow"', page)
+        self.assertIn("TliAccessGate.start", gate)
+        for script in build_pasar.PAGE_FILES:
+            if script.endswith(".js") and script != "gate.js":
+                self.assertIn(f'"{script}"', gate)
+
+
+if __name__ == "__main__":
+    unittest.main()

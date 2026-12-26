@@ -1,0 +1,1514 @@
+# 巴剎 game: all the dialogue, for vetting
+#
+# Edit the Hokkien and English lines. The game is built from this file.
+#
+#   Hokkien   Write it as on the website: a space separates tone groups, and ’ comes before a neutral tone.
+#   Reading   Filled in from the dictionary, with Singapore sandhi (Taipei sandhi for people in Taiwan). If one is wrong, correct it here.
+#   English   What the player sees after choosing Show English.
+#   Note      Questions for you, and room for your comments. The game ignores it.
+#
+# Leave the [names] alone: the game uses them to find each line.
+# Each line appears once, where it is first used. Lines starting with # are ignored.
+
+
+# ==== 1. 阿媽: meeting her at the start ====
+
+[ama.greet]  阿媽
+Hokkien: 食飽’쀄?
+Reading: 食飽[쟣바ˋ]’쀄?
+English: Have you eaten?
+Note: Only 阿媽 asks this now. The stallholders go straight to the order.
+
+[me.hungry]  You
+Hokkien: 猶未. 꽈 枵.
+Reading: 猶未[얗ˆ쀄ˉ]. 꽈[ˎ] 枵[ᄋᆤˆ].
+English: Not yet. I'm hungry.
+Note:
+
+[ama.hungryToo]  阿媽
+Hokkien: 꽈 嘛枵.
+Reading: 꽈[ˎ] 嘛[마]枵[ᄋᆤˆ].
+English: I'm hungry too.
+Note:
+
+[me.full]  You
+Hokkien: 食飽’ᄅᆤˋ.
+Reading: 食飽[쟣바ˋ]’ᄅᆤˋ.
+English: I've eaten.
+Note:
+
+[ama.hungry]  阿媽
+Hokkien: 꽈 枵.
+Reading: 꽈[ˎ] 枵[ᄋᆤˆ].
+English: I'm hungry.
+Note:
+
+
+# ==== 2. 阿媽: what she wants for dinner ====
+
+[ama.dish]  阿媽
+Hokkien: 去買菜頭粿, 烏’에.
+Reading: 去[킈ˋ]買[뾔ˊ]菜頭粿[채ˋᄐᅷ궤ˋ], 烏[어ˆ]’에.
+English: Go and buy fried carrot cake, the black one.
+Note: Is 烏’에 right for black carrot cake?
+
+[ama.noChilli]  阿媽
+Hokkien: 毋免薟椒.
+Reading: 毋免[음뼨ˊ]薟椒[햠ˉ죠ˆ].
+English: No chilli.
+Note: Is 薟椒 what Singapore speakers say for chilli?
+
+[ama.tea]  阿媽
+Hokkien: 閣買一杯茶, 燒’에.
+Reading: 閣[곻ˆ]買[뾔ˊ]一[짇]杯[붸ˉ]茶[데ˊ], 燒[쇼ˆ]’에.
+English: Buy a cup of tea too, a hot one.
+Note: Kopi-O is in the dictionary (咖啡烏), but teh-O is not. Would you add 茶烏?
+
+[ama.where]  阿媽
+Hokkien: 菜頭粿 佇正手. 茶 佇倒手.
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ] 佇[듸]正手[쟐ˋ츄ˋ]. 茶[데ˊ] 佇[듸]倒手[도ˋ츄ˋ].
+English: The carrot cake is on the right. The tea is on the left.
+Note: Are 正手 and 倒手 what Singapore speakers would say?
+
+[me.again]  You
+Hokkien: 什物? 閣講一擺.
+Reading: 什物[심ˊ밓ˆ]? 閣[곻ˆ]講[겅ˊ]一[짇]擺[배ˋ].
+English: What? Say it again.
+Note: Used with all three people. Too blunt to 阿媽?
+
+[me.willBuy]  You
+Hokkien: 好, 꽈 去買.
+Reading: 好[호ˋ], 꽈[ˎ] 去[킈ˋ]買[뾔ˋ].
+English: OK, I'll go and buy it.
+Note:
+
+[ama.money]  阿媽
+Hokkien: 來, 十箍.
+Reading: 來[래ˊ], 十[잡]箍[커ˆ].
+English: Here, ten dollars.
+Note: Said as she hands over the money.
+
+[ama.huh]  阿媽
+Hokkien: 什物?
+Reading: 什物[심ˊ밓ˆ]?
+English: What?
+Note:
+
+
+# ==== 3. 頭家: ordering ====
+# He speaks first and keeps it short. He only asks what the order left out.
+
+[boss.order]  頭家
+Hokkien: 食什物?
+Reading: 食[쟣]什物[심ˊ밓ˆ]?
+English: What do you want to eat?
+Note:
+
+[boss.huh]  頭家
+Hokkien: 什物?
+Reading: 什物[심ˊ밓ˆ]?
+English: What?
+Note: When the order makes no sense.
+
+[boss.colour]  頭家
+Hokkien: 烏’에? 白’에?
+Reading: 烏[어ˆ]’에? 白[벻ˆ]’에?
+English: Black? White?
+Note: Asked for carrot cake only.
+
+[me.black]  You
+Hokkien: 烏’에.
+Reading: 烏[어ˆ]’에.
+English: The black one.
+Note:
+
+[me.white]  You
+Hokkien: 白’에.
+Reading: 白[벻ˆ]’에.
+English: The white one.
+Note:
+
+[boss.chilli]  頭家
+Hokkien: 欲薟椒’뽀?
+Reading: 欲[뼇ˆ]薟椒[햠ˉ죠ˆ]’뽀?
+English: Want chilli?
+Note: Would Singapore speakers use 愛 here instead of 欲? The dictionary only has 愛 as “love”.
+
+[me.noChilli]  You
+Hokkien: 毋免薟椒.
+Reading: 毋免[음뼨ˊ]薟椒[햠ˉ죠ˆ].
+English: No chilli.
+Note:
+
+[me.chilli]  You
+Hokkien: 欲.
+Reading: 欲[뼇].
+English: Yes. (lit. want)
+Note: Can 欲 stand alone, or would it be 愛?
+
+[boss.here]  頭家
+Hokkien: 佇쟈食? 包?
+Reading: 佇[듸]쟈[ˍ]食[쟣ˆ]? 包[ᄇᅷˆ]?
+English: Eating here? Packing?
+Note: “Having here or takeaway?” Skipped if the player already said 一包. Is 佇쟈食 one tone group? 打包 (tah pau) is not in the dictionary.
+
+[me.here]  You
+Hokkien: 佇쟈食.
+Reading: 佇[듸]쟈[ˍ]食[쟣ˆ].
+English: Eating here.
+Note:
+
+[me.pack]  You
+Hokkien: 包.
+Reading: 包[ᄇᅷˆ].
+English: Pack it.
+Note:
+
+[boss.wait]  頭家
+Hokkien: 等’짇에.
+Reading: 等[단ˋ]’짇에.
+English: Wait a moment.
+Note:
+
+
+# ==== 4. 頭家: paying ====
+# He says the price once and that is all. Paying with a bigger note gets change.
+
+[me.howMuch]  You
+Hokkien: 偌㩼錢?
+Reading: 偌㩼[똬죄]錢[질ˊ]?
+English: How much?
+Note: Would 幾箍 or 幾鐳 be more natural in Singapore? Neither is in the dictionary.
+
+[boss.price1]  頭家
+Hokkien: 四箍.
+Reading: 四[시ˋ]箍[커ˆ].
+English: Four dollars.
+Note:
+
+[boss.price2]  頭家
+Hokkien: 八箍.
+Reading: 八[뵣ˆ]箍[커ˆ].
+English: Eight dollars.
+Note:
+
+[boss.short]  頭家
+Hokkien: 無夠.
+Reading: 無[뽀]夠[ᄀᅷ].
+English: Not enough.
+Note: When the player hands over too little.
+
+[me.noMoney]  You
+Hokkien: 歹勢, 無錢.
+Reading: 歹勢[팰ˊ세], 無[뽀]錢[질ˊ].
+English: Sorry, no money.
+Note:
+
+[boss.never]  頭家
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: Never mind.
+Note:
+
+[boss.paid]  頭家
+Hokkien: 好, 多謝.
+Reading: 好[호ˋ], 多謝[도ˉ샤ˉ].
+English: OK, thanks.
+Note:
+
+[me.thanksBoss]  You
+Hokkien: 多謝, 頭家!
+Reading: 多謝[도ˉ샤ˉ], 頭家[ᄐᅷ게ˆ]!
+English: Thanks, boss!
+Note:
+
+[me.ok]  You
+Hokkien: 好.
+Reading: 好[호ˋ].
+English: OK.
+Note:
+
+
+# ==== 5. 安娣: ordering a drink ====
+# She is quicker still: no greeting, no names, no small talk.
+
+[auntie.order]  安娣
+Hokkien: 飲什物?
+Reading: 飲[림ˉ]什物[심ˊ밓ˆ]?
+English: What do you want to drink?
+Note:
+
+[auntie.huh]  安娣
+Hokkien: 什物?
+Reading: 什物[심ˊ밓ˆ]?
+English: What?
+Note:
+
+[auntie.temp]  安娣
+Hokkien: 燒’에? 冷’에?
+Reading: 燒[쇼ˆ]’에? 冷[롕ˋ]’에?
+English: Hot? Cold?
+Note: Asked only if the order did not say. 冰 (peng) is not in the dictionary. Would you add it for iced drinks?
+
+[me.hot]  You
+Hokkien: 燒’에.
+Reading: 燒[쇼ˆ]’에.
+English: Hot.
+Note:
+
+[me.cold]  You
+Hokkien: 冷’에.
+Reading: 冷[롕ˋ]’에.
+English: Cold.
+Note:
+
+
+# ==== 6. 安娣: paying ====
+
+[auntie.price1]  安娣
+Hokkien: 一箍.
+Reading: 一[짇]箍[커ˆ].
+English: One dollar.
+Note:
+
+[auntie.price2]  安娣
+Hokkien: 兩箍.
+Reading: 兩[능]箍[커ˆ].
+English: Two dollars.
+Note:
+
+[auntie.short]  安娣
+Hokkien: 無夠.
+Reading: 無[뽀]夠[ᄀᅷ].
+English: Not enough.
+Note:
+
+[auntie.never]  安娣
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: Never mind.
+Note:
+
+[auntie.paid]  安娣
+Hokkien: 好.
+Reading: 好[호ˋ].
+English: OK.
+Note:
+
+[me.thanksAuntie]  You
+Hokkien: 多謝, 安娣!
+Reading: 多謝[도ˉ샤ˉ], 安娣[안ˉ디ˆ]!
+English: Thanks, Auntie!
+Note:
+
+
+# ==== 7. 阿媽: bringing dinner back ====
+
+[ama.what]  阿媽
+Hokkien: 買什物?
+Reading: 買[뾔ˊ]什物[심ˊ밓ˆ]?
+English: What did you buy?
+Note:
+
+[me.notYet]  You
+Hokkien: 猶未.
+Reading: 猶未[얗ˆ쀄ˉ].
+English: Not yet.
+Note:
+
+[me.isCarrot]  You
+Hokkien: 來, 菜頭粿.
+Reading: 來[래ˊ], 菜頭粿[채ˋᄐᅷ궤ˋ].
+English: Here, fried carrot cake.
+Note:
+
+[me.isKway]  You
+Hokkien: 來, 炒粿條.
+Reading: 來[래ˊ], 炒粿條[차ˊ궤ˊᄃᆤˊ].
+English: Here, fried kway teow.
+Note:
+
+[me.isRice]  You
+Hokkien: 來, 炒飯.
+Reading: 來[래ˊ], 炒飯[차ˊ븡ˉ].
+English: Here, fried rice.
+Note:
+
+[ama.noFood]  阿媽
+Hokkien: 菜頭粿 佇底位?
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ] 佇[듸]底位[도ˊ위ˉ]?
+English: Where is the carrot cake?
+Note:
+
+[ama.noTea]  阿媽
+Hokkien: 茶 佇底位?
+Reading: 茶[데ˊ] 佇[듸]底位[도ˊ위ˉ]?
+English: Where is the tea?
+Note:
+
+[ama.wrongFood]  阿媽
+Hokkien: 毋著. 꽈 欲食菜頭粿.
+Reading: 毋著[음둏ˆ]. 꽈[ˎ] 欲[뼇ˆ]食[쟣]菜頭粿[채ˋᄐᅷ궤ˋ].
+English: That's not right. I want to eat fried carrot cake.
+Note:
+
+[ama.white]  阿媽
+Hokkien: 白’에! 꽈 欲烏’에.
+Reading: 白[벻ˆ]’에! 꽈[ˎ] 欲[뼇ˆ]烏[어ˆ]’에.
+English: The white one! I want the black one.
+Note:
+
+[ama.spicy]  阿媽
+Hokkien: 薟! 꽈 𣍐當食薟.
+Reading: 薟[햠ˆ]! 꽈[ˎ] 𣍐當[뾔당ˋ]食[쟣]薟[햠ˆ].
+English: Spicy! I can't eat spicy food.
+Note: Is 𣍐當食薟 natural?
+
+[ama.wrongDrink]  阿媽
+Hokkien: 這 是咖啡.
+Reading: 這[짇] 是[시]咖啡[고ˉ비ˆ].
+English: This is coffee.
+Note:
+
+[ama.cold]  阿媽
+Hokkien: 冷’에! 꽈 欲燒’에.
+Reading: 冷[롕ˋ]’에! 꽈[ˎ] 欲[뼇ˆ]燒[쇼ˆ]’에.
+English: A cold one! I want a hot one.
+Note:
+
+[ama.never]  阿媽
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: Never mind.
+Note:
+
+[me.sorryAgain]  You
+Hokkien: 歹勢, 阿媽. 꽈 閣去買.
+Reading: 歹勢[팰ˊ세], 阿媽[아ˉ마ˋ]. 꽈[ˎ] 閣[곻ˆ]去[킈ˋ]買[뾔ˋ].
+English: Sorry, Grandma. I'll go and buy it again.
+Note:
+
+[ama.eat]  阿媽
+Hokkien: 來, 食飯.
+Reading: 來[래ˊ], 食飯[쟣븡ˉ].
+English: Come, eat.
+Note:
+
+[me.eatAma]  You
+Hokkien: 阿媽, 食飯!
+Reading: 阿媽[아ˉ마ˋ], 食飯[쟣븡ˉ]!
+English: Grandma, please eat! (said to elders before you start)
+Note: Do Hokkien families in Singapore still say this before eating?
+
+[ama.delicious]  阿媽
+Hokkien: 好食!
+Reading: 好食[호ˊ쟣ˆ]!
+English: Delicious!
+Note:
+
+
+# ==== 8. Order pieces ====
+# The player joins these to order: 頭家, 一包菜頭粿, or 菜頭粿 一包, or just 菜頭粿.
+
+[food.call]
+Hokkien: 頭家
+Reading: 頭家[ᄐᅷ게ˆ]
+English: Boss
+Note: Would you call the hawker 頭家, or 阿叔 (uncle)?
+
+[food.one]
+Hokkien: 一包
+Reading: 一[짇]包[ᄇᅷˆ]
+English: one packet of
+Note: Is 包 right for a packet of cooked food?
+
+[food.two]
+Hokkien: 兩包
+Reading: 兩[능]包[ᄇᅷˆ]
+English: two packets of
+Note:
+
+[food.carrot]
+Hokkien: 菜頭粿
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ]
+English: fried carrot cake
+Note:
+
+[food.kway]
+Hokkien: 炒粿條
+Reading: 炒粿條[차ˊ궤ˊᄃᆤˊ]
+English: fried kway teow
+Note:
+
+[food.rice]
+Hokkien: 炒飯
+Reading: 炒飯[차ˊ븡ˉ]
+English: fried rice
+Note:
+
+[drink.call]
+Hokkien: 安娣
+Reading: 安娣[안ˉ디ˆ]
+English: Auntie
+Note:
+
+[drink.one]
+Hokkien: 一杯
+Reading: 一[짇]杯[붸ˆ]
+English: one cup of
+Note:
+
+[drink.two]
+Hokkien: 兩杯
+Reading: 兩[능]杯[붸ˆ]
+English: two cups of
+Note:
+
+[drink.tea]
+Hokkien: 茶
+Reading: 茶[데ˊ]
+English: tea
+Note:
+
+[drink.coffee]
+Hokkien: 咖啡
+Reading: 咖啡[고ˉ비ˆ]
+English: coffee
+Note:
+
+[drink.hot]
+Hokkien: 燒’에
+Reading: 燒[쇼ˆ]’에
+English: hot
+Note:
+
+[drink.cold]
+Hokkien: 冷’에
+Reading: 冷[롕ˋ]’에
+English: cold
+Note:
+
+
+# ==== 9. Shop signs ====
+# The name and the goods are separate tone groups. The English is also written on the sign.
+
+[sign.market]
+Hokkien: 巴剎
+Reading: 巴剎[바ˉ삳]
+English: Market
+Note: The yellow sign outside. The English is only shown on the card.
+
+[sign.carrot]
+Hokkien: 春興 菜頭粿
+Reading: 春[춘ˉ]興[혱ˆ] 菜頭粿[채ˋᄐᅷ궤ˋ]
+English: Choon Heng Fried Carrot Cake
+Note: 頭家's stall. All the shop names are invented.
+
+[sign.drinks]
+Hokkien: 福泰 咖啡 茶
+Reading: 福[헉ˆ]泰[태] 咖啡[고ˉ비ˆ] 茶[데ˊ]
+English: Hock Tai Coffee & Tea
+Note: 安娣's stall.
+
+[sign.porridge]
+Hokkien: 平安 糜
+Reading: 平安[볭안ˆ] 糜[뭬ˊ]
+English: Peng An Porridge
+Note:
+
+[sign.noodles]
+Hokkien: 金福 麵
+Reading: 金[김ˉ]福[헉] 麵[미ˉ]
+English: Kim Hock Noodles
+Note:
+
+[sign.pudding]
+Hokkien: 合興 豆花
+Reading: 合[합]興[혱ˆ] 豆花[ᄃᅷ훼ˆ]
+English: Hup Heng Beancurd
+Note: Closed stall.
+
+[sign.beehoon]
+Hokkien: 永福 米粉
+Reading: 永[옝ˊ]福[헉] 米粉[삐ˊ훈ˋ]
+English: Eng Hock Bee Hoon
+Note: Closed stall.
+
+[sign.kueh]
+Hokkien: 金春 粿
+Reading: 金[김ˉ]春[춘ˆ] 粿[궤ˋ]
+English: Kim Choon Kueh
+Note: Closed stall.
+
+[sign.pork]
+Hokkien: 成發 豬肉
+Reading: 成[솅]發[홛] 豬肉[듸ˉ빻]
+English: Seng Huat Pork
+Note:
+
+[sign.fish]
+Hokkien: 永順 海魚
+Reading: 永[옝ˊ]順[순ˉ] 海[해ˊ]魚[희ˊ]
+English: Eng Soon Sea Fish
+Note: Is 海魚 natural on a sign?
+
+[sign.greens]
+Hokkien: 阿明 菜
+Reading: 阿[아ˉ]明[뼹ˊ] 菜[채]
+English: Ah Beng Vegetables
+Note:
+
+[sign.tofu]
+Hokkien: 古早 豆腐
+Reading: 古早[거ˊ자ˋ] 豆腐[ᄃᅷ후ˉ]
+English: Koo Cha Tofu
+Note:
+
+[sign.fruit]
+Hokkien: 大利 果子
+Reading: 大[돠]利[리ˉ] 果子[궤ˊ즤ˋ]
+English: Tua Lee Fruits
+Note: The dictionary glosses 果子 as “child; son”; the game says fruit.
+
+
+# ==== 10. Places on the map ====
+# The story behind them is in docs/pasar-storyline.md.
+
+[place.singapore]
+Hokkien: 新加坡
+Reading: 新加坡[신ˉ가ˉ보ˆ]
+English: Singapore
+Note: The dictionary has both 보1 and 포1 for 坡 here. The map uses 보1, as in 新加坡人.
+
+[place.taipei]
+Hokkien: 台北
+Reading: 台北[대박]
+English: Taipei
+Note:
+
+[place.tainan]
+Hokkien: 台南
+Reading: 台南[대람ˊ]
+English: Tainan
+Note:
+
+[place.market]
+Hokkien: 巴剎
+Reading: 巴剎[바ˉ삳]
+English: Block 505 market
+Note:
+
+[place.home]
+Hokkien: 厝
+Reading: 厝[추]
+English: Home
+Note: 阿媽 in Singapore, 阿公 in Taipei. Is 厝 enough on a map?
+
+[place.chinatown]
+Hokkien: 牛車水
+Reading: 牛車水[꾸챠ˉ쥐ˋ]
+English: Chinatown
+Note:
+
+[place.airport]
+Hokkien: 機場
+Reading: 機場[기ˉ듈ˊ]
+English: Airport
+Note: Changi, and the airport on the Taipei map when you live there.
+
+[place.taoyuan]
+Hokkien: 桃園機場
+Reading: 桃園[토흥]機場[기ˉ듈ˊ]
+English: Taoyuan Airport
+Note: Where you land from Singapore.
+
+[place.station]
+Hokkien: 車頭
+Reading: 車頭[챠ˉᄐᅷˊ]
+English: Station
+Note: Used in Taipei and Tainan.
+
+[place.night]
+Hokkien: 夜市
+Reading: 夜市[야치ˉ]
+English: Night market
+Note:
+
+[place.opera]
+Hokkien: 歌仔戲
+Reading: 歌仔戲[과ˉ아ˊ히]
+English: Hokkien opera
+Note:
+
+[place.morning]
+Hokkien: 菜市仔
+Reading: 菜市仔[채ˋ치아ˋ]
+English: Morning market
+Note: The Taiwanese word, to contrast with 巴剎.
+
+[place.temple]
+Hokkien: 廟
+Reading: 廟[뾰ˉ]
+English: Temple
+Note:
+
+[place.harbour]
+Hokkien: 碼頭
+Reading: 碼頭[뻬ˊᄐᅷˊ]
+English: Harbour
+Note:
+
+
+# ==== 11. Taoyuan airport: the passport desk ====
+# People in Taiwan speak with Taipei tones, so their Readings use Taipei sandhi. The player keeps Singapore tones.
+
+[officer.passport]  Officer
+Hokkien: 護照.
+Reading: 護照[허죠].
+English: Passport.
+Note:
+
+[me.passportHere]  You
+Hokkien: 來, 佇쟈.
+Reading: 來[래ˊ], 佇[듸]쟈[ꞈ].
+English: Here it is.
+Note: Is 佇쟈 natural when handing something over?
+
+[me.noPassport]  You
+Hokkien: 꽈 無護照.
+Reading: 꽈[ˎ] 無[뽀]護照[허죠].
+English: I have no passport.
+Note: A silly reply; the officer answers 什物?
+
+[officer.huh]  Officer
+Hokkien: 什物?
+Reading: 什物[심ˆ밓ˆ]?
+English: What?
+Note:
+
+[officer.purpose]  Officer
+Hokkien: 來𨑨迌’뽀?
+Reading: 來[래]𨑨迌[칟ˆ토ˊ]’뽀?
+English: Here on holiday?
+Note:
+
+[me.holiday]  You
+Hokkien: 著, 來𨑨迌.
+Reading: 著[둏ˆ], 來[래]𨑨迌[칟ˆ토ˊ].
+English: Yes, I'm on holiday.
+Note:
+
+[me.visit]  You
+Hokkien: 來看朋友.
+Reading: 來[래]看[콸ˋ]朋友[볭유ˋ].
+English: I'm visiting friends.
+Note:
+
+[officer.days]  Officer
+Hokkien: 幾日?
+Reading: 幾[귀ˆ]日[띧ˆ]?
+English: How many days?
+Note:
+
+[me.threeDays]  You
+Hokkien: 三日.
+Reading: 三日[살ˉ띧ˆ].
+English: Three days.
+Note:
+
+[me.threeDollars]  You
+Hokkien: 三箍.
+Reading: 三[살ˉ]箍[커ˆ].
+English: Three dollars.
+Note: A wrong reply; the officer answers 什物?
+
+[officer.go]  Officer
+Hokkien: 好. 歡迎來台灣.
+Reading: 好[호ˋ]. 歡迎[환ˉ꼥]來[래]台灣[대완ˊ].
+English: OK. Welcome to Taiwan.
+Note:
+
+
+# ==== 12. Taoyuan airport: asking the way ====
+
+[me.toTaipei]  You
+Hokkien: 請問, 去台北 佇底位買票?
+Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台北[대박] 佇[듸]底位[도ˊ위]買[뾔ˊ]票[표]?
+English: Excuse me, where do I buy a ticket to Taipei?
+Note: The dictionary has 底位 but not 佗位. Which would you use in Taiwan?
+
+[me.toTainan]  You
+Hokkien: 請問, 去台南 佇底位買票?
+Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台南[대람ˊ] 佇[듸]底位[도ˊ위]買[뾔ˊ]票[표]?
+English: Excuse me, where do I buy a ticket to Tainan?
+Note:
+
+[me.toilet]  You
+Hokkien: 請問, 便所 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 便所[볜서ˋ] 佇[듸]底位[도ˊ위ˉ]?
+English: Excuse me, where is the toilet?
+Note:
+
+[info.taipei]  Information
+Hokkien: 捷運. 佇倒手.
+Reading: 捷[졛]運[운ˉ]. 佇[듸]倒手[도ˋ츄ˋ].
+English: The MRT. It's on the left.
+Note: 捷運 is not in the dictionary, so it is made from 捷 (졛1) and 運 (운5). Is 졛운5 right? Would you add it?
+
+[info.tainan]  Information
+Hokkien: 高鐵. 佇正手.
+Reading: 高鐵[고ˉ팋]. 佇[듸]正手[쟐ˋ츄ˋ].
+English: The high-speed rail. It's on the right.
+Note:
+
+[info.toilet]  Information
+Hokkien: 佇正手.
+Reading: 佇[듸]正手[쟐ˋ츄ˋ].
+English: It's on the right.
+Note:
+
+[me.thanksMiss]  You
+Hokkien: 多謝, 小姐.
+Reading: 多謝[도ˉ샤ˉ], 小姐[쇼ˊ쟈ˋ].
+English: Thank you, miss.
+Note: Is 小姐 still a polite way to address staff?
+
+
+# ==== 13. Taoyuan airport: buying a ticket ====
+# The MRT goes to Taipei and the high-speed rail to Tainan. In real life the MRT takes you to the high-speed rail station first.
+
+[mrt.order]  MRT clerk
+Hokkien: 去底位?
+Reading: 去[킈ˋ]底位[도ˆ위ˉ]?
+English: Where to?
+Note:
+
+[mrt.huh]  MRT clerk
+Hokkien: 什物?
+Reading: 什物[심ˆ밓ˆ]?
+English: What?
+Note:
+
+[mrt.wrong]  MRT clerk
+Hokkien: 去台南, 買高鐵.
+Reading: 去[킈ˋ]台南[대람ˊ], 買[뾔ˆ]高鐵[고ˉ팋].
+English: For Tainan, buy a high-speed rail ticket.
+Note:
+
+[mrt.price]  MRT clerk
+Hokkien: 一百六十箍.
+Reading: 一百[짇밯ˆ]六十[락잡]箍[커ˆ].
+English: 160 dollars.
+Note: The real fare to Taipei Main Station.
+
+[mrt.short]  MRT clerk
+Hokkien: 無夠.
+Reading: 無[뽀]夠[ᄀᅷ].
+English: Not enough.
+Note:
+
+[mrt.never]  MRT clerk
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: Never mind.
+Note:
+
+[mrt.paid]  MRT clerk
+Hokkien: 好. 車 佇樓跤.
+Reading: 好[호ˋ]. 車[챠ˆ] 佇[듸]樓跤[ᄅᅷ카ˆ].
+English: OK. The train is downstairs.
+Note: I wanted 月台 (platform), but 꽏 with tone 3 has no recording. Nor does 제 with tone 3, for 坐車.
+
+[hsr.order]  High-speed rail clerk
+Hokkien: 去底位?
+Reading: 去[킈ˋ]底位[도ˆ위ˉ]?
+English: Where to?
+Note:
+
+[hsr.huh]  High-speed rail clerk
+Hokkien: 什物?
+Reading: 什物[심ˆ밓ˆ]?
+English: What?
+Note:
+
+[hsr.wrong]  High-speed rail clerk
+Hokkien: 去台北, 買捷運.
+Reading: 去[킈ˋ]台北[대박], 買[뾔ˆ]捷[졛]運[운ˉ].
+English: For Taipei, buy an MRT ticket.
+Note:
+
+[hsr.time]  High-speed rail clerk
+Hokkien: 三點鐘? 四點鐘?
+Reading: 三點鐘[살ˉ댬ˆ졩ˆ]? 四[시ˋ]點鐘[댬ˆ졩ˆ]?
+English: Three o'clock? Four o'clock?
+Note: The clerk says 댬ˆ and the player 댬ˊ: the Taipei and Singapore tones.
+
+[me.three]  You
+Hokkien: 三點鐘.
+Reading: 三點鐘[살ˉ댬ˊ졩ˆ].
+English: Three o'clock.
+Note:
+
+[me.four]  You
+Hokkien: 四點鐘.
+Reading: 四[시ˋ]點鐘[댬ˊ졩ˆ].
+English: Four o'clock.
+Note:
+
+[hsr.price]  High-speed rail clerk
+Hokkien: 一千一百九十箍.
+Reading: 一[짇]千[촁ˉ]一百[짇밯ˆ]九十[ᄀᅷˆ잡]箍[커ˆ].
+English: 1,190 dollars.
+Note: The fare still needs checking. Would people say the whole number, or shorten it?
+
+[hsr.short]  High-speed rail clerk
+Hokkien: 無夠.
+Reading: 無[뽀]夠[ᄀᅷ].
+English: Not enough.
+Note:
+
+[hsr.never]  High-speed rail clerk
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: Never mind.
+Note:
+
+[hsr.paid]  High-speed rail clerk
+Hokkien: 好. 車 佇樓跤.
+Reading: 好[호ˋ]. 車[챠ˆ] 佇[듸]樓跤[ᄅᅷ카ˆ].
+English: OK. The train is downstairs.
+Note:
+
+
+# ==== 14. Ticket pieces ====
+# The player joins these: 小姐, 一張台北, or 台北 一張, or just 台北.
+
+[ticket.call]
+Hokkien: 小姐
+Reading: 小姐[쇼ˊ쟈ˋ]
+English: Miss
+Note:
+
+[ticket.one]
+Hokkien: 一張
+Reading: 一張[짇듈ˆ]
+English: one ticket to
+Note:
+
+[ticket.taipei]
+Hokkien: 台北
+Reading: 台北[대박]
+English: Taipei
+Note:
+
+[ticket.tainan]
+Hokkien: 台南
+Reading: 台南[대람ˊ]
+English: Tainan
+Note:
+
+
+# ==== 15. Airport signs ====
+
+[sign.passport]
+Hokkien: 護照
+Reading: 護照[허죠]
+English: Passports
+Note:
+
+[sign.luggage]
+Hokkien: 行李
+Reading: 行李[혱리ˋ]
+English: Luggage
+Note:
+
+[sign.mrt]
+Hokkien: 捷運
+Reading: 捷[졛]運[운ˉ]
+English: MRT
+Note:
+
+[sign.hsr]
+Hokkien: 高鐵
+Reading: 高鐵[고ˉ팋]
+English: High-speed rail
+Note:
+
+[sign.toilet]
+Hokkien: 便所
+Reading: 便所[볜서ˋ]
+English: Toilets
+Note:
+
+[sign.down]
+Hokkien: 樓跤
+Reading: 樓跤[ᄅᅷ카ˆ]
+English: Downstairs to the trains
+Note:
+
+
+# ==== 16. Taipei night market: asking about a dish ====
+# The stall signs have no English, so the player has to ask. These questions work at every stall.
+
+[me.whatIs]  You
+Hokkien: 請問, 這 是什物?
+Reading: 請問[챨ˊ믕ˉ], 這[짇] 是[시]什物[심ˊ밓ˆ]?
+English: Excuse me, what is this?
+Note:
+
+[me.sweetSalty]  You
+Hokkien: 這 是甜’에, 抑是鹹’에?
+Reading: 這[짇] 是[시]甜[딜ˆ]’에, 抑是[앟시]鹹[걈ˊ]’에?
+English: Is this sweet or salty?
+Note: Is this how you would ask it?
+
+[me.inside]  You
+Hokkien: 內底 有什物?
+Reading: 內底[래되ˋ] 有[우]什物[심ˊ밓ˆ]?
+English: What's in it?
+Note:
+
+[me.isSpicy]  You
+Hokkien: 會薟’뽀?
+Reading: 會[에]薟[햠ˆ]’뽀?
+English: Is it spicy?
+Note:
+
+[me.takeOne]  You
+Hokkien: 好, 來一份.
+Reading: 好[호ˋ], 來[래]一[짇]份[훈ˉ].
+English: OK, I'll have one.
+Note: Is 來一份 natural for ordering in Taiwan?
+
+[me.noThanks]  You
+Hokkien: 毋免, 多謝.
+Reading: 毋免[음뼨ˋ], 多謝[도ˉ샤ˉ].
+English: No, thank you.
+Note: For turning something down politely.
+
+[me.noOyster]  You
+Hokkien: 꽈 𣍐當食蚵仔.
+Reading: 꽈[ˎ] 𣍐當[뾔당ˋ]食[쟣]蚵仔[오아ˋ].
+English: I can't eat oysters.
+Note: For allergies and other things you avoid.
+
+[street.short]  Stallholder
+Hokkien: 無夠.
+Reading: 無[뽀]夠[ᄀᅷ].
+English: Not enough.
+Note: Used at every night market stall.
+
+[street.never]  Stallholder
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: Never mind.
+Note:
+
+[street.paid]  Stallholder
+Hokkien: 好, 多謝.
+Reading: 好[호ˋ], 多謝[도ˉ샤ˉ].
+English: OK, thanks.
+Note:
+
+
+# ==== 17. Taipei night market: 豆花, 蚵仔煎 and 鹹酥雞 ====
+
+[dou.hello]  豆花 stall
+Hokkien: 來! 豆花!
+Reading: 來[래ˊ]! 豆花[ᄃᅷ훼ˆ]!
+English: Come! 豆花!
+Note: The English leaves the name in Hanri, so the player has to ask what it is.
+
+[dou.whatIs]  豆花 stall
+Hokkien: 豆花. 豆做’에.
+Reading: 豆花[ᄃᅷ훼ˆ]. 豆[ᄃᅷ]做[죄]’에.
+English: Tofu pudding. It's made from beans.
+Note: Is 豆做’에 natural?
+
+[dou.sweetSalty]  豆花 stall
+Hokkien: 甜’에.
+Reading: 甜[딜ˆ]’에.
+English: Sweet.
+Note:
+
+[dou.inside]  豆花 stall
+Hokkien: 有糖, 有薑.
+Reading: 有[우]糖[틍ˊ], 有[우]薑[귤ˆ].
+English: Sugar and ginger.
+Note:
+
+[dou.isSpicy]  豆花 stall
+Hokkien: 𣍐薟.
+Reading: 𣍐[뾔]薟[햠ˆ].
+English: It isn't spicy.
+Note:
+
+[dou.temp]  豆花 stall
+Hokkien: 燒’에? 冷’에?
+Reading: 燒[쇼ˆ]’에? 冷[롕ˋ]’에?
+English: Hot? Cold?
+Note:
+
+[dou.price]  豆花 stall
+Hokkien: 五十箍.
+Reading: 五十[꺼잡]箍[커ˆ].
+English: 50 dollars.
+Note:
+
+[oyster.hello]  蚵仔煎 stall
+Hokkien: 蚵仔煎! 來食!
+Reading: 蚵仔煎[오아ˆ졘ˆ]! 來[래]食[쟣ˆ]!
+English: 蚵仔煎! Come and eat!
+Note:
+
+[oyster.whatIs]  蚵仔煎 stall
+Hokkien: 蚵仔煎. 有雞卵.
+Reading: 蚵仔煎[오아ˆ졘ˆ]. 有[우]雞卵[괴ˉ능ˉ].
+English: Oyster omelette. It has egg.
+Note:
+
+[oyster.sweetSalty]  蚵仔煎 stall
+Hokkien: 鹹’에.
+Reading: 鹹[걈ˊ]’에.
+English: Salty.
+Note:
+
+[oyster.inside]  蚵仔煎 stall
+Hokkien: 有蚵仔, 有雞卵, 有菜.
+Reading: 有[우]蚵仔[오아ˋ], 有[우]雞卵[괴ˉ능ˉ], 有[우]菜[채].
+English: Oysters, egg and vegetables.
+Note:
+
+[oyster.isSpicy]  蚵仔煎 stall
+Hokkien: 𣍐薟.
+Reading: 𣍐[뾔]薟[햠ˆ].
+English: It isn't spicy.
+Note:
+
+[oyster.here]  蚵仔煎 stall
+Hokkien: 佇쟈食? 包?
+Reading: 佇[듸]쟈[ˍ]食[쟣ˆ]? 包[ᄇᅷˆ]?
+English: Eating here? Packing?
+Note:
+
+[oyster.price]  蚵仔煎 stall
+Hokkien: 八十箍.
+Reading: 八十[뵣ˆ잡]箍[커ˆ].
+English: 80 dollars.
+Note:
+
+[chicken.hello]  鹹酥雞 stall
+Hokkien: 鹹酥雞! 燒’에!
+Reading: 鹹酥雞[걈서ˉ괴ˆ]! 燒[쇼ˆ]’에!
+English: 鹹酥雞! Hot!
+Note:
+
+[chicken.whatIs]  鹹酥雞 stall
+Hokkien: 鹹酥雞. 雞肉.
+Reading: 鹹酥雞[걈서ˉ괴ˆ]. 雞肉[괴ˉ빻].
+English: Popcorn chicken. It's chicken.
+Note:
+
+[chicken.sweetSalty]  鹹酥雞 stall
+Hokkien: 鹹’에.
+Reading: 鹹[걈ˊ]’에.
+English: Salty.
+Note:
+
+[chicken.inside]  鹹酥雞 stall
+Hokkien: 雞肉.
+Reading: 雞肉[괴ˉ빻].
+English: Chicken.
+Note:
+
+[chicken.isSpicy]  鹹酥雞 stall
+Hokkien: 欲薟 嘛會當.
+Reading: 欲[뼇ˆ]薟[햠ˆ] 嘛[마]會當[에당].
+English: It can be, if you want.
+Note: Is 欲薟嘛會當 natural?
+
+[chicken.chilli]  鹹酥雞 stall
+Hokkien: 欲薟’뽀?
+Reading: 欲[뼇ˆ]薟[햠ˆ]’뽀?
+English: Do you want it spicy?
+Note:
+
+[chicken.price]  鹹酥雞 stall
+Hokkien: 一百箍.
+Reading: 一百[짇밯ˆ]箍[커ˆ].
+English: 100 dollars.
+Note:
+
+
+# ==== 18. Taipei night market: describing 菜頭粿 ====
+# The player asks for 菜頭粿 and gets white slabs of radish cake, then describes the black, eggy dish from home.
+
+[kway.order]  菜頭粿 stall
+Hokkien: 食什物?
+Reading: 食[쟣]什物[심ˆ밓ˆ]?
+English: What do you want to eat?
+Note:
+
+[me.oneKway]  You
+Hokkien: 來一份菜頭粿.
+Reading: 來[래]一[짇]份[훈]菜頭粿[채ˋᄐᅷ궤ˋ].
+English: One 菜頭粿, please.
+Note:
+
+[kway.here]  菜頭粿 stall
+Hokkien: 來, 菜頭粿.
+Reading: 來[래ˊ], 菜頭粿[채ˋᄐᅷ궤ˋ].
+English: Here, 菜頭粿.
+Note: He hands over the Taiwanese dish.
+
+[me.notThis]  You
+Hokkien: 毋是這个.
+Reading: 毋是[음시]這个[짇ˆ에ˊ].
+English: Not this one.
+Note:
+
+[me.fineThis]  You
+Hokkien: 好, 多謝.
+Reading: 好[호ˋ], 多謝[도ˉ샤ˉ].
+English: OK, thanks.
+Note:
+
+[kway.itIs]  菜頭粿 stall
+Hokkien: 這 是菜頭粿!
+Reading: 這[짇] 是[시]菜頭粿[채ˋᄐᅷ궤ˋ]!
+English: This is 菜頭粿!
+Note: When the player asks what it is.
+
+[kway.whatThen]  菜頭粿 stall
+Hokkien: 毋是? 릐 欲食什物?
+Reading: 毋是[음시ˉ]? 릐[ˎ] 欲[뼇ˆ]食[쟣]什物[심ˆ밓ˆ]?
+English: No? What do you want to eat?
+Note:
+
+[me.isBlack]  You
+Hokkien: 是烏’에.
+Reading: 是[시]烏[어ˆ]’에.
+English: It's black.
+Note:
+
+[kway.black]  菜頭粿 stall
+Hokkien: 烏’에?
+Reading: 烏[어ˆ]’에?
+English: Black?
+Note:
+
+[me.hasEgg]  You
+Hokkien: 內底 有雞卵.
+Reading: 內底[래되ˋ] 有[우]雞卵[괴ˉ능ˉ].
+English: There's egg in it.
+Note:
+
+[kway.egg]  菜頭粿 stall
+Hokkien: 有雞卵?
+Reading: 有[우]雞卵[괴ˉ능ˉ]?
+English: With egg?
+Note:
+
+[me.isFried]  You
+Hokkien: 是炒’에.
+Reading: 是[시]炒[차ˋ]’에.
+English: It's stir-fried.
+Note:
+
+[kway.fried]  菜頭粿 stall
+Hokkien: 炒’에?
+Reading: 炒[차ˋ]’에?
+English: Stir-fried?
+Note:
+
+[me.isWhite]  You
+Hokkien: 是白’에.
+Reading: 是[시]白[벻ˆ]’에.
+English: It's white.
+Note: A wrong description.
+
+[kway.white]  菜頭粿 stall
+Hokkien: 這个 嘛是白’에!
+Reading: 這个[짇ˆ에ˊ] 嘛[마]是[시]白[벻ˆ]’에!
+English: This one is white too!
+Note:
+
+[me.hasOyster]  You
+Hokkien: 內底 有蚵仔.
+Reading: 內底[래되ˋ] 有[우]蚵仔[오아ˋ].
+English: There are oysters in it.
+Note: A wrong description.
+
+[kway.oyster]  菜頭粿 stall
+Hokkien: 蚵仔? 是蚵仔煎’뽀?
+Reading: 蚵仔[오아ˋ]? 是[시]蚵仔煎[오아ˆ졘ˆ]’뽀?
+English: Oysters? Is it oyster omelette?
+Note:
+
+[kway.whereFrom]  菜頭粿 stall
+Hokkien: 릐 是底位人?
+Reading: 릐[ˎ] 是[시]底位[도ˆ위]人[랑ˊ]?
+English: Where are you from?
+Note: Is 底位人 right, or 佗位人?
+
+[me.singaporean]  You
+Hokkien: 꽈 是新加坡人.
+Reading: 꽈[ˎ] 是[시]新加坡人[신ˉ가ˉ보ˉ랑ˊ].
+English: I'm Singaporean.
+Note:
+
+[kway.huh]  菜頭粿 stall
+Hokkien: 什物?
+Reading: 什物[심ˆ밓ˆ]?
+English: What?
+Note:
+
+[kway.different]  菜頭粿 stall
+Hokkien: 新加坡’에 菜頭粿 無仝!
+Reading: 新加坡[신ˉ가ˉ보ˆ]’에 菜頭粿[채ˋᄐᅷ궤ˋ] 無[뽀]仝[강ˉ]!
+English: Singapore 菜頭粿 is different!
+Note: Is 無仝 natural here?
+
+[kway.try]  菜頭粿 stall
+Hokkien: 這个 嘛好食. 試看覓!
+Reading: 這个[짇ˆ에ˊ] 嘛[마]好食[호ˆ쟣ˆ]. 試[치ˋ]看覓[콸ˋ매ˉ]!
+English: This one is good too. Try it!
+Note:
+
+[kway.price]  菜頭粿 stall
+Hokkien: 五十箍.
+Reading: 五十[꺼잡]箍[커ˆ].
+English: 50 dollars.
+Note:
+
+
+# ==== 19. Taipei night market: finding a seat ====
+
+[me.seat]  You
+Hokkien: 請問, 쟈 有人’뽀?
+Reading: 請問[챨ˊ믕ˉ], 쟈[ꞈ] 有[우]人[랑ˊ]’뽀?
+English: Excuse me, is anyone sitting here?
+Note: Is this how you would ask for a free seat?
+
+[diner.free]  Diner
+Hokkien: 無. 來坐.
+Reading: 無[뽀ˊ]. 來[래]坐[제ˉ].
+English: No. Come and sit.
+Note:
+
+[diner.tasty]  Diner
+Hokkien: 好食’뽀?
+Reading: 好食[호ˆ쟣ˆ]’뽀?
+English: Is it good?
+Note:
+
+[me.veryTasty]  You
+Hokkien: 真好食!
+Reading: 真[진ˉ]好食[호ˊ쟣ˆ]!
+English: Very tasty!
+Note:
+
+
+# ==== 20. Night market signs ====
+# No English is painted on these, so that the player has to ask.
+
+[sign.dou]
+Hokkien: 豆花
+Reading: 豆花[ᄃᅷ훼ˆ]
+English: Tofu pudding
+Note:
+
+[sign.oyster]
+Hokkien: 蚵仔煎
+Reading: 蚵仔煎[오아ˊ졘ˆ]
+English: Oyster omelette
+Note:
+
+[sign.chicken]
+Hokkien: 鹹酥雞
+Reading: 鹹酥雞[걈서ˉ괴ˆ]
+English: Popcorn chicken
+Note:
+
+[sign.kway]
+Hokkien: 菜頭粿
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ]
+English: Radish cake
+Note: The dictionary only gives the Singapore meaning, fried carrot cake.
+
+
+# ==== 21. Tainan temple: going in ====
+# The right-hand door is for going in, the left-hand one for going out, and the middle one is for the gods.
+
+[me.whereEnter]  You
+Hokkien: 請問, 對底位入?
+Reading: 請問[챨ˊ믕ˉ], 對[뒤ˋ]底位[도ˊ위]入[띱ˆ]?
+English: Excuse me, which way do I go in?
+Note: Is 對底位入 how you would ask?
+
+[uncle.enter]  阿叔
+Hokkien: 正手入, 倒手出.
+Reading: 正手[쟐ˋ츄ˆ]入[띱ˆ], 倒手[도ˋ츄ˆ]出[춛].
+English: In on the right, out on the left.
+Note:
+
+[uncle.wrongDoor]  阿叔
+Hokkien: 毋是! 正手入!
+Reading: 毋是[음시ˉ]! 正手[쟐ˋ츄ˆ]入[띱ˆ]!
+English: No! Go in on the right!
+Note: He calls this out at the wrong door.
+
+[me.dontKnow]  You
+Hokkien: 꽈 𣍐曉拜.
+Reading: 꽈[ˎ] 𣍐曉[뾔ᄒᆤˊ]拜[배].
+English: I don't know how to worship.
+Note:
+
+[uncle.askGranny]  阿叔
+Hokkien: 無要緊. 內底 問阿婆.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ]. 內底[래되ˋ] 問[믕]阿婆[아ˉ보ˊ].
+English: Never mind. Ask the old lady inside.
+Note: Is 阿婆 polite here?
+
+
+# ==== 22. Tainan temple: worshipping, or just looking ====
+# Customs differ between temples. Is this right for a simple visit?
+
+[me.howWorship]  You
+Hokkien: 請問, 按怎拜?
+Reading: 請問[챨ˊ믕ˉ], 按怎[않ˆ좔ˊ]拜[배]?
+English: Excuse me, how do I worship?
+Note:
+
+[me.mayLook]  You
+Hokkien: 會當看’뽀?
+Reading: 會當[에당ˋ]看[콸]’뽀?
+English: May I look around?
+Note: For visitors who would rather not worship.
+
+[granny.look]  阿婆
+Hokkien: 會當. 細聲.
+Reading: 會當[에당]. 細聲[쇠ˋ샬ˆ].
+English: You may. Quietly.
+Note:
+
+[granny.incense]  阿婆
+Hokkien: 攑一支香.
+Reading: 攑[꺟]一支[짇기ˉ]香[휼ˆ].
+English: Take one stick of incense.
+Note: Temples differ on how many. Is one right?
+
+[me.oneStick]  You
+Hokkien: 一支.
+Reading: 一支[짇기ˆ].
+English: One stick.
+Note:
+
+[me.threeSticks]  You
+Hokkien: 三支.
+Reading: 三[살ˉ]支[기ˆ].
+English: Three sticks.
+Note: A wrong reply.
+
+[granny.notThree]  阿婆
+Hokkien: 毋是. 一支.
+Reading: 毋是[음시ˉ]. 一支[짇기ˆ].
+English: No. One stick.
+Note:
+
+[granny.from]  阿婆
+Hokkien: 先講 릐 是底位人.
+Reading: 先[솅ˉ]講[겅ˋ] 릐[ˎ] 是[시]底位[도ˆ위]人[랑ˊ].
+English: First, say where you're from.
+Note:
+
+[granny.peace]  阿婆
+Hokkien: 閣求平安.
+Reading: 閣[곻ˆ]求[규]平安[볭안ˆ].
+English: Then ask to be kept safe and well.
+Note:
+
+[granny.bow]  阿婆
+Hokkien: 拜三擺.
+Reading: 拜[배ˋ]三[살ˉ]擺[배ˋ].
+English: Bow three times.
+Note:
+
+[me.askPeace]  You
+Hokkien: 媽祖, 保庇꽈平安.
+Reading: 媽祖[마ˊ저ˋ], 保庇[보ˊ비ˋ]꽈[ˏ]平安[볭안ˆ].
+English: Mazu, please keep me safe and well.
+Note: Is this a natural way to ask?
+
+[granny.good]  阿婆
+Hokkien: 好. 平安!
+Reading: 好[호ˋ]. 平安[볭안ˆ]!
+English: Good. Be safe and well!
+Note:
+
+
+# ==== 23. Tainan temple: helping out ====
+# He says where each thing goes, and the player has to carry it there.
+
+[me.help]  You
+Hokkien: 欲鬥跤手’뽀?
+Reading: 欲[뼇ˆ]鬥[ᄃᅷˋ]跤[카ˉ]手[츄ˋ]’뽀?
+English: Do you need a hand?
+Note: 鬥跤手 is not in the dictionary, so it is made from 鬥, 跤 and 手. Is that right, and would you add it?
+
+[helper.yes]  阿兄
+Hokkien: 好! 多謝!
+Reading: 好[호ˋ]! 多謝[도ˉ샤ˉ]!
+English: Yes! Thank you!
+Note:
+
+[helper.flowers]  阿兄
+Hokkien: 花 放佇桌頂.
+Reading: 花[훼ˆ] 放[방ˋ]佇[듸]桌頂[돟ˆ뎽ˋ].
+English: The flowers go on the table.
+Note:
+
+[helper.fruit]  阿兄
+Hokkien: 果子 放佇媽祖頭前.
+Reading: 果子[궤ˆ즤ˋ] 放[방ˋ]佇[듸]媽祖[마ˆ저ˆ]頭前[ᄐᅷ졩ˊ].
+English: The fruit goes in front of Mazu.
+Note:
+
+[helper.lamp]  阿兄
+Hokkien: 燈 放佇門口.
+Reading: 燈[뎽ˆ] 放[방ˋ]佇[듸]門口[믕ᄏᅷˋ].
+English: The lamp goes in the doorway.
+Note:
+
+[helper.right]  阿兄
+Hokkien: 著! 多謝.
+Reading: 著[둏ˆ]! 多謝[도ˉ샤ˉ].
+English: That's right! Thank you.
+Note:
+
+[helper.notHere]  阿兄
+Hokkien: 毋是!
+Reading: 毋是[음시ˉ]!
+English: No!
+Note: Followed by the instruction again.
+
+[helper.praise]  阿兄
+Hokkien: 릐 真𠢕! 來食果子.
+Reading: 릐[ˎ] 真[진ˉ]𠢕[ᄁᅷˊ]! 來[래]食[쟣]果子[궤ˆ즤ˋ].
+English: You're really good at this! Come and have some fruit.
+Note:
+
+[me.thanksBrother]  You
+Hokkien: 多謝, 阿兄. 平安!
+Reading: 多謝[도ˉ샤ˉ], 阿兄[아ˉ햘ˆ]. 平安[볭안ˆ]!
+English: Thank you, brother. Be well!
+Note: Is 阿兄 right for a young man you have just met?
+
+
+# ==== 24. Temple sign ====
+
+[sign.temple]
+Hokkien: 媽祖廟
+Reading: 媽祖[마ˊ저ˊ]廟[뾰ˉ]
+English: Mazu Temple
+Note: A description, not the name of a real temple.

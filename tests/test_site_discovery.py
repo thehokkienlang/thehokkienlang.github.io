@@ -79,7 +79,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn('property="og:locale" content="zh_TW"', built("zh-hant/index.html"))
 
     def test_app_pages_have_one_description_each(self):
-        for app in ("dictionary", "ime", "translate"):
+        for app in ("dictionary", "ime", "translate", "game"):
             page = built(f"{app}/index.html")
             self.assertEqual(page.count('name="description"'), 1, app)
             self.assertIn(f'property="og:url" content="{page_meta.SITE}/{app}/"', page, app)
@@ -88,7 +88,7 @@ class DiscoveryTests(unittest.TestCase):
         sitemap = built("sitemap.xml")
         for route in ("/", "/zh-hant/", "/learn/tone-sandhi/", "/songs/", "/stories/", "/stories/the-egg/", "/ime/"):
             self.assertIn(f"<loc>{page_meta.SITE}{route}</loc>", sitemap, route)
-        for route in ("/dictionary/", "/translate/", "/404/", "/read/", "/read/stories/the-egg/"):
+        for route in ("/dictionary/", "/translate/", "/game/", "/404/", "/read/", "/read/stories/the-egg/"):
             self.assertNotIn(f"<loc>{page_meta.SITE}{route}</loc>", sitemap, route)
         self.assertIn(f"Sitemap: {page_meta.SITE}/sitemap.xml", built("robots.txt"))
 
