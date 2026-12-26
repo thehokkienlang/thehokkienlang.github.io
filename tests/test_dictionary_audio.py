@@ -35,7 +35,7 @@ class DictionaryReadingAudioTests(unittest.TestCase):
         for word, reading, ending in (
             ("田蛤仔", "찬갑1아2", "pa2.wav"),
             ("菝仔", "받아2", "ra2.wav"), ("姼仔", "칟1아2", "ra2.wav"),
-            ("櫳仔", "렁아2", "nga2.wav"), ("魚仔", "희아2", "a2.wav"),
+            ("櫳仔", "렁아2", "a2.wav"), ("魚仔", "희아2", "a2.wav"),
         ):
             with self.subTest(word=word):
                 audio = with_singapore_audio_when_needed(self.ime, DEFAULT_AUDIO_ROOT, reading, hanri=word)
@@ -47,9 +47,9 @@ class DictionaryReadingAudioTests(unittest.TestCase):
     def test_e_suffix_keeps_the_final_and_its_own_tone(self) -> None:
         for text, expected in (
             ("갑1’에", "갑1베3"), ("갑1'에", "갑1베3"), ("짇1’에", "짇1떼3"),
-            ("함5’에", "함5메3"), ("가1’에", "가1에3"), ("갑1 ’에", "갑1에3"),
+            ("함5’에", "함5메3"), ("가1’에", "가1에3"), ("탕5’에", "탕5에3"), ("갑1 ’에", "갑1에3"),
             ("갑1个", "갑1베4"), ("갑1에4", "갑1베4"), ("갑1에5", "갑1에5"),
-            ("[兩个능에4]", "능3ᅌᅦ4"), ("兩个人", "능3ᅌᅦ3랑4"),
+            ("[兩个능에4]", "능3에4"), ("兩个人", "능3에3랑4"),
             ("三个", "살5레4"), ("[一個짇고]", "짇3고3"),
         ):
             for mode in ("taipei", "singapore"):

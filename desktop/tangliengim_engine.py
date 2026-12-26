@@ -3046,11 +3046,11 @@ def replace_audio_unit_initial(unit: str, new_initial: str) -> str:
     return text
 
 
-# Audio only. Final ng uses yesieung, since initial ㅇ has no sound.
-# Final ㅎ (and ㅀ) is left out: it never carries over, so 仔 stays 아 and 个 stays 에.
+# Audio only. Final ㅇ, ㅎ and ㅀ are left out: they never carry over, so 仔 stays 아
+# and 个 stays 에.
 AUDIO_SUFFIX_INITIALS = {
     'ᆨ': 'ᄀ', 'ᆫ': 'ᄂ', 'ᆮ': 'ᄄ', 'ᆯ': 'ᄅ', 'ᆷ': 'ᄆ',
-    'ᆸ': 'ᄇ', 'ᆼ': 'ᅌ',
+    'ᆸ': 'ᄇ',
 }
 
 
