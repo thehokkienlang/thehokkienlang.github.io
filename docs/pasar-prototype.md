@@ -166,8 +166,8 @@ The **New words** at the end of the built lines are used in the game before they
 Hanri and reading for Haru to check. Once a word is approved, add it to the dictionary and to `story.json`, and delete its
 `[word.…]` entry. A line using a syllable that was never recorded is silent and says “No recording yet”.
 
-**Names and quest bubbles.** Each person has a name tag: their own name from the `[name.…]` lines, then what they do, from
-`PEOPLE` in `game.js`. A bubble above someone shows whose turn it is, from `questMark()`: `!` for the next thing to do and
+**Names and quest bubbles.** Each person has a name tag: their own name from the `[name.…]` lines, with their title below
+it, from `PEOPLE` in `game.js`. A title says what the person does, not where they are. A bubble above someone shows whose turn it is, from `questMark()`: `!` for the next thing to do and
 `?` for something to bring back. It leaves out anything the player is meant to work out by listening.
 
 **The clinic** (`clinic.js`, and the clinic section of `game.js`) follows dinner: talk to 阿媽 again. `state.clinic.stage`

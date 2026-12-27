@@ -2389,49 +2389,49 @@ Reading: 阿[아ˉ]興[혱ˆ]
 English: Ah Heng
 Note: From his sign, 春興.
 
-[name.auntie]  Drinks stall
+[name.auntie]  Drinks seller
 Hokkien: 阿珠
 Reading: 阿[아ˉ]珠[주ˆ]
 English: Ah Choo
 Note:
 
-[name.fishmonger]  Fish
+[name.fishmonger]  Fishmonger
 Hokkien: 阿順
 Reading: 阿[아ˉ]順[순ˉ]
 English: Ah Soon
 Note: From his sign, 永順.
 
-[name.butcher]  Pork
+[name.butcher]  Butcher
 Hokkien: 阿發
 Reading: 阿[아ˉ]發[홛]
 English: Ah Hoat
 Note: From his sign, 成發.
 
-[name.grocer]  Vegetables
+[name.grocer]  Vegetable seller
 Hokkien: 阿蘭
 Reading: 阿[아ˉ]蘭[란ˊ]
 English: Ah Lan
 Note: Her sign says 阿明. Should she be 阿明 instead?
 
-[name.tofu]  Tofu
+[name.tofu]  Tofu seller
 Hokkien: 阿月
 Reading: 阿[아ˉ]月[뀋ˆ]
 English: Ah Goeh
 Note:
 
-[name.fruiter]  Fruit
+[name.fruiter]  Fruit seller
 Hokkien: 阿利
 Reading: 阿[아ˉ]利[리ˉ]
 English: Ah Lee
 Note: From his sign, 大利.
 
-[name.checkin]  Check-in
+[name.checkin]  Check-in clerk
 Hokkien: 美華
 Reading: 美[삐ˊ]華[화ˊ]
 English: Bee Hwa
 Note:
 
-[name.clinic]  Counter
+[name.clinic]  Receptionist
 Hokkien: 春蘭
 Reading: 春[춘ˉ]蘭[란ˊ]
 English: Choon Lan
@@ -2461,43 +2461,43 @@ Reading: 王[엉]志[지ˋ]明[뼹ˊ]
 English: Ong Chi-beng
 Note:
 
-[name.info]  Information
+[name.info]  Information clerk
 Hokkien: 麗華
 Reading: 麗[레]華[화ˊ]
 English: Le-hoa
 Note:
 
-[name.mrt]  MRT tickets
+[name.mrt]  MRT ticket clerk
 Hokkien: 惠美
 Reading: 惠[휘]美[삐ˋ]
 English: Hui-bi
 Note:
 
-[name.hsr]  High-speed rail
+[name.hsr]  HSR ticket clerk
 Hokkien: 春嬌
 Reading: 春[춘ˉ]嬌[ᄀᆤˆ]
 English: Chhun-kiau
 Note:
 
-[name.dou]  Stall
+[name.dou]  Stallholder
 Hokkien: 阿桃
 Reading: 阿[아ˉ]桃[토ˊ]
 English: A-tho
 Note:
 
-[name.oyster]  Stall
+[name.oyster]  Stallholder
 Hokkien: 阿海
 Reading: 阿[아ˉ]海[해ˋ]
 English: A-hai
 Note:
 
-[name.chicken]  Stall
+[name.chicken]  Stallholder
 Hokkien: 阿花
 Reading: 阿[아ˉ]花[훼ˆ]
 English: A-hoe
 Note:
 
-[name.kway]  Stall
+[name.kway]  Stallholder
 Hokkien: 阿泉
 Reading: 阿[아ˉ]泉[좐ˊ]
 English: A-choan
@@ -2509,19 +2509,19 @@ Reading: 文[뿐]雄[형ˊ]
 English: Bun-hiong
 Note:
 
-[name.uncle]  At the gate
+[name.uncle]  Temple volunteer
 Hokkien: 阿水
 Reading: 阿[아ˉ]水[쥐ˋ]
 English: A-chui
 Note:
 
-[name.granny]  By the incense
+[name.granny]  Worshipper
 Hokkien: 阿梅
 Reading: 阿[아ˉ]梅[뮈ˊ]
 English: A-mui
 Note: Is 뮈ˊ right for 梅 in a name?
 
-[name.helper]  Setting up
+[name.helper]  Festival helper
 Hokkien: 阿龍
 Reading: 阿[아ˉ]龍[령ˊ]
 English: A-liong

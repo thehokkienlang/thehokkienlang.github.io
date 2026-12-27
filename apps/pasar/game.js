@@ -10,7 +10,7 @@
   const PEOPLE = {
     ama: { scene: "market", x: 1351, y: 742, spot: [1269, 750], near: [1351, 752], name: "阿媽 · Grandma", when: () => !together() },
     boss: { scene: "market", x: 1803, y: 504, spot: [1803, 590], name: "Hawker" },
-    auntie: { scene: "market", x: 899, y: 504, spot: [899, 590], name: "Drinks stall" },
+    auntie: { scene: "market", x: 899, y: 504, spot: [899, 590], name: "Drinks seller" },
     // The cat wanders, so where it is and where you stand to pet it are worked out each time.
     cat: { scene: "market", get x() { return cat.x; }, get y() { return cat.y; }, get spot() { return [-46, 46].map(dx => [cat.x + dx, cat.y + 4]).find(spot => !blocked(...spot, 4)) || [cat.x, cat.y]; }, get near() { return [cat.x, cat.y]; }, name: "Cat", action: "Pet the cat" },
     // Buses and trains: the only way from one location to another.
@@ -19,40 +19,40 @@
     busTemple: { scene: "temple", x: 1700, y: 1290, spot: [1700, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     busChangi: { scene: "changi", x: 900, y: 1290, spot: [900, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     busClinic: { scene: "clinic", x: 900, y: 1290, spot: [900, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
-    clinic: { scene: "clinic", x: 440, y: 504, spot: [440, 590], name: "Counter" },
+    clinic: { scene: "clinic", x: 440, y: 504, spot: [440, 590], name: "Receptionist" },
     doctor: { scene: "clinic", x: 960, y: 504, spot: [960, 590], name: "Doctor" },
     nurse: { scene: "clinic", x: 1400, y: 504, spot: [1400, 590], name: "Nurse" },
     pharmacist: { scene: "clinic", as: "boss", x: 1860, y: 504, spot: [1860, 590], name: "Pharmacist" },
     seat: { scene: "clinic", x: 1400, y: 930, spot: [1400, 972], name: "Waiting area", action: "Sit down and wait", when: () => state.clinic?.stage === "wait" },
-    checkin: { scene: "changi", x: 780, y: 504, spot: [780, 590], name: "Check-in" },
+    checkin: { scene: "changi", x: 780, y: 504, spot: [780, 590], name: "Check-in clerk" },
     gateLeft: { scene: "changi", x: 270, y: 540, spot: [270, 562], portal: true, name: "Gate A", action: "Go to Gate A" },
     gateRight: { scene: "changi", x: 2330, y: 540, spot: [2330, 562], portal: true, name: "Gate B", action: "Go to Gate B" },
     station: { scene: "night", x: 255, y: 540, spot: [255, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
     departures: { scene: "airport", x: 2440, y: 540, spot: [2440, 562], portal: true, name: "Flights to Singapore", action: "Fly home to Singapore" },
     toWet: { scene: "market", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the wet market" },
     toFood: { scene: "wet", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the hawker centre" },
-    fishmonger: { scene: "wet", as: "boss", x: 740, y: 504, spot: [740, 590], name: "Fish" },
-    butcher: { scene: "wet", as: "boss", x: 1080, y: 504, spot: [1080, 590], name: "Pork" },
-    grocer: { scene: "wet", as: "boss", x: 1623, y: 504, spot: [1623, 590], name: "Vegetables" },
-    tofu: { scene: "wet", as: "boss", x: 1963, y: 504, spot: [1963, 590], name: "Tofu" },
-    fruiter: { scene: "wet", as: "boss", x: 280, y: 944, spot: [280, 1006], tag: [950, 962, 262], name: "Fruit" },
+    fishmonger: { scene: "wet", as: "boss", x: 740, y: 504, spot: [740, 590], name: "Fishmonger" },
+    butcher: { scene: "wet", as: "boss", x: 1080, y: 504, spot: [1080, 590], name: "Butcher" },
+    grocer: { scene: "wet", as: "boss", x: 1623, y: 504, spot: [1623, 590], name: "Vegetable seller" },
+    tofu: { scene: "wet", as: "boss", x: 1963, y: 504, spot: [1963, 590], name: "Tofu seller" },
+    fruiter: { scene: "wet", as: "boss", x: 280, y: 944, spot: [280, 1006], tag: [950, 962, 262], name: "Fruit seller" },
     officer: { scene: "airport", x: 520, y: 772, spot: [520, 850], near: [520, 850], tag: [753, 802], name: "Passport officer" },
-    info: { scene: "airport", x: 1460, y: 782, spot: [1460, 850], tag: [816, 816], name: "Information" },
-    mrt: { scene: "airport", x: 1080, y: 504, spot: [1080, 590], name: "MRT tickets" },
+    info: { scene: "airport", x: 1460, y: 782, spot: [1460, 850], tag: [816, 816], name: "Information clerk" },
+    mrt: { scene: "airport", x: 1080, y: 504, spot: [1080, 590], name: "MRT ticket clerk" },
     guide: { scene: "hsr", x: 1230, y: 782, spot: [1230, 850], tag: [816, 816], name: "Station helper" },
-    hsr: { scene: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "High-speed rail tickets" },
+    hsr: { scene: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "HSR ticket clerk" },
     upstairs: { scene: "hsr", x: 700, y: 540, spot: [700, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
     platform: { scene: "hsr", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down" },
     down: { scene: "airport", x: 1460, y: 540, spot: [1460, 562], portal: true, name: "Escalator", action: "Go down" },
     // `as` is whose voice says the lines every stall shares.
-    dou: { scene: "night", as: "street", x: 700, y: 504, spot: [700, 590], name: "Stall" },
-    oyster: { scene: "night", as: "street", x: 1110, y: 504, spot: [1110, 590], name: "Stall" },
-    chicken: { scene: "night", as: "street", x: 1520, y: 504, spot: [1520, 590], name: "Stall" },
-    kway: { scene: "night", as: "street", x: 1930, y: 504, spot: [1930, 590], name: "Stall" },
+    dou: { scene: "night", as: "street", x: 700, y: 504, spot: [700, 590], name: "Stallholder" },
+    oyster: { scene: "night", as: "street", x: 1110, y: 504, spot: [1110, 590], name: "Stallholder" },
+    chicken: { scene: "night", as: "street", x: 1520, y: 504, spot: [1520, 590], name: "Stallholder" },
+    kway: { scene: "night", as: "street", x: 1930, y: 504, spot: [1930, 590], name: "Stallholder" },
     diner: { scene: "night", x: 1336, y: 806, spot: [1430, 890], near: [1420, 890], tag: [838, 872], name: "Diner", action: "Ask for the seat" },
-    uncle: { scene: "temple", x: 1560, y: 1010, spot: [1560, 1060], near: [1560, 1050], name: "At the gate" },
-    granny: { scene: "temple", x: 1690, y: 640, spot: [1690, 700], near: [1690, 700], name: "By the incense" },
-    helper: { scene: "temple", x: 1150, y: 740, spot: [1150, 790], near: [1150, 790], name: "Setting up" },
+    uncle: { scene: "temple", x: 1560, y: 1010, spot: [1560, 1060], near: [1560, 1050], name: "Temple volunteer" },
+    granny: { scene: "temple", x: 1690, y: 640, spot: [1690, 700], near: [1690, 700], name: "Worshipper" },
+    helper: { scene: "temple", x: 1150, y: 740, spot: [1150, 790], near: [1150, 790], name: "Festival helper" },
     // Places rather than people. `when` says whether there is anything to do there now.
     leftDoor: { scene: "temple", x: 760, y: 900, spot: [760, 950], name: "Left-hand door", action: "Go in here" },
     midDoor: { scene: "temple", x: 1320, y: 900, spot: [1320, 950], name: "Middle door", action: "Go in here" },
@@ -185,8 +185,13 @@
   function waitFor(setup) {
     return new Promise((resolve, reject) => { abort = () => reject(new Left()); setup(resolve); });
   }
+  // "春嬌 · HSR ticket clerk": the name, with the title below it.
+  function showWho(name) {
+    const [first, title] = name.split(" · ");
+    $("who").replaceChildren(el("span", {}, first), ...(title ? [el("small", {}, title)] : []));
+  }
   function showLine(entry, who, extra = "") {
-    $("who").textContent = who;
+    showWho(who);
     meet(entry);
     $("gloss").hidden = true;
     const english = el("p", { class: "en", hidden: !wantsEnglish }, entry.en + (extra ? ` ${extra}.` : ""));
@@ -215,7 +220,7 @@
   async function ask(who, id, replies, goal = "What do you say?") {
     if (id) showLine(data.lines[id], PEOPLE[who].name);
     else {
-      $("who").textContent = PEOPLE[who].name;
+      showWho(PEOPLE[who].name);
       $("gloss").hidden = true;
       $("line").replaceChildren(el("div", { class: "row" }, el("span", {}, goal),
         el("button", { type: "button", hidden: wantsEnglish, onclick: () => showEnglish(true) }, "Show English")));
@@ -940,7 +945,7 @@
     return waitFor(done => {
       let times = 0;
       const count = el("output", { class: "total" }, "0");
-      $("who").textContent = PEOPLE.altar.name; $("gloss").hidden = true;
+      showWho(PEOPLE.altar.name); $("gloss").hidden = true;
       $("line").replaceChildren(el("span", {}, "Now bow, as she told you."));
       const button = el("button", { type: "button", class: "main", onclick: () => { count.textContent = ++times; $("me").classList.remove("bowing"); void $("me").getBoundingClientRect(); $("me").classList.add("bowing"); } }, "Bow");
       $("actions").replaceChildren(el("div", { class: "row" }, button, count, el("button", { type: "button", onclick: () => done(times) }, "Finish")));
@@ -1004,7 +1009,7 @@
     faceEachOther(who);
     document.body.classList.add("talking");
     $("panel").hidden = false;
-    $("who").textContent = PEOPLE[who].name;
+    showWho(PEOPLE[who].name);
     $("line").replaceChildren();
     showHearts(who);
     try { await TALK[who](); }
@@ -1430,10 +1435,10 @@
   // A name tag under each person, on the front of the counter for those behind one. PEOPLE's `tag` is [y, base line, x].
   const measure = document.createElement("canvas").getContext("2d");
   const label = (name, cx, top) => {
-    const [first, english] = name.includes(" · ") ? name.split(" · ") : ["", name];
-    measure.font = "700 15px system-ui, sans-serif";
-    const width = 18 + first.length * 18 + (first ? 7 : 0) + measure.measureText(english).width, left = cx - width / 2;
-    return `<g class="nametag" pointer-events="none">${rect(left, top, width, 25, "#1b1226", 'rx="7" opacity=".82"')}<text y="${top + 18.5}">${first ? `<tspan class="sign" lang="nan" x="${left + 9}" font-size="18" font-weight="700" fill="#ffe08a">${first}</tspan>` : ""}<tspan x="${left + 9 + first.length * 18 + (first ? 7 : 0)}" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#fff">${english.replace("&", "&amp;")}</tspan></text></g>`;
+    const [first, title] = name.includes(" · ") ? name.split(" · ") : ["", name];
+    measure.font = "700 14px system-ui, sans-serif";
+    const width = 18 + Math.max(first.length * 18, measure.measureText(title).width), height = first ? 43 : 24;
+    return `<g class="nametag" pointer-events="none" text-anchor="middle">${rect(cx - width / 2, top, width, height, "#1b1226", 'rx="7" opacity=".82"')}${first ? `<text class="sign" lang="nan" x="${cx}" y="${top + 19}" font-size="18" font-weight="700" fill="#ffe08a">${first}</text>` : ""}<text x="${cx}" y="${top + height - 7}" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#fff">${title.replace("&", "&amp;")}</text></g>`;
   };
   const isPerson = who => !PEOPLE[who].portal && (!PEOPLE[who].action || who === "diner");
   function nameTags() {
