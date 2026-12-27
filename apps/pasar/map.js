@@ -1,5 +1,6 @@
 // The world map: Singapore, Taipei and Tainan, each with places joined by paths. You start from HOMES and can travel
 // to the other areas. The map is the same for both; only `about` and `how` depend on the home. See docs/pasar-storyline.md.
+// `label` puts a name beside its pin where below would hide a route.
 // Names come from the place.* lines in dialogue.txt. Positions are on a 640 x 600 sheet.
 const PASAR_MAP = (() => {
   "use strict";
@@ -7,30 +8,32 @@ const PASAR_MAP = (() => {
   const AREAS = {
     singapore: { line: "place.singapore", at: [176, 366], how: { taipei: "Fly there" },
       about: { singapore: "Home. 阿媽 is hungry, and you have a few days off.", taipei: "Hokkien in another country, with Malay and English words mixed in." },
-      paths: ["M260 432C190 390 140 330 122 238", "M260 432C250 370 300 320 312 238", "M260 432C330 420 440 340 512 238", "M260 432C330 470 410 456 486 424", "M260 432C200 450 150 444 98 424"],
+      paths: ["M260 432C190 390 140 330 122 238", "M260 432C250 370 300 320 312 238", "M260 432C330 420 440 340 512 238", "M260 432C330 470 410 456 486 424", "M260 432C230 446 190 446 160 436"],
       places: {
         market: { line: "place.hawker", at: [260, 432], go: "market", about: { singapore: "Block 505 in Jurong West. Buy 阿媽 her dinner.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
-        wet: { line: "place.market", at: [98, 424], go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
-        clinic: { line: "sign.clinic", at: [312, 238], go: "clinic", about: { singapore: "The polyclinic a few stops away. 阿媽 has a cough, and says it's nothing.", taipei: "The polyclinic near Block 505. 阿媽 says she doesn't need it." } },
-        home: { line: "place.home", at: [122, 238], about: { singapore: "阿媽's flat. She has opinions about what you should eat in Taiwan.", taipei: "阿媽's flat. She has been told you're coming, and has cooked too much." } },
+        wet: { line: "place.market", at: [160, 436], small: true, label: "left", go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
+        clinic: { line: "sign.clinic", at: [312, 238], label: "right", go: "clinic", about: { singapore: "The polyclinic a few stops away. 阿媽 has a cough, and says it's nothing.", taipei: "The polyclinic near Block 505. 阿媽 says she doesn't need it." } },
+        home: { line: "place.home", at: [122, 238], label: "right", about: { singapore: "阿媽's flat. She has opinions about what you should eat in Taiwan.", taipei: "阿媽's flat. She has been told you're coming, and has cooked too much." } },
         chinatown: { line: "place.chinatown", at: [486, 424], about: { singapore: "Pick up something nice to bring to your hosts.", taipei: "The shopfronts and temples feel familiar. The weather doesn't." } },
-        airport: { line: "place.airport", at: [512, 238], go: "changi", about: { singapore: "Changi. Check in, find your gate and fly to Taoyuan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
+        airport: { line: "place.airport", at: [512, 238], label: "right", go: "changi", about: { singapore: "Changi. Check in, find your gate and fly to Taoyuan.", taipei: "You land, and someone is already speaking Hokkien, almost like yours." } },
       } },
-    taipei: { line: "place.taipei", at: [508, 122], how: { singapore: "Fly to Taoyuan, then take the MRT" },
+    taipei: { line: "place.taipei", at: [508, 122], label: "right", how: { singapore: "Fly to Taoyuan, then take the MRT" },
       about: { singapore: "Your Hokkien sounds a little foreign here. It's a good way to start a conversation.", taipei: "Home. 阿公 thinks it's time you used your Hokkien with strangers." },
-      paths: ["M140 214C190 260 240 290 300 304", "M300 304C270 360 230 400 196 440", "M300 304C370 300 430 270 474 214", "M300 304C340 350 370 390 408 424"],
+      mrt: "M300 304C250 300 240 162 206 196C194 208 184 260 188 316", // the station, the airport, Taoyuan HSR
+      paths: ["M300 304C296 370 262 404 212 446", "M300 304C312 258 384 268 446 214", "M300 304C300 364 350 400 408 424"],
       places: {
         home: { line: "place.home", at: [408, 424], about: { singapore: "Tea with 阿公, an old family friend. Good luck refusing a fourth helping.", taipei: "You live here with 阿公. He is particular about his supper." } },
-        night: { line: "place.night", at: [196, 440], go: "night", about: { singapore: "Ask what things are before you buy, and explain what 菜頭粿 is like at home.", taipei: "Supper for 阿公, from stalls you have known all your life." } },
-        opera: { line: "place.opera", at: [474, 214], about: { singapore: "You catch about half of it. The person beside you explains the rest.", taipei: "阿公's favourite. He sings along, loudly." } },
-        station: { line: "place.station", at: [300, 304], about: { singapore: "Sit and listen for a while, or take the train south.", taipei: "The train south to Tainan leaves from here." } },
-        airport: { line: "place.taoyuan", at: [140, 214], go: "airport", about: { singapore: "You land here. Show your passport, ask the way, and buy a ticket: the MRT to Taipei or the high-speed rail to Tainan.", taipei: "The way to Singapore." } },
+        night: { line: "place.night", at: [212, 446], go: "night", about: { singapore: "Ask what things are before you buy, and explain what 菜頭粿 is like at home.", taipei: "Supper for 阿公, from stalls you have known all your life." } },
+        opera: { line: "place.opera", at: [446, 214], label: "right", about: { singapore: "You catch about half of it. The person beside you explains the rest.", taipei: "阿公's favourite. He sings along, loudly." } },
+        station: { line: "place.taipeiStation", at: [300, 304], label: "right", about: { singapore: "Sit and listen for a while, or take the train south.", taipei: "The train south to Tainan leaves from here." } },
+        airport: { line: "place.taoyuan", at: [206, 196], label: "left", go: "airport", about: { singapore: "You land here. Show your passport, ask the way, and buy an MRT ticket: to Taipei, or to the high-speed rail station.", taipei: "The way to Singapore." } },
+        hsr: { line: "place.hsr", at: [188, 316], small: true, label: "left", go: "hsr", about: { singapore: "The fast trains have their own station, a short MRT ride from the airport. Buy your ticket to Tainan here.", taipei: "The first stop on the way south." } },
       } },
-    tainan: { line: "place.tainan", at: [438, 374], how: { singapore: "Fly to Taoyuan, then take the high-speed rail", taipei: "Take the high-speed rail" },
+    tainan: { line: "place.tainan", at: [438, 374], how: { singapore: "Fly to Taoyuan, take the MRT to the high-speed rail station, then the fast train", taipei: "Take the high-speed rail" },
       about: { singapore: "Slower and sweeter. People want to chat first and sell second.", taipei: "The same island, but people can tell you're a northerner the moment you speak." },
-      paths: ["M486 200C440 230 400 260 352 290", "M352 290C300 280 250 250 212 214", "M352 290C330 350 280 390 204 416"],
+      paths: ["M456 200C430 230 400 260 352 290", "M352 290C300 280 250 250 212 214", "M352 290C280 284 232 330 204 416"],
       places: {
-        station: { line: "place.station", at: [486, 200], about: { singapore: "Nobody is in a hurry, which takes some getting used to.", taipei: "The first person you ask for directions teases you about your accent." } },
+        station: { line: "place.tainanStation", at: [456, 200], label: "right", about: { singapore: "Nobody is in a hurry, which takes some getting used to.", taipei: "The first person you ask for directions teases you about your accent." } },
         market: { line: "place.morning", at: [352, 290], about: { singapore: "The opposite of Block 505. Come early and stay to talk.", taipei: "Breakfast, with more choices than you knew existed." } },
         temple: { line: "place.temple", at: [212, 214], go: "temple", about: { singapore: "Some of it you know from home. Find out which door to use, and offer to help set up a festival.", taipei: "There's a festival to set up, and you've just been given a job." } },
         harbour: { line: "place.harbour", at: [204, 416], about: { singapore: "Sunset, with whoever you met this morning.", taipei: "An afternoon of doing nothing in particular." } },
@@ -76,41 +79,48 @@ const PASAR_MAP = (() => {
   const land = (d, thick = 16) => shape(d, "#d9f6f7", `transform="translate(0 ${thick + 4})" stroke="#d9f6f7" stroke-width="16" opacity=".75"`)
     + shape(d, "#8c5f3b", `transform="translate(0 ${thick})" stroke="#6d4629" stroke-width="4"`) + shape(d, "#b98550", `transform="translate(0 ${thick / 2})"`)
     + shape(d, "#8fcf6b", 'stroke="#f0dfa4" stroke-width="6" stroke-linejoin="round"');
+  const fast = d => line(d, "#a04a12", 8) + line(d, "#ffd9b8", 4, 'stroke-dasharray="3 7"'); // the high-speed rail
+  const metro = d => line(d, "#5a2b74", 8) + line(d, "#e6ccf2", 4, 'stroke-dasharray="3 7"'); // the MRT
   const track = d => line(d, "#a9793f", 15) + line(d, "#f3dda3", 10) + line(d, "#c79a58", 2, 'stroke-dasharray="1 9"');
   const compass = `<circle r="30" fill="#fff4d6" stroke="#8a5a34" stroke-width="4"/>` + shape("M0-25L7 0 0 25-7 0z", "#f3ddb0", 'stroke="#8a5a34" stroke-width="2"') + shape("M0-25L7 0H-7z", "#d9452f") + `<text y="-33" font-size="15" font-weight="800" fill="#6d4629" text-anchor="middle">N</text>`;
 
   const SINGAPORE = "M44 428C62 388 116 376 170 364 222 356 286 382 326 424 306 462 252 474 214 500 166 516 104 498 78 474 52 464 40 446 44 428z";
   const TAIWAN = "M516 48C572 54 588 112 570 176 552 250 526 344 474 432 462 462 436 476 424 444 402 404 368 372 372 312 382 226 436 112 516 48z";
-  const FLIGHT = "M200 330C230 230 300 170 404 196", MRT = "M424 200Q470 170 508 122", RAIL = "M508 122C486 230 456 300 438 374", FAST = "M424 200C420 260 428 320 438 374";
+  const FLIGHT = "M298 382C270 280 300 190 404 196", MRT = "M508 122Q470 170 424 200C402 214 418 236 448 236", FAST = "M508 122C484 184 450 206 448 236S438 320 438 374";
+  // An airport on the world map: its code sits dx, dy from the middle of the badge.
+  const airport = (x, y, code, dx, dy) => `<g transform="translate(${x} ${y})"><circle r="15" fill="#fff" stroke="#38617f" stroke-width="3"/><g transform="rotate(-30) scale(.34)">${plane}</g><rect x="${dx - 23}" y="${dy}" width="46" height="21" rx="6" fill="#38617f"/><text x="${dx}" y="${dy + 16}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${code}</text></g>`;
   const SCENES = {
-    // Flights use Taoyuan Airport (TPE), which the MRT joins to Taipei and the high-speed rail to Tainan.
+    // Flights use Taoyuan Airport (TPE), which the MRT joins to Taipei and to the high-speed rail station on the line to Tainan.
     world: () => sea + land(SINGAPORE, 18) + land(TAIWAN, 20)
       + all([[530, 262, .5], [518, 318, .56], [496, 368, .48]], peak)
-      + [FAST, RAIL].map(d => line(d, "#a04a12", 8) + line(d, "#ffd9b8", 4, 'stroke-dasharray="3 7"')).join("") + line(MRT, "#5a2b74", 8) + line(MRT, "#e6ccf2", 4, 'stroke-dasharray="3 7"')
-      + all([[482, 108, .52]], tower) + all([[396, 270, .7], [462, 230, .7], [392, 330, .7]], tree) + all([[474, 288, .7], [484, 404, .7]], pine)
+      + fast(FAST) + metro(MRT)
+      + all([[482, 108, .52]], tower) + all([[396, 290, .7], [466, 312, .7], [384, 336, .7]], tree) + all([[418, 300, .7], [484, 404, .7]], pine)
       + all([[408, 372, .6]], temple)
-      + all([[112, 428, .72]], flats("#f4ede0", "#e58f3a")) + all([[270, 434, .7]], shophouses) + all([[188, 480, .72]], hall) + all([[78, 446, .9], [298, 442, .7], [150, 408, .7]], palm)
-      + `<g class="dash">${line(FLIGHT, "#fff", 4, 'stroke-dasharray="4 12"')}</g>` + `<g transform="translate(276 206) rotate(-36)">${plane}</g>`
-      + all([[92, 262, 1], [330, 540, .85]], boat) + `<g transform="translate(424 200)"><circle r="15" fill="#fff" stroke="#38617f" stroke-width="3"/><g transform="rotate(-30) scale(.34)">${plane}</g><rect x="-23" y="17" width="46" height="21" rx="6" fill="#38617f"/><text y="33" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">TPE</text></g>` + at(560, 520, 1.1, turtle) + at(70, 74, 1.1, compass)
+      + all([[112, 428, .72]], flats("#f4ede0", "#e58f3a")) + all([[244, 438, .62]], shophouses) + all([[188, 480, .72]], hall) + all([[78, 446, .9], [262, 474, .7], [150, 408, .7]], palm)
+      + `<g class="dash">${line(FLIGHT, "#fff", 4, 'stroke-dasharray="4 12"')}</g>` + `<g transform="translate(302 248) rotate(-64)">${plane}</g>`
+      + all([[92, 262, 1], [330, 540, .85]], boat) + airport(424, 200, "TPE", -4, -39) + airport(300, 402, "SIN", 0, 17) + `<g transform="translate(448 236)"><circle r="6" fill="#fff" stroke="#a04a12" stroke-width="3.5"/><rect x="-105" y="3" width="94" height="19" rx="5" fill="#a04a12"/><text x="-58" y="17.5" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">Taoyuan HSR</text></g>` + at(560, 520, 1.1, turtle) + at(70, 74, 1.1, compass)
       + `<g class="drift">${all([[214, 90, 1.2], [600, 330, .9], [404, 44, .8]], cloud)}</g><g class="drift late">${all([[40, 340, .9], [470, 556, 1.1]], cloud)}</g>`,
     // Two rows of three, so that every drawing has its pin and label to itself.
     singapore: () => sea + land("M26 330C34 236 74 158 160 140 260 122 330 146 420 134 520 118 612 166 616 262 620 344 600 424 548 480 484 528 400 536 320 530 226 540 120 528 62 474 28 436 20 388 26 330z", 26)
       + line("M404 146C370 214 420 262 396 330 378 384 352 420 372 520", "#6cc0dc", 16) + AREAS.singapore.paths.map(track).join("")
       + all([[82, 206, .9], [162, 204, .9]], flats("#f4ede0", "#e58f3a")) + at(122, 212, 1, flats("#e7f0ec", "#4d9a8a")) + at(312, 210, 1.15, clinic) + at(494, 206, 1, control) + `<g transform="translate(566 150) rotate(-14)">${plane}</g>`
-      + at(98, 394, 1, awnings) + at(260, 402, 1.05, hall) + at(486, 394, 1.05, shophouses)
+      + at(160, 416, .62, awnings) + at(260, 402, 1.05, hall) + at(486, 394, 1.05, shophouses)
       + all([[222, 216, .9], [440, 300, .8], [566, 330, .9], [186, 330, .7]], tree) + all([[582, 402, .9], [412, 226, .8], [44, 352, .8]], palm) + at(584, 552, .9, boat) + at(56, 78, 1, boat)
       + `<g class="drift">${all([[250, 66, 1.2], [450, 78, .8]], cloud)}</g><g class="drift late">${all([[84, 568, 1]], cloud)}</g>`,
-    taipei: () => sea + land("M60 236C70 150 160 110 250 92 350 66 470 60 548 128 610 190 606 320 560 410 520 500 420 540 320 530 210 534 100 500 72 400 52 340 54 290 60 236z", 26)
-      + all([[250, 178, 1], [350, 156, 1.15], [528, 330, .8]], peak) + line("M84 330C150 350 210 340 250 392 280 440 340 450 352 526", "#6cc0dc", 16) + AREAS.taipei.paths.map(track).join("")
-      + at(110, 180, .95, control) + `<g transform="translate(200 116) rotate(-12)">${plane}</g>` + at(300, 272, 1.1, station) + at(196, 408, 1.1, awnings) + at(196, 392, 1.1, lanterns) + at(474, 182, 1.05, stage) + at(520, 446, 1, tower) + at(408, 392, 1, house)
-      + all([[352, 470], [566, 400, .9], [120, 320], [400, 226, .9]], tree) + all([[548, 270, .9], [310, 200, .8], [470, 500], [580, 300, .7]], pine) + all([[470, 392, .7]], flats("#eadfd2", "#7a9aa8")) + at(60, 540, 1, boat)
-      + `<g class="drift">${all([[430, 70, 1], [600, 470, .9]], cloud)}</g><g class="drift late">${all([[70, 80, 1.1]], cloud)}</g>`,
-    tainan: () => sea + land("M110 170C160 90 280 82 380 94 480 80 580 110 604 200 622 300 580 410 500 470 420 530 300 520 210 506 140 520 96 480 104 420 130 380 92 340 88 290 84 240 92 200 110 170z", 26)
-      + shape("M398 400h150l-26 62H372z", "#e8d77a", 'stroke="#b9a24a" stroke-width="3"') + each(5, i => line(`M${410 + i * 28} 402l-24 58`, "#b9a24a", 3)) + AREAS.tainan.paths.map(track).join("")
-      + line("M606 236L380 128", "#6d5a4a", 9) + line("M606 236L380 128", "#f4e6c2", 5, 'stroke-dasharray="4 8"') + `<g transform="translate(440 150) rotate(25.5)">${train}</g>`
-      + at(520, 190, .85, station) + at(352, 258, 1.1, awnings) + at(212, 182, 1.15, temple) + at(120, 446, 1, pier) + at(52, 456, .95, boat)
-      + all([[130, 280], [280, 350, .95], [420, 350], [270, 140, .9], [320, 440], [588, 340, .9]], tree) + all([[280, 480], [110, 230], [340, 490]], palm)
-      + `<g class="drift">${all([[90, 80, 1.1], [540, 70, .9]], cloud)}</g><g class="drift late">${all([[590, 540, 1]], cloud)}</g>`,
+    // Taipei and Tainan are parts of Taiwan, so their land runs off the sheet: south and east from Taipei, every way but
+    // west from Tainan.
+    taipei: () => sea + land("M24 680C2 590 14 490 34 410 46 350 50 290 60 236 70 150 160 110 250 92 350 66 460 54 540 84 590 104 630 118 700 120L700 680z", 26)
+      + all([[250, 178, 1], [350, 156, 1.15], [600, 232, .85], [528, 330, .8]], peak) + line("M50 326C114 352 210 336 250 392 280 440 340 450 356 526 364 570 360 610 370 660", "#6cc0dc", 16) + fast("M300 304C266 334 204 292 188 316S112 520 106 680") + AREAS.taipei.paths.map(track).join("") + metro(AREAS.taipei.mrt)
+      + at(116, 154, .9, control) + `<g transform="translate(236 100) rotate(-12)">${plane}</g>` + at(300, 272, 1.1, station) + at(212, 414, 1.1, awnings) + at(212, 398, 1.1, lanterns) + `<g transform="translate(236 308) rotate(10) scale(.5)">${train}</g>` + at(446, 182, 1.05, stage) + at(520, 446, 1, tower) + at(408, 392, 1, house)
+      + all([[352, 470], [566, 400, .9], [262, 506, .9], [400, 226, .9]], tree) + all([[548, 270, .9], [310, 200, .8], [470, 500], [590, 330, .7], [616, 470], [560, 572, .9], [250, 588, .9]], pine) + all([[56, 500, .8], [150, 566], [430, 580, .9], [612, 560]], tree) + all([[470, 392, .7]], flats("#eadfd2", "#7a9aa8")) + at(596, 70, .9, boat)
+      + `<g class="drift">${all([[430, 70, 1], [600, 470, .9]], cloud)}</g><g class="drift late">${all([[200, 40, 1]], cloud)}</g>`,
+    tainan: () => sea + land("M150 -60C120 0 112 50 100 110 84 160 84 240 88 290 92 340 130 380 104 420 96 480 108 540 134 590L150 680 700 680 700 -60z", 26)
+      + all([[590, 110, .95], [606, 320, .8], [560, 400, .6]], peak)
+      + shape("M494 470h130l-22 54H472z", "#e8d77a", 'stroke="#b9a24a" stroke-width="3"') + each(5, i => line(`M${504 + i * 24} 472l-20 50`, "#b9a24a", 3)) + AREAS.tainan.paths.map(track).join("")
+      + fast("M518 -20C498 60 462 130 456 200S444 380 438 680") + `<g transform="translate(489 59) rotate(-71) scale(.85)">${train}</g>`
+      + at(394, 168, .85, station) + at(352, 258, 1.1, awnings) + at(212, 182, 1.15, temple) + at(120, 446, 1, pier) + at(52, 456, .95, boat)
+      + all([[130, 280], [280, 350, .95], [420, 350], [270, 140, .9], [320, 440], [560, 340, .9], [396, 560], [600, 588, .9], [150, 110, .9]], tree) + all([[280, 480], [110, 230], [340, 490], [200, 572], [540, 580]], palm)
+      + `<g class="drift">${all([[90, 80, 1.1], [356, 56, .9]], cloud)}</g><g class="drift late">${all([[40, 330, .9]], cloud)}</g>`,
   };
   const draw = name => `<svg viewBox="0 0 640 600" aria-hidden="true">${SCENES[name]()}</svg>`;
   return { HOMES, AREAS, draw };

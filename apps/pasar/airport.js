@@ -1,6 +1,6 @@
-// The arrivals hall at Taoyuan Airport (TPE): the passport desk on the left, then the information desk, the MRT and
-// high-speed rail ticket counters, and the escalator down to the trains. It is squeezed to fit, and in real life the
-// high-speed rail station is a short MRT ride away. game.js passes in its drawing tools as `t`.
+// The arrivals hall at Taoyuan Airport (TPE): the passport desk on the left, then the information desk, the MRT ticket
+// counter and the escalator down to the MRT. It is squeezed to fit. The high-speed rail has its own station (hsr.js).
+// game.js passes in its drawing tools as `t`.
 const PASAR_AIRPORT = {
   start: { x: 170, y: 1010 },
   // The barrier past the passport desk, which opens once the officer lets you through.
@@ -16,7 +16,10 @@ const PASAR_AIRPORT = {
     };
     const rack = (cx, colour) => rect(cx, 312, 74, 128, "#cfd7dc") + each(12, i => rect(cx + 7 + (i % 3) * 21, 320 + Math.floor(i / 3) * 30, 18, 25, i % 2 ? colour : "#fff"));
     counter(1080, "mrt", "#7a3f98", "mrt", rack(910, "#b98acb") + rect(1150, 312, 100, 128, "#dfe6ea") + rect(1162, 324, 76, 56, "#7a3f98") + rect(1162, 390, 76, 10, "#aab4ba"));
-    counter(1840, "hsr", "#d9641e", "hsr", rack(1670, "#f0a26f") + rect(1910, 312, 100, 128, "#dfe6ea") + rect(1922, 324, 76, 56, "#d9641e") + rect(1922, 390, 76, 10, "#aab4ba"));
+// Arrivals, on a board over the vending machines
+    solids.push([1650, 440, 2030, 540]);
+    put(540, rect(1660, 176, 360, 150, "#243240", 'rx="8" stroke="#8b98a1" stroke-width="5"') + `<text x="1840" y="210" font-size="22" font-weight="800" fill="#ffd75e" text-anchor="middle" letter-spacing="3">ARRIVALS</text>` + ["SINGAPORE", "TOKYO", "BANGKOK"].map((city, i) => `<text x="1684" y="${244 + i * 32}" font-size="21" font-weight="700" fill="#e8f1f4">${city}</text>` + rect(1944, 228 + i * 32, 50, 16, i ? "#9fd0c0" : "#ffd75e", 'rx="4"')).join("")
+      + ["#2f7f92", "#c8372b", "#4d8a5a"].map((colour, k) => rect(1664 + k * 120, 346, 112, 194, colour, 'rx="8"') + rect(1674 + k * 120, 358, 70, 120, "#e3f2f7", 'rx="4"') + each(9, i => rect(1680 + k * 120 + (i % 3) * 21, 366 + Math.floor(i / 3) * 38, 14, 28, ["#e0a22e", "#d9452f", "#3b78b5", "#7a9f4d"][(i + k) % 4], 'rx="3"')) + rect(1752 + k * 120, 392, 14, 40, "#f4f7f9") + rect(1674 + k * 120, 492, 70, 24, "#2b2136")).join(""));
     // The way down to the trains
     solids.push([1330, 440, 1590, 540]);
     put(540, `<g role="button" tabindex="0" data-person="down" aria-label="Go down to the trains"><rect class="halo" x="1326" y="250" width="268" height="296" rx="12"/>` + rect(1336, 262, 248, 278, "#46525f")

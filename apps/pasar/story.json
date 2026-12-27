@@ -119,6 +119,8 @@
     "車": ["車", "챠1", "vehicle; train"],
     "先": ["先", "솅1", "first"],
     "高鐵": ["高鐵", "고5팋", "high-speed rail"],
+    "站": ["站", "잠5", "station"],
+    "樓頂": ["樓頂", "ᄅᅷ뎽2", "upstairs"],
     "便所": ["便所", "볜서2", "toilet"],
     "小姐": ["小姐", "쇼1쟈2", "miss"],
     "台灣": ["台灣", "대완4", "Taiwan"],
@@ -262,5 +264,5 @@
     "龍": ["龍", "령4", "dragon"]
   },
   "neutral": {"ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀ˊ": "makes a yes-or-no question", "매": "“…or not?”, after 愛 (want)"},
-  "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}
+  "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "hsr", "tainan"], "ends": []}}
 }

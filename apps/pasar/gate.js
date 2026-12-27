@@ -6,6 +6,7 @@
     "map.js",
     "money.js",
     "airport.js",
+    "hsr.js",
     "night.js",
     "temple.js",
     "changi.js",

@@ -30,6 +30,7 @@ JAVASCRIPT_FILES = (
     "apps/pasar/map.js",
     "apps/pasar/money.js",
     "apps/pasar/airport.js",
+    "apps/pasar/hsr.js",
     "apps/pasar/night.js",
     "apps/pasar/temple.js",
     "apps/pasar/changi.js",

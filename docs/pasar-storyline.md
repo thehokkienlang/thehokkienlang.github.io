@@ -50,11 +50,11 @@ tell you the plane is on the right, so you have to catch that to find your gate.
 on your own in the arrivals hall, with NT$2,000 and a choice to make.
 
 - **Take the MRT to Taipei.** Ask the way, find the counter, and buy one ticket.
-- **Take the high-speed rail to Tainan.** Ask the way, buy a ticket, and choose a time. The MRT takes you to the
-  high-speed rail station first.
+- **Take the high-speed rail to Tainan.** It has its own station, so take the MRT there first. Then find the counter, buy a
+  ticket and choose a time.
 
-If you go to the wrong counter, the clerk tells you which train you need. Once you have a ticket, listen for where the
-train is: 樓跤, downstairs. People here use Taipei tones, so the clerk's 三點鐘 and yours don't sound quite the same.
+If you ask for the wrong place, the clerk tells you where to go. Once you have a ticket, listen for where the train is:
+樓跤, downstairs. People here use Taipei tones, so the clerk's 三點鐘 and yours don't sound quite the same.
 
 ### If you take the MRT to Taipei
 
@@ -143,9 +143,10 @@ the shelf, and someone mentions "the one from Singapore".
 | **Checking in for a flight** *(built)* | Changi Airport | Where you're going, any luggage, a window seat, finding the gate |
 | **Going through passport control** *(built)* | Taoyuan Airport | Here it is, I'm on holiday, I'm visiting friends, three days |
 | **Asking the way** *(built)* | Taoyuan Airport | Excuse me, where is…, left and right, please say that again |
+| **Changing trains** *(built)* | High-speed rail station | Where do I buy a ticket, upstairs and downstairs, left and right |
 | **Taking a bus or train** *(built)* | Everywhere | To the airport, to Taipei, to Tainan, I'm going home |
 | **Taking someone to the doctor** *(built)* | The clinic, with 阿媽 | She has a cough, for three days now, no fever, where does it hurt, how many times a day |
-| **Buying a train ticket** *(built)* | Taoyuan Airport | One ticket to…, what time, paying, understanding "downstairs" |
+| **Buying a train ticket** *(built)* | Taoyuan Airport and the high-speed rail station | One ticket to…, what time, paying, understanding "downstairs" |
 | **Asking about food you don't know** *(built)* | Night market | What is this, is it sweet or salty, what's in it, is it spicy, I can't eat oysters, no thank you |
 | **Getting the wrong thing** *(built)* | Night market | Not this one, it's black, there's egg in it, it's stir-fried, I'm Singaporean |
 | **Finding a seat** *(built)* | Night market | Is anyone sitting here, very tasty |

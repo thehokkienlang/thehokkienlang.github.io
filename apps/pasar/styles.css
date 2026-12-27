@@ -156,7 +156,7 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .place h3 { margin:8px 0 0; font-size:20px; }
 .homes { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:2px solid #e4bd7a; font-weight:600; }
 .homes button { padding-inline:10px; border-color:#a8713c; background:#fffaeb; }
-.homes [aria-pressed="true"] { background:#a8713c; color:#fff; }
+.homes [aria-pressed="true"], .homes [aria-pressed="true"]:hover:not(:disabled) { background:#a8713c; color:#fff; }
 .place .how { margin:0; color:#8a4a1f; font-weight:700; }
 .portal .ring { transform-box:fill-box; transform-origin:center; animation:ring 1.5s ease-in-out infinite; }
 @keyframes ring { 0%, 100% { transform:scale(.86); opacity:.55; } 50% { transform:scale(1.08); opacity:1; } }
@@ -220,4 +220,19 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 @media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:18px; height:18px; border-width:3px; } .pin:not(.area) .hok { font-size:14px; } .pin:not(.area) .tag { padding:2px 4px; font-size:10px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .cash { width:77px; } .cash.coin { width:42px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
+.pin.small { min-width:0; transform:translate(-50%, -11px); }
+.pin.small i { width:16px; height:16px; border-width:3px; }
+.pin.small .tag { padding:2px 6px; font-size:10px; }
+.pin.small .hok { font-size:14px; }
+@media (max-width:760px) { .pin.small i { width:12px; height:12px; border-width:2px; } .pin.small:not(.area) .hok { font-size:12px; } .pin.small:not(.area) .tag { padding:1px 4px; font-size:9px; } }
+/* A name beside its pin, which stays where it is. --dot is the pin's radius. */
+.pin { --dot:13px; } .pin.small { --dot:8px; }
+@media (max-width:760px) { .pin { --dot:9px; } .pin.small { --dot:6px; } }
+.pin:is(.left, .right) { min-width:0; flex-direction:row; gap:5px; transform:translate(calc(-1 * var(--dot)), -50%); }
+@media (max-width:760px) { .pin:is(.left, .right) { gap:2px; } .pin:is(.left, .right) .tag { padding-inline:4px; } }
+@media (max-width:360px) { .pin:is(.left, .right):not(.area) .hok { font-size:12px; } .pin:is(.left, .right):not(.area) .tag { font-size:9px; } }
+.pin.left { flex-direction:row-reverse; transform:translate(calc(var(--dot) - 100%), -50%); }
+.pin:is(.left, .right) i { margin:0; }
+.pin:is(.left, .right).here::before { top:calc(50% - 44px); left:calc(var(--dot) - 12px); }
+.pin.left.here::before { left:auto; right:calc(var(--dot) - 12px); }
 @media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, .happy .body, .happy .love path, .pin.here::before { animation:none; } }

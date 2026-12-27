@@ -1,6 +1,6 @@
 # The game
 
-A short RPG that teaches what to say in Hokkien in real situations. Six scenes can be played:
+A short RPG that teaches what to say in Hokkien in real situations. Eight scenes can be played:
 
 - **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
   from the hawker (頭家) and the drinks stall (安娣).
@@ -8,12 +8,15 @@ A short RPG that teaches what to say in Hokkien in real situations. Six scenes c
   things are, how to cook them and what they cost, then buys or not.
 - **Changi Airport, Singapore.** Take the bus from Block 505. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
-- **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei or a
-  high-speed rail ticket to Tainan. Fly there from Changi.
+- **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei or
+  to the high-speed rail station. Fly there from Changi.
+- **The high-speed rail station, Taoyuan.** The player finds the counter, buys a ticket to Tainan and goes 樓跤 to the
+  train. Take the MRT from the airport.
 - **A night market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
   the 菜頭粿 from home, and asks for a seat. Take the MRT from the airport.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
-  things to where they are told. Take the high-speed rail from the airport.
+  things to where they are told. Take the high-speed rail from its station.
+- **A clinic, Singapore.** The player takes 阿媽 there after dinner. Take the bus from Block 505.
 
 The other places on the map are not built.
 
@@ -63,8 +66,8 @@ in both places in `apps/pasar/index.html`:
   a right click: the areas, their places and the drawings. You can
   start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the food centre, the wet market, the clinic, Taoyuan
   Airport, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
-- `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
-  Taoyuan's arrivals hall, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
+- `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `hsr.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
+  Taoyuan's arrivals hall, the high-speed rail station, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
   `game.js`). They are simplified game money, not copies of the real designs.
@@ -112,9 +115,11 @@ exchange, so Haru's ear decides.
 
 ## The airport
 
-The hall is invented and squeezed to fit: in real life the high-speed rail station is a short MRT ride from the airport,
-which the game says when you board. The [MRT fare to Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160)
-and the 35-minute journey are real. The NT$1,190 fare to Tainan has not been confirmed.
+The hall is invented and squeezed to fit. As in real life, only the MRT stops at the airport, and the high-speed rail has
+its own station a short MRT ride away. The [MRT fare to Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160)
+and the 35-minute journey are real. The NT$35 fare to the high-speed rail
+station and the NT$1,190 fare to Tainan have not been confirmed. A game saved before 0.3 with an airport-bought ticket to
+Tainan gets the money back.
 
 ## The night market
 

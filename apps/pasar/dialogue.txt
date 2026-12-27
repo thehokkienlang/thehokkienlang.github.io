@@ -628,11 +628,23 @@ Reading: 桃園[토흥]機場[기ˉ듈ˊ]
 English: Taoyuan Airport
 Note: Where you land from Singapore.
 
-[place.station]
-Hokkien: 車頭
-Reading: 車頭[챠ˉᄐᅷˊ]
-English: Station
-Note: Used in Taipei and Tainan.
+[place.hsr]
+Hokkien: 桃園高鐵站
+Reading: 桃園[토흥]高鐵[고ˉ팋ˆ]站[잠ˉ]
+English: Taoyuan HSR
+Note: New in 0.3. Named like 桃園機場, which it is close to.
+
+[place.taipeiStation]
+Hokkien: 台北車頭
+Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]
+English: Taipei Station
+Note:
+
+[place.tainanStation]
+Hokkien: 台南車頭
+Reading: 台南[대람]車頭[챠ˉᄐᅷˊ]
+English: Tainan Station
+Note:
 
 [place.night]
 Hokkien: 夜市
@@ -762,10 +774,10 @@ English: The MRT. It's on the left.
 Note:
 
 [info.tainan]  Information
-Hokkien: 高鐵. 佇正手.
-Reading: 高鐵[고ˉ팋]. 佇[듸]正手[쟐ˋ츄ˋ].
-English: The high-speed rail. It's on the right.
-Note:
+Hokkien: 先坐捷運, 去高鐵站.
+Reading: 先[솅ˉ]坐[제]捷運[졛운ˉ], 去[킈ˋ]高鐵[고ˉ팋ˆ]站[잠ˉ].
+English: Take the MRT first, to the high-speed rail station.
+Note: New in 0.3. Please check it, and whether people say 高鐵站 or 高鐵車頭.
 
 [info.toilet]  Information
 Hokkien: 佇正手.
@@ -781,7 +793,7 @@ Note: Is 小姐 still a polite way to address staff?
 
 
 # ==== 13. Taoyuan airport: buying a ticket ====
-# The MRT goes to Taipei and the high-speed rail to Tainan. In real life the MRT takes you to the high-speed rail station first.
+# The MRT goes to Taipei, and to the high-speed rail station for the train to Tainan.
 
 [mrt.order]  MRT clerk
 Hokkien: 去底位?
@@ -796,16 +808,22 @@ English: What?
 Note:
 
 [mrt.wrong]  MRT clerk
-Hokkien: 去台南, 買高鐵.
-Reading: 去[킈ˋ]台南[대람ˊ], 買[뾔ˆ]高鐵[고ˉ팋].
-English: For Tainan, buy a high-speed rail ticket.
-Note:
+Hokkien: 台南? 先去高鐵站.
+Reading: 台南[대람ˊ]? 先[솅ˉ]去[킈ˋ]高鐵[고ˉ팋ˆ]站[잠ˉ].
+English: Tainan? Go to the high-speed rail station first.
+Note: New in 0.3. Please check it.
 
 [mrt.price]  MRT clerk
 Hokkien: 一百六十箍.
 Reading: 一百[짇밯ˆ]六十[락잡]箍[커ˆ].
 English: 160 dollars.
 Note: The real fare to Taipei Main Station.
+
+[mrt.priceHsr]  MRT clerk
+Hokkien: 三十五箍.
+Reading: 三十[살ˉ잡]五[꺼]箍[커ˆ].
+English: 35 dollars.
+Note: New in 0.3. The fare to the high-speed rail station still needs checking.
 
 [mrt.short]  MRT clerk
 Hokkien: 無夠.
@@ -824,6 +842,23 @@ Hokkien: 好. 車 佇樓跤.
 Reading: 好[호ˋ]. 車[챠ˆ] 佇[듸]樓跤[ᄅᅷ카ˆ].
 English: OK. The train is downstairs.
 Note: I wanted 月台 (platform), but 꽏 with tone 3 has no recording. Nor does 제 with tone 3, for 坐車.
+
+
+# ==== 13b. High-speed rail station ====
+# New in 0.3. A separate station, a short MRT ride from the airport. The fast train is downstairs and the MRT upstairs.
+# The helper also says 佇正手 ([info.toilet]) for the tickets.
+
+[info.left]  Station helper
+Hokkien: 佇倒手.
+Reading: 佇[듸]倒手[도ˋ츄ˋ].
+English: It's on the left.
+Note: Where the toilets are.
+
+[info.upstairs]  Station helper
+Hokkien: 捷運 佇樓頂.
+Reading: 捷運[졛운ˉ] 佇[듸]樓頂[ᄅᅷ뎽ˋ].
+English: The MRT is upstairs.
+Note: Please check it.
 
 [hsr.order]  High-speed rail clerk
 Hokkien: 去底位?
@@ -907,6 +942,12 @@ Reading: 台北[대박]
 English: Taipei
 Note:
 
+[ticket.hsr]
+Hokkien: 高鐵站
+Reading: 高鐵[고ˉ팋ˆ]站[잠ˉ]
+English: Taoyuan HSR
+Note: New in 0.3.
+
 [ticket.tainan]
 Hokkien: 台南
 Reading: 台南[대람ˊ]
@@ -951,6 +992,12 @@ Hokkien: 便所
 Reading: 便所[볜서ˋ]
 English: Toilets
 Note:
+
+[sign.up]
+Hokkien: 樓頂
+Reading: 樓頂[ᄅᅷ뎽ˋ]
+English: Upstairs to the MRT
+Note: New in 0.3.
 
 [sign.down]
 Hokkien: 樓跤

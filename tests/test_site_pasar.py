@@ -12,6 +12,7 @@ import build_pasar
 
 GAME = (ROOT / "apps/pasar/game.js").read_text(encoding="utf-8")
 AIRPORT = (ROOT / "apps/pasar/airport.js").read_text(encoding="utf-8")
+HSR = (ROOT / "apps/pasar/hsr.js").read_text(encoding="utf-8")
 NIGHT = (ROOT / "apps/pasar/night.js").read_text(encoding="utf-8")
 TEMPLE = (ROOT / "apps/pasar/temple.js").read_text(encoding="utf-8")
 CLINIC = (ROOT / "apps/pasar/clinic.js").read_text(encoding="utf-8")
@@ -38,7 +39,8 @@ class PasarTests(unittest.TestCase):
         named |= {"street.short", "street.paid"}
         sellers = re.findall(r"(\w+): \{ name:", re.search(r"const GROCERIES = \{(.*?)\};", GAME, re.S)[1])
         named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook"}
-        named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + TEMPLE)}
+        named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + HSR + TEMPLE)}
+        named |= {f"sign.{name}" for name in re.findall(r'escalator\(\d+, "\w+", "[^"]+", "(\w+)"', HSR)}
         named |= {f"sign.{name}" for name in re.findall(r'\["(\w+)", \d+, "#', CLINIC)}
         named |= set(re.findall(r'"(place\.\w+)"', MAP))
         people = set(re.findall(r"^    (\w+): \{ scene:", GAME, re.M))
@@ -90,6 +92,11 @@ class PasarTests(unittest.TestCase):
         self.assertEqual(len(shown), 2)
         self.assertEqual(shown[0], shown[1])
         self.assertRegex(shown[0], r"^\d+\.\d+(\.[1-9]\d*)?$")
+
+    def test_the_fast_train_has_its_own_station(self):
+        self.assertIn('hsr: { scene: "hsr"', GAME)
+        self.assertNotIn('"hsr"', AIRPORT)
+        self.assertIn('data-talk="hsr"', HSR)
 
     def test_the_map_is_drawn_the_same_for_every_home(self):
         self.assertNotIn("home", MAP.split("// ---- Drawing")[1])
