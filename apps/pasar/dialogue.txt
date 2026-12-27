@@ -750,14 +750,14 @@ Note:
 # ==== 12. Taoyuan airport: asking the way ====
 
 [me.toTaipei]  You
-Hokkien: 請問, 去台北 佇底位買票?
-Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台北[대박] 佇[듸]底位[돟ˆ위]買[뾔ˊ]票[표]?
+Hokkien: 請問, 去台北 佇底位 買票?
+Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台北[대박] 佇[듸]底位[돟ˆ위ˉ] 買[뾔ˊ]票[표]?
 English: Excuse me, where do I buy a ticket to Taipei?
 Note: The dictionary has 底位 but not 佗位. Which would you use in Taiwan?
 
 [me.toTainan]  You
-Hokkien: 請問, 去台南 佇底位買票?
-Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台南[대람ˊ] 佇[듸]底位[돟ˆ위]買[뾔ˊ]票[표]?
+Hokkien: 請問, 去台南 佇底位 買票?
+Reading: 請問[챨ˊ믕ˉ], 去[킈ˋ]台南[대람ˊ] 佇[듸]底位[돟ˆ위ˉ] 買[뾔ˊ]票[표]?
 English: Excuse me, where do I buy a ticket to Tainan?
 Note:
 
@@ -1400,20 +1400,20 @@ Note: The dictionary only gives the Singapore meaning, fried carrot cake.
 # The right-hand door is for going in, the left-hand one for going out, and the middle one is for the gods.
 
 [me.whereEnter]  You
-Hokkien: 請問, 對底位入?
-Reading: 請問[챨ˊ믕ˉ], 對[뒤ˋ]底位[돟ˆ위]入[띱ˆ]?
+Hokkien: 請問, 對底位 入?
+Reading: 請問[챨ˊ믕ˉ], 對[뒤ˋ]底位[돟ˆ위ˉ] 入[띱ˆ]?
 English: Excuse me, which way do I go in?
 Note: Is 對底位入 how you would ask?
 
 [uncle.enter]  阿叔
-Hokkien: 正手入, 倒手出.
-Reading: 正手[쟐ˋ츄ˆ]入[띱ˆ], 倒手[도ˋ츄ˆ]出[춛].
+Hokkien: 正手 入, 倒手 出.
+Reading: 正手[쟐ˋ츄ˋ] 入[띱ˆ], 倒手[도ˋ츄ˋ] 出[춛].
 English: In on the right, out on the left.
 Note:
 
 [uncle.wrongDoor]  阿叔
-Hokkien: 毋是! 正手入!
-Reading: 毋是[음시ˉ]! 正手[쟐ˋ츄ˆ]入[띱ˆ]!
+Hokkien: 毋是! 正手 入!
+Reading: 毋是[음시ˉ]! 正手[쟐ˋ츄ˋ] 入[띱ˆ]!
 English: No! Go in on the right!
 Note: He calls this out at the wrong door.
 
@@ -1931,8 +1931,8 @@ English: I'm dizzy too.
 Note:
 
 [ama.dontTell]  阿媽
-Hokkien: 勿共醫生講!
-Reading: 勿[매ˋ]共[가]醫生[이ˉ솅ˉ]講[겅ˋ]!
+Hokkien: 勿共醫生 講!
+Reading: 勿[매ˋ]共[가]醫生[이ˉ솅ˆ] 講[겅ˋ]!
 English: Don't tell the doctor!
 Note: 勿 (매) is in the dictionary for “don't”. Is it right here?
 
@@ -2057,8 +2057,8 @@ Note: You walk to the left-hand door. The right-hand one is the pharmacy.
 # 阿媽 says she is fine, so you have to speak up with what she told you. Once found out, she complains about everything.
 
 [doctor.where]  Doctor
-Hokkien: 安娣, 底位疼?
-Reading: 安娣[안ˉ디ˆ], 底位[돟ˆ위]疼[턀]?
+Hokkien: 安娣, 底位 疼?
+Reading: 安娣[안ˉ디ˆ], 底位[돟ˆ위ˉ] 疼[턀]?
 English: Auntie, where does it hurt?
 Note:
 
@@ -2117,8 +2117,8 @@ English: She's very tired, and dizzy too.
 Note: What 阿媽 told you on the bus.
 
 [ama.youTold]  阿媽
-Hokkien: 릐 共醫生講!
-Reading: 릐[ˎ] 共[가]醫生[이ˉ솅ˉ]講[겅ˋ]!
+Hokkien: 릐 共醫生 講!
+Reading: 릐[ˎ] 共[가]醫生[이ˉ솅ˆ] 講[겅ˋ]!
 English: You told the doctor!
 Note:
 
