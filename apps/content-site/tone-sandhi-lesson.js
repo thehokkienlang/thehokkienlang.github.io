@@ -658,6 +658,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  const map=main.querySelector('.tone-map')
  const boxes=map?map.querySelectorAll('svg > g[transform] > g > rect'):[]
+ const canvas=map?.querySelector('svg').viewBox.baseVal
  const readings={東:'tong1',黨:'tong2',獨:'tork1',洞:'tong5',同:'tong4',棟:'tong3',督:'tork3'}
  for(const box of boxes){
    const label=box.nextElementSibling.textContent.match(/[(](.)[)]/)[1]
@@ -666,11 +667,12 @@ document.addEventListener('DOMContentLoaded',()=>{
    hit.type='button'
    const cx=box.parentElement.transform.baseVal[0].matrix.e
    const top=box.parentElement.parentElement.transform.baseVal[0].matrix.f
-   hit.style.left=100*cx/1414+'%'
-   hit.style.top=100*(top+113)/980+'%'
-   hit.style.width=100*box.width.baseVal.value/1414+'%'
-   hit.style.height=100*226/980+'%'
-   hit.style.borderRadius='19% / 19%'
+   const [width,height,radius]=[box.width,box.height,box.rx].map(size=>size.baseVal.value)
+   hit.style.left=100*(cx-canvas.x)/canvas.width+'%'
+   hit.style.top=100*(top+height/2-canvas.y)/canvas.height+'%'
+   hit.style.width=100*width/canvas.width+'%'
+   hit.style.height=100*height/canvas.height+'%'
+   hit.style.borderRadius=100*radius/width+'% / '+100*radius/height+'%'
    bindClip(hit,syllableIds[key],label)
    map.append(hit)
  }

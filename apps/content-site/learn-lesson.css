@@ -392,7 +392,15 @@
 .tone-lesson .syllables .sound:is(:hover,.playing,:focus-visible) { background:transparent; }
 .tone-lesson .syllables b:has(.sound:is(:hover,.playing,:focus-visible)), .tone-lesson .syllables .sound:is(:hover,.playing,:focus-visible) b { background:color-mix(in srgb,var(--tint) 82%,currentColor); }
 .tone-lesson .sound:focus-visible, .tone-lesson .tone-map button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-.tone-lesson .tone-map { position:relative; width:min(100%,510px,57.7vh); margin:14px auto 0; }
+/* The pattern buttons sit in the top right corner: beside the diagram, or in a row above it where that is too narrow. */
+.tone-lesson .figure:has(>.tone-map) { display:flex; flex-direction:row-reverse; align-items:flex-start; gap:14px; padding:18px; }
+.tone-lesson .figure>[role="group"]:has(+.tone-map) { display:flex; flex-direction:column; gap:8px; }
+.tone-lesson .figure>[role="group"]:has(+.tone-map) button { margin:0; }
+.tone-lesson .tone-map { position:relative; flex:0 1 auto; width:min(100%,620px,72vh); margin:0 auto; }
+@media(max-width:760px) {
+  .tone-lesson .figure:has(>.tone-map) { flex-direction:column; align-items:flex-end; gap:12px; padding:12px 10px 14px; }
+  .tone-lesson .figure>[role="group"]:has(+.tone-map) { flex-direction:row; gap:6px; }
+}
 .tone-lesson .lesson-page .figure .tone-map img { width:100%; height:auto; max-height:none; margin:0; }
 .tone-lesson .figure .tone-map button { position:absolute; transform:translate(-50%,-50%); width:15.5%; height:22.5%; padding:0; margin:0; border:0; background:transparent; box-shadow:none; cursor:pointer; }
 .tone-lesson .figure .tone-map button:is(:hover,.playing,:focus-visible) { box-shadow:inset 0 0 0 2px #0003; background:#0002; color:var(--ink); }
@@ -484,7 +492,7 @@
   .tone-lesson :is(.alphabet :is(.sound, button), .regional-readings button) { position:relative; }
   .tone-lesson :is(.alphabet :is(.sound, button), .regional-readings button, .tone-map button)::after { position:absolute; right:6px; bottom:6px; margin:0; width:14px; height:14px; color:inherit; }
   /* The diagram has white, violet and navy tiles: this grey shows on all three. */
-  .tone-lesson .lesson-page .figure .tone-map button::after { right:6%; bottom:auto; top:6%; width:clamp(9px,14%,13px); height:13px; background:#7d8f96; opacity:1; }
+  .tone-lesson .lesson-page .figure .tone-map button::after { right:6%; bottom:auto; top:6%; width:clamp(9px,14%,13px); height:auto; aspect-ratio:1; background:#7d8f96; opacity:1; }
   .tone-lesson .prompt .piece .lesson-ruby.sound { margin-right:0; }
   .tone-lesson .prompt .piece .lesson-ruby.sound::after { position:absolute; margin:0; right:5px; bottom:5px; width:11px; height:11px; color:inherit; }
   .tone-lesson .choice label:has(input:is([data-clip],[data-tli-audio]))::after { margin-left:8px; vertical-align:-.1em; color:var(--jade); }
