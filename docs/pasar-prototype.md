@@ -53,8 +53,9 @@ progress, available and completed, and a new quest needs an entry there. Every m
 shows large for a moment on arriving.
 
 Petting a cat opens the save files, and is the only way to save, load or delete a game. Cats live only where pets are allowed
-(`CATS` in `game.js`): the flat, the hawker centre, the wet market, the night market and outside the temple. Whoever comes back to the
-page carries on from the file they last saved or loaded, or starts from the beginning if no file has a save. The files are
+(`CATS` in `game.js`): the flat, the hawker centre, the wet market, the night market and outside the temple. Every
+visit opens on the home page (`homePage`), where the player loads a file or starts a new game. Saving over a file, loading
+another and deleting one all ask first (`warn`). The files are
 in the browser's storage on that device.
 
 ## Version number

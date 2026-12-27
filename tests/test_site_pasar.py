@@ -164,6 +164,13 @@ class PasarTests(unittest.TestCase):
             if key.split(".")[0] in ("ama", "driver", "doctor", "nurse", "pharmacist", "clinic", "checkin", "gate", "boss", "auntie"):
                 self.assertNotIn("底位", line["Hokkien"], key)
 
+    def test_a_visit_opens_on_the_home_page_and_losing_a_save_asks_first(self):
+        start = GAME[GAME.index("  async function start() {"):]
+        self.assertIn("homePage();", start)
+        self.assertNotIn("restore(", start)
+        for question in ("Save over ${name}?", "Load ${name}?", "Delete ${name}?"):
+            self.assertIn(f"warn(`{question}`", GAME)
+
     def test_each_train_quest_is_on_one_train(self):
         aboard = dict(re.findall(r'^    (\w+): \{ scene: "on(?:Mrt|Hsr)",.*?aboard: \(\) => riding\("(\w+)"\)', GAME, re.M))
         self.assertEqual({who: aboard.get(who) for who in ("rider", "elder", "crew", "mate", "cart")},

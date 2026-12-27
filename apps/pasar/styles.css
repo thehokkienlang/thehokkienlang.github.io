@@ -288,3 +288,17 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .atlas:is(.tight, .tiny) .place { font-size:14px; line-height:1.35; } .atlas:is(.tight, .tiny) .place p { margin:4px 0; } .atlas:is(.tight, .tiny) .place h3 { margin-top:2px; font-size:17px; }
 .atlas:is(.tight, .tiny) .homes { margin-bottom:4px; padding-bottom:6px; } .atlas:is(.tight, .tiny) .maphead { margin-bottom:4px; }
 .atlas.tiny .place { font-size:12.5px; line-height:1.3; } .atlas.tiny .place .hok { font-size:20px; } .atlas.tiny button:not(.pin) { min-height:36px; padding-block:2px; }
+.cross { position:sticky; top:0; z-index:2; float:right; width:44px; margin:-10px -10px 4px 10px; padding:0; border-color:transparent; border-radius:50%; background:var(--paper); font-size:18px; line-height:1; }
+.maphead .cross { position:static; float:none; flex:none; margin:0; background:none; }
+.danger { border-color:#b3261e; color:#b3261e; font-weight:700; }
+.danger:hover:not(:disabled) { background:#fbe4e1; }
+.warning { padding:14px 16px 6px; border:2px solid #d9452f; border-radius:14px; background:#fff1ee; }
+.warning h2 { font-size:22px; }
+.warning ~ .row { margin-top:14px; }
+#home { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:20px 12px; box-sizing:border-box; border-radius:0; background:#8fd3e4; }
+#homeArt { position:fixed; inset:0; } #homeArt svg { width:100%; height:100%; }
+#home:not([open]) { display:none; } #home[open] { display:grid; }
+#homeBody { position:relative; width:min(480px, 100%); margin:auto; padding:24px; box-sizing:border-box; border-radius:20px; background:#fff8eaf7; box-shadow:0 10px 40px #1b122655; }
+#homeBody h1 { margin:0; font-size:30px; } #homeBody > button { width:100%; }
+#homeBody .files { margin:14px 0; } #homeBody .files li { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:2px 12px; }
+#homeBody .files button { grid-column:2; grid-row:1 / span 2; } #homeBody .files em { color:var(--teal); font-size:13px; font-style:normal; font-weight:700; } #homeBody .last { border-color:var(--teal); }

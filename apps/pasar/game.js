@@ -149,7 +149,7 @@
   class Left extends Error {}
 
   // ---- Saving
-  // Only petting a cat saves, into a file the player picks. Whoever comes back carries on from the file they last saved or
+  // Only petting a cat saves, into a file the player picks. The home page marks the file they last saved or
   // loaded, or starts from the beginning if no file has a save.
   const keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
   const usable = saved => Boolean(saved && Array.isArray(saved.met) && SCENES[saved.scene]);
@@ -166,11 +166,11 @@
     files[index] = file;
     return keep(FILES, files);
   }
-  function currentFile() {
-    const files = readFiles();
+  // The file last saved or loaded, or else the newest: its place in the list.
+  function lastPlayed(files) {
     let current = null;
     try { current = JSON.parse(localStorage.getItem(CURRENT)); } catch { /* the newest will do */ }
-    return files[current] || files.filter(Boolean).sort((a, b) => b.at - a.at)[0] || null;
+    return files[current] ? current : files.indexOf(files.filter(Boolean).sort((a, b) => b.at - a.at)[0]);
   }
 
   // ---- Showing and playing Hokkien
@@ -606,7 +606,7 @@
   }
   // ---- The clinic with 阿媽. state.clinic.stage is what happens next: bus, counter, wait, nurse, doctor, medicine, leave, tell, done.
   const next = stage => { state.clinic.stage = stage; refresh(); };
-  const notNow = (title, text) => card(el("h2", {}, title), el("p", {}, text), closeButton());
+  const notNow = (title, text) => card(el("h2", {}, title), el("p", {}, text), closeCross());
   // Ask until the right reply is given.
   async function until(who, id, right, wrong, hint) {
     for (;;) {
@@ -789,7 +789,7 @@
     next("done");
     card(el("h2", {}, "阿媽 has seen the doctor"), el("p", {}, "It was only a cough, and now she knows to watch her blood pressure. She is telling all the neighbours how clever her grandchild is."),
       ...recap("at a clinic", "me.amaDoctor", "me.amaCoughs", "me.coughThree", "me.noFever", "me.sitWell", "me.howTake", "me.howManyTimes", "me.remember"),
-      el("div", { class: "row" }, closeButton("Stay at home"), el("button", { type: "button", onclick: () => worldMap() }, "World map"), clinicAgain()));
+      closeCross(), el("div", { class: "row" }, el("button", { type: "button", onclick: () => worldMap() }, "World map"), clinicAgain()));
   }
   const clinicAgain = () => el("button", { type: "button", onclick: () => { state.clinic = null; refresh(); $("card").close(); } }, "Do the clinic visit again");
 
@@ -1088,7 +1088,7 @@
       hint.textContent = "Up it goes! Your suitcase is on the top shelf.";
       buttons.replaceChildren(closeButton("Done")); buttons.firstChild.focus();
     } }, "Lift!");
-    const buttons = el("div", { class: "row" }, lift, el("button", { type: "button", onclick: () => $("card").close() }, "Leave it for now"));
+    const buttons = el("div", { class: "row" }, lift);
     const sink = now => {
       if (trip.stowed || !$("card").open || !scene.isConnected) return;
       const seconds = Math.min(.1, (now - before) / 1000);
@@ -1098,7 +1098,7 @@
     };
     const line = data.lines["me.heavy"];
     draw();
-    card(el("h2", {}, "Up on the rack"), el("div", { class: "says" }, listen(line), hokkien(line), el("span", {}, line.en)), scene, el("div", { class: "meter", "aria-hidden": "true" }, bar), hint, buttons);
+    card(closeCross(), el("h2", {}, "Up on the rack"), el("div", { class: "says" }, listen(line), hokkien(line), el("span", {}, line.en)), scene, el("div", { class: "meter", "aria-hidden": "true" }, bar), hint, buttons);
     lift.focus(); meet(line); speak(line);
     requestAnimationFrame(sink);
   }
@@ -1166,7 +1166,7 @@
     if (await choose("checkin", "checkin.done", ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("checkin", "thanks");
   }
   async function toGate(who) {
-    if (!state.checkedIn) return card(el("h2", {}, "Check in first"), el("p", {}, "The check-in counter is on the left of the hall, under the purple sign."), closeButton());
+    if (!state.checkedIn) return card(el("h2", {}, "Check in first"), el("p", {}, "The check-in counter is on the left of the hall, under the purple sign."), closeCross());
     if (who === "gateLeft") return say(who, "gate.wrong");
     await choose(who, "gate.ticket", ["me.passportHere"]);
     state.checkedIn = false;
@@ -1265,7 +1265,7 @@
     enter(scene, [1351, 612]); // just outside the portal, which is in the middle of both
     if (!first) return;
     state.shopped = true;
-    card(el("h2", {}, "Back from the wet market"), ...recap("at a wet market", "me.whatIs", "me.howCook", "me.howMuch", "me.buyIt", "me.noThanks", "me.thanksBoss"), closeButton());
+    card(el("h2", {}, "Back from the wet market"), ...recap("at a wet market", "me.whatIs", "me.howCook", "me.howMuch", "me.buyIt", "me.noThanks", "me.thanksBoss"), closeCross());
   }
 
   // ---- The Taipei night market
@@ -1329,7 +1329,7 @@
     await reply("diner", null, ["me.seat"], "You want to sit down. What do you say?");
     if (!Object.keys(state.supper).length) {
       await say("diner", "diner.free");
-      return card(el("h2", {}, "You have nothing to eat yet"), el("p", {}, "The seat is free. Buy something from the stalls first."), closeButton());
+      return card(el("h2", {}, "You have nothing to eat yet"), el("p", {}, "The seat is free. Buy something from the stalls first."), closeCross());
     }
     await reply("diner", "diner.free", ["me.ok"]);
     await reply("diner", "diner.tasty", ["me.veryTasty"]);
@@ -1344,7 +1344,7 @@
       el("p", {}, `You had ${had.map(who => `${state.supper[who].temp ? `${state.supper[who].temp} ` : ""}${state.supper[who].spicy ? "spicy " : ""}${DISHES[who].name}`).join(", ").replace(/, ([^,]*)$/, " and $1")}.`),
       ...(notes.length ? notes.map(note => el("p", {}, note)) : [el("p", {}, "Something sweet, something salty without oysters, and a stallholder who now knows about black 菜頭粿. A good night.")]),
       ...recap("about food you don't know", "me.whatIs", "me.sweetSalty", "me.inside", "me.isSpicy", "me.noOyster", "me.notThis", "me.hasEgg", "me.takeOne", "me.noThanks", "me.singaporean", "me.seat"),
-      el("div", { class: "row" }, closeButton("Stay at the night market"), el("button", { type: "button", onclick: () => { state.supper = {}; state.described = state.ate = false; state.twd = Math.max(state.twd, 500); enter("night"); $("card").close(); } }, "Start supper again")));
+      closeCross(), el("div", { class: "row" }, el("button", { type: "button", onclick: () => { state.supper = {}; state.described = state.ate = false; state.twd = Math.max(state.twd, 500); enter("night"); $("card").close(); } }, "Start supper again")));
     state.ate = true; refresh();
   }
   function nightMarket(notes = []) {
@@ -1378,7 +1378,7 @@
   }
   // She has said what to do, once. Now do it in the right order.
   async function worship() {
-    if (!state.temple.incense) return card(el("h2", {}, "Ask first"), el("p", {}, "You don't have any incense, and you're not sure what to do. Ask the old lady beside the incense stand."), closeButton());
+    if (!state.temple.incense) return card(el("h2", {}, "Ask first"), el("p", {}, "You don't have any incense, and you're not sure what to do. Ask the old lady beside the incense stand."), closeCross());
     while (await reply("altar", null, ["me.askPeace", "me.howMuch", "me.singaporean"], "You hold up the incense. What do you say first?") !== "me.singaporean") await say("granny", "granny.from");
     while (await reply("altar", null, ["me.askPeace", "me.takeOne", "me.isSpicy"], "What do you say next?") !== "me.askPeace") await say("granny", "granny.peace");
     while (await bow() !== 3) await say("granny", "granny.bow");
@@ -1439,7 +1439,7 @@
     stop();
     card(el("h2", {}, "A morning at the temple"), ...noted(did), el("p", {}, "The bus on the road outside goes back to Tainan Station. You can also go in again."),
       ...recap("at a temple, or when you'd like to help", "me.whereEnter", "me.dontKnow", "me.howWorship", "me.mayLook", "me.askPeace", "me.help", "me.thanksBrother"),
-      el("div", { class: "row" }, closeButton("Continue"), el("button", { type: "button", onclick: temple }, "Start the visit again")));
+      closeCross(), el("div", { class: "row" }, el("button", { type: "button", onclick: temple }, "Start the visit again")));
   }
   function temple() {
     state.temple = { placed: [] }; state.twd = Math.max(state.twd, 500);
@@ -1491,27 +1491,52 @@
   // ---- Cards: welcome, phrasebook, signs and the ending
   function card(...children) {
     $("card").classList.remove("atlas");
-    $("cardBody").replaceChildren(...children.filter(Boolean));
+    const parts = children.filter(Boolean), first = parts.filter(part => part.className === "cross");
+    $("cardBody").replaceChildren(...first, ...parts.filter(part => !first.includes(part)));
     if ($("card").open) return;
     $("card").showModal();
     $("card").scrollTop = $("cardBody").scrollTop = 0; // the first button may be at the bottom of a long card
   }
-  const closeButton = (label = "Close") => el("button", { type: "button", class: "main", onclick: () => $("card").close() }, label);
-  // The save files, which only open beside a cat. `asking` is the file and action waiting for a second click, because it would
-  // lose a saved game.
-  function saveFiles(message = "", asking = "") {
+  // A card that only tells you something has a cross in the corner. One that moves the story on has a button that says so.
+  const closeCross = () => el("button", { type: "button", class: "cross", "aria-label": "Close", title: "Close", onclick: () => $("card").close() }, "✕");
+  const closeButton = label => el("button", { type: "button", class: "main", onclick: () => $("card").close() }, label);
+  const when = at => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  const words = count => `${count} word${count === 1 ? "" : "s"} met`;
+  const aboutFile = (file, i) => el("div", {}, ...(file ? [el("strong", {}, `File ${i + 1}: ${SCENES[file.state.scene].place}`), el("span", {}, `${when(file.at)} · ${words(file.state.met.length)}`)] : [el("strong", {}, `File ${i + 1}`), el("span", {}, "Empty")]));
+  // The save files, which only open beside a cat. Anything that would lose a game asks first.
+  function saveFiles(message = "") {
     const button = (label, onclick, main = false) => el("button", { type: "button", class: main ? "main" : "", onclick }, label);
-    const confirm = (key, label, sure, act) => asking === key ? button(sure, act, true) : button(label, () => saveFiles("", key));
     const refused = "This browser didn't allow that. The files are as they were.";
-    const when = at => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
     card(el("h2", {}, "Save your game"), el("p", { role: "status" }, message || "Pick a file to save in."),
       el("ol", { class: "files" }, ...readFiles().map((file, i) => {
-        const name = `File ${i + 1}`;
-        const store = () => saveFiles(writeFile(i, { at: Date.now(), state: JSON.parse(JSON.stringify(state)) }) && keep(CURRENT, i) ? `Saved in ${name}. Next time, you carry on from here.` : refused);
-        const about = file ? [el("strong", {}, `${name}: ${SCENES[file.state.scene].place}`), el("span", {}, `${when(file.at)} · ${file.state.met.length} words met`)] : [el("strong", {}, name), el("span", {}, "Empty")];
-        return el("li", {}, el("div", {}, ...about), el("div", { class: "row" }, ...(file ? [confirm(`save${i}`, "Save here", "Replace this save", store), confirm(`load${i}`, "Load", "Leave this game and load", () => loadFile(i)), confirm(`delete${i}`, "Delete", "Delete for good", () => saveFiles(writeFile(i, null) ? `${name} deleted.` : refused))]
-          : [button("Save here", store, true)])));
-      })), closeButton());
+        const name = `File ${i + 1}`, has = file && `${SCENES[file.state.scene].place}, saved ${when(file.at)}, with ${words(file.state.met.length)}`;
+        const store = () => saveFiles(writeFile(i, { at: Date.now(), state: JSON.parse(JSON.stringify(state)) }) && keep(CURRENT, i) ? `Saved in ${name}.` : refused);
+        return el("li", {}, aboutFile(file, i), el("div", { class: "row" }, ...(file ? [
+          button("Save here", () => warn(`Save over ${name}?`, [`${name} already has a game in it: ${has}.`, `Your game now, with ${words(state.met.length)}, will replace it. The old game will be gone for good.`], `Keep ${name}`, "Save over it", store)),
+          button("Load", () => warn(`Load ${name}?`, ["You will leave the game you are playing. Anything you did since you last saved will be lost."], "Keep playing this one", `Load ${name}`, () => loadFile(i))),
+          button("Delete", () => warn(`Delete ${name}?`, [`This deletes ${has}. It will be gone for good.`], `Keep ${name}`, "Delete it", () => saveFiles(writeFile(i, null) ? `${name} deleted.` : refused))),
+        ] : [button("Save here", store, true)])));
+      })), closeCross());
+  }
+  // The safe answer comes first and has the focus, so that a stray Enter loses nothing.
+  function warn(title, lines, safe, sure, act) {
+    const back = el("button", { type: "button", class: "main", onclick: () => saveFiles("") }, safe);
+    card(el("div", { class: "warning", role: "alert" }, el("h2", {}, `⚠️ ${title}`), ...lines.map(text => el("p", {}, text))),
+      el("div", { class: "row" }, back, el("button", { type: "button", class: "danger", onclick: act }, sure)));
+    back.focus();
+  }
+  // The home page, which every visit starts from: carry on from a save file, or start a new game.
+  function homePage() {
+    const files = readFiles(), last = lastPlayed(files), any = files.some(Boolean);
+    const begin = () => { $("home").close(); state = fresh(); enter("flat"); welcome(); };
+    $("homeArt").innerHTML = PASAR_MAP.draw("world");
+    $("homeArt").firstChild.setAttribute("preserveAspectRatio", "xMidYMid slice"); // fill the screen
+    $("homeBody").replaceChildren(el("h1", {}, any ? "Welcome back" : "Welcome"), el("p", {}, any ? "Pick a save file to carry on from, or start a new game." : "Learn to speak Hokkien in Singapore and Taiwan. You don't have any saved games yet."),
+      ...(any ? [el("ol", { class: "files" }, ...files.map((file, i) => file && el("li", { class: i === last ? "last" : "" }, aboutFile(file, i), i === last ? el("em", {}, "Last played") : null,
+        el("button", { type: "button", class: i === last ? "main" : "", "aria-label": `Load File ${i + 1}`, onclick: () => { loadFile(i); $("home").close(); } }, "Load"))).filter(Boolean))] : []),
+      el("button", { type: "button", class: any ? "" : "main", onclick: begin }, "New game"), ...(any ? [el("p", { class: "credit" }, "A new game doesn't touch your save files.")] : []));
+    $("home").showModal();
+    $("homeBody").querySelector(".main").focus();
   }
   function loadFile(index) {
     const file = readFiles()[index];
@@ -1538,7 +1563,7 @@
       el("p", { class: "credit" }, "The sounds on the trains and in the high-speed rail station were recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
         ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), "."),
       el("p", { class: "credit" }, "The TV in the flat plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), "."),
-      Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". This game is not connected with the train companies.") : null, closeButton("Done"));
+      Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". This game is not connected with the train companies.") : null, closeCross());
   }
   // Every quest: its name, where it is, whether it has been started and finished, and its steps or a hint. A finished quest is
   // noted in `state.done`, because the train rides, the night market and the temple start afresh on every visit.
@@ -1567,12 +1592,12 @@
     const all = Object.entries(QUESTS).map(([key, quest]) => ({ ...quest(), done: Boolean(state.done[key]) }));
     const section = (title, quests, none) => [el("h3", {}, `${title} (${quests.length})`), quests.length ? el("ul", { class: "quests" }, ...quests.map(({ name, where, hint, done }) => el("li", { class: done ? "done" : "" }, el("strong", {}, `${done ? "✓ " : ""}${name}`), el("span", {}, where), done ? null : el("p", {}, hint)))) : el("p", {}, none)];
     card(el("h2", {}, "Quests"), ...section("In progress", all.filter(quest => !quest.done && quest.begun), "Nothing started yet."),
-      ...section("Available", all.filter(quest => !quest.done && !quest.begun && !quest.locked), "You've started everything there is for now."), ...section("Completed", all.filter(quest => quest.done), "None yet."), closeButton());
+      ...section("Available", all.filter(quest => !quest.done && !quest.begun && !quest.locked), "You've started everything there is for now."), ...section("Completed", all.filter(quest => quest.done), "None yet."), closeCross());
   }
   function phrasebook() {
     card(el("h2", {}, "Phrasebook"), el("p", {}, state.met.length ? "Words you have heard, said or read so far." : "Words appear here as you hear them."),
       el("ul", { class: "book" }, ...state.met.filter(key => data.words[key]).map(key => el("li", {}, listen(data.words[key]), hokkien(data.words[key]), el("span", {}, data.words[key].en)))),
-      el("div", { class: "row" }, closeButton(), el("button", { type: "button", onclick: restart }, "Start over"), el("button", { type: "button", onclick: () => TliAccessGate.lock() }, "Lock game")));
+      closeCross(), el("div", { class: "row" }, el("button", { type: "button", onclick: restart }, "Start over"), el("button", { type: "button", onclick: () => TliAccessGate.lock() }, "Lock game")));
   }
   // The map opens on the area you are in. Zooming out shows all three. `picked` is the place being read about.
   // The map shows the way but doesn't take you there. Only the journey that starts in Singapore can be played.
@@ -1603,7 +1628,7 @@
       : isStart(picked) ? null : el("p", { class: "soon" }, canEnter(chosen) ? wayTo(chosen.go) : chosen.go ? "You can visit this on the journey that starts in Singapore." : "Not built yet.");
     const tag = isStart(picked) ? (home === "singapore" ? "You are here" : "You start here") : area ? "" : chosen.how[home];
     card(el("div", { class: "row maphead" }, area ? el("button", { type: "button", title: "You can also right-click the map", onclick: zoomOut }, "Zoom out") : null,
-      el("h2", {}, area ? data.lines[AREAS[area].line].en : "World map"), el("button", { type: "button", onclick: () => $("card").close() }, "Close")),
+      el("h2", {}, area ? data.lines[AREAS[area].line].en : "World map"), closeCross()),
     el("div", { class: "mapbody" }, sheet, el("div", { class: "place" }, homes, chosen.line ? el("div", { class: "row cardword" }, hokkien(name), listen(name)) : null, el("h3", {}, name.en),
       tag ? el("p", { class: "how" }, tag) : null, el("p", {}, chosen.about[home]), action)));
     $("card").classList.add("atlas");
@@ -1633,7 +1658,7 @@
     const entry = data.lines[`sign.${id}`], parts = entry.g.flatMap(group => group.w.map(word => data.words[word.k]));
     meet(entry);
     card(el("h2", {}, "You read the sign"), el("div", { class: "row cardword" }, hokkien(entry), listen(entry)), el("p", {}, entry.en),
-      parts.length > 1 ? el("ul", { class: "book" }, ...parts.map(word => el("li", {}, listen(word), hokkien(word), el("span", {}, word.en)))) : null, closeButton());
+      parts.length > 1 ? el("ul", { class: "book" }, ...parts.map(word => el("li", {}, listen(word), hokkien(word), el("span", {}, word.en)))) : null, closeCross());
     speak(entry);
   }
   // What the player can now say in real life, to hear again.
@@ -1649,7 +1674,7 @@
       state.clinic ? null : el("p", {}, "阿媽 has started coughing. Talk to her again when you're ready."),
       el("p", {}, "When you want to see Taiwan, take the bus from the stop on the road outside."),
       ...recap("at a food stall", "food,call,one,carrot", "me.noChilli", "me.howMuch", "drink,call,one,tea,hot", "me.again"),
-      el("div", { class: "row" }, closeButton("Stay at home"), el("button", { type: "button", onclick: () => worldMap() }, "World map"), el("button", { type: "button", onclick: restart }, "Play again")));
+      closeCross(), el("div", { class: "row" }, el("button", { type: "button", onclick: () => worldMap() }, "World map"), el("button", { type: "button", onclick: restart }, "Play again")));
   }
   function restart() {
     const { met, home } = state;
@@ -1678,11 +1703,11 @@
       el("p", {}, "People here speak with Taipei tones, so some words will sound a little different from yours."), closeButton("Start"));
   }
   function board() {
-    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "The MRT counter is beside the escalator. It sells tickets to Taipei, where the fast trains to Tainan leave from."), closeButton());
+    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "The MRT counter is beside the escalator. It sells tickets to Taipei, where the fast trains to Tainan leave from."), closeCross());
     ride("mrtTaipei", ...recap("at an airport", "me.passportHere", "me.threeDays", "me.toTaipei", "ticket,call,one,taipei", "me.toilet", "me.thanksMiss"));
   }
   function boardFast() {
-    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "Tickets for the fast train are sold at the counter beside the escalator."), closeButton());
+    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "Tickets for the fast train are sold at the counter beside the escalator."), closeCross());
     ride({ tainan: "hsrTainan", taipei: "hsrTaipei" }[state.ticket], ...recap("at a train station", state.ticket === "tainan" ? "me.toTainan" : "me.toTaipei", `ticket,call,one,${state.ticket}`, "me.three", "me.toilet", "me.thanksMiss"));
   }
   function welcome() {
@@ -2398,7 +2423,7 @@
   function tick(now) {
     const seconds = Math.min(.05, (now - last) / 1000);
     last = now;
-    const paused = busy || $("card").open;
+    const paused = busy || $("card").open || $("home").open;
     const moving = !paused && move(seconds);
     if (moving) { state.x = x; state.y = y; standUp(); }
     $("me").classList.toggle("walking", Boolean(moving));
@@ -2406,7 +2431,7 @@
     $("cat").classList.toggle("walking", Boolean(cat.goal));
     place(); look(seconds);
     if (!paused) stepIn();
-    const free = !busy && !$("card").open;
+    const free = !busy && !$("card").open && !$("home").open;
     templeDoors(); runTrain(seconds, free); runOverhead(now, free && $("placeName").hidden); showPlaceName(now, free);
     if (!paused && !busy && pending && !route.length) { const who = pending; pending = null; if (who === "cat") petCat(true); else if (nearest() === who) talk(who); }
     requestAnimationFrame(tick);
@@ -2472,6 +2497,7 @@
     $("stage").classList.toggle("left", leftStick());
     $("mapButton").onclick = localMap;
     $("card").addEventListener("cancel", event => { if (!state.begun) event.preventDefault(); });
+    $("home").addEventListener("cancel", event => event.preventDefault());
     const act = target => {
       const signNode = target.closest?.("[data-sign]"), who = target.closest?.("[data-person], [data-talk]")?.dataset;
       if (signNode) readSign(signNode.dataset.sign);
@@ -2485,7 +2511,7 @@
     });
     addEventListener("keydown", event => {
       if (busy && event.key === "Escape" && !$("card").open) return abort?.();
-      if (busy || $("card").open || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (busy || $("card").open || $("home").open || event.ctrlKey || event.metaKey || event.altKey) return;
       if (KEYS[event.code]) { event.preventDefault(); keys.add(event.code); }
       else if (event.code === "KeyM") localMap();
       else if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
@@ -2501,7 +2527,7 @@
     addEventListener("resize", fitMap);
     // Focusing a person or sign with the keyboard must not scroll the stage under the camera.
     $("stage").addEventListener("scroll", () => { $("stage").scrollTop = $("stage").scrollLeft = 0; });
-    // The Back button can bring the page back as it was left. Start again from the last save instead.
+    // The Back button can bring the page back as it was left. Start again from the home page instead.
     addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
   }
 
@@ -2512,8 +2538,6 @@
     addClips();
     // Everyone's own name goes before what they do: "阿興 · Hawker".
     for (const [who, person] of Object.entries(PEOPLE)) if (data.lines[`name.${who}`]) person.name = `${hanri(`name.${who}`)} · ${person.name}`;
-    const saved = currentFile();
-    if (saved) state = restore(saved.state);
     paint(); controls(); refresh();
     PASAR_MUSIC.play(state.scene);
     PASAR_MUSIC.start(() => screen ? 0 : (player.isPlaying() ? .15 : busy ? .4 : 1) * (state.trip && onTrain() ? .4 + .6 * state.trip.speed / FASTEST[state.scene] : 1)); // low in a conversation, and lower while someone speaks
@@ -2522,7 +2546,7 @@
     stepped = portalHere();
     face($("me"), 0, -1);
     requestAnimationFrame(now => { last = now; tick(now); });
-    if (!state.begun) welcome();
+    homePage();
   }
   start().catch(error => { console.error(error); $("quest").textContent = "The game could not be loaded. Please reload the page."; });
 })();
