@@ -341,14 +341,14 @@ English: Here, fried rice.
 Note:
 
 [ama.noFood]  阿媽
-Hokkien: 菜頭粿 佇底位?
-Reading: 菜頭粿[채ˋᄐᅷ궤ˋ] 佇[듸]底位[돟ˆ위ˉ]?
+Hokkien: 菜頭粿 佇底落?
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ] 佇[듸]底落[돟ˆ롷ˆ]?
 English: Where is the carrot cake?
 Note:
 
 [ama.noTea]  阿媽
-Hokkien: 茶 佇底位?
-Reading: 茶[데ˊ] 佇[듸]底位[돟ˆ위ˉ]?
+Hokkien: 茶 佇底落?
+Reading: 茶[데ˊ] 佇[듸]底落[돟ˆ롷ˆ]?
 English: Where is the tea?
 Note:
 
@@ -628,12 +628,6 @@ Reading: 桃園[토흥]機場[기ˉ듈ˊ]
 English: Taoyuan Airport
 Note: Where you land from Singapore.
 
-[place.hsr]
-Hokkien: 桃園高鐵站
-Reading: 桃園[토흥]高鐵[고ˉ팋ˆ]站[잠ˉ]
-English: Taoyuan HSR
-Note: New in 0.3. Named like 桃園機場, which it is close to.
-
 [place.taipeiStation]
 Hokkien: 台北車頭
 Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]
@@ -646,11 +640,17 @@ Reading: 台南[대람]車頭[챠ˉᄐᅷˊ]
 English: Tainan Station
 Note:
 
+[place.shuanglian]
+Hokkien: 雙連站
+Reading: 雙[샹ˉ]連[롄]站[잠ˉ]
+English: Shuanglian Station
+Note: New in 0.5. The reading is put together from 雙 and 連. Is it right?
+
 [place.night]
-Hokkien: 夜市
-Reading: 夜市[야치ˉ]
-English: Night market
-Note:
+Hokkien: 寧夏夜市
+Reading: 寧[롕]夏[하]夜市[야치ˉ]
+English: Ningxia Night Market
+Note: New in 0.5. The reading of 寧夏 is put together from 寧 and 夏. Is it right?
 
 [place.opera]
 Hokkien: 歌仔戲
@@ -774,10 +774,10 @@ English: The MRT. It's on the left.
 Note:
 
 [info.tainan]  Information
-Hokkien: 先坐捷運, 去高鐵站.
-Reading: 先[솅ˉ]坐[제]捷運[졛운ˉ], 去[킈ˋ]高鐵[고ˉ팋ˆ]站[잠ˉ].
-English: Take the MRT first, to the high-speed rail station.
-Note: New in 0.3. Please check it, and whether people say 高鐵站 or 高鐵車頭.
+Hokkien: 先坐捷運, 去台北.
+Reading: 先[솅ˉ]坐[제]捷運[졛운ˉ], 去[킈ˋ]台北[대박].
+English: Take the MRT first, to Taipei.
+Note: Changed in 0.5, now that the fast trains leave from Taipei Station. Please check it.
 
 [info.toilet]  Information
 Hokkien: 佇正手.
@@ -793,7 +793,7 @@ Note: Is 小姐 still a polite way to address staff?
 
 
 # ==== 13. Taoyuan airport: buying a ticket ====
-# The MRT goes to Taipei, and to the high-speed rail station for the train to Tainan.
+# The MRT goes to Taipei. The train to Tainan leaves from there.
 
 [mrt.order]  MRT clerk
 Hokkien: 去底位?
@@ -808,22 +808,16 @@ English: What?
 Note:
 
 [mrt.wrong]  MRT clerk
-Hokkien: 台南? 先去高鐵站.
-Reading: 台南[대람ˊ]? 先[솅ˉ]去[킈ˋ]高鐵[고ˉ팋ˆ]站[잠ˉ].
-English: Tainan? Go to the high-speed rail station first.
-Note: New in 0.3. Please check it.
+Hokkien: 台南? 先去台北.
+Reading: 台南[대람ˊ]? 先[솅ˉ]去[킈ˋ]台北[대박].
+English: Tainan? Go to Taipei first.
+Note: Changed in 0.5. Please check it.
 
 [mrt.price]  MRT clerk
 Hokkien: 一百六十箍.
 Reading: 一百[짇밯ˆ]六十[락잡]箍[커ˆ].
 English: 160 dollars.
 Note: The real fare to Taipei Main Station.
-
-[mrt.priceHsr]  MRT clerk
-Hokkien: 三十五箍.
-Reading: 三十[살ˉ잡]五[꺼]箍[커ˆ].
-English: 35 dollars.
-Note: New in 0.3. The fare to the high-speed rail station still needs checking.
 
 [mrt.short]  MRT clerk
 Hokkien: 無夠.
@@ -844,9 +838,8 @@ English: OK. The train is downstairs.
 Note: I wanted 月台 (platform), but 꽏 with tone 3 has no recording. Nor does 제 with tone 3, for 坐車.
 
 
-# ==== 13b. High-speed rail station ====
-# New in 0.3. A separate station, a short MRT ride from the airport. The fast train is downstairs and the MRT upstairs.
-# The helper also says 佇正手 ([info.toilet]) for the tickets.
+# ==== 13b. Buying a high-speed rail ticket ====
+# The clerks in Taipei Station and Tainan Station say these. The helpers also say 佇正手 ([info.toilet]) for the tickets.
 
 [info.left]  Station helper
 Hokkien: 佇倒手.
@@ -872,12 +865,6 @@ Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
-[hsr.wrong]  High-speed rail clerk
-Hokkien: 去台北, 買捷運.
-Reading: 去[킈ˋ]台北[대박], 買[뾔ˆ]捷運[졛운ˉ].
-English: For Taipei, buy an MRT ticket.
-Note:
-
 [hsr.time]  High-speed rail clerk
 Hokkien: 三點鐘? 四點鐘?
 Reading: 三點鐘[살ˉ댬ˆ졩ˆ]? 四[시ˋ]點鐘[댬ˆ졩ˆ]?
@@ -895,12 +882,6 @@ Hokkien: 四點鐘.
 Reading: 四[시ˋ]點鐘[댬ˊ졩ˆ].
 English: Four o'clock.
 Note:
-
-[hsr.price]  High-speed rail clerk
-Hokkien: 一千一百九十箍.
-Reading: 一[짇]千[촁ˉ]一百[짇밯ˆ]九十[ᄀᅷˆ잡]箍[커ˆ].
-English: 1,190 dollars.
-Note: The fare still needs checking. Would people say the whole number, or shorten it?
 
 [hsr.short]  High-speed rail clerk
 Hokkien: 無夠.
@@ -941,12 +922,6 @@ Hokkien: 台北
 Reading: 台北[대박]
 English: Taipei
 Note:
-
-[ticket.hsr]
-Hokkien: 高鐵站
-Reading: 高鐵[고ˉ팋ˆ]站[잠ˉ]
-English: Taoyuan HSR
-Note: New in 0.3.
 
 [ticket.tainan]
 Hokkien: 台南
@@ -1199,10 +1174,10 @@ English: 100 dollars.
 Note:
 
 
-# ==== 18. Taipei night market: describing 菜頭粿 ====
-# The player asks for 菜頭粿 and gets white slabs of radish cake, then describes the black, eggy dish from home.
+# ==== 18. Ningxia Night Market: describing 菜頭粿 ====
+# The player asks a taro ball stall for 菜頭粿. They don't sell it, so the player describes the black, eggy dish from home.
 
-[kway.order]  菜頭粿 stall
+[taro.order]  芋丸 stall
 Hokkien: 食什物?
 Reading: 食[쟣]什物[싷ˆ밓ˆ]?
 English: What do you want to eat?
@@ -1214,11 +1189,11 @@ Reading: 來[래]一[짇]份[훈]菜頭粿[채ˋᄐᅷ궤ˋ].
 English: One 菜頭粿, please.
 Note:
 
-[kway.here]  菜頭粿 stall
-Hokkien: 來, 菜頭粿.
-Reading: 來[래ˊ], 菜頭粿[채ˋᄐᅷ궤ˋ].
-English: Here, 菜頭粿.
-Note: He hands over the Taiwanese dish.
+[taro.none]  芋丸 stall
+Hokkien: 無賣菜頭粿, 賣芋丸.
+Reading: 無[뽀]賣[뾔]菜頭粿[채ˋᄐᅷ궤ˋ], 賣[뾔]芋丸[어ˉ완ˊ].
+English: We don't sell 菜頭粿. We sell taro balls.
+Note: New in 0.5. Ningxia is known for its fried taro balls. Is 無賣 natural?
 
 [me.notThis]  You
 Hokkien: 毋是這个.
@@ -1232,13 +1207,13 @@ Reading: 好[호ˋ], 感謝[감ˊ샤ˉ].
 English: OK, thanks.
 Note:
 
-[kway.itIs]  菜頭粿 stall
-Hokkien: 제 是菜頭粿!
-Reading: 제[ˎ] 是[시]菜頭粿[채ˋᄐᅷ궤ˋ]!
-English: This is 菜頭粿!
-Note: When the player asks what it is.
+[taro.itIs]  芋丸 stall
+Hokkien: 芋丸. 內底 有卵仁, 有肉.
+Reading: 芋丸[어ˉ완ˊ]. 內底[래되ˋ] 有[우]卵仁[능띤ˊ], 有[우]肉[빻].
+English: Taro balls. There's egg yolk and meat inside.
+Note: New in 0.5. When the player asks what they are.
 
-[kway.whatThen]  菜頭粿 stall
+[taro.whatThen]  芋丸 stall
 Hokkien: 毋是? 릐 欲食什物?
 Reading: 毋是[음시ˉ]? 릐[ˎ] 欲[뼇ˆ]食[쟣]什物[싷ˆ밓ˆ]?
 English: No? What do you want to eat?
@@ -1250,7 +1225,7 @@ Reading: 是[시]烏[어ˆ]’에.
 English: It's black.
 Note:
 
-[kway.black]  菜頭粿 stall
+[taro.black]  芋丸 stall
 Hokkien: 烏’에?
 Reading: 烏[어ˆ]’에?
 English: Black?
@@ -1262,7 +1237,7 @@ Reading: 內底[래되ˋ] 有[우]雞卵[괴ˉ능ˉ].
 English: There's egg in it.
 Note:
 
-[kway.egg]  菜頭粿 stall
+[taro.egg]  芋丸 stall
 Hokkien: 有雞卵?
 Reading: 有[우]雞卵[괴ˉ능ˉ]?
 English: With egg?
@@ -1274,7 +1249,7 @@ Reading: 是[시]炒[차ˋ]’에.
 English: It's stir-fried.
 Note:
 
-[kway.fried]  菜頭粿 stall
+[taro.fried]  芋丸 stall
 Hokkien: 炒’에?
 Reading: 炒[차ˋ]’에?
 English: Stir-fried?
@@ -1286,10 +1261,10 @@ Reading: 是[시]白[벻ˆ]’에.
 English: It's white.
 Note: A wrong description.
 
-[kway.white]  菜頭粿 stall
-Hokkien: 這个 嘛是白’에!
-Reading: 這个[짇ˆ에ˊ] 嘛[마]是[시]白[벻ˆ]’에!
-English: This one is white too!
+[taro.white]  芋丸 stall
+Hokkien: 白’에?
+Reading: 白[벻ˆ]’에?
+English: White?
 Note:
 
 [me.hasOyster]  You
@@ -1298,13 +1273,13 @@ Reading: 內底[래되ˋ] 有[우]蚵仔[오아ˋ].
 English: There are oysters in it.
 Note: A wrong description.
 
-[kway.oyster]  菜頭粿 stall
+[taro.oyster]  芋丸 stall
 Hokkien: 蚵仔? 是蚵仔煎’뽀ˊ?
 Reading: 蚵仔[오아ˋ]? 是[시]蚵仔煎[오아ˆ졘ˆ]’뽀ˊ?
 English: Oysters? Is it oyster omelette?
 Note:
 
-[kway.whereFrom]  菜頭粿 stall
+[taro.whereFrom]  芋丸 stall
 Hokkien: 릐 是底位人?
 Reading: 릐[ˎ] 是[시]底位[돟ˆ위]人[랑ˊ]?
 English: Where are you from?
@@ -1316,25 +1291,25 @@ Reading: 꽈[ˎ] 是[시]新加坡人[신ˉ가ˉ보ˉ랑ˊ].
 English: I'm Singaporean.
 Note:
 
-[kway.huh]  菜頭粿 stall
+[taro.huh]  芋丸 stall
 Hokkien: 什物?
 Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
-[kway.different]  菜頭粿 stall
+[taro.different]  芋丸 stall
 Hokkien: 新加坡’에 菜頭粿 無仝!
 Reading: 新加坡[신ˉ가ˉ보ˆ]’에 菜頭粿[채ˋᄐᅷ궤ˋ] 無[뽀]仝[강ˉ]!
 English: Singapore 菜頭粿 is different!
 Note: Is 無仝 natural here?
 
-[kway.try]  菜頭粿 stall
+[taro.try]  芋丸 stall
 Hokkien: 這个 嘛好食. 試看覓!
 Reading: 這个[짇ˆ에ˊ] 嘛[마]好食[호ˆ쟣ˆ]. 試[치ˋ]看覓[콸ˋ매ˉ]!
 English: This one is good too. Try it!
 Note:
 
-[kway.price]  菜頭粿 stall
+[taro.price]  芋丸 stall
 Hokkien: 五十箍.
 Reading: 五十[꺼잡]箍[커ˆ].
 English: 50 dollars.
@@ -1371,6 +1346,12 @@ Note:
 # ==== 20. Night market signs ====
 # No English is painted on these, so that the player has to ask.
 
+[sign.shuanglian]
+Hokkien: 雙連
+Reading: 雙[샹ˉ]連[롄ˊ]
+English: To Shuanglian Station
+Note: New in 0.5.
+
 [sign.dou]
 Hokkien: 豆花
 Reading: 豆花[ᄃᅷ훼ˆ]
@@ -1389,11 +1370,11 @@ Reading: 鹹酥雞[걈서ˉ괴ˆ]
 English: Popcorn chicken
 Note:
 
-[sign.kway]
-Hokkien: 菜頭粿
-Reading: 菜頭粿[채ˋᄐᅷ궤ˋ]
-English: Radish cake
-Note: The dictionary only gives the Singapore meaning, fried carrot cake.
+[sign.taro]
+Hokkien: 芋丸
+Reading: 芋丸[어ˉ완ˊ]
+English: Taro balls
+Note: New in 0.5, spelt from 芋 and a guess for 丸.
 
 
 # ==== 21. Tainan temple: going in ====
@@ -1699,8 +1680,8 @@ Note:
 # To travel, the player walks to the bus or station and says where they are going. The driver (運將) in Singapore uses Singapore tones, and the staff in Taiwan use Taipei tones.
 
 [driver.where]  運將
-Hokkien: 去底位?
-Reading: 去[킈ˋ]底位[돟ˆ위ˉ]?
+Hokkien: 去底落?
+Reading: 去[킈ˋ]底落[돟ˆ롷ˆ]?
 English: Where to?
 Note:
 
@@ -1752,21 +1733,21 @@ Reading: 去[킈ˋ]新加坡[신ˉ가ˉ보ˆ].
 English: To Singapore.
 Note:
 
-[me.goHomeSg]  You
+[me.goHome]  You
 Hokkien: 꽈 愛轉厝.
 Reading: 꽈[ˎ] 愛[애ˋ]轉厝[등ˊ추].
 English: I'm going home.
-Note: Said in Singapore.
+Note: Only for going to 阿媽's flat. Anywhere else, the player says the name of the place.
 
-[me.goHome]  You
-Hokkien: 꽈 欲轉厝.
-Reading: 꽈[ˎ] 欲[뼇ˆ]轉厝[등ˊ추].
-English: I'm going home.
-Note: Said in Taiwan.
+[me.goHawker]  You
+Hokkien: 去小販中心.
+Reading: 去[킈ˋ]小販中心[쇼ˊ환ˋ뎡ˉ심ˆ].
+English: To the hawker centre.
+Note: New in 0.5. Please check it.
 
 
 # ==== 27b. On the MRT ====
-# New in 0.4, all of it a draft to check. The player gives up a seat, asks how many stops there are and counts them.
+# New in 0.4, all of it a draft to check. The player gives up a seat and asks how many stops there are.
 
 [me.stopsTaipei]  You
 Hokkien: 請問, 台北 閣幾站?
@@ -1774,23 +1755,17 @@ Reading: 請問[챨ˊ믕ˉ], 台北[대박] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
 English: Excuse me, how many more stops to Taipei?
 Note: Would you say 閣幾站, or 閣有幾站?
 
-[me.stopsHsr]  You
-Hokkien: 請問, 高鐵站 閣幾站?
-Reading: 請問[챨ˊ믕ˉ], 高鐵[고ˉ팋ˆ]站[잠ˉ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
-English: Excuse me, how many more stops to the high-speed rail?
-Note:
-
 [me.stopsAirport]  You
 Hokkien: 請問, 機場 閣幾站?
 Reading: 請問[챨ˊ믕ˉ], 機場[기ˉ듈ˊ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
 English: Excuse me, how many more stops to the airport?
 Note:
 
-[me.stopsNight]  You
-Hokkien: 請問, 夜市 閣幾站?
-Reading: 請問[챨ˊ믕ˉ], 夜市[야치ˉ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
-English: Excuse me, how many more stops to the night market?
-Note:
+[me.stopsShuanglian]  You
+Hokkien: 請問, 雙連站 閣幾站?
+Reading: 請問[챨ˊ믕ˉ], 雙[샹ˉ]連[롄]站[잠ˉ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
+English: Excuse me, how many more stops to Shuanglian?
+Note: New in 0.5.
 
 [rider.notThere]  Passenger
 Hokkien: 無去.
@@ -1804,47 +1779,11 @@ Reading: 閣[곻ˆ]一[짇]站[잠ˉ].
 English: One more stop.
 Note:
 
-[rider.two]  Passenger
-Hokkien: 閣兩站.
-Reading: 閣[곻ˆ]兩[능]站[잠ˉ].
-English: Two more stops.
-Note:
-
-[rider.three]  Passenger
-Hokkien: 閣三站.
-Reading: 閣[곻ˆ]三[살ˉ]站[잠ˉ].
-English: Three more stops.
-Note:
-
-[rider.four]  Passenger
-Hokkien: 閣四站.
-Reading: 閣[곻ˆ]四[시ˋ]站[잠ˉ].
-English: Four more stops.
-Note:
-
 [train.arrived]  Announcement
 Hokkien: 到站’ᄅᆤˋ!
 Reading: 到[ᄀᅷˋ]站[잠ˉ]’ᄅᆤˋ!
 English: We have arrived at a station.
 Note: Heard each time the MRT doors open. Is 到站 natural?
-
-[me.getOff]  You
-Hokkien: 꽈 欲落車.
-Reading: 꽈[ˎ] 欲[뼇ˆ]落車[롷챠ˆ].
-English: I want to get off.
-Note:
-
-[me.stayOn]  You
-Hokkien: 猶未到.
-Reading: 猶未[얗ˆ쀄]到[ᄀᅷ].
-English: I'm not there yet.
-Note:
-
-[rider.notYet]  Passenger or conductor
-Hokkien: 毋著, 猶未到!
-Reading: 毋著[음둏ˆ], 猶未[얗ˆ쀄]到[ᄀᅷ]!
-English: No, you're not there yet!
-Note: Said when the player tries to get off too early.
 
 [rider.here]  Passenger or conductor
 Hokkien: 到’ᄅᆤˋ! 緊落車!
@@ -1877,8 +1816,14 @@ English: Thank you! You're a good child.
 Note:
 
 # ==== 27c. On the high-speed rail ====
-# New in 0.4, all of it a draft to check. The player finds the right seat, buys a bento and listens for the stop.
-# The conductor also says [rider.notYet] and [rider.here], and the passenger asks [kway.whereFrom].
+# New in 0.4, all of it a draft to check. The player finds the right seat and buys a bento.
+# The passenger asks [taro.whereFrom].
+
+[me.heavy]  You
+Hokkien: 行李 真重.
+Reading: 行李[혱리ˋ] 真[진ˉ]重[당ˉ].
+English: My luggage is so heavy.
+Note: New in 0.5, on lifting it onto the luggage rack on the MRT to Taipei. Please check it.
 
 [me.whereSeat]  You
 Hokkien: 請問, 꽈’에 位 佇底位?
@@ -1886,19 +1831,19 @@ Reading: 請問[챨ˊ믕ˉ], 꽈[ˎ]’에 位[위ˉ] 佇[듸]底位[돟ˆ위ˉ]
 English: Excuse me, where is my seat?
 Note: The dictionary has 位 but not 座位.
 
-[crew.seat5]  Conductor
+[crew.seat5]  Attendant
 Hokkien: 五號, 窗仔邊.
 Reading: 五[꺼]號[호ˉ], 窗仔[탕ˉ아ˆ]邊[빌ˆ].
 English: Number 5, by the window.
 Note:
 
-[crew.seat8]  Conductor
+[crew.seat8]  Attendant
 Hokkien: 八號, 窗仔邊.
 Reading: 八[뵣ˆ]號[호ˉ], 窗仔[탕ˉ아ˆ]邊[빌ˆ].
 English: Number 8, by the window.
 Note:
 
-[crew.seat10]  Conductor
+[crew.seat10]  Attendant
 Hokkien: 十號, 窗仔邊.
 Reading: 十[잡]號[호ˉ], 窗仔[탕ˉ아ˆ]邊[빌ˆ].
 English: Number 10, by the window.
@@ -1940,6 +1885,122 @@ Reading: 歹勢[팰ˆ세]! 꽈[ˎ] 坐[제]毋著[음둏ˆ]’ᄅᆤˋ.
 English: Sorry! I sat in the wrong place.
 Note:
 
+# The passenger in the player's seat won't move (new in 0.5). The player fetches the conductor, and then settles it or fights.
+
+[seat.no]  Passenger
+Hokkien: 毋是, 쟈 是꽈’에 位!
+Reading: 毋是[음시ˉ], 쟈[ꞈ] 是[시]꽈[ˎ]’에 位[위ˉ]!
+English: No, this is my seat!
+Note: New in 0.5.
+
+[me.myTicket]  You
+Hokkien: 請 看 꽈’에 票.
+Reading: 請[챨ˋ] 看[콸] 꽈[ˎ]’에 票[표].
+English: Please look at my ticket.
+Note: New in 0.5.
+
+[seat.wont]  Passenger
+Hokkien: 꽈 無愛起身!
+Reading: 꽈[ˎ] 無[뽀]愛[애ˋ]起身[키ˆ신ˆ]!
+English: I'm not getting up!
+Note: New in 0.5. Is 無愛起身 natural here?
+
+[me.getUp]  You
+Hokkien: 起身!
+Reading: 起身[키ˊ신ˆ]!
+English: Get up!
+Note: New in 0.5. Meant to sound rude.
+
+[seat.tryMe]  Passenger
+Hokkien: 릐 欲相拍’뽀ˊ?
+Reading: 릐[ˎ] 欲[뼇ˆ]相拍[쇼ˉ팧]’뽀ˊ?
+English: Do you want a fight?
+Note: New in 0.5.
+
+[me.fight]  You
+Hokkien: 好, 來相拍!
+Reading: 好[호ˋ], 來[래]相拍[쇼ˉ팧]!
+English: Fine, let's fight!
+Note: New in 0.5. This choice ends in a fine.
+
+[me.callHelp]  You
+Hokkien: 꽈 去叫人.
+Reading: 꽈[ˎ] 去[킈ˋ]叫[교ˋ]人[랑ˊ].
+English: I'll go and get someone.
+Note: New in 0.5. The dictionary has no word for a conductor (車掌).
+
+[me.letMe]  You
+Hokkien: 歹勢, 讓 꽈過.
+Reading: 歹勢[팰ˊ세], 讓[뉴ˉ] 꽈[ˏ]過[궤].
+English: Sorry, let me through.
+Note: New in 0.5. The dictionary doesn't have 借過. Is this natural?
+
+[folk.sure]  Passenger
+Hokkien: 好, 請過.
+Reading: 好[호ˋ], 請[챨ˆ]過[궤].
+English: Sure, go ahead.
+Note: New in 0.5.
+
+[me.inMySeat]  You
+Hokkien: 有人 坐꽈’에 位.
+Reading: 有[우]人[랑ˊ] 坐[제]꽈[ˎ]’에 位[위ˉ].
+English: Someone is sitting in my seat.
+Note: New in 0.5.
+
+[chief.come]  Conductor
+Hokkien: 好, 來去看覓.
+Reading: 好[호ˋ], 來去[래킈ˋ]看覓[콸ˋ매ˉ].
+English: All right, let's go and see.
+Note: New in 0.5.
+
+[chief.tickets]  Conductor
+Hokkien: 請 予꽈 看票.
+Reading: 請[챨ˋ] 予[허]꽈[ˎ] 看[콸ˋ]票[표].
+English: Please let me see the tickets.
+Note: New in 0.5.
+
+[chief.theirs]  Conductor
+Hokkien: 쟈 是伊’에 位. 請 起身.
+Reading: 쟈[ꞈ] 是[시]伊[이ˆ]’에 位[위ˉ]. 請[챨ˋ] 起身[키ˆ신ˆ].
+English: This is their seat. Please get up.
+Note: New in 0.5.
+
+[seat.still]  Passenger
+Hokkien: 꽈 閣欲坐!
+Reading: 꽈[ˎ] 閣[곻ˆ]欲[뼇ˆ]坐[제ˉ]!
+English: I still want to sit here!
+Note: New in 0.5.
+
+[me.slowly]  You
+Hokkien: 無要緊, 慢慢來.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ], 慢慢[빤빤]來[래ˊ].
+English: It's all right, take your time.
+Note: New in 0.5. One of the two peaceful choices.
+
+[me.noQuarrel]  You
+Hokkien: 毋通冤家.
+Reading: 毋通[음탕ˉ]冤家[완ˉ게ˆ].
+English: Let's not quarrel.
+Note: New in 0.5. The other peaceful choice.
+
+[chief.stop]  Conductor
+Hokkien: 毋通相拍!
+Reading: 毋通[음탕ˉ]相拍[쇼ˉ팧]!
+English: No fighting!
+Note: New in 0.5.
+
+[chief.fine]  Conductor
+Hokkien: 相拍 毋著! 三百箍.
+Reading: 相拍[쇼ˉ팧] 毋著[음둏ˆ]! 三[살ˉ]百[밯ˆ]箍[커ˆ].
+English: Fighting is against the law! 300 dollars.
+Note: New in 0.5. It says “fighting is wrong”. The dictionary has no word for a fine (罰) or breaking the law (犯法). The amount is invented.
+
+[me.sorry]  You
+Hokkien: 歹勢, 是꽈 毋著.
+Reading: 歹勢[팰ˊ세], 是[시]꽈[ˎ] 毋著[음둏ˆ].
+English: Sorry, I was wrong.
+Note: New in 0.5.
+
 [me.noProblem]  You
 Hokkien: 無要緊.
 Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
@@ -1976,18 +2037,6 @@ Reading: 真[진ˉ]媠[쉬ˋ]!
 English: It's beautiful!
 Note:
 
-[train.taichung]  Announcement
-Hokkien: 台中 到’ᄅᆤˋ!
-Reading: 台中[대뎡ˆ] 到[ᄀᅷ]’ᄅᆤˋ!
-English: We have arrived in Taichung.
-Note: Real announcements are longer. Is this natural?
-
-[train.taoyuan]  Announcement
-Hokkien: 桃園 到’ᄅᆤˋ!
-Reading: 桃園[토흥ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
-English: We have arrived in Taoyuan.
-Note:
-
 [train.taipei]  Announcement
 Hokkien: 台北 到’ᄅᆤˋ!
 Reading: 台北[대박] 到[ᄀᅷ]’ᄅᆤˋ!
@@ -2016,12 +2065,6 @@ Reading: 機場[기ˉ듈]第一[데읻ˆ]航廈[항하ˉ].
 English: Airport Terminal 1.
 Note: Typed by Haru from the clip.
 
-[clip.mrtHsr]  Announcement
-Hokkien: 高鐵桃園站.
-Reading: 高鐵[고ˉ팋ˆ]桃園[토흥]站[잠ˉ].
-English: Taoyuan High-Speed Rail Station.
-Note: Typed by Haru from the clip.
-
 [clip.mrtDoors]  Announcement
 Hokkien: 正手爿 開門.
 Reading: 正手[쟐ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
@@ -2034,16 +2077,22 @@ Reading: 車[챠ˉ]門[믕ˊ] 得[딛ˆ]欲[뼇ˆ]關[귈ˆ]’앟.
 English: The doors are about to close.
 Note: Typed by Haru from the clip. 得 is 딛 here, as Haru confirmed.
 
+[clip.redTaipei]  Announcement
+Hokkien: 台北車頭. 往板南線, 台鐵, 高鐵, 桃園機場捷運, 請佇本站 盤車.
+Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]. 往[엉ˆ]板南[반ˆ람]線[솰], 台[대]鐵[팋], 高鐵[고ˉ팋], 桃園[토흥]機場[기ˉ듈]捷運[졛운ˉ], 請[챨ˆ]佇[듸]本[분ˆ]站[잠ˉ] 盤[봘]車[챠ˆ].
+English: Taipei Main Station. Please change here for the Bannan Line, Taiwan Railway, the high-speed rail and the Airport MRT.
+Note: Typed by Haru from the clip. The English is Claude's.
+
+[clip.redShuanglian]  Announcement
+Hokkien: 雙連.
+Reading: 雙[샹ˉ]連[롄ˊ].
+English: Shuanglian.
+Note: New in 0.5, from the Red Line. Haru confirmed that this is all it says.
+
 [clip.hsrWelcome]  Announcement
 Hokkien: 各位旅客 릐 好, 台灣高鐵 祝릐 旅途 快樂.
 Reading: 各[걱ˆ]位[위]旅客[루ˆ켛] 릐[ˎ] 好[호ˋ], 台灣[대완]高鐵[고ˉ팋] 祝[젹ˆ]릐[ˎ] 旅途[루ˆ더ˊ] 快樂[쾌ˋ럭ˆ].
 English: Hello, passengers. Taiwan High Speed Rail wishes you a pleasant journey.
-Note: Typed by Haru from the clip.
-
-[clip.hsrTaoyuan]  Announcement
-Hokkien: 本列車 得欲到桃園站.
-Reading: 本[분ˆ]列車[롇챠ˆ] 得[딛ˆ]欲[뼇ˆ]到[ᄀᅷˋ]桃園[토흥]站[잠ˉ].
-English: This train is about to arrive at Taoyuan Station.
 Note: Typed by Haru from the clip.
 
 [clip.hsrTaipei]  Announcement
@@ -2057,6 +2106,110 @@ Hokkien: 本列車 得欲到台南站.
 Reading: 本[분ˆ]列車[롇챠ˆ] 得[딛ˆ]欲[뼇ˆ]到[ᄀᅷˋ]台南[대람]站[잠ˉ].
 English: This train is about to arrive at Tainan Station.
 Note: Typed by Haru from the clip.
+
+
+# ==== 27e. Taipei Station and Tainan Station ====
+# New in 0.5, all of it a draft to check. The clerks and helpers also use the lines in 13b.
+
+[me.whereMrt]  You
+Hokkien: 請問, 捷運 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 捷運[졛운ˉ] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the MRT?
+Note:
+
+[me.goShuanglian]  You
+Hokkien: 去雙連.
+Reading: 去[킈ˋ]雙[샹ˉ]連[롄ˊ].
+English: To Shuanglian.
+Note: The MRT station for Ningxia Night Market.
+
+[me.goTemple]  You
+Hokkien: 去廟.
+Reading: 去[킈ˋ]廟[뾰ˉ].
+English: To the temple.
+Note: Is 去廟 natural, or would you name the temple?
+
+[hsr.price]  High-speed rail clerk
+Hokkien: 一千三百五十箍.
+Reading: 一[짇]千[촁ˉ]三[살ˉ]百[밯ˆ]五十[꺼잡]箍[커ˆ].
+English: 1,350 dollars.
+Note: Between Taipei and Tainan. The fare still needs checking.
+
+[lost.where]  Lost passenger
+Hokkien: 請問, 便所 佇底位?
+Reading: 請問[챨ˆ믕ˉ], 便所[볜서ˋ] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the toilet?
+Note: In Taipei Station the player helps someone else.
+
+[me.onLeft]  You
+Hokkien: 佇倒手.
+Reading: 佇[듸]倒手[도ˋ츄ˋ].
+English: It's on the left.
+Note:
+
+[me.onRight]  You
+Hokkien: 佇正手.
+Reading: 佇[듸]正手[쟐ˋ츄ˋ].
+English: It's on the right.
+Note:
+
+[lost.none]  Lost passenger
+Hokkien: 正手? 無便所.
+Reading: 正手[쟐ˋ츄ˋ]? 無[뽀]便所[볜서ˋ].
+English: On the right? There's no toilet.
+Note: Said after the wrong answer.
+
+[lost.thanks]  Lost passenger
+Hokkien: 感謝!
+Reading: 感謝[감ˆ샤ˉ]!
+English: Thank you!
+Note:
+
+[porter.heavy]  Old man
+Hokkien: 多謝! 行李 真重.
+Reading: 多謝[도ˉ샤ˉ]! 行李[혱리ˋ] 真[진ˉ]重[당ˉ].
+English: Thank you! My luggage is very heavy.
+Note: In Tainan Station the player offers to help, with [me.help].
+
+[porter.bus]  Old man
+Hokkien: 꽈 欲坐車. 車 佇頭前.
+Reading: 꽈[ˎ] 欲[뼇ˆ]坐[제]車[챠ˆ]. 車[챠ˆ] 佇[듸]頭前[ᄐᅷ졩ˊ].
+English: I'm taking the bus. It's out in front.
+Note:
+
+[porter.thanks]  Old man
+Hokkien: 多謝! 平安!
+Reading: 多謝[도ˉ샤ˉ]! 平安[볭안ˆ]!
+English: Thank you! Take care!
+Note:
+
+
+# ==== 27f. Shuanglian Station ====
+# New in 0.5, all of it a draft to check. The Red Line station for Ningxia Night Market.
+
+[me.whereNight]  You
+Hokkien: 請問, 夜市 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 夜市[야치ˉ] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the night market?
+Note:
+
+[shuang.exit]  Station staff
+Hokkien: 一號 出口, 佇倒手.
+Reading: 一[짇]號[호ˉ] 出口[춛ˆᄏᅷˋ], 佇[듸]倒手[도ˋ츄ˋ].
+English: Exit 1, on the left.
+Note:
+
+[shuang.wrong]  Station staff
+Hokkien: 毋著! 一號 出口!
+Reading: 毋著[음둏ˆ]! 一[짇]號[호ˉ] 出口[춛ˆᄏᅷˋ]!
+English: No! Exit 1!
+Note: Said when the player goes to Exit 2.
+
+[train.shuanglian]  Announcement
+Hokkien: 雙連 到’ᄅᆤˋ!
+Reading: 雙[샹ˉ]連[롄ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived at Shuanglian.
+Note: In the game's own voice.
 
 
 # ==== 28. The cat ====
@@ -2351,8 +2504,8 @@ Note: You walk to the left-hand door. The right-hand one is the pharmacy.
 # 阿媽 says she is fine, so you have to speak up with what she told you. Once found out, she complains about everything.
 
 [doctor.where]  Doctor
-Hokkien: 安娣, 底位 疼?
-Reading: 安娣[안ˉ디ˆ], 底位[돟ˆ위ˉ] 疼[턀]?
+Hokkien: 安娣, 底落 疼?
+Reading: 安娣[안ˉ디ˆ], 底落[돟ˆ롷ˆ] 疼[턀]?
 English: Auntie, where does it hurt?
 Note:
 
@@ -2767,7 +2920,7 @@ Reading: 惠[휘]美[삐ˋ]
 English: Hui-bi
 Note:
 
-[name.hsr]  HSR ticket clerk
+[name.hsrTaipei]  HSR ticket clerk
 Hokkien: 春嬌
 Reading: 春[춘ˉ]嬌[ᄀᆤˆ]
 English: Chhun-kiau
@@ -2791,7 +2944,7 @@ Reading: 阿[아ˉ]花[훼ˆ]
 English: A-hoe
 Note:
 
-[name.kway]  Stallholder
+[name.taro]  Stallholder
 Hokkien: 阿泉
 Reading: 阿[아ˉ]泉[좐ˊ]
 English: A-choan
@@ -2861,7 +3014,6 @@ Reading: 마환ˊ
 English: troublesome
 Note: Or 費氣?
 
-
 [word.terminal]  New word
 Hokkien: 航廈
 Reading: 항하ˉ
@@ -2873,6 +3025,19 @@ Hokkien: 紮
 Reading: 잫
 English: carry with you
 Note: Haru's reading, from the real announcement.
+
+
+[word.taroBall]  New word
+Hokkien: 芋丸
+Reading: 어ˉ완ˊ
+English: taro ball
+Note: A guess from 芋 (어5). Please check 丸.
+
+[word.bannan]  New word
+Hokkien: 板南
+Reading: 반ˊ람ˊ
+English: Bannan (a metro line in Taipei)
+Note: New in 0.5, for the real announcement at Taipei Station. 板 is not in the dictionary, and this reading is a guess. Please check it.
 
 
 # ==== DRAFTS ====

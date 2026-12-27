@@ -1,0 +1,96 @@
+// 阿媽's flat in Jurong West: an older HDB flat, drawn after homes in Channel 8 dramas (see docs/pasar-prototype.md). From left
+// to right: the front door, the altar, a bedroom, the TV with the sofa facing it, the dining table, and the kitchen.
+const PASAR_FLAT = (() => {
+  "use strict";
+  const LEFT = 480, RIGHT = 2160, KITCHEN = 1660, FRONT = 980;
+  const start = { x: 600, y: 650 };
+  const SCREEN = { x: 1127, y: 262, width: 306, height: 172 }; // the TV's, high enough that nobody walking past covers it
+  const DARK = "#2b2136", TEAK = "#8a5530", TEAK_DARK = "#5f3820", OLIVE = "#8a7a45", OLIVE_DARK = "#5f5430", RED = "#8f2a22", GOLD = "#e3b04b";
+
+  function paint(t) {
+    const { rect, oval, line, each, put, solid, solids, stand, here, tv } = t;
+    const shadow = (cx, base, rx) => oval(cx, base, rx, 9, "#2b213633");
+    const frame = (x, y, w, h, colour, inside) => rect(x, y, w, h, colour, `rx="3" stroke="${DARK}" stroke-width="1.500"`) + rect(x + 5, y + 5, w - 10, h - 10, "#f3ead6") + inside;
+    solids.push([0, 0, LEFT, 1400], [RIGHT, 0, 2640, 1400], [0, 440, 2640, 540], [0, FRONT, 2640, 1400]);
+
+    // ---- The front door, open onto the corridor, with its metal gate pushed back
+    const door = rect(518, 236, 164, 304, TEAK_DARK) + rect(528, 246, 144, 294, "#bfe0ee")
+      + rect(528, 330, 144, 120, "#e9e2d2") + each(3, r => each(5, i => rect(534 + i * 28, 338 + r * 36, 18, 20, "#8fb0bf"))) + rect(528, 446, 144, 60, "#d8cbb0") + rect(528, 440, 144, 10, "#f3ead6") + rect(528, 506, 144, 34, "#b9ad95")
+      + `<path d="M518 236l-34 22v296l34-14z" fill="${TEAK}" stroke="${TEAK_DARK}" stroke-width="2"/>` + oval(492, 404, 4, 5, GOLD)
+      + `<path d="M682 236l30 20v300l-30-16z" fill="#2f7a74" opacity=".25"/>` + line("M682 236l30 20v300l-30-16z", "#2f7a74", 5) + each(7, i => line(`M682 ${276 + i * 38}l30 ${18 + i}`, "#2f7a74", 3)) + line("M697 246v302", "#2f7a74", 3);
+    // Shoes and slippers by the door, on a rack
+    solid(752, 562, 70, 20);
+    put(562, shadow(752, 562, 44) + each(3, i => rect(718, 494 + i * 24, 68, 5, TEAK)) + rect(716, 490, 5, 72, TEAK_DARK) + rect(783, 490, 5, 72, TEAK_DARK)
+      + [["#c8372b", 0, 0], ["#33587a", 1, 0], ["#f0c419", 0, 1], ["#46506b", 1, 1], ["#d98fa6", 0, 2], ["#6f9b46", 1, 2]].map(([colour, i, r]) => `<path d="M${724 + i * 32} ${494 + r * 24}v-9q8-5 13 2l10 3v4z" fill="${colour}"/>`).join(""));
+
+    // ---- The altar: a framed picture, red lamps, oranges, tea and joss sticks
+    solid(872, 562, 154, 30);
+    put(562, shadow(872, 562, 86) + rect(800, 224, 144, 216, RED, `rx="4" stroke="${GOLD}" stroke-width="4"`) + rect(814, 238, 116, 150, "#b5382b") + `<circle cx="872" cy="292" r="36" fill="#f6d27a"/><circle cx="872" cy="292" r="27" fill="#fbe7b0"/>`
+      + `<path d="M846 376q2-62 26-66 24 4 26 66z" fill="#f7f4ea"/><path d="M858 376q2-34 14-38 12 4 14 38z" fill="#dfe8ec"/><circle cx="872" cy="292" r="12" fill="#f0c9a0"/><path d="M860 290q0-17 12-17t12 17q-12-7-24 0z" fill="${DARK}"/>` + rect(814, 396, 116, 6, GOLD) + rect(792, 212, 160, 14, "#6f1f19")
+      + rect(792, 440, 160, 14, "#a5372c") + rect(798, 454, 148, 106, RED) + [804, 876].map(x => rect(x, 462, 64, 88, "#7a221b", `stroke="${GOLD}" stroke-width="2"`) + oval(x + 32, 506, 12, 12, "none", `stroke="${GOLD}" stroke-width="2.500"`)).join("")
+      + [806, 938].map(x => rect(x - 2, 424, 4, 16, GOLD) + `<path d="M${x - 9} 424q9-34 18 0z" fill="#ff5a3c"/>` + oval(x, 412, 16, 18, "#ff8a5a", 'opacity=".25"')).join("")
+      + rect(858, 424, 28, 16, "#c99a35", 'rx="4"') + [864, 872, 880].map(x => line(`M${x} 424v-22`, "#8a3a22", 2) + `<circle cx="${x}" cy="401" r="2" fill="#ff7a3c"/>`).join("") + [866, 878].map((x, i) => `<circle class="steam" cx="${x}" cy="394" r="4" fill="#fff" style="animation-delay:${i}s"/>`).join("")
+      + [[824, 434], [838, 434], [831, 423]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7.500" fill="#f08a24"/><circle cx="${x + 1}" cy="${y - 6}" r="1.800" fill="#4d8a4a"/>`).join("") + [902, 914, 926].map(x => rect(x - 4, 432, 8, 8, "#fff", 'rx="2" stroke="#8fb0bf"')).join(""));
+
+    // ---- A bedroom door
+    const bedroom = rect(984, 256, 112, 284, TEAK_DARK) + rect(992, 264, 96, 276, "#b98a5a") + [[1002, 276, 76, 96], [1002, 386, 76, 138]].map(([x, y, w, h]) => rect(x, y, w, h, "none", `stroke="${TEAK}" stroke-width="3"`)).join("") + oval(1078, 402, 5, 6, GOLD)
+      + `<g transform="translate(1040 326)"><path d="M0-27L27 0 0 27-27 0z" fill="#d0342c" stroke="${GOLD}" stroke-width="3"/><text y="9" font-size="25" font-weight="800" fill="#ffe08a" text-anchor="middle">福</text></g>`;
+
+    // ---- The TV on its console, under the family photographs
+    const face = (x, y, hair, shirt, size = 1) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-10 18q0-13 10-13t10 13z" fill="${shirt}"/><circle r="7" fill="#e2ac80"/><path d="M-7.500 0q0-9 7.500-9t7.500 9q-7-4-15 0z" fill="${hair}"/></g>`;
+    const photos = frame(1148, 196, 62, 48, TEAK, face(1168, 218, "#b9b9c3", "#a35d8c") + face(1190, 218, "#d9d9de", "#46506b")) + frame(1222, 182, 90, 66, "#c99a35", face(1244, 210, "#b9b9c3", "#a35d8c") + face(1267, 206, DARK, "#33587a") + face(1290, 210, DARK, "#d9833f")) + frame(1324, 196, 50, 58, TEAK, face(1349, 222, DARK, "#2f9e8f", 1.2));
+    solid(1280, 562, 330, 30);
+    put(562, `<g role="button" tabindex="0" data-person="tv" aria-label="Television">` + shadow(1280, 562, 172) + rect(1118, 470, 324, 88, TEAK, `rx="5" stroke="${TEAK_DARK}" stroke-width="3"`) + each(3, i => rect(1130 + i * 102, 484, 94, 60, i === 1 ? "#3a2417" : "#9c6438", `rx="3" stroke="${TEAK_DARK}" stroke-width="2"`)) + rect(1244, 516, 72, 14, "#26242a", 'rx="2"') + `<circle cx="1306" cy="523" r="2" fill="${tv ? "#7fe08a" : "#d9452f"}"/>` + [1206, 1354].map(x => oval(x, 514, 4, 4, GOLD)).join("")
+      + rect(1250, 436, 60, 28, "#26242a") + rect(1216, 462, 128, 8, "#26242a", 'rx="3"') + rect(SCREEN.x - 10, SCREEN.y - 10, SCREEN.width + 20, SCREEN.height + 22, "#1b1a20", 'rx="7"')
+      // Off, on (game.js lays the clip over it) or spoiled
+      + (tv === "spoiled" ? `<g class="static">${rect(SCREEN.x, SCREEN.y, SCREEN.width, SCREEN.height, "#8d9096")}${each(420, i => rect(SCREEN.x + (i * 97) % (SCREEN.width - 9), SCREEN.y + (i * 61) % (SCREEN.height - 3), 9, 3, ["#eef1f2", "#3f424a", "#c4c8cc", "#1b1a20"][(i * 7) % 4]))}</g>` : rect(SCREEN.x, SCREEN.y, SCREEN.width, SCREEN.height, tv ? "#000" : "#33343d") + (tv ? "" : `<path d="M${SCREEN.x + 26} ${SCREEN.y + SCREEN.height}l74-${SCREEN.height}h40l-74 ${SCREEN.height}z" fill="#fff" opacity=".08"/>`))
+      // The telephone on its doily
+      + `<path d="M1128 470q22-9 48 0l-5 9h-38z" fill="#fff"/>` + rect(1134, 450, 36, 18, "#c8372b", 'rx="5"') + `<path d="M1130 450q0-10 9-10h26q9 0 9 10z" fill="#a52a20"/>`
+      + `<rect class="halo" x="1106" y="246" width="348" height="316" rx="12"/></g>`);
+    const clock = `<circle cx="1424" cy="222" r="23" fill="#fff" stroke="${TEAK}" stroke-width="5"/>` + line("M1424 222v-13M1424 222l9 6", DARK, 3) + rect(1112, 200, 26, 34, "#fff", 'stroke="#c8372b" stroke-width="2"') + rect(1112, 200, 26, 9, "#c8372b") + `<text x="1125" y="228" font-size="16" font-weight="800" fill="#c8372b" text-anchor="middle">8</text>`;
+
+    // ---- The living room window: grilles, the block across the road, and long gold curtains
+    const window = rect(1470, 214, 158, 198, "#bfe3f2") + rect(1484, 262, 130, 150, "#f1e6d2") + rect(1484, 262, 130, 9, "#e08a3e") + each(5, r => each(5, i => rect(1490 + i * 25, 278 + r * 27, 17, 15, "#8fb0bf") + rect(1488 + i * 25, 294 + r * 27, 21, 3, "#d3c4a6")))
+      + each(4, i => line(`M${1502 + i * 32} 214v198`, "#fbfaf4", 3)) + [262, 312, 362].map(y => line(`M1470 ${y}h158`, "#fbfaf4", 3)).join("") + each(3, i => `<circle cx="${1518 + i * 32}" cy="287" r="9" fill="none" stroke="#fbfaf4" stroke-width="3"/>`) + rect(1466, 210, 166, 206, "none", `stroke="${TEAK}" stroke-width="7"`)
+      + [[1444, 40], [1614, 40]].map(([x, w]) => rect(x, 200, w, 330, "#d3a64a") + each(3, i => rect(x + 5 + i * 13, 200, 5, 330, "#b98a34"))).join("") + rect(1434, 192, 230, 11, TEAK_DARK, 'rx="5"');
+
+    // ---- The coffee table and the teak sofa, which faces the TV
+    solid(1280, 736, 176, 40);
+    put(736, shadow(1280, 736, 98) + rect(1196, 700, 8, 36, TEAK_DARK) + rect(1356, 700, 8, 36, TEAK_DARK) + `<path d="M1186 702l14-30h160l14 30z" fill="#a86a3c" stroke="${TEAK_DARK}" stroke-width="2"/>` + rect(1186, 700, 188, 9, TEAK_DARK, 'rx="3"') + rect(1296, 680, 40, 8, DARK, 'rx="3"') + `<path d="M1212 692l7-13h42l5 13z" fill="#fff" stroke="#b9ad92"/>` + line("M1222 688h32M1223 684h28", "#8d989e", 2) + oval(1274, 684, 14, 6, "#c8372b") + oval(1274, 682, 10, 3.5, "#8a5a30"));
+    solid(1280, 872, 340, 46);
+    put(872, shadow(1280, 872, 182) + [1118, 1434].map(x => rect(x, 790, 14, 82, TEAK, `rx="4" stroke="${TEAK_DARK}" stroke-width="2"`) + rect(x - 7, 784, 28, 11, TEAK, `rx="5" stroke="${TEAK_DARK}" stroke-width="2"`)).join("") + each(3, i => rect(1134 + i * 99, 764, 96, 74, "#c9a227", `rx="13" stroke="#8f7016" stroke-width="2"`) + rect(1142 + i * 99, 772, 80, 8, "#ddbb4a", 'rx="4"')) + rect(1128, 800, 306, 12, TEAK, `stroke="${TEAK_DARK}" stroke-width="2"`) + rect(1128, 842, 306, 12, TEAK, `stroke="${TEAK_DARK}" stroke-width="2"`) + each(13, i => rect(1144 + i * 22.5, 812, 6, 30, TEAK)) + `<path d="M1352 762q24-10 50 0l-3 40h-44z" fill="#d98fa6"/>` + each(4, i => line(`M${1360 + i * 10} 763v36`, "#c06f88", 2)));
+
+    // ---- The dining table, with rattan chairs and a cover over the food
+    const chair = (cx, base, way) => { solid(cx, base, 46, 16); put(base, `<g transform="translate(${cx} ${base}) scale(${way} 1)">` + oval(0, 0, 30, 7, "#2b213633") + line("M-20 0v-40M18 0v-40M-20-40v-46", "#8a5a2e", 6) + `<path d="M-24-38h46v-9h-46z" fill="#c08a4a"/><path d="M-24-46q-9-48 5-52 12 2 9 52z" fill="#d3a05c" stroke="#8a5a2e" stroke-width="3"/>` + each(3, i => line(`M-23 ${-58 - i * 12}h13`, "#8a5a2e", 2)) + "</g>"); };
+    chair(1462, 772, 1); chair(1688, 772, -1);
+    solid(1575, 800, 176, 56);
+    put(800, shadow(1575, 800, 86) + rect(1565, 736, 20, 60, TEAK_DARK) + oval(1575, 796, 44, 9, TEAK_DARK) + oval(1575, 736, 96, 27, TEAK_DARK) + oval(1575, 730, 96, 27, "#b8763f") + oval(1575, 728, 82, 21, "#c98a50")
+      + `<path d="M1530 728q3-46 45-46t45 46q-45 13-90 0z" fill="#ff9db5" opacity=".72" stroke="#d65f80" stroke-width="2"/>` + line("M1553 731q2-38 22-48M1597 731q-2-38-22-48M1534 712q41 11 82 0", "#d65f80", 1.5) + `<circle cx="1575" cy="680" r="4" fill="#d65f80"/>` + oval(1638, 728, 13, 5, "#fff") + `<path d="M1628 726q0-13 10-13t10 13z" fill="#dfeef2" stroke="#8fb0bf"/>`);
+    solid(1575, 878, 50, 16);
+    put(878, oval(1575, 878, 32, 7, "#2b213633") + line("M1555 878v-40M1595 878v-40", "#8a5a2e", 6) + `<path d="M1549 842q-3-60 26-60t26 60z" fill="#d3a05c" stroke="#8a5a2e" stroke-width="3"/>` + each(3, i => line(`M${1562 + i * 13} 788v52`, "#a87238", 2)) + line("M1552 814h46", "#a87238", 2));
+
+    // ---- The kitchen: olive cabinets, white tiles, bottles on the shelf, and washing on the bamboo poles outside
+    const tiles = rect(KITCHEN, 110, RIGHT - KITCHEN, 430, "#f3f6f2") + each(13, i => line(`M${KITCHEN + i * 40} 110v430`, "#d7e0da", 2)) + each(11, i => line(`M${KITCHEN} ${130 + i * 40}h${RIGHT - KITCHEN}`, "#d7e0da", 2));
+    const cupboard = (x, y, w, h) => rect(x, y, w, h, OLIVE, `stroke="${OLIVE_DARK}" stroke-width="3"`) + rect(x + 7, y + 7, w - 14, h - 14, "#9c8c55", `stroke="${OLIVE_DARK}" stroke-width="1.500"`) + oval(x + w - 13, y + h / 2, 3, 5, GOLD);
+    const bottles = (x, y, list) => list.map(([colour, h], i) => rect(x + i * 15, y - h, 10, h, colour, 'rx="2"') + rect(x + 2 + i * 15, y - h - 6, 6, 7, "#f3ead6")).join("");
+    const kitchen = rect(1830, 236, 128, 144, "#bfe3f2") + line("M1836 262h116M1836 276h116", "#c9a86a", 4) + [["#c8372b", 1842, 34], ["#fff", 1868, 40], ["#33587a", 1896, 30], ["#f0c419", 1920, 38]].map(([colour, x, h]) => `<path d="M${x} 262h20v${h}h-20z" fill="${colour}" stroke="#b9ad92"/>`).join("") + each(3, i => line(`M${1862 + i * 32} 236v144`, "#fbfaf4", 3)) + rect(1828, 234, 132, 148, "none", 'stroke="#aeb5b9" stroke-width="6"')
+      + cupboard(1976, 190, 86, 90) + cupboard(2064, 190, 86, 90) + rect(1976, 284, 174, 66, "#6b6038") + rect(1976, 344, 174, 7, OLIVE_DARK) + bottles(1986, 344, [["#3a2417", 40], ["#8a3a22", 34], ["#d9a441", 38], ["#3a2417", 32], ["#c8372b", 36]]) + [[2076, "#d9a441"], [2100, "#c8372b"], [2124, "#efe2c4"]].map(([x, colour]) => rect(x, 318, 19, 26, "#dfeef2", 'rx="3" stroke="#8fb0bf"') + rect(x + 2, 328, 15, 14, colour) + rect(x + 1, 313, 17, 6, "#c8372b")).join("");
+    solids.push([KITCHEN + 24, 440, RIGHT, 572]);
+    put(572, shadow(1744, 572, 48) + rect(1698, 306, 92, 262, "#e6ecec", 'rx="8" stroke="#8d989e" stroke-width="3"') + line("M1698 392h92", "#8d989e", 3) + rect(1777, 340, 5, 36, "#8d989e") + rect(1777, 406, 5, 60, "#8d989e") + [[1712, 412, "#c8372b"], [1728, 420, "#f0c419"], [1714, 436, "#33587a"], [1736, 442, "#6f9b46"]].map(([x, y, colour]) => rect(x, y, 13, 13, colour, 'rx="3"')).join("") + rect(1710, 326, 44, 54, "#fff", 'stroke="#b9ad92"') + each(4, i => line(`M1716 ${338 + i * 10}h${32 - i * 5}`, "#8d989e", 2))
+      + rect(1796, 462, 360, 12, "#c9c2ae") + each(4, i => cupboard(1798 + i * 89, 474, 88, 94))
+      // The sink, the wok on its stove, and the rice cooker
+      + rect(1850, 456, 84, 8, "#aeb5b9") + line("M1892 458v-28q0-9 9-9h9v8", "#8d989e", 5) + rect(1966, 450, 104, 13, "#33343d", 'rx="3"') + `<path d="M1978 436h80q-6 22-40 22t-40-22z" fill="#26242a"/>` + line("M2056 438l24-9", TEAK, 6) + oval(2018, 436, 40, 5, "#4a4852") + oval(2018, 436, 28, 3, "#d9a441") + [2008, 2028].map((x, i) => `<circle class="steam" cx="${x}" cy="426" r="6" fill="#fff" style="animation-delay:${i * .8}s"/>`).join("")
+      + rect(2094, 424, 50, 38, "#f7f4ea", 'rx="9" stroke="#b9ad92" stroke-width="2"') + `<path d="M2094 428q25-18 50 0z" fill="#d98fa6"/>` + oval(2119, 446, 5, 5, "#c8372b"));
+
+    here().filter(who => who === "ama").forEach(who => { solid(1900, 690, 40, 14); stand(who); });
+
+    // ---- Walls, floor and ceiling fan. The living room has terrazzo and the kitchen small tiles.
+    const floor = rect(LEFT, 540, KITCHEN - LEFT, FRONT - 540, "#ddd2bb") + each(11, i => line(`M${LEFT + i * 118} 540v${FRONT - 540}`, "#c6b999", 2)) + each(4, i => line(`M${LEFT} ${640 + i * 100}h${KITCHEN - LEFT}`, "#c6b999", 2)) + each(230, i => rect(LEFT + 6 + (i * 379) % (KITCHEN - LEFT - 16), 552 + (i * 163) % (FRONT - 566), 4 + i % 4, 3 + i % 3, ["#a5583f", "#5f7f6a", "#8d7f66", "#f3ead6"][i % 4], 'rx="1.500"'))
+      + rect(KITCHEN, 540, RIGHT - KITCHEN, FRONT - 540, "#cfe0d2") + each(9, r => each(13, i => (i + r) % 2 ? rect(KITCHEN + i * 40, 540 + r * 50, Math.min(40, RIGHT - KITCHEN - i * 40), Math.min(50, FRONT - 540 - r * 50), "#9dbfa6") : ""));
+    const fan = rect(1276, 60, 8, 52, "#8d989e") + oval(1280, 116, 20, 10, "#f7f3e8") + `<path d="M1262 116l-104-9q-7 9 0 16zM1298 116l104-9q7 9 0 16z" fill="${TEAK}"/>`;
+    return rect(0, 0, 2640, 1400, "#26242f") + rect(LEFT, 60, RIGHT - LEFT, 50, "#f7f3e8") + rect(LEFT, 110, KITCHEN - LEFT, 430, "#efe0bd") + rect(LEFT, 110, KITCHEN - LEFT, 12, "#d9c79c") + tiles + rect(LEFT, 526, KITCHEN - LEFT, 14, TEAK) + rect(KITCHEN - 12, 110, 24, 430, "#e0cfa8")
+      + floor + rect(LEFT, 540, RIGHT - LEFT, 10, "#2b213622") + rect(LEFT - 16, 60, 16, FRONT - 44, "#cbbb92") + rect(RIGHT, 60, 16, FRONT - 44, "#c3cfc6") + rect(LEFT - 16, FRONT, RIGHT - LEFT + 32, 20, "#cbbb92")
+      + door + bedroom + photos + clock + window + kitchen + fan;
+  }
+  return { start, SCREEN, paint };
+})();

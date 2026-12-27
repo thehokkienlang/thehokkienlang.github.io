@@ -1,66 +1,100 @@
-// The Taipei night market: the MRT exit on the left, four stalls you can talk to along the back, shared tables in
-// front of them and a temple gate on the right. It is invented, not a real market. game.js passes in its tools as `t`.
+// Ningxia Night Market (寧夏夜市) in Taipei, drawn from photographs and squeezed to fit: the street to Shuanglian Station and the
+// glowing pillar on the left, stalls under blue tarpaulins along the back, folding tables down the middle of the brick-paved street, pinball
+// machines and a cart on the near side, and the red neon name between the trees on the right. The dishes are sold there, but the
+// stalls and people are invented. game.js passes in its tools as `t`.
 const PASAR_NIGHT = {
   start: { x: 250, y: 720 },
   // What each stall sells, drawn on a dish about 80 wide.
   dishes: (() => {
     const oval = (x, y, rx, ry, fill, more = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more}/>`;
     const plate = oval(0, 5, 40, 17, "#c9d2d8") + oval(0, 2, 40, 17, "#fff") + oval(0, 2, 31, 12, "#eef2f4");
-    const slab = (x, y) => `<path d="M${x - 13} ${y - 5}l7-6h20l-5 6z" fill="#fffdf4"/><path d="M${x - 13} ${y - 5}h22v9h-22z" fill="#f3e9d2" stroke="#c98f3f" stroke-width="1.5"/><path d="M${x + 9} ${y - 5}l5-6v9l-5 6z" fill="#d9a65a"/>`;
+    const ball = (x, y) => oval(x, y, 14, 12.5, "#c9822f", 'stroke="#8f5518" stroke-width="1.5"') + oval(x - 4, y - 5, 5, 3, "#e8b062");
     return {
       dou: `<path d="M-34-4h68q-4 28-34 28t-34-28z" fill="#3f86b5"/>` + oval(0, -4, 34, 13, "#5fa3cf") + oval(0, -4, 29, 10, "#c98a3a") + oval(-6, -6, 14, 6, "#fffaf0") + oval(10, -3, 12, 5, "#fff"),
       oyster: plate + `<path d="M-28 1q4-13 22-11 14-7 26 1 14 4 6 12-10 9-26 7-24 2-28-9z" fill="#f2cf72"/>` + [[-12, -3], [4, -5], [14, 1], [-3, 4]].map(([x, y]) => oval(x, y, 5, 3.5, "#8d9aa0", 'stroke="#5f6d74"')).join("") + '<path d="M-20 0q14 8 26 0t18 3" fill="none" stroke="#d9452f" stroke-width="4" stroke-linecap="round"/><path d="M-8-8l5 4M9-9l3 5" stroke="#4d8a3a" stroke-width="3"/>',
       chicken: `<path d="M-24-22h48l-8 42h-32z" fill="#f7e6c4" stroke="#c9a66a" stroke-width="2"/>` + [[-13, -22], [1, -27], [14, -21], [-5, -17], [8, -15]].map(([x, y]) => oval(x, y, 9, 7, "#c9822f", 'stroke="#8f5518" stroke-width="1.5"')).join("") + '<path d="M-4-31l5-8M9-29l7-6" stroke="#4d8a3a" stroke-width="4" stroke-linecap="round"/>',
-      kway: plate + slab(-14, 2) + slab(12, -1) + slab(2, 9),
+      // Fried taro balls, one cut open on its salted egg yolk
+      taro: plate + ball(-17, -5) + ball(3, -10) + ball(-6, 6) + oval(20, 1, 14, 12.5, "#8f5518") + oval(20, 1, 12, 10.5, "#b9a0b5") + oval(20, 1, 6, 5.5, "#f0932b"),
     };
   })(),
   paint(t) {
-    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, table, string, lantern } = t;
-    const stalls = [["dou", 700, "#2f7a9e"], ["oyster", 1110, "#b8372b"], ["chicken", 1520, "#c9791e"], ["kway", 1930, "#3f7d4a"]];
+    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, string, seated } = t;
+    const stalls = [["dou", 700, "#2f7a9e"], ["oyster", 1110, "#c8372b"], ["chicken", 1520, "#d9861e"], ["taro", 1930, "#7a4a8c"]];
     const glow = (cx, cy, rx, ry, colour = "#ffcf7a") => oval(cx, cy, rx, ry, colour, 'opacity=".17"') + oval(cx, cy, rx * .6, ry * .6, colour, 'opacity=".2"');
+    const hanri = (x, y, size, text, fill, more = "") => `<text class="sign" lang="nan" x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="middle" ${more}>${text}</text>`;
     const wares = {
       dou: cx => rect(cx - 120, 392, 70, 60, "#b8c4ca", 'rx="8"') + oval(cx - 85, 394, 35, 9, "#fffaf0") + each(3, i => at(cx + 40 + i * 40, 440, PASAR_NIGHT.dishes.dou, "front", .5)),
       oyster: cx => rect(cx - 150, 424, 130, 26, "#3a383e") + at(cx - 112, 420, PASAR_NIGHT.dishes.oyster, "front", .6) + at(cx - 52, 420, PASAR_NIGHT.dishes.oyster, "front", .6) + each(4, i => oval(cx + 60 + i * 24, 440, 12, 9, "#f7e3c0", 'stroke="#d9b98a"')),
       chicken: cx => rect(cx - 150, 400, 110, 50, "#8d969c", 'rx="6"') + oval(cx - 95, 402, 52, 10, "#d9a33a") + each(3, i => at(cx + 56 + i * 36, 442, PASAR_NIGHT.dishes.chicken, "front", .55)),
-      kway: cx => rect(cx - 150, 424, 130, 26, "#3a383e") + at(cx - 112, 420, PASAR_NIGHT.dishes.kway, "front", .6) + at(cx - 52, 420, PASAR_NIGHT.dishes.kway, "front", .6) + each(3, i => rect(cx + 50 + i * 30, 414 - i * 4, 26, 36 + i * 4, "#f3e9d2", 'stroke="#c9b48a"')),
+      // A wok of oil with taro balls in it, and a tray of them ready to fry
+      taro: cx => `<path d="M${cx - 158} 414h120q-8 36-60 36t-60-36z" fill="#3a383e"/>` + oval(cx - 98, 414, 60, 12, "#d9a33a") + each(5, i => oval(cx - 136 + i * 19, 412 + i % 2 * 4, 9, 7, "#c9822f")) + rect(cx + 42, 430, 118, 18, "#dfe6ea", 'rx="4"') + each(10, i => oval(cx + 54 + (i % 5) * 23, 430 - Math.floor(i / 5) * 12, 10, 8, "#c9b3c4", 'stroke="#9a8296"')),
     };
-    for (const [who, cx, colour] of stalls) {
+    // The stalls: steel carts with a lit sign, white tubes and a numbered plate
+    stalls.forEach(([who, cx, colour], i) => {
       solids.push([cx - 180, 440, cx + 180, 540]);
-      put(540, `<g data-talk="${who}">` + rect(cx - 172, 250, 344, 200, "#4a3a44") + rect(cx - 172, 250, 344, 200, "#ffcf7a", 'opacity=".28"') + at(cx + 8, 506, person(who), "front") + wares[who](cx)
-        + rect(cx - 172, 446, 344, 14, "#eef1f2") + rect(cx - 172, 460, 344, 80, colour) + rect(cx - 172, 460, 344, 9, "#00000030") + each(8, i => rect(cx - 164 + i * 43, 484, 27, 44, "#ffffff22", 'rx="4"'))
-        + each(8, i => `<path d="M${cx - 184 + i * 46} 250h46v26q-23 20-46 0z" fill="${i % 2 ? "#fff3dc" : colour}"/>`) + rect(cx - 188, 240, 376, 14, "#5b4636") + [-110, 0, 110].map(dx => line(`M${cx + dx} 270v20`, "#2b2136", 2) + `<circle cx="${cx + dx}" cy="298" r="9" fill="#fff2b8"/><circle cx="${cx + dx}" cy="298" r="24" fill="#ffe9a0" opacity=".25"/>`).join("") + "</g>"
+      put(540, `<g data-talk="${who}">` + rect(cx - 172, 250, 344, 200, "#3a3448") + rect(cx - 172, 250, 344, 200, "#fff6dc", 'opacity=".34"') + each(5, k => rect(cx - 160 + k * 66, 318, 56, 40, ["#fff3b8", "#f7c6b0", "#fff", "#ffe08a", "#f3d9d0"][(k + i) % 5], 'rx="3" opacity=".8"')) + at(cx + 8, 506, person(who), "front") + wares[who](cx)
+        + rect(cx - 172, 446, 344, 14, "#f3f6f7") + rect(cx - 172, 460, 344, 80, "#aab5bb") + rect(cx - 172, 460, 344, 9, "#00000030") + each(4, k => rect(cx - 164 + k * 84, 476, 76, 54, "#c3ccd1", 'rx="3" stroke="#8d989e" stroke-width="2"') + rect(cx - 140 + k * 84, 484, 28, 5, "#7d888f")) + rect(cx - 60, 470, 120, 66, colour, 'rx="4"') + each(3, k => rect(cx - 48, 482 + k * 16, 96 - k * 18, 7, "#ffffff66"))
+        + [-112, 64].map(dx => rect(cx + dx, 286, 104, 7, "#fff") + rect(cx + dx - 8, 280, 120, 20, "#f4fbff", 'opacity=".3" rx="10"')).join("") + [-184, 176].map(dx => rect(cx + dx, 236, 8, 304, "#9aa5ab")).join("")
+        + `<circle cx="${cx + 160}" cy="402" r="17" fill="#fff" stroke="#c8372b" stroke-width="4"/><text x="${cx + 160}" y="409" font-size="20" font-weight="800" fill="#c8372b" text-anchor="middle">${i + 1}</text></g>`
         + sign(who, cx, 158, { colour, width: 300, height: 74, bare: true }));
-    }
+    });
+    // One blue tarpaulin after another, tied between the poles
+    put(541, each(4, i => { const x = 508 + i * 410; return `<path d="M${x - 6} 232l34-20h340l34 20v34q-51 22-102 4t-102 4-102-4-102-4z" fill="#27407f"/><path d="M${x - 6} 232l34-20h340l34 20z" fill="#3b5bab"/>` + each(3, k => line(`M${x + 88 + k * 102} 214l${(k - 1) * 8} 50`, "#1d3166", 3)); }));
 
-    // The MRT exit and the temple gate at either end
+    // The side street to Shuanglian Station, and the pillar that marks the market: red on top, then a lit yellow panel for
+    // each character
     solids.push([90, 440, 420, 540]);
-    put(540, `<g role="button" tabindex="0" data-person="station" aria-label="MRT station"><rect class="halo" x="88" y="150" width="334" height="396" rx="12"/>` + rect(100, 250, 310, 290, "#59656f") + rect(130, 300, 250, 240, "#dfe9ef") + each(7, i => rect(140 + i * 4, 330 + i * 30, 230 - i * 8, 16, i % 2 ? "#aebac2" : "#c9d3d9")) + rect(92, 238, 326, 18, "#39424b") + sign("mrt", 255, 160, { colour: "#2f6fb0", width: 250, height: 70 }) + "</g>");
-    solids.push([2210, 440, 2290, 540], [2490, 440, 2570, 540]);
-    put(540, [2250, 2530].map(x => rect(x - 22, 230, 44, 310, "#b8372b") + rect(x - 28, 516, 56, 24, "#cfc4b4") + rect(x - 26, 230, 52, 12, "#e2b93b")).join("") + `<path d="M2170 190Q2200 200 2214 160H2566Q2580 200 2610 190 2600 236 2570 230H2210Q2180 236 2170 190z" fill="#e58a2c" stroke="#5b2c23" stroke-width="4"/><path d="M2250 160Q2270 158 2280 120H2500Q2510 158 2530 160z" fill="#f0a63a" stroke="#5b2c23" stroke-width="4"/>` + line("M2310 118q18-26 36-8 20-18 44 0 24-18 44 0 18-18 36 8", "#3f8f7a", 9) + [2310, 2390, 2470].map(x => lantern(x, 236)).join(""));
+    put(540, `<g role="button" tabindex="0" data-person="toShuanglian" aria-label="Walk to Shuanglian Station"><rect class="halo" x="88" y="150" width="334" height="396" rx="12"/>` + rect(100, 236, 310, 304, "#1c2036") + '<path d="M100 236h60l60 150v90L100 540zM410 236h-60l-60 150v90l120 64z" fill="#3b3550"/>' + each(3, i => `<path d="M${112 + i * 34} ${290 + i * 34}l22 ${16 + i * 4}v34l-22-8z" fill="#ffdf9a"/><path d="M${398 - i * 34} ${290 + i * 34}l-22 ${16 + i * 4}v34l22-8z" fill="${["#ff9a80", "#ffdf9a", "#8fd0ec"][i]}"/>`)
+      + '<path d="M100 540l120-64h70l120 64z" fill="#4a4358"/>' + each(4, i => `<path d="M${196 - i * 16} ${490 + i * 13}h${118 + i * 32}l4 6h-${126 + i * 32}z" fill="#fff" opacity=".55"/>`) + each(2, i => line(`M${180 + i * 150} 430V300q0-14 ${i ? -16 : 16}-14`, "#8d989e", 5) + `<circle cx="${196 + i * 118}" cy="290" r="8" fill="#fff2b8"/>`) + rect(248, 392, 14, 40, "#c9303a") + sign("shuanglian", 255, 160, { colour: "#c9303a", width: 250, height: 74 }) + "</g>");
+    const pillar = (x, base) => { solid(x, base, 62, 30); put(base, oval(x, base, 48, 10, "#00000050") + rect(x - 36, base - 26, 72, 26, "#4a4448") + rect(x - 27, base - 396, 54, 372, "#7a2018") + rect(x - 24, base - 392, 48, 84, "#d9281e") + oval(x, base - 300, 32, 32, "#8f2a20") + oval(x, base - 300, 26, 26, "#fff3dc") + `<path d="M${x - 15} ${base - 312}l3-12 8 7h8l8-7 3 12q4 20-15 24-19-4-15-24z" fill="#e58a2c"/>` + [-6, 6].map(dx => `<circle cx="${x + dx}" cy="${base - 304}" r="2.4" fill="#2b2136"/>`).join("")
+      + ["寧", "夏", "夜", "市"].map((word, i) => rect(x - 23, base - 262 + i * 58, 46, 54, "#ffe14a") + hanri(x, base - 220 + i * 58, 36, word, "#b8372b")).join("") + oval(x, base - 150, 74, 150, "#ffe14a", 'opacity=".1"')); };
+    pillar(464, 560);
 
-    // Shared tables; one has a free seat
+    // The way in on the right: the name in red neon, strung between two poles in front of the trees
+    solids.push([2190, 440, 2226, 540]);
+    const leaves = (x, y, r, fill) => oval(x, y, r, r * .72, fill);
+    put(539, [[2250, 250, 120, "#1f3a2c"], [2400, 190, 150, "#25452f"], [2560, 240, 140, "#1c3528"], [2330, 300, 110, "#2b5236"], [2490, 310, 120, "#27492f"]].map(tree => leaves(...tree)).join("") + rect(2392, 320, 26, 220, "#3f3226") + rect(2180, 470, 460, 70, "#2a2d3a") + each(12, i => rect(2184 + i * 39, 430, 5, 110, "#4a5566")) + rect(2180, 440, 460, 6, "#4a5566"));
+    put(540, rect(2202, 190, 12, 350, "#8d989e") + rect(2612, 190, 12, 350, "#8d989e") + line("M2208 214Q2412 236 2618 214M2208 330Q2412 350 2618 330", "#6d767c", 3)
+      + ["寧", "夏", "夜", "市"].map((word, i) => { const x = 2268 + i * 96; return rect(x - 42, 226, 84, 98, "#2b1a1ecc", 'stroke="#5b4636" stroke-width="3"') + hanri(x, 304, 80, word, "none", 'stroke="#ff2a1a" stroke-width="11" opacity=".3"') + hanri(x, 304, 80, word, "#4a1410", 'stroke="#ff5238" stroke-width="3"'); }).join(""));
+    pillar(2150, 1010);
+
+    // Folding tables and red plastic stools; one has a free seat
     const look = (shirt, hair) => traveller(shirt, hair);
-    table(900, 830, "orange", [[0, "front", look("#c65d7b", "#2b2136")], [2, "back", look("#5b7fb0", "#5b3a29")]]);
+    const stool = (x, y) => oval(x, y + 2, 20, 6, "#00000040") + `<path d="M${x - 14} ${y - 28}h28l5 28h-7l-3-18h-18l-3 18h-7z" fill="#b8231c"/>` + oval(x, y - 28, 17, 7, "#e2352b");
+    const legs = (cx, base) => line(`M${cx - 66} ${base}l40-52M${cx - 26} ${base}l-40-52M${cx + 26} ${base}l40-52M${cx + 66} ${base}l-40-52`, "#8d989e", 5);
+    const board = (cx, base) => `<path d="M${cx - 92} ${base - 48}l14-34h156l14 34z" fill="#e8edf0"/>` + rect(cx - 92, base - 48, 184, 7, "#b3bdc3");
+    const folding = (cx, base, diners) => {
+      solids.push([cx - 96, base - 60, cx + 96, base + 22]);
+      put(base + 22, oval(cx, base + 4, 116, 24, "#00000040") + [-52, 52].map(dx => stool(cx + dx, base - 40)).join("") + diners.filter(d => !d[2]).map(([dx, dressed]) => seated(cx + dx, base - 38, dressed, "front")).join("") + legs(cx, base) + board(cx, base)
+        + diners.map(([dx], i) => at(cx + dx, base - 64, PASAR_NIGHT.dishes[["dou", "taro", "oyster"][i % 3]], "front", .42)).join("") + [-52, 52].map(dx => stool(cx + dx, base + 20)).join("") + diners.filter(d => d[2]).map(([dx, dressed]) => seated(cx + dx, base + 22, dressed, "back")).join(""));
+    };
+    folding(900, 830, [[-52, look("#c65d7b", "#2b2136")], [52, look("#5b7fb0", "#5b3a29"), true]]);
+    folding(1840, 830, [[52, look("#7c9a4d", "#2b2136")], [-52, look("#a35d8c", "#b9b9c3"), true]]);
     solid(1390, 846, 200, 76);
-    put(790, oval(1390, 846, 110, 26, "#00000040") + `<g role="button" tabindex="0" data-person="diner" aria-label="Talk to the person at the table"><rect class="halo" x="1296" y="678" width="80" height="120" rx="16"/>` + at(1336, 806, person("diner"), "front") + "</g>");
-    put(846, rect(1330, 790, 10, 52, "#aab2b7") + rect(1440, 790, 10, 52, "#aab2b7") + `<path d="M1300 792l14-36h152l14 36z" fill="#2f62c9"/>` + rect(1300, 792, 180, 7, "#1f2c50") + at(1336, 776, PASAR_NIGHT.dishes.oyster, "front", .45) + oval(1430, 812, 24, 9, "#20468f") + oval(1430, 808, 24, 9, "#2f62c9") + rect(1426, 812, 8, 34, "#aab2b7"));
-    table(1840, 830, "orange", [[1, "front", look("#7c9a4d", "#2b2136")], [0, "back", look("#a35d8c", "#b9b9c3")]]);
+    put(790, oval(1390, 846, 116, 26, "#00000040") + `<g role="button" tabindex="0" data-person="diner" aria-label="Talk to the person at the table"><rect class="halo" x="1296" y="678" width="80" height="120" rx="16"/>` + at(1336, 806, person("diner"), "front") + "</g>");
+    put(846, legs(1390, 842) + board(1390, 842) + at(1336, 778, PASAR_NIGHT.dishes.oyster, "front", .45) + stool(1430, 858));
 
-    // Two carts on the near side, seen from behind, and people out for the evening
-    const cart = (cx, colour, goods) => { solid(cx, 1120, 260, 56); put(1120, oval(cx, 1120, 146, 16, "#00000045") + [-96, 96].map(dx => `<circle cx="${cx + dx}" cy="1104" r="17" fill="#26242a"/><circle cx="${cx + dx}" cy="1104" r="7" fill="#aab2b7"/>`).join("") + goods + rect(cx - 126, 1034, 252, 60, colour) + rect(cx - 126, 1034, 252, 8, "#00000030") + rect(cx - 122, 880, 7, 160, "#aab2b7") + rect(cx + 115, 880, 7, 160, "#aab2b7") + each(6, i => `<path d="M${cx - 150 + i * 50} 872h50v22q-25 18-50 0z" fill="${i % 2 ? "#fff3dc" : colour}"/>`), [cx, 130, 250]); };
-    cart(1110, "#8a4a9c", each(6, i => `<circle cx="${1010 + i * 40}" cy="1022" r="17" fill="${["#e2504a", "#f0a63a", "#86b04c"][i % 3]}"/>`));
-    cart(1660, "#2f8a86", each(5, i => rect(1562 + i * 44, 996, 22, 38, ["#e8b04a", "#d9584a", "#8a5a34"][i % 3], 'rx="4"') + rect(1570 + i * 44, 984, 4, 16, "#fff")));
-    for (const [x, y, shirt, hair, view] of [[560, 700, "#e0a22e", "#2b2136", "back"], [1660, 640, "#5b7fb0", "#2b2136", "back"], [2140, 700, "#c8372b", "#5b3a29", "side"], [2320, 900, "#4d8a5a", "#b9b9c3", "side"], [620, 1010, "#7a3f98", "#2b2136", "side"], [2060, 1080, "#d9641e", "#2b2136", "front"]]) { solid(x, y, 40, 14); put(y, at(x, y, look(shirt, hair), view)); }
-    solid(2440, 1130, 130, 22);
-    put(1130, oval(2440, 1130, 74, 10, "#00000045") + `<circle cx="2396" cy="1112" r="18" fill="#26242a"/><circle cx="2486" cy="1112" r="18" fill="#26242a"/><path d="M2384 1096q10-34 44-30l10 22h26l12-46h14l4 50-20 18h-76z" fill="#e8f0f2"/><path d="M2410 1062h40v10h-40z" fill="#2b2136"/><path d="M2470 1044l26-8" stroke="#2b2136" stroke-width="6"/><circle cx="2492" cy="1060" r="6" fill="#ffe9a0"/>`);
-    // Lights and lanterns between the stall roofs, above everyone's heads
-    put(541, [[418, 512], [888, 922], [1298, 1332], [1708, 1742], [2118, 2228]].map(([from, to]) => string(from, 262, to, 262, [.5], 16)).join(""));
+    // The near side: a row of pinball machines under a wall of prizes, and a steaming cart under an umbrella
+    solid(1110, 1120, 330, 60);
+    put(1120, oval(1110, 1120, 184, 16, "#00000045") + rect(948, 876, 324, 128, "#5a3a78") + each(24, i => `<circle cx="${968 + (i % 8) * 40}" cy="${898 + Math.floor(i / 8) * 40}" r="15" fill="${["#ff6b8a", "#ffd23f", "#5fc3e4", "#8ed36b", "#ff9a3c"][(i * 3 + Math.floor(i / 8)) % 5]}"/><circle cx="${963 + (i % 8) * 40}" cy="${893 + Math.floor(i / 8) * 40}" r="4" fill="#fff" opacity=".7"/>`)
+      + rect(944, 868, 332, 10, "#fff") + [946, 1266].map(x => rect(x, 868, 8, 250, "#8d989e")).join("") + each(4, i => { const x = 990 + i * 80, colour = i % 2 ? "#3f9a4a" : "#d9352b"; return `<path d="M${x - 32} 1034h64l8 46h-80z" fill="${colour}"/><path d="M${x - 25} 1040h50l5 32h-60z" fill="#dff3ff"/>` + each(6, k => `<circle cx="${x - 16 + (k % 3) * 16}" cy="${1049 + Math.floor(k / 3) * 13}" r="2.6" fill="#b8372b"/>`) + rect(x - 30, 1080, 6, 38, "#59656f") + rect(x + 24, 1080, 6, 38, "#59656f") + rect(x - 32, 1012, 64, 24, "#ffd23f", 'stroke="#b8372b" stroke-width="2"'); }), [1110, 170, 250]);
+    for (const x of [990, 1070, 1230]) { solid(x, 1012, 34, 12); put(1012, stool(x, 1012)); }
+    solid(1660, 1120, 260, 56);
+    put(1120, oval(1660, 1120, 146, 16, "#00000045") + [-96, 96].map(dx => `<circle cx="${1660 + dx}" cy="1104" r="17" fill="#26242a"/><circle cx="${1660 + dx}" cy="1104" r="7" fill="#aab2b7"/>`).join("") + rect(1534, 1034, 252, 60, "#aab5bb") + rect(1534, 1034, 252, 8, "#00000030") + each(3, i => rect(1544 + i * 82, 1048, 72, 38, "#c3ccd1", 'rx="3" stroke="#8d989e" stroke-width="2"'))
+      + each(2, i => `<path d="M${1560 + i * 104} 1010h84q-4 26-42 26t-42-26z" fill="#59656f"/>` + oval(1602 + i * 104, 1010, 42, 9, i ? "#8a5a34" : "#d9a33a") + each(3, k => `<circle class="steam" cx="${1584 + i * 104 + k * 18}" cy="996" r="8" fill="#fff" style="animation-delay:${k * .6 + i * .3}s"/>`)) + rect(1656, 850, 8, 184, "#8d989e")
+      + each(6, i => `<path d="M1660 822L${1520 + i * 47} 890Q${1543 + i * 47} 902 ${1567 + i * 47} 890z" fill="${i % 2 ? "#2f4f9e" : "#d9352b"}"/>`) + `<circle cx="1660" cy="822" r="6" fill="#fff"/>`, [1660, 145, 270]);
+    for (const [x, y, shirt, hair, view] of [[560, 700, "#e0a22e", "#2b2136", "back"], [1660, 640, "#5b7fb0", "#2b2136", "back"], [2060, 690, "#c8372b", "#5b3a29", "side"], [2380, 900, "#4d8a5a", "#b9b9c3", "side"], [620, 1010, "#7a3f98", "#2b2136", "side"], [1950, 1080, "#d9641e", "#2b2136", "front"], [2300, 660, "#3a3b46", "#2b2136", "back"]]) { solid(x, y, 40, 14); put(y, at(x, y, look(shirt, hair), view)); }
+    for (const x of [2400, 2520]) { solid(x, 1130, 100, 22); put(1130, `<g transform="translate(${x - 2440} 0)">` + oval(2440, 1130, 74, 10, "#00000045") + `<circle cx="2396" cy="1112" r="18" fill="#26242a"/><circle cx="2486" cy="1112" r="18" fill="#26242a"/><path d="M2384 1096q10-34 44-30l10 22h26l12-46h14l4 50-20 18h-76z" fill="${x === 2400 ? "#e8f0f2" : "#c8372b"}"/><path d="M2410 1062h40v10h-40z" fill="#2b2136"/><path d="M2470 1044l26-8" stroke="#2b2136" stroke-width="6"/><circle cx="2492" cy="1060" r="6" fill="#ffe9a0"/></g>`); }
+    // Bulbs from the last stall to the entrance
+    put(541, string(2118, 262, 2204, 214, [], 16));
 
-    // The sky, the buildings and the wet road
-    const block = (x, top, width, colour) => rect(x, top, width, 476 - top, colour) + each(Math.floor(width / 34), i => each(Math.floor((400 - top) / 44), j => rect(x + 10 + i * 34, top + 16 + j * 44, 18, 24, (i * 7 + j * 5 + x) % 3 ? "#2a2647" : "#ffd98a", 'opacity=".85"')));
-    return rect(0, 0, 2640, 476, "url(#nightsky)") + each(40, i => `<circle cx="${(i * 197) % 2640}" cy="${(i * 53) % 150}" r="${1 + i % 2}" fill="#fff" opacity=".6"/>`) + `<circle cx="2060" cy="70" r="34" fill="#fff4d0"/>`
-      + block(0, 90, 240, "#3a3560") + block(240, 40, 270, "#322d55") + block(510, 110, 330, "#3d3766") + block(840, 60, 260, "#322d55") + block(1100, 120, 360, "#3a3560") + block(1460, 70, 250, "#322d55") + block(1710, 130, 330, "#3d3766") + block(2040, 160, 200, "#322d55") + block(2560, 120, 90, "#3a3560")
-      + rect(0, 476, 2640, 924, "url(#asphalt)") + rect(0, 476, 2640, 26, "#00000040") + stalls.map(([, cx, colour]) => glow(cx, 610, 230, 60) + oval(cx, 640, 120, 26, colour, 'opacity=".2"')).join("") + glow(255, 610, 190, 50, "#bfe0ff") + glow(2390, 620, 230, 60, "#ff9a6a")
-      + glow(1390, 860, 320, 90) + glow(900, 850, 230, 60) + glow(1840, 850, 230, 60) + rect(0, 1276, 2640, 10, "#f0c419", 'opacity=".7"') + rect(0, 1296, 2640, 104, "#2a2736");
+    // Old apartment blocks with balconies, air conditioners and lit signs hanging over the street. The signs have no words.
+    const block = (x, top, width, colour, storeys) => rect(x, top, width, 476 - top, colour) + each(storeys, j => { const y = top + 14 + j * 62; return rect(x, y + 48, width, 6, "#00000038") + each(Math.floor(width / 62), i => rect(x + 12 + i * 62, y, 42, 36, (i * 5 + j * 3 + x) % 4 ? "#23203a" : "#ffdf9a", 'stroke="#00000040" stroke-width="3"') + ((i + j) % 3 ? "" : rect(x + 36 + i * 62, y + 24, 22, 15, "#aab2b7"))); });
+    const hanging = (x, y, h, colour) => rect(x, y, 34, h, colour, 'rx="3" stroke="#fff" stroke-width="2"') + each(Math.floor(h / 30), i => rect(x + 9, y + 10 + i * 30, 16, 18, "#ffffffcc", 'rx="3"')) + oval(x + 17, y + h / 2, 44, h * .7, colour, 'opacity=".14"');
+    return rect(0, 0, 2640, 476, "url(#nightsky)") + `<circle cx="1290" cy="46" r="26" fill="#fff4d0"/>`
+      + block(-10, 60, 250, "#4a4250", 7) + block(240, 20, 270, "#5a4a44", 8) + block(510, 84, 330, "#463f55", 6) + block(840, 30, 260, "#5b4b48", 7) + block(1100, 96, 360, "#4a4250", 6) + block(1460, 40, 250, "#564852", 7) + block(1710, 100, 330, "#5a4a44", 6) + block(2040, 70, 190, "#463f55", 7) + rect(2230, 160, 410, 316, "#1c2233")
+      + [[486, 96, 130, "#d9352b"], [826, 70, 150, "#e0a22e"], [892, 110, 100, "#2f8a86"], [1236, 60, 140, "#2f6fb0"], [1300, 100, 110, "#d9352b"], [1700, 64, 150, "#3f9a4a"], [1760, 104, 100, "#e0a22e"], [2036, 66, 150, "#d9352b"]].map(spot => hanging(...spot)).join("")
+      + rect(0, 476, 2640, 924, "url(#hall)") + rect(0, 476, 2640, 924, "#2a1f38", 'opacity=".62"') + rect(0, 476, 2640, 26, "#00000040") + stalls.map(([, cx, colour]) => glow(cx, 610, 240, 64, "#fff0c4") + oval(cx, 640, 130, 26, colour, 'opacity=".22"')).join("") + glow(255, 610, 190, 50, "#bfe0ff") + glow(464, 600, 110, 34, "#ffe14a") + glow(2412, 640, 260, 74, "#ff5a40")
+      + glow(1390, 860, 320, 90) + glow(900, 850, 230, 60) + glow(1840, 850, 230, 60) + glow(1110, 1080, 240, 60, "#e08aff") + glow(1660, 1080, 200, 54) + rect(0, 1276, 2640, 10, "#f0c419", 'opacity=".7"') + rect(0, 1296, 2640, 104, "#2a2736");
   },
 };

@@ -28,20 +28,21 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|kway|street|diner|uncle|granny|helper|seller|driver|staff|rider|elder|train|crew|cart|seat|mate|clip|checkin|gate|clinic|nurse|doctor|pharmacist)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|seller|driver|staff|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
-            named |= {f"{clerk}.{name}" for name in (*TEMPLATES, "price", "never", "wrong")}
+            named |= {f"{clerk}.{name}" for name in (*TEMPLATES, "price", "never")}
+        named.add("mrt.wrong")
         stalls = re.findall(r'\["(\w+)", \d+, "#', NIGHT)
         questions = json.loads(re.search(r"const QUESTIONS = (\[.*?\]);", GAME)[1])
-        named |= {f"{stall}.{name}" for stall in stalls if stall != "kway" for name in ("hello", *questions)}
+        named |= {f"{stall}.{name}" for stall in stalls if stall != "taro" for name in ("hello", *questions)}
         named |= {f"me.{name}" for name in questions} | {f"{stall}.price" for stall in stalls} | {f"sign.{stall}" for stall in stalls}
         named |= {"street.short", "street.paid"}
         sellers = re.findall(r"(\w+): \{ name:", re.search(r"const GROCERIES = \{(.*?)\};", GAME, re.S)[1])
         named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook"}
-        named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + HSR + TEMPLE)}
-        named |= {f"sign.{name}" for name in re.findall(r'escalator\(\d+, "\w+", "[^"]+", "(\w+)"', HSR)}
+        named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + HSR + TEMPLE + NIGHT)}
+        named |= {f"sign.{name}" for name in re.findall(r'escalator\(\d+, \w+, "[^"]+", "(\w+)"', HSR)}
         named |= {f"sign.{name}" for name in re.findall(r'\["(\w+)", \d+, "#', CLINIC)}
         named |= set(re.findall(r'"(place\.\w+)"', MAP))
         people = set(re.findall(r"^    (\w+): \{ scene:", GAME, re.M))
@@ -49,14 +50,18 @@ class PasarTests(unittest.TestCase):
         self.assertLessEqual(names, {f"name.{who}" for who in people})
         hanri = [self.builder.dialogue[key]["Hokkien"] for key in names]
         self.assertEqual(len(hanri), len(set(hanri)), "two people share a name")
-        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "rider", "elder", "train", "crew", "cart", "seat", "mate", "clip", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", *sellers)})
+        # Clips still waiting for their words are named in WORDLESS and are not in dialogue.txt yet.
+        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME)[1]))
+        self.assertFalse(wordless & set(self.builder.dialogue))
+        named -= wordless
+        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "rider", "elder", "train", "crew", "chief", "folk", "cart", "seat", "mate", "clip", "lost", "porter", "shuang", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", *sellers)})
 
     def test_every_word_and_line_has_audio(self):
         for section in ("lines", "tiles", "words"):
             for key, line in self.data[section].items():
                 used = {word.get("k") for group in line["g"] for word in group["w"]}
                 if not line["a"] and not key.startswith("clip."):  # only a new word that has never been recorded may be silent
-                    self.assertTrue(used & {"眩", "紮", "航廈"}, key)
+                    self.assertTrue(used & {"眩", "紮", "航廈", "芋丸"}, key)
 
     def test_a_low_syllable_is_not_played_as_the_word_this(self):
         heard = [(segment["unit"], str(segment["tone"])) for segment in self.data["lines"]["me.sitWell"]["a"]]
@@ -96,7 +101,7 @@ class PasarTests(unittest.TestCase):
 
     def test_cats_live_only_where_pets_are_allowed(self):
         keys = lambda name: set(re.findall(r"^    (\w+):", re.search(rf"  const {name} = \{{\n(.*?)\n  \}};", GAME, re.S)[1], re.M))
-        self.assertEqual(keys("SCENES") - keys("CATS"), {"clinic", "changi", "airport", "hsr", "onMrt", "onHsr"})
+        self.assertEqual(keys("SCENES") - keys("CATS"), {"clinic", "changi", "airport", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr"})
 
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
@@ -116,6 +121,8 @@ class PasarTests(unittest.TestCase):
         rides = re.search(r"  const RIDES = \{\n(.*?)\n  \};", GAME, re.S)[1].splitlines()
         self.assertGreater(len(rides), 10)
         for ride in rides:
+            if "kinds:" not in ride:
+                continue  # a comment
             trains = set(re.findall(r'"(mrt|hsr)"', re.search(r"kinds: \[(.*?)\]", ride)[1]))
             stops = dict(re.findall(r'(\w+): "(\w+)"', (re.search(r"stops: \{(.*?)\}", ride) or [0, ""])[1]))
             self.assertEqual(set(stops), trains, ride)
@@ -131,9 +138,42 @@ class PasarTests(unittest.TestCase):
         for credit in ("Wu Tsan-Cheng", "https://creativecommons.org/licenses/by/3.0/", "PASAR_MUSIC.RECORDINGS"):
             self.assertIn(credit, GAME)
 
+    def test_every_train_trip_has_a_carriage_of_its_own(self):
+        train = (ROOT / "apps/pasar/train.js").read_text(encoding="utf-8")
+        rides = set(re.findall(r'^    (\w+): \{ kinds: \["(?:mrt|hsr)"\]', GAME, re.M))
+        carriages = re.findall(r"^    (\w+): (?:fast|metro)\(\{", train, re.M)
+        self.assertEqual(len(rides), 6)
+        self.assertEqual(sorted(carriages), sorted(rides))
+
+    def test_the_story_starts_in_the_flat_and_home_means_only_the_flat(self):
+        self.assertIn('scene: "flat", groceries', GAME)
+        self.assertRegex(GAME, r'ama: \{ scene: "flat"')
+        self.assertRegex(GAME, r"flat: \{ kinds: .*enter\(\"flat\"\)")
+        self.assertIn('to === "me.goHome" ? "flat" : "block505"', GAME)
+        self.assertNotRegex(GAME + AIRPORT + MAP, r"(?i)\b(?:fly|flight|flights) home\b")
+        self.assertNotIn("busWet", GAME)  # the wet market is indoors
+
+    def test_the_tv_uses_youtubes_own_player_and_credits_the_channel(self):
+        self.assertIn('const DRAMA = "Zs3MizmQD6M"', GAME)
+        for part in ("https://www.youtube-nocookie.com", "govsg on YouTube", "The TV is spoiled", "navigator.onLine"):
+            self.assertIn(part, GAME)
+
+    def test_singapore_says_where_differently_from_taiwan(self):
+        self.assertEqual({key for key, line in self.builder.dialogue.items() if "底落" in line["Hokkien"]}, {"ama.noFood", "ama.noTea", "driver.where", "doctor.where"})
+        for key, line in self.builder.dialogue.items():
+            if key.split(".")[0] in ("ama", "driver", "doctor", "nurse", "pharmacist", "clinic", "checkin", "gate", "boss", "auntie"):
+                self.assertNotIn("底位", line["Hokkien"], key)
+
+    def test_each_train_quest_is_on_one_train(self):
+        aboard = dict(re.findall(r'^    (\w+): \{ scene: "on(?:Mrt|Hsr)",.*?aboard: \(\) => riding\("(\w+)"\)', GAME, re.M))
+        self.assertEqual({who: aboard.get(who) for who in ("rider", "elder", "crew", "mate", "cart")},
+                         {"rider": "redShuanglian", "elder": "mrtAirport", "crew": "hsrTainan", "mate": "hsrTaipei", "cart": "hsrTaipei"})
+        self.assertNotIn("On any", GAME)
+
     def test_the_announcement_clips_are_built_and_credited(self):
         clips = dict(re.findall(r'"(clip\.\w+)": "(say-[\w-]+\.mp3)"', GAME))
-        self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")})
+        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME)[1]))
+        self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")} | wordless)
         self.assertEqual(set(clips.values()), {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
         for name in clips.values():
             self.assertTrue((ROOT / "apps/pasar" / name).is_file(), name)
@@ -143,13 +183,13 @@ class PasarTests(unittest.TestCase):
 
     def test_only_petting_the_cat_saves(self):
         pet = re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0]
-        self.assertEqual((pet.count("save()"), GAME.count("save()")), (1, 1))
+        self.assertEqual((pet.count("saveFiles()"), GAME.count("saveFiles()")), (1, 1))  # nothing else opens the files
+        self.assertEqual(GAME.count("writeFile("), 3)  # the function, saving and deleting
         self.assertNotIn("pagehide", GAME)
 
-    def test_the_fast_train_has_its_own_station(self):
-        self.assertIn('hsr: { scene: "hsr"', GAME)
+    def test_the_fast_train_leaves_only_from_taipei_and_tainan(self):
+        self.assertEqual(set(re.findall(r'clerk: "(\w+)"', HSR)), {"hsrTaipei", "hsrTainan"})
         self.assertNotIn('"hsr"', AIRPORT)
-        self.assertIn('data-talk="hsr"', HSR)
 
     def test_the_map_is_drawn_the_same_for_every_home(self):
         self.assertNotIn("home", MAP.split("// ---- Drawing")[1])

@@ -22,30 +22,31 @@
         <button id="enterToolButton" type="submit">Enter game</button>
         <p id="accessError" class="access-error" role="status" aria-live="polite" hidden>That password is not correct.</p>
       </form>
-      <p class="lock-home"><a href="/">HokkienLang home</a> · <span class="version">Version 0.4 beta</span></p>
+      <p class="lock-home"><a href="/">HokkienLang home</a> · <span class="version">Version 0.5 beta</span></p>
     </section>
   </div>
   <div id="game" hidden>
-    <header class="bar">
-      <h1>巴剎</h1>
-      <p id="quest" role="status"></p>
-      <div class="tools">
-        <span id="wallet" aria-label="Money"></span>
-        <button id="mapButton" type="button">Map</button>
-        <button id="saveButton" type="button">Saves</button>
-        <button id="bookButton" type="button"><span class="long">Phrasebook</span><span class="short">Words</span> <b id="bookCount">0</b></button>
-        <button id="settingsButton" type="button">Settings</button>
-        <label><input id="english" type="checkbox"> <span class="long">Always show</span> English</label>
-      </div>
-    </header>
     <main>
       <div id="stage">
         <svg id="world" role="group" aria-label="The place you are in"></svg>
-        <div id="bag" aria-label="Your bag"></div>
         <div id="stick" aria-hidden="true"><span></span></div>
         <div id="cuddle" role="status" hidden></div>
+        <div id="announce" role="status" hidden></div>
+        <div id="placeName" role="status" hidden></div>
         <button id="talk" type="button" disabled>Talk</button>
       </div>
+      <div id="hud">
+        <h1></h1>
+        <p id="quest" role="status"></p>
+        <span id="wallet" aria-label="Money"></span>
+        <div id="bag" aria-label="Your bag"></div>
+      </div>
+      <nav id="tools" aria-label="Game menu">
+        <button id="mapButton" type="button" aria-label="World map" title="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.5 6 2.5 6-2.5v15L15 21l-6-2.5L3 21zM9 3.5v15M15 6v15"/></svg></button>
+        <button id="questButton" type="button" aria-label="Quests" title="Quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6H21M10.5 12H21M10.5 18H21M3 6l1.6 1.6L7.5 4.5M3 12l1.6 1.6 2.9-3.1M3 18l1.6 1.6 2.9-3.1"/></svg></button>
+        <button id="bookButton" type="button" aria-label="Phrasebook" title="Phrasebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/></svg><b id="bookCount">0</b></button>
+        <button id="settingsButton" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
+      </nav>
       <section id="panel" aria-live="polite" tabindex="-1" hidden>
         <div class="speaker"><strong id="who"></strong><span id="hearts"></span><button id="leave" type="button" aria-label="Leave the conversation">✕</button></div>
         <div id="line"></div>
@@ -53,7 +54,7 @@
         <div id="actions"></div>
       </section>
     </main>
-    <p class="draft"><span class="version">Version 0.4 beta</span> · Preview. The Hokkien here is a draft and has not been reviewed.</p>
+    <p class="draft"><span class="version">Version 0.5 beta</span> · Preview. The Hokkien here is a draft and has not been reviewed.</p>
   </div>
   <dialog id="card"><div id="cardBody"></div></dialog>
   <noscript>This game needs JavaScript.</noscript>

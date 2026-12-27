@@ -1,21 +1,31 @@
-// The game: dinner at the hawker centre in 505 Jurong West, Singapore, the wet market beside it, a trip to the clinic with 阿媽, Changi and Taoyuan Airports, supper at a Taipei night market and a visit to a Tainan temple.
+// The game: 阿媽's flat in 505 Jurong West, Singapore, dinner from the hawker centre downstairs, the wet market beside it, a trip to the clinic with 阿媽, Changi and Taoyuan Airports, supper at a Taipei night market and a visit to a Tainan temple.
 // The Hokkien comes from lines.json, built by tools/build_pasar.py from dialogue.txt.
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const SAVE = "tli-game-save", FILES = "tli-game-files", FILE_COUNT = 4, LEFT_STICK = "tli-game-left-joystick"; // the last save, and the save files
+  const CURRENT = "tli-game-current-file", FILES = "tli-game-files", FILE_COUNT = 4, LEFT_STICK = "tli-game-left-joystick"; // which save file is being played, and the save files
   const WIDTH = 2640, HEIGHT = 1400, VIEW = 760, SPEED = 300, REACH = 95; // VIEW: how much height the screen shows
-  const START = { x: 1340, y: 1222 };
+  const START = { x: 1340, y: 1222 }, LIFT = 110; // by the 505 sign, and the lift up to the flat
   // Where each person stands, where you stand to talk to them, and what that is measured from.
+  // The carriage you are in: every trip has its own.
+  const metroCar = () => PASAR_TRAIN.carriage(state.trip, false), fastCar = () => PASAR_TRAIN.carriage(state.trip, true);
+  // On the high-speed rail, `trip.car` counts from the carriage with your seat, and `trip.dispute` says how the quarrel over
+  // the seat stands: "fetch" the conductor, the conductor is "here", "settled" or "fined".
+  const inCar = car => (state.trip?.car || 0) === car, disputing = () => ["fetch", "here"].includes(state.trip?.dispute);
+  const carEnd = way => { const { ends, way: ahead } = fastCar(); return way * ahead > 0 ? ends[1] : ends[0]; };
+  // You have your suitcase with you on the way from the airport.
+  const riding = name => state.trip?.name === name, heavyCase = () => riding("mrtTaipei");
   const PEOPLE = {
-    ama: { scene: "market", x: 1351, y: 742, spot: [1269, 750], near: [1351, 752], name: "阿媽 · Grandma", when: () => !together() },
+    ama: { scene: "flat", x: 1900, y: 690, spot: [1816, 694], near: [1900, 700], name: "阿媽 · Grandma", aboard: () => !together() },
+    tv: { scene: "flat", x: 1280, y: 562, spot: [1280, 630], name: "TV", get action() { return { on: "Turn off the TV", spoiled: "The TV is spoiled. Turn it off" }[state.tv] || "Watch TV"; } },
+    toBlock: { scene: "flat", x: 600, y: 540, spot: [600, 562], portal: true, name: "Front door", action: "Go down to Block 505" },
+    toFlat: { scene: "market", x: LIFT, y: 540, spot: [LIFT, 562], portal: true, name: "Lift", action: "Go up to 阿媽's flat" },
     boss: { scene: "market", x: 1803, y: 504, spot: [1803, 590], name: "Hawker" },
     auntie: { scene: "market", x: 899, y: 504, spot: [899, 590], name: "Drinks seller" },
     // The cat wanders, so where it is and where you stand to pet it are worked out each time.
     cat: { get scene() { return CATS[state.scene] && state.scene; }, get x() { return cat.x; }, get y() { return cat.y; }, get spot() { return [-50, 50].sort((a, b) => Math.abs(cat.x + a - x) - Math.abs(cat.x + b - x)).map(dx => [cat.x + dx, cat.y + 4]).find(spot => !blocked(...spot, 4)) || [cat.x, cat.y]; }, get near() { return [cat.x, cat.y]; }, name: "Cat", action: "Pet the cat to save" },
     // Buses and trains: the only way from one location to another.
     busMarket: { scene: "market", x: 900, y: 1290, spot: [900, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
-    busWet: { scene: "wet", x: 1500, y: 1290, spot: [1500, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     busTemple: { scene: "temple", x: 1700, y: 1290, spot: [1700, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     busChangi: { scene: "changi", x: 900, y: 1290, spot: [900, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     busClinic: { scene: "clinic", x: 900, y: 1290, spot: [900, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
@@ -27,106 +37,125 @@
     checkin: { scene: "changi", x: 780, y: 504, spot: [780, 590], name: "Check-in clerk" },
     gateLeft: { scene: "changi", x: 270, y: 540, spot: [270, 562], portal: true, name: "Gate A", action: "Go to Gate A" },
     gateRight: { scene: "changi", x: 2330, y: 540, spot: [2330, 562], portal: true, name: "Gate B", action: "Go to Gate B" },
-    station: { scene: "night", x: 255, y: 540, spot: [255, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
-    departures: { scene: "airport", x: 2440, y: 540, spot: [2440, 562], portal: true, name: "Flights to Singapore", action: "Fly home to Singapore" },
+    toShuanglian: { scene: "night", x: 255, y: 540, spot: [255, 562], portal: true, name: "Street corner", action: "Walk to Shuanglian Station" },
+    toMrt: { scene: "shuanglian", x: 420, y: 540, spot: [420, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
+    gateStaff: { scene: "shuanglian", x: 1550, y: 504, spot: [1550, 590], name: "Station staff" },
+    exitOne: { scene: "shuanglian", x: 1960, y: 540, spot: [1960, 562], portal: true, name: "Exit 1", action: "Go out of Exit 1" },
+    exitTwo: { scene: "shuanglian", x: 2400, y: 540, spot: [2400, 562], portal: true, name: "Exit 2", action: "Go out of Exit 2" },
+    departures: { scene: "airport", x: 2440, y: 540, spot: [2440, 562], portal: true, name: "Flights to Singapore", action: "Fly to Singapore" },
     toWet: { scene: "market", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the wet market" },
     toFood: { scene: "wet", x: 1351, y: 540, spot: [1351, 562], portal: true, name: "Doorway", action: "Go to the hawker centre" },
     fishmonger: { scene: "wet", as: "boss", x: 740, y: 504, spot: [740, 590], name: "Fishmonger" },
     butcher: { scene: "wet", as: "boss", x: 1080, y: 504, spot: [1080, 590], name: "Butcher" },
     grocer: { scene: "wet", as: "boss", x: 1623, y: 504, spot: [1623, 590], name: "Vegetable seller" },
     tofu: { scene: "wet", as: "boss", x: 1963, y: 504, spot: [1963, 590], name: "Tofu seller" },
-    fruiter: { scene: "wet", as: "boss", x: 280, y: 944, spot: [280, 1006], tag: [950, 962, 262], name: "Fruit seller" },
+    fruiter: { scene: "market", as: "boss", x: 2400, y: 764, spot: [2400, 826], tag: [770, 782, 2400], name: "Fruit seller" },
     officer: { scene: "airport", x: 520, y: 772, spot: [520, 850], near: [520, 850], tag: [753, 802], name: "Passport officer" },
     info: { scene: "airport", x: 1460, y: 782, spot: [1460, 850], tag: [816, 816], name: "Information clerk" },
     mrt: { scene: "airport", x: 1080, y: 504, spot: [1080, 590], name: "MRT ticket clerk" },
-    guide: { scene: "hsr", x: 1230, y: 782, spot: [1230, 850], tag: [816, 816], name: "Station helper" },
-    hsr: { scene: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "HSR ticket clerk" },
-    upstairs: { scene: "hsr", x: 700, y: 540, spot: [700, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
-    platform: { scene: "hsr", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down" },
     down: { scene: "airport", x: 1460, y: 540, spot: [1460, 562], portal: true, name: "Escalator", action: "Go down" },
+    // Taipei Station and Tainan Station share one plan.
+    guideTaipei: { scene: "taipeiStation", as: "info", x: 1230, y: 782, spot: [1230, 850], tag: [816, 816], name: "Station helper" },
+    hsrTaipei: { scene: "taipeiStation", as: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "HSR ticket clerk" },
+    upTaipei: { scene: "taipeiStation", x: 700, y: 540, spot: [700, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
+    platTaipei: { scene: "taipeiStation", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down" },
+    lost: { scene: "taipeiStation", x: 1560, y: 760, spot: [1480, 764], name: "Lost passenger" },
+    guideTainan: { scene: "tainanStation", as: "info", x: 1230, y: 782, spot: [1230, 850], tag: [816, 816], name: "Station helper" },
+    hsrTainan: { scene: "tainanStation", as: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "HSR ticket clerk" },
+    platTainan: { scene: "tainanStation", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down" },
+    busTainan: { scene: "tainanStation", x: 760, y: 1290, spot: [760, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
+    porter: { scene: "tainanStation", get x() { return state.helped.porter ? 1210 : 1560; }, get y() { return state.helped.porter ? 1190 : 800; }, get spot() { return state.helped.porter ? [1290, 1194] : [1480, 804]; }, name: "Old man" },
+    busQueue: { scene: "tainanStation", x: 1130, y: 1176, spot: [1130, 1176], name: "Bus stop", action: "Put the luggage here", when: () => state.helped.carrying },
     // On board the trains. A seat's passenger gives way to the player if that is the player's own seat.
-    mrtDoor: { scene: "onMrt", x: 1320, y: 540, spot: [1320, 572], name: "Doors", action: "Wait for the next stop" },
-    rider: { scene: "onMrt", x: 1625, y: 700, spot: [1545, 704], name: "Passenger" },
-    elder: { scene: "onMrt", get x() { return state.trip?.seated ? PASAR_TRAIN.mrt.seat : 1020; }, get y() { return state.trip?.seated ? 584 : 720; }, get spot() { return state.trip?.seated ? [PASAR_TRAIN.mrt.seat, 640] : [1100, 724]; }, name: "Old lady" },
-    hsrDoor: { scene: "onHsr", x: 620, y: 540, spot: [620, 572], name: "Doors", action: "Wait for the next stop" },
-    crew: { scene: "onHsr", x: 800, y: 720, spot: [880, 724], name: "Conductor" },
-    ...Object.fromEntries([5, 8, 10].map(number => [`seat${number}`, { scene: "onHsr", as: "seat", x: PASAR_TRAIN.hsr.seatX(number), y: 592, spot: [PASAR_TRAIN.hsr.seatX(number), 650], name: "Passenger", get action() { return state.trip?.mine && state.trip.seat === number ? "Sit down" : undefined; } }])),
-    mate: { scene: "onHsr", x: PASAR_TRAIN.hsr.seatX(7), y: 592, spot: [PASAR_TRAIN.hsr.seatX(7), 650], name: "Passenger" },
-    cart: { scene: "onHsr", as: "street", x: 2200, y: 764, spot: [2100, 800], near: [2100, 800], name: "Trolley seller" },
+    mrtDoor: { scene: "onMrt", get x() { return metroCar().door; }, y: 540, get spot() { return [metroCar().door, 572]; }, name: "Doors", get action() { return doorAction(); } },
+    rider: { scene: "onMrt", aboard: () => riding("redShuanglian"), get x() { return metroCar().rider.x; }, y: 700, get spot() { return metroCar().rider.spot; }, name: "Passenger" },
+    elder: { scene: "onMrt", aboard: () => riding("mrtAirport"), get x() { return metroCar().elder[state.trip?.seated ? "seat" : "stand"]; }, get y() { return state.trip?.seated ? 584 : 720; }, get spot() { return state.trip?.seated ? [metroCar().elder.seat, 640] : metroCar().elder.spot; }, name: "Old lady" },
+    rack: { scene: "onMrt", get x() { return metroCar().rack; }, y: 584, get spot() { return [metroCar().rack - 74, 650]; }, name: "Luggage rack", action: "Lift your suitcase", aboard: () => heavyCase() && !state.trip.stowed },
+    hsrDoor: { scene: "onHsr", get x() { return fastCar().door; }, y: 540, get spot() { return [fastCar().door, 572]; }, name: "Doors", get action() { return doorAction(); } },
+    crew: { scene: "onHsr", aboard: () => riding("hsrTainan") && inCar(0), get x() { return fastCar().crew.x; }, y: 720, get spot() { return fastCar().crew.spot; }, name: "Attendant" },
+    ...Object.fromEntries([5, 8, 10].map(number => [`seat${number}`, { scene: "onHsr", as: "seat", aboard: () => riding("hsrTainan") ? inCar(0) : state.trip?.seat === number, get x() { return fastCar().seats[number]; }, y: 592, get spot() { return [fastCar().seats[number], 650]; }, name: "Passenger", get action() { return state.trip?.mine && state.trip.seat === number ? "Sit down" : undefined; } }])),
+    mate: { scene: "onHsr", aboard: () => riding("hsrTaipei"), get x() { return fastCar().seats[7]; }, y: 592, get spot() { return [fastCar().seats[7], 650]; }, name: "Passenger" },
+    // The quarrel over the seat: the conductor is three carriages along, and suitcases are in the way.
+    chief: { scene: "onHsr", as: "street", aboard: () => inCar(3) || inCar(0) && state.trip?.dispute === "here", get x() { const { ends, way, seats } = fastCar(); return inCar(3) ? (way > 0 ? ends[1] : ends[0]) - way * 190 : seats[state.trip.seat] + 92; }, y: 700, get spot() { return [PEOPLE.chief.x - (inCar(3) ? fastCar().way * 84 : -84), 704]; }, name: "Conductor" },
+    folk: { scene: "onHsr", aboard: () => inCar(1) || inCar(2), get x() { return fastCar().block; }, get y() { return state.trip.past?.[state.trip.car] ? 640 : 728; }, get spot() { return [fastCar().block - fastCar().way * 100, 732]; }, name: "Passenger" },
+    next: { scene: "onHsr", aboard: () => state.trip?.dispute === "fetch" && !inCar(3), get x() { return carEnd(1); }, y: 772, get spot() { return [carEnd(1) - fastCar().way * 70, 772]; }, name: "Next carriage", action: "Go to the next carriage" },
+    back: { scene: "onHsr", aboard: () => state.trip?.car > 0, get x() { return carEnd(-1); }, y: 772, get spot() { return [carEnd(-1) + fastCar().way * 70, 772]; }, name: "Last carriage", action: "Go back a carriage" },
+    cart: { scene: "onHsr", aboard: () => riding("hsrTaipei"), as: "street", get x() { return fastCar().cart.x; }, y: 764, get spot() { return fastCar().cart.spot; }, get near() { return fastCar().cart.spot; }, name: "Trolley seller" },
     // `as` is whose voice says the lines every stall shares.
     dou: { scene: "night", as: "street", x: 700, y: 504, spot: [700, 590], name: "Stallholder" },
     oyster: { scene: "night", as: "street", x: 1110, y: 504, spot: [1110, 590], name: "Stallholder" },
     chicken: { scene: "night", as: "street", x: 1520, y: 504, spot: [1520, 590], name: "Stallholder" },
-    kway: { scene: "night", as: "street", x: 1930, y: 504, spot: [1930, 590], name: "Stallholder" },
+    taro: { scene: "night", as: "street", x: 1930, y: 504, spot: [1930, 590], name: "Stallholder" },
     diner: { scene: "night", x: 1336, y: 806, spot: [1430, 890], near: [1420, 890], tag: [838, 872], name: "Diner", action: "Ask for the seat" },
     uncle: { scene: "temple", x: 1560, y: 1010, spot: [1560, 1060], near: [1560, 1050], name: "Temple volunteer" },
     granny: { scene: "temple", x: 1690, y: 640, spot: [1690, 700], near: [1690, 700], name: "Worshipper" },
     helper: { scene: "temple", x: 1150, y: 740, spot: [1150, 790], near: [1150, 790], name: "Festival helper" },
     // Places rather than people. `when` says whether there is anything to do there now.
-    leftDoor: { scene: "temple", x: 760, y: 900, spot: [760, 950], name: "Left-hand door", action: "Go in here" },
-    midDoor: { scene: "temple", x: 1320, y: 900, spot: [1320, 950], name: "Middle door", action: "Go in here" },
-    exit: { scene: "temple", x: 760, y: 860, spot: [760, 830], name: "Left-hand door", action: "Leave the temple" },
+    leftDoor: { scene: "temple", x: 760, y: 900, spot: [760, 950], name: "Left-hand door", action: "Go in here", when: () => !inTemple },
+    midDoor: { scene: "temple", x: 1320, y: 900, spot: [1320, 950], name: "Middle door", action: "Go in here", when: () => !inTemple },
+    exit: { scene: "temple", x: 760, y: 860, spot: [760, 830], name: "Left-hand door", action: "Go out here", when: () => inTemple },
+    outRight: { scene: "temple", x: 1880, y: 860, spot: [1880, 830], name: "Right-hand door", action: "Go out here", when: () => inTemple && !state.temple.carrying },
     table: { scene: "temple", x: 800, y: 690, spot: [800, 730], name: "Table", action: "Put it here", when: () => state.temple.carrying },
     altar: { scene: "temple", x: 1320, y: 600, spot: [1320, 640], name: "Mazu's altar", get action() { return state.temple.carrying ? "Put it here" : "Worship"; }, when: () => state.temple.carrying || !state.temple.prayed },
     doorway: { scene: "temple", x: 1880, y: 860, spot: [1880, 830], name: "Doorway", action: "Put it here", when: () => state.temple.carrying },
   };
-  const here = () => Object.keys(PEOPLE).filter(who => PEOPLE[who].scene === state.scene);
+  const here = () => Object.keys(PEOPLE).filter(who => PEOPLE[who].scene === state.scene && (!PEOPLE[who].aboard || PEOPLE[who].aboard()));
   // Whose turn it is in the story: "!" for something to start or do next, "?" for something to bring back or tell.
   // Where the player has to listen for the place or the right stall, nothing is given away.
   function questMark(who) {
     const { stage, food, drink, clinic, supper, temple } = state, step = clinic?.stage, trip = state.trip || {};
-    const next = { bus: ["busMarket", "busWet"], counter: ["clinic"], wait: ["seat"], nurse: ["nurse"], doctor: ["doctor"], medicine: ["pharmacist"], leave: ["busClinic"] }[step] || [];
+    const next = { bus: ["busMarket"], counter: ["clinic"], wait: ["seat"], nurse: ["nurse"], doctor: ["doctor"], medicine: ["pharmacist"], leave: ["busClinic"] }[step] || [];
     const fed = supper.dou && supper.chicken && state.described, began = temple.placed.length || temple.incense || temple.looked || temple.carrying;
     const wanted = {
       ama: stage === "start" ? "!" : stage === "shopping" ? food && drink && "?" : step === "tell" ? "?" : !clinic && "!",
       boss: stage === "shopping" && !food && "!", auntie: stage === "shopping" && !drink && "!",
       checkin: !state.checkedIn && "!",
-      officer: !state.passed && "!", info: state.passed && !state.ticket && "!", mrt: state.passed && !state.ticket && "!", guide: !state.ticket && "!", hsr: !state.ticket && "!",
-      rider: !trip.asked && "!", elder: !trip.seated && "!", crew: !trip.knows && "!", cart: !trip.bento && "!", mate: !trip.chatted && "!",
-      dou: !supper.dou && "!", oyster: !supper.oyster && !supper.chicken && "!", chicken: !supper.chicken && "!", kway: !state.described && "!", diner: fed && !state.ate && "?",
+      officer: !state.passed && "!", info: state.passed && !state.ticket && "!", mrt: state.passed && !state.ticket && "!", hsrTaipei: !state.ticket && "!", hsrTainan: !state.ticket && "!", lost: !state.helped.lost && "!", gateStaff: !state.helped.exit && "!", porter: !state.helped.porter && !state.helped.carrying && "!",
+      rider: !trip.asked && "!", elder: !trip.seated && "!", rack: !trip.stowed && "!", crew: !trip.knows && "!", next: "!", folk: trip.dispute === "fetch" && !trip.past?.[trip.car] && "!", chief: disputing() && "!", cart: !trip.bento && "!", mate: !trip.chatted && "!",
+      dou: !supper.dou && "!", oyster: !supper.oyster && !supper.chicken && "!", chicken: !supper.chicken && "!", taro: !state.described && "!", diner: fed && !state.ate && "?",
       uncle: !began && !temple.prayed && "!", granny: !temple.incense && !temple.looked && "!", helper: temple.placed.length < TASKS.length && !temple.carrying && "!",
     }[who];
     return next.includes(who) ? "!" : wanted || "";
   }
   const ready = who => !PEOPLE[who].when || PEOPLE[who].when();
-  // Each scene has its own starting point, title and money.
+  // Each scene has its own starting point, name (a line and its English) and money.
   const SCENES = {
-    market: { start: START, place: "Hawker centre, Block 505", get title() { return hanri("sign.hawker"); }, purse: "money", sign: "$", notes: [1, 2, 5, 10] },
-    wet: { start: { x: 1351, y: 640 }, place: "Wet market, Block 505", title: "巴剎", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
-    changi: { start: PASAR_CHANGI.start, place: "Changi Airport, Singapore", title: "機場", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
-    clinic: { start: PASAR_CLINIC.start, place: "Clinic, Jurong West", get title() { return hanri("sign.clinic"); }, purse: "money", sign: "$", notes: [1, 2, 5, 10] },
-    airport: { start: PASAR_AIRPORT.start, place: "Taoyuan Airport", title: "機場", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
-    hsr: { start: PASAR_HSR.start, place: "Taoyuan HSR", get title() { return hanri("place.hsr"); }, purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
-    onMrt: { start: PASAR_TRAIN.mrt.start, place: "On the MRT", get title() { return hanri("sign.mrt"); }, purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
-    onHsr: { start: PASAR_TRAIN.hsr.start, place: "On the high-speed rail", get title() { return hanri("sign.hsr"); }, purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
-    temple: { start: PASAR_TEMPLE.start, place: "Temple, Tainan", room: PASAR_TEMPLE.room, title: "廟", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
-    night: { start: PASAR_NIGHT.start, place: "Night market, Taipei", title: "夜市", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    flat: { start: PASAR_FLAT.start, line: "place.home", place: "阿媽's flat, Block 505", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
+    market: { start: START, line: "place.hawker", place: "Hawker Centre, Block 505", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
+    wet: { start: { x: 1351, y: 640 }, line: "place.market", place: "Wet Market, Block 505", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
+    changi: { start: PASAR_CHANGI.start, line: "place.airport", place: "Changi Airport, Singapore", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
+    clinic: { start: PASAR_CLINIC.start, line: "sign.clinic", place: "Clinic, Jurong West", purse: "money", sign: "$", notes: [1, 2, 5, 10] },
+    airport: { start: PASAR_AIRPORT.start, line: "place.taoyuan", place: "Taoyuan Airport", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    taipeiStation: { start: PASAR_HSR.taipei.start, line: "place.taipeiStation", place: "Taipei Station", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    shuanglian: { start: PASAR_SHUANGLIAN.start, line: "place.shuanglian", place: "Shuanglian Station, Taipei", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    tainanStation: { start: PASAR_HSR.tainan.start, line: "place.tainanStation", place: "Tainan Station", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    onMrt: { get start() { return metroCar().start; }, line: "sign.mrt", get place() { return rideName() || "On the MRT"; }, purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    onHsr: { get start() { return fastCar().start; }, line: "sign.hsr", get place() { return rideName() || "On the high-speed rail"; }, purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    temple: { start: PASAR_TEMPLE.start, line: "place.temple", place: "Temple, Tainan", room: PASAR_TEMPLE.room, purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
+    night: { start: PASAR_NIGHT.start, line: "place.night", place: "Ningxia Night Market, Taipei", purse: "twd", sign: "NT$", notes: [10, 50, 100, 500, 1000] },
   };
   const hanri = id => data.lines[id].g.flatMap(group => group.w.map(word => word.b)).join("");
-  const CITY = { taipei: "Taipei", hsr: "Taoyuan HSR", tainan: "Tainan" };
+  const CITY = { taipei: "Taipei", tainan: "Tainan" };
   const FOOD = { carrot: "fried carrot cake", kway: "fried kway teow", rice: "fried rice" };
   const FOOD_LINE = { carrot: "me.isCarrot", kway: "me.isKway", rice: "me.isRice" };
-  const fresh = () => ({ begun: false, home: "singapore", scene: "market", groceries: {}, clinic: null, checkedIn: false, twd: 0, passed: false, ticket: null, supper: {}, described: false, temple: { placed: [] }, stage: "start", money: 0, food: null, drink: null, manners: {}, met: [], ...START });
+  const fresh = () => ({ begun: false, home: "singapore", scene: "flat", groceries: {}, clinic: null, checkedIn: false, twd: 0, passed: false, ticket: null, supper: {}, described: false, temple: { placed: [] }, helped: {}, done: {}, stage: "start", money: 0, food: null, drink: null, manners: {}, met: [], ...PASAR_FLAT.start });
 
   // From setting off until you are back, 阿媽 walks with you.
   const together = () => Boolean(state.clinic) && !["tell", "done"].includes(state.clinic.stage);
 
-  let data, state = fresh(), busy = false, abort = null, wantsEnglish = false;
+  let data, state = fresh(), busy = false, abort = null;
   const player = TangliengimWebAudio.createPlayer();
 
   class Left extends Error {}
 
   // ---- Saving
-  // Only petting a cat saves. Whoever leaves the page comes back to their last save, or to the start if there is none.
+  // Only petting a cat saves, into a file the player picks. Whoever comes back carries on from the file they last saved or
+  // loaded, or starts from the beginning if no file has a save.
   const keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
-  const save = () => keep(SAVE, { at: Date.now(), state });
-  function lastSave() {
-    try { const last = JSON.parse(localStorage.getItem(SAVE)); return usable(last?.state) ? last : null; } catch { return null; }
-  }
   const usable = saved => Boolean(saved && Array.isArray(saved.met) && SCENES[saved.scene]);
   // Before 0.3 the ticket to Tainan was sold at the airport. Give the money back, so it can be bought at the station.
-  const restore = saved => ({ ...fresh(), ...saved, ...(saved.scene === "airport" && saved.ticket === "tainan" ? { ticket: null, twd: saved.twd + 1190 } : {}) });
-  // Save files: up to FILE_COUNT copies of the last save, kept until the player replaces or deletes them. Empty ones are null.
+  const restore = saved => ({ ...fresh(), ...saved, tv: null, ...(saved.scene === "airport" && saved.ticket === "tainan" ? { ticket: null, twd: saved.twd + 1190 } : {}) });
+  // Save files: up to FILE_COUNT games, kept until the player replaces or deletes them. Empty ones are null.
   function readFiles() {
     let files = [];
     try { files = JSON.parse(localStorage.getItem(FILES)) || []; } catch { /* none can be read */ }
@@ -136,6 +165,12 @@
     const files = readFiles();
     files[index] = file;
     return keep(FILES, files);
+  }
+  function currentFile() {
+    const files = readFiles();
+    let current = null;
+    try { current = JSON.parse(localStorage.getItem(CURRENT)); } catch { /* the newest will do */ }
+    return files[current] || files.filter(Boolean).sort((a, b) => b.at - a.at)[0] || null;
   }
 
   // ---- Showing and playing Hokkien
@@ -205,17 +240,17 @@
     showWho(who);
     meet(entry);
     $("gloss").hidden = true;
-    const english = el("p", { class: "en", hidden: !wantsEnglish }, entry.en + (extra ? ` ${extra}.` : ""));
-    const reveal = el("button", { type: "button", hidden: wantsEnglish, onclick: () => showEnglish(true) }, "Show English");
+    const english = el("p", { class: "en", hidden: true }, entry.en + (extra ? ` ${extra}.` : ""));
+    const reveal = el("button", { type: "button", onclick: () => showEnglish() }, "Show English");
     const line = hokkien(entry, true);
     if (extra) line.append(el("span", { class: "group" }, el("span", { class: "word plain" }, `${extra}.`)));
     $("line").replaceChildren(line, el("div", { class: "row" }, entry.a.length ? el("button", { type: "button", onclick: () => speak(entry) }, "🔊 Listen again") : el("span", { class: "hint" }, "No recording yet"), reveal), english);
     speak(entry);
   }
   // The English for the line on screen and its replies; it is hidden again on the next line.
-  function showEnglish(on) {
-    $("panel").querySelectorAll(".en").forEach(node => { node.hidden = !on; });
-    $("line").querySelectorAll("button").forEach(node => { if (node.textContent === "Show English") node.hidden = on; });
+  function showEnglish() {
+    $("panel").querySelectorAll(".en").forEach(node => { node.hidden = false; });
+    $("line").querySelectorAll("button").forEach(node => { if (node.textContent === "Show English") node.hidden = true; });
   }
   const voice = who => PEOPLE[who].as || who;
   function picture(svg) { const box = el("div", { class: "picture" }); box.innerHTML = `<svg viewBox="-46 -44 92 72" aria-hidden="true">${svg}</svg>`; return box; }
@@ -234,14 +269,13 @@
       showWho(PEOPLE[who].name);
       $("gloss").hidden = true;
       $("line").replaceChildren(el("div", { class: "row" }, el("span", {}, goal),
-        el("button", { type: "button", hidden: wantsEnglish, onclick: () => showEnglish(true) }, "Show English")));
+        el("button", { type: "button", onclick: () => showEnglish() }, "Show English")));
     }
     const chosen = await waitFor(done => {
-      const revealed = wantsEnglish;
       $("actions").replaceChildren(...replies.map(reply => {
         const entry = data.lines[reply];
         return el("div", { class: "choice" }, listen(entry), el("button", { type: "button", class: "pick", onclick: () => done(reply) },
-          hokkien(entry), el("p", { class: "en", hidden: !revealed }, entry.en)));
+          hokkien(entry), el("p", { class: "en", hidden: true }, entry.en)));
       }));
       $("panel").focus({ preventScroll: true });
     });
@@ -370,6 +404,39 @@
     refresh();
     await say("ama", "ama.money");
   }
+  // The TV in the flat plays the 30-second trailer of 《吃饱没?》 (Eat Already?), Channel 8's Hokkien drama, in YouTube's own
+  // player, which look() keeps over the set's screen. It is the official upload, so nothing is copied into the game, and
+  // YouTube is only contacted once the TV is on. It goes off when the clip ends or the player leaves. If a clip can't be
+  // played, the TV is spoiled. `state.tv` is "on", "spoiled" or null.
+  const DRAMA = "Zs3MizmQD6M", YOUTUBE = "https://www.youtube-nocookie.com";
+  let screen = null, waiting = 0;
+  function setTv(shown) {
+    clearTimeout(waiting); removeEventListener("message", hearTv);
+    if (shown !== "on") { screen?.remove(); screen = null; }
+    state.tv = shown;
+  }
+  // The player reports back once it has loaded, when the clip ends, and if it can't be played.
+  function hearTv({ origin, source, data: message }) {
+    if (origin !== YOUTUBE || source !== screen?.contentWindow) return;
+    clearTimeout(waiting);
+    let news = {};
+    try { news = JSON.parse(message); } catch { /* not for us */ }
+    if (news.event === "onError") { setTv("spoiled"); repaint(); }
+    if (news.event === "infoDelivery" && news.info?.playerState === 0) { setTv(null); repaint(); }
+  }
+  function watchTv() {
+    talkedAt = performance.now(); // a held Enter must not switch it on and off
+    setTv(state.tv ? null : navigator.onLine ? "on" : "spoiled");
+    if (state.tv === "on") {
+      screen = el("iframe", { id: "tv", title: "《吃饱没?》 (Eat Already?), a trailer", allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin", src: `${YOUTUBE}/embed/${DRAMA}?autoplay=1&playsinline=1&rel=0&controls=0&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` });
+      screen.onload = () => screen?.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), YOUTUBE);
+      addEventListener("message", hearTv);
+      waiting = setTimeout(() => { setTv("spoiled"); repaint(); }, 12000);
+      player.stop();
+      $("world").after(screen);
+    }
+    repaint();
+  }
   async function talkAma() {
     if (state.stage === "start") {
       const answer = await reply("ama", "ama.greet", ["me.hungry", "me.full"]);
@@ -382,7 +449,7 @@
     }
     if (state.clinic?.stage === "tell") return tellAma();
     if (state.stage === "done" && !state.clinic) return cough();
-    if (state.stage === "done") { await say("ama", "ama.eat"); return finish(); }
+    if (state.stage === "done") return say("ama", "ama.eat");
     if (!state.food && !state.drink) {
       await reply("ama", "ama.what", ["me.notYet"]);
       await instructions();
@@ -424,7 +491,7 @@
 
   // Stallholders get straight to business: what you want, whatever you left out, the price.
   async function takeOrder(who, stall) {
-    let prompt = `${who}.order`;
+    let prompt = `${voice(who)}.order`;
     for (;;) {
       showLine(data.lines[prompt], PEOPLE[who].name);
       const id = await build(who, stall);
@@ -434,7 +501,7 @@
         await say("me", id);
         return parts;
       }
-      prompt = `${who}.huh`;
+      prompt = `${voice(who)}.huh`;
     }
   }
   // A short question. Asking to hear it again repeats it.
@@ -497,21 +564,22 @@
   }
   const ASKED = {
     info: { "me.toTaipei": "info.taipei", "me.toTainan": "info.tainan", "me.toilet": "info.toilet" },
-    guide: { "me.toTaipei": "info.upstairs", "me.toTainan": "info.toilet", "me.toilet": "info.left" },
+    guideTaipei: { "me.toTainan": "info.toilet", "me.whereMrt": "info.upstairs", "me.toilet": "info.left" },
+    guideTainan: { "me.toTaipei": "info.toilet", "me.toilet": "info.left" },
   };
   async function talkInfo(who) {
     const asked = await reply(who, null, Object.keys(ASKED[who]), "What do you want to ask?");
     if (await choose(who, ASKED[who][asked], ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners(who, "thanks");
   }
   // What each counter sells, with the line that says the price.
-  const TICKETS = { mrt: { taipei: ["mrt.price", 160], hsr: ["mrt.priceHsr", 35] }, hsr: { tainan: ["hsr.price", 1190] } };
+  const TICKETS = { mrt: { taipei: ["mrt.price", 160] }, hsrTaipei: { tainan: ["hsr.price", 1350] }, hsrTainan: { taipei: ["hsr.price", 1350] } };
   async function buyTicket(who) {
     const parts = await takeOrder(who, "ticket"), city = Object.keys(CITY).find(key => parts.includes(key));
-    if (!TICKETS[who][city]) return say(who, who === city ? "hsr.huh" : `${who}.wrong`);
+    if (!TICKETS[who][city]) return say(who, who === city || PEOPLE[who].as === "hsr" ? "hsr.huh" : `${who}.wrong`);
     const [line, price] = TICKETS[who][city];
-    if (who === "hsr") await choose(who, "hsr.time", ["me.three", "me.four"]);
+    if (voice(who) === "hsr") await choose(who, "hsr.time", ["me.three", "me.four"]);
     const change = await pay(who, line, price);
-    if (change === null) return say(who, `${who}.never`);
+    if (change === null) return say(who, `${voice(who)}.never`);
     state.ticket = city;
     refresh();
     await closing(who, change, "me.thanksMiss");
@@ -570,7 +638,13 @@
     enter("clinic");
     card(el("h2", {}, "At the clinic"), el("p", {}, "Tell the counter why you're here, then wait for your number. 阿媽 may not tell the doctor everything, so remember what she told you."), closeButton("Start"));
   }
+  // Anyone can take the bus here. Without 阿媽 there is nobody to see the doctor, so the staff have nothing to do for you.
+  const visiting = () => state.scene === "clinic" && together();
+  const clinicHint = () => state.clinic ? "You've been here with 阿媽 already. The bus on the road outside goes back to Block 505."
+    : state.stage === "done" ? "阿媽 has a cough. Go home, talk to her and bring her here." : "You feel fine, and there's nobody with you. The bus on the road outside goes back to Block 505.";
+  const alone = talk => () => visiting() ? talk() : notNow("You're not here to see the doctor", clinicHint());
   async function talkCounter() {
+    if (!visiting()) return void await reply("clinic", "clinic.hello", ["me.noThanks"]);
     const { stage } = state.clinic;
     if (stage === "wait") return say("clinic", "clinic.notYet");
     if (stage !== "counter") return notNow("You're already registered", $("quest").textContent);
@@ -696,12 +770,13 @@
     next("leave");
   }
   async function busFromClinic(who) {
-    if (state.clinic?.stage !== "leave") return notNow("You're not finished here", $("quest").textContent);
-    if (await reply(who, "driver.where", ["me.goHomeSg", "me.noThanks"]) === "me.noThanks") return;
+    if (visiting() && state.clinic.stage !== "leave") return notNow("You're not finished here", $("quest").textContent);
+    const to = await reply(who, "driver.where", [...(visiting() ? [] : ["me.goHawker"]), "me.goHome", "me.noThanks"]);
+    if (to === "me.noThanks") return;
     await say(who, "driver.on");
-    ride("clinicHome");
+    ride(visiting() ? "clinicHome" : to === "me.goHome" ? "flat" : "block505");
   }
-  // Back at the hawker centre she asks what the doctor said, and has an answer to all of it.
+  // Back at home she asks what the doctor said, and has an answer to all of it.
   async function tellAma() {
     const answers = { "me.noSalt": "ama.noTaste", "me.exercise": "ama.market", "me.onceDay": "me.ok", "me.thriceDay": "me.ok" }, left = Object.keys(answers);
     while (left.length) {
@@ -712,90 +787,176 @@
     await say("ama", "ama.clever");
     await reply("ama", "ama.sugar", ["me.want", "me.littleSugar", "me.noSugar"]);
     next("done");
-    card(el("h2", {}, "阿媽 has seen the doctor"), el("p", {}, "It was only a cough, and now she knows to watch her blood pressure. She is telling the whole hawker centre how clever her grandchild is."),
+    card(el("h2", {}, "阿媽 has seen the doctor"), el("p", {}, "It was only a cough, and now she knows to watch her blood pressure. She is telling all the neighbours how clever her grandchild is."),
       ...recap("at a clinic", "me.amaDoctor", "me.amaCoughs", "me.coughThree", "me.noFever", "me.sitWell", "me.howTake", "me.howManyTimes", "me.remember"),
-      el("div", { class: "row" }, closeButton("Stay at the hawker centre"), el("button", { type: "button", onclick: () => worldMap() }, "World map"), clinicAgain()));
+      el("div", { class: "row" }, closeButton("Stay at home"), el("button", { type: "button", onclick: () => worldMap() }, "World map"), clinicAgain()));
   }
   const clinicAgain = () => el("button", { type: "button", onclick: () => { state.clinic = null; refresh(); $("card").close(); } }, "Do the clinic visit again");
 
   // ---- Travelling: say where you're going, then ride there.
   const RIDES = {
     clinic: { kinds: ["singaporeBus"], title: "On the way to the clinic", text: "It's a few stops away. 阿媽 looks out of the window and says no more about it.", off: "Get off at the clinic", arrive: () => arriveAtClinic() },
-    clinicHome: { kinds: ["singaporeBus"], title: "On the way home", text: "阿媽 holds on to the medicine all the way back to Block 505.", off: "Get off at Block 505", arrive: () => { state.clinic.stage = "tell"; enter("market", PEOPLE.busMarket.spot); $("card").close(); } },
+    clinicAlone: { kinds: ["singaporeBus"], title: "On the way to the clinic", text: "It's a few stops away.", off: "Get off at the clinic", arrive: () => { enter("clinic", PEOPLE.busClinic.spot); $("card").close(); } },
+    clinicHome: { kinds: ["singaporeBus"], title: "On the way home", text: "阿媽 holds on to the medicine all the way.", off: "Get off and go up", arrive: () => { state.clinic.stage = "tell"; enter("flat"); $("card").close(); } },
     changi: { kinds: ["singaporeBus"], title: "On the way to Changi", text: "The bus takes you across the island to Changi Airport.", off: "Get off at Changi", arrive: () => changi() },
     taiwan: { kinds: ["plane"], title: "On the way to Taiwan", text: "Taoyuan is about four and a half hours away.", off: "Land at Taoyuan", arrive: () => fly() },
-    block505: { kinds: ["singaporeBus"], title: "On the way home", text: "The bus brings you back to Block 505.", off: "Get off at Block 505", arrive: () => { enter("market", PEOPLE.busMarket.spot); $("card").close(); } },
-    night: { kinds: ["mrt"], title: "On the way to Taipei", text: "The MRT pulls out of the airport. Taipei is about 35 minutes away.", off: "Get off in Taipei", stops: { mrt: "taipei" }, arrive: () => nightMarket() },
-    toStation: { kinds: ["mrt"], title: "On the way to the high-speed rail", text: "The high-speed rail has its own station, a short MRT ride from the airport.", off: "Get off at the station", stops: { mrt: "hsr" }, arrive: () => fastStation() },
-    taipeiFromStation: { kinds: ["mrt"], title: "On the way to Taipei", text: "The MRT goes back past the airport and on to Taipei.", off: "Get off in Taipei", stops: { mrt: "taipei" }, arrive: () => nightMarket() },
-    temple: { kinds: ["hsr", "bus"], title: "On the way to Tainan", text: "The fast train heads south, and a bus brings you to the temple.", off: "Get off at the temple", stops: { hsr: "tainan" }, arrive: () => temple() },
-    airport: { kinds: ["mrt"], title: "On the way to the airport", text: "The MRT takes you back to Taoyuan Airport.", off: "Get off at the airport", stops: { mrt: "airport" }, arrive: () => backToAirport() },
-    airportFromTainan: { kinds: ["bus", "hsr", "mrt"], title: "On the way to the airport", text: "The bus takes you to the high-speed rail station. The fast train runs north to Taoyuan, and the MRT to the airport.", off: "Get off at the airport", stops: { hsr: "taoyuan", mrt: "airport" }, arrive: () => backToAirport() },
-    tainan: { kinds: ["mrt", "hsr", "bus"], title: "On the way to Tainan", text: "The MRT takes you to the high-speed rail, the fast train heads south, and a bus brings you to the temple.", off: "Get off at the temple", stops: { mrt: "hsr", hsr: "tainan" }, arrive: () => temple() },
-    taipei: { kinds: ["bus", "hsr", "mrt"], title: "On the way to Taipei", text: "The bus takes you to the high-speed rail station. The fast train runs north to Taipei, and the MRT to the night market.", off: "Get off in Taipei", stops: { hsr: "taipei", mrt: "night" }, arrive: () => nightMarket() },
+    flat: { kinds: ["singaporeBus"], title: "On the way home", text: "The bus stops at Block 505. 阿媽 is upstairs.", off: "Get off and go up", arrive: () => { enter("flat"); $("card").close(); } },
+    block505: { kinds: ["singaporeBus"], title: "On the way to the hawker centre", text: "The bus brings you back to Block 505.", off: "Get off at Block 505", arrive: () => { enter("market", PEOPLE.busMarket.spot); $("card").close(); } },
+    // Trains go straight to one place, `stops`, and stepping out of the doors puts you there.
+    mrtTaipei: { kinds: ["mrt"], text: "Taipei is about 35 minutes from the airport.", stops: { mrt: "taipei" }, arrive: notes => taipeiStation(notes, "byMrt") },
+    mrtAirport: { kinds: ["mrt"], text: "The MRT takes you back to Taoyuan Airport, for your flight to Singapore.", stops: { mrt: "airport" }, arrive: notes => backToAirport(notes) },
+    redShuanglian: { kinds: ["mrt"], line: "red", text: "Shuanglian is a few minutes north on the Red Line. Ningxia Night Market is a short walk from there.", stops: { mrt: "shuanglian" }, arrive: notes => shuanglian(notes) },
+    redTaipei: { kinds: ["mrt"], line: "red", text: "The Red Line takes you back to Taipei Station, where the other trains leave from.", stops: { mrt: "taipei" }, arrive: notes => taipeiStation(notes, "byMrt") },
+    hsrTainan: { kinds: ["hsr"], text: "The fast train heads south.", stops: { hsr: "tainan" }, arrive: notes => tainanStation(notes) },
+    hsrTaipei: { kinds: ["hsr"], text: "The fast train runs north.", stops: { hsr: "taipei" }, arrive: notes => taipeiStation(notes, "byTrain") },
+    toTemple: { kinds: ["bus"], title: "On the way to the temple", text: "The bus takes you through the old streets of Tainan.", off: "Get off at the temple", arrive: () => temple() },
+    toTainanStation: { kinds: ["bus"], title: "On the way to the station", text: "The trains north leave from Tainan Station, so the bus takes you there first.", off: "Get off at the station", arrive: () => tainanStation([], [760, 1180]) },
     home: { kinds: ["plane"], title: "On the way to Singapore", text: "Changi is about four and a half hours away.", off: "Land at Changi", arrive: () => { state.checkedIn = false; enter("changi", [2330, 650]); $("card").close(); } },
   };
   function ride(name, ...more) {
     const { kinds, title, text, off, stops, arrive } = RIDES[name];
-    const go = stops ? () => rideOn(name, kinds.findIndex(kind => stops[kind])) : arrive; // a bus before the first train is only shown
-    card(el("h2", {}, title), el("div", { class: "rides" }, ...kinds.map(rideView)), el("p", {}, text), ...more, el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: go }, stops ? "Get on the train" : off)));
+    if (stops) return boardTrain(name, more);
+    const views = kinds.map(kind => { const view = el("div", { class: "ride" }); view.innerHTML = PASAR_TRANSPORT.ride(kind); return view; });
+    card(el("h2", {}, title), el("div", { class: "rides" }, ...views), el("p", {}, text), ...more, el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => arrive() }, off)));
   }
-  const rideView = kind => { const view = el("div", { class: "ride" }); view.innerHTML = PASAR_TRANSPORT.ride(kind); return view; };
 
   // ---- Real announcements
   // Clips of the real Hokkien announcements, whose words are in section 27d of dialogue.txt. To take them out, empty CLIPS and
   // delete that section and the say-*.mp3 files: the game goes back to its own voice.
   const CLIPS = {
-    "clip.mrtTaipei": "say-mrt-taipei.mp3", "clip.mrtAirport": "say-mrt-airport.mp3", "clip.mrtHsr": "say-mrt-hsr.mp3", "clip.mrtDoors": "say-mrt-doors.mp3", "clip.mrtClosing": "say-mrt-closing.mp3",
-    "clip.hsrWelcome": "say-hsr-welcome.mp3", "clip.hsrTaoyuan": "say-hsr-taoyuan.mp3", "clip.hsrTaipei": "say-hsr-taipei.mp3", "clip.hsrTainan": "say-hsr-tainan.mp3",
+    "clip.mrtTaipei": "say-mrt-taipei.mp3", "clip.mrtAirport": "say-mrt-airport.mp3", "clip.mrtDoors": "say-mrt-doors.mp3", "clip.mrtClosing": "say-mrt-closing.mp3",
+    "clip.redShuanglian": "say-red-shuanglian.mp3", "clip.redTaipei": "say-red-taipei.mp3",
+    "clip.hsrWelcome": "say-hsr-welcome.mp3", "clip.hsrTaipei": "say-hsr-taipei.mp3", "clip.hsrTainan": "say-hsr-tainan.mp3",
   };
   const CLIP_CREDITS = [["MRT", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/tymetro/"], ["high-speed rail", "EVERYTHING TAIWAN TRAIN", "https://www.youtube.com/watch?v=n-Q35EAFEIo"]];
   // What a clip of arriving somewhere is called, and the first clip there is, or else the game's own line.
   const arriving = (train, place) => `clip.${train}${place[0].toUpperCase()}${place.slice(1)}`;
   const announced = (line, ...clips) => clips.find(id => CLIPS[id]) || line;
-  function addClips() { for (const [id, file] of Object.entries(CLIPS)) data.lines[id].a = [{ file }]; }
-  // Something announced as you walk about: it waits until nobody is talking and no card is open.
-  let overhead = null;
-  function runOverhead(free) {
-    if (!overhead || !free || player.isPlaying()) return;
-    speak(data.lines[overhead]); overhead = null;
+  // Clips whose words have not been typed out yet, so only their English is shown. Once they are in dialogue.txt, remove them here.
+  const WORDLESS = {};
+  function addClips() {
+    for (const [id, en] of Object.entries(WORDLESS)) data.lines[id] = { g: [], en };
+    for (const [id, file] of Object.entries(CLIPS)) data.lines[id].a = [{ file }];
+  }
+  // Things announced as you walk about, with their words on show. They wait until nobody is talking and no card is open.
+  let overhead = [], showing = 0;
+  const announce = (...ids) => { overhead.push(...ids.filter(Boolean)); };
+  function hush() { overhead = []; showing = 0; $("announce").hidden = true; }
+  function runOverhead(now, free) {
+    if (showing && (!free || !player.isPlaying() && now > showing)) { showing = 0; $("announce").hidden = true; }
+    if (!free || showing || !overhead.length || player.isPlaying()) return;
+    const entry = data.lines[overhead.shift()], english = el("p", { hidden: entry.g.length > 0 }, entry.en);
+    showing = now + 3500;
+    $("announce").replaceChildren(el("button", { type: "button", title: "Tap to hear it again in Hokkien and see the English", onclick: () => { english.hidden = false; showing = performance.now() + 5000; speak(entry); } }, el("span", {}, "📢"), el("div", {}, hokkien(entry), english)));
+    $("announce").hidden = false;
+    meet(entry); speak(entry);
   }
 
   // ---- On board the trains
-  // A ride goes through its `kinds` one by one. `stops` says where to get off each train; `state.trip` is the train you are on.
-  function rideOn(name, leg) {
-    const { kinds, stops, off, arrive } = RIDES[name], kind = kinds[leg];
-    if (kind && stops[kind]) return boardTrain(name, leg);
-    state.trip = null;
-    if (!kind) return arrive();
-    card(el("h2", {}, "Nearly there"), rideView(kind), el("p", {}, "A bus takes you the rest of the way."), el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: arrive }, off)));
-  }
-  // Each place an MRT ride can end: how to ask for it, somewhere in the other direction, and what the game calls it.
-  const MRT_STOPS = { taipei: ["me.stopsTaipei", "me.stopsHsr", "Taipei"], hsr: ["me.stopsHsr", "me.stopsTaipei", "the high-speed rail"], airport: ["me.stopsAirport", "me.stopsNight", "the airport"], night: ["me.stopsNight", "me.stopsAirport", "the night market"] };
-  const STOPS_LEFT = [null, "rider.one", "rider.two", "rider.three", "rider.four"];
-  // The cities the fast train stops at on the way, ending with yours.
-  const HSR_STOPS = { tainan: ["taichung", "tainan"], taoyuan: ["taichung", "taoyuan"], taipei: ["taichung", "taoyuan", "taipei"] };
-  const ARRIVED = { taichung: "train.taichung", taoyuan: "train.taoyuan", taipei: "train.taipei", tainan: "train.tainan" };
-  const HSR_NAMES = { tainan: "Tainan", taoyuan: "Taoyuan", taipei: "Taipei" };
+  // Each ride is a train of its own, named after where it goes. `state.trip` is the one you are on.
+  // Each place the MRT goes: what the game calls it, and its name line.
+  const MRT_STOPS = { taipei: ["Taipei Station", "place.taipeiStation"], airport: ["Taoyuan Airport", "place.taoyuan"], shuanglian: ["Shuanglian Station", "place.shuanglian"] };
+  // Each city the fast train goes to: its name, its name line, and the game's own announcement.
+  const HSR_STOPS = { tainan: ["Tainan", "place.tainanStation", "train.tainan"], taipei: ["Taipei", "place.taipeiStation", "train.taipei"] };
+  const onTrain = () => state.scene === "onMrt" || state.scene === "onHsr";
+  const goingTo = () => state.scene === "onHsr" ? HSR_STOPS[state.trip.to][0] : MRT_STOPS[state.trip.to][0];
+  const rideName = () => state.trip && onTrain() ? `${state.scene === "onHsr" ? "High-speed rail" : "MRT"} to ${goingTo()}` : "";
   const SEAT_LINES = { 5: ["crew.seat5", "seat.is5"], 8: ["crew.seat8", "seat.is8"], 10: ["crew.seat10", "seat.is10"] };
   const pick = list => list[Math.floor(Math.random() * list.length)];
-  function boardTrain(name, leg) {
-    const to = RIDES[name].stops[RIDES[name].kinds[leg]], fast = RIDES[name].kinds[leg] === "hsr";
-    state.trip = { name, leg, to, stop: 0, ...(fast ? { seat: pick([5, 8, 10]) } : { stops: pick([2, 3, 4]) }) };
+  // Each quest is on one train only.
+  const WANTS = {
+    mrtTaipei: ["Get your heavy suitcase up onto the top shelf of the luggage rack."],
+    mrtAirport: ["You found an empty seat, but an old lady is standing. Offer it to her."],
+    redShuanglian: ["Ask someone how many more stops there are."],
+    redTaipei: [],
+    hsrTainan: ["You have a ticket with a seat, but which seat is it? Ask the attendant, and listen for the number.", "Find it. If someone is sitting there, say so. If there is trouble, the conductor is three carriages along."],
+    hsrTaipei: ["Buy a bento from the trolley, and eat it in your seat.", "Talk to the passenger in seat 7."],
+  };
+  function boardTrain(name, more = []) {
+    const { kinds: [kind], stops, text, line } = RIDES[name], to = stops[kind], fast = kind === "hsr";
+    state.ticket = null;
+    state.trip = { name, to, line, phase: "boarding", wait: 2.5, left: fast ? 45 : 30, speed: 0, gone: 0, open: true, gap: 1, ...(fast ? { seat: pick([5, 8, 10]) } : {}) };
     enter(fast ? "onHsr" : "onMrt");
-    if (fast) overhead = announced(null, "clip.hsrWelcome");
-    if (fast) return card(el("h2", {}, "On the high-speed rail"), el("p", {}, `This train goes to ${HSR_NAMES[to]}. You have a ticket with a seat, but which seat is it?`),
-      el("ul", { class: "wants" }, el("li", {}, "Ask the conductor where your seat is, and listen for the number."), el("li", {}, "Find it. If someone is sitting there, say so politely."), el("li", {}, "Buy a bento from the trolley, and eat it in your seat."), el("li", {}, "Talk to the passenger in seat 7.")),
-      el("p", {}, `Do these in any order, or skip any you like. To get off, wait at the doors and listen for ${HSR_NAMES[to]}.`), closeButton("Start"));
-    card(el("h2", {}, "On the MRT"), el("p", {}, `You're going to ${MRT_STOPS[to][2]}, but you can't see the station signs from in here.`),
-      el("ul", { class: "wants" }, el("li", {}, "Ask someone how many more stops there are, and count them."), el("li", {}, "You found an empty seat, but an old lady is standing. Offer it to her.")),
-      el("p", {}, "To get off, wait at the doors."), closeButton("Start"));
+    openDoors(true);
+    if (!fast) announce(announced(null, "clip.mrtClosing"));
+    const wants = WANTS[name];
+    if (name === "hsrTaipei") state.trip.mine = true; // nobody is in your seat this time
+    card(el("h2", {}, rideName()), el("p", {}, `${text}${name === "hsrTaipei" ? ` You have seat number ${state.trip.seat}, and your bag is on it.` : ""}`),
+      wants.length ? el("ul", { class: "wants" }, ...wants.map(want => el("li", {}, want))) : null,
+      el("p", {}, `${wants.length > 1 && name !== "hsrTainan" ? "Do these in any order, or skip any you like. " : ""}When the train stops and the doors open, step out. If you're ready sooner, go to the doors and skip ahead.`), ...more, closeButton("Start"));
   }
-  const repaint = () => { paint(); nearNow = null; place(); refresh(); };
+  // The train stands with its doors open, leaves, runs for a while, slows into the station and opens its doors. Talking or
+  // reading a card holds back the station, not the land outside. Speeds are in map units a second.
+  const FASTEST = { onMrt: 360, onHsr: 720 }, SLOWING = 5, APPROACH = 2700;
+  const doorAction = () => ({ run: "Skip ahead to the station", arrived: "Get off" })[state.trip?.phase] || "Wait here";
+  const trainGate = () => (state.scene === "onHsr" ? fastCar() : metroCar()).gate;
+  function openDoors(wide) {
+    const { trip } = state, at = solids.indexOf(trainGate()), shut = !(wide && trip.phase === "arrived"); // you can only walk out on arriving
+    trip.open = wide;
+    if (shut && at < 0) solids.push(trainGate());
+    if (!shut && at >= 0) solids.splice(at, 1);
+    open = null;
+  }
+  function runTrain(seconds, free) {
+    const { trip } = state;
+    if (!trip || !onTrain()) return;
+    const top = FASTEST[state.scene], braking = top * SLOWING / 2;
+    if (trip.phase === "boarding") {
+      if (free && !overhead.length && !showing && (trip.wait -= seconds) <= 0) {
+        openDoors(false);
+        if (!trip.gap) {
+          trip.phase = "run";
+          if (state.scene === "onHsr") announce(announced(null, "clip.hsrWelcome"));
+        }
+      }
+    } else if (trip.phase === "run") {
+      trip.speed = Math.min(top, trip.speed + top / 4 * seconds);
+      trip.gone += trip.speed * seconds;
+      if (free && (disputing() ? trip.left : trip.left -= seconds) <= 0) { // nobody gets off in the middle of a quarrel, unless they choose to
+        trip.phase = "slow"; trip.ahead = APPROACH;
+        const [kind, own] = state.scene === "onHsr" ? ["hsr", HSR_STOPS[trip.to][2]] : ["mrt", trip.line === "red" ? { shuanglian: "train.shuanglian", taipei: "train.taipei" }[trip.to] : null];
+        hush(); announce(announced(own, arriving(trip.line || kind, trip.to)));
+      }
+    } else if (trip.phase === "slow") {
+      trip.speed = Math.min(trip.speed + top / 4 * seconds, trip.ahead < braking ? Math.max(14, top * Math.sqrt(trip.ahead / braking)) : top);
+      const moved = Math.min(trip.ahead, trip.speed * seconds);
+      trip.ahead -= moved; trip.gone += moved;
+      if (trip.ahead < .5) {
+        Object.assign(trip, { phase: "arrived", speed: 0, ahead: 0, wait: 12 }); openDoors(true); refresh();
+        if (state.scene === "onMrt") announce(announced("train.arrived", "clip.mrtDoors"));
+      }
+    } else if (free && (trip.wait -= seconds) <= 0) { trip.wait = 25; announce("rider.here"); }
+    // The doors take a moment to slide, and the train waits for them.
+    trip.gap = Math.max(0, Math.min(1, trip.gap + (trip.open ? 1.6 : -1.6) * seconds));
+    document.querySelectorAll("#world .leaf").forEach((leaf, i) => leaf.setAttribute("transform", `translate(${(i ? 62 : -62) * trip.gap} 0)`));
+    // The land repeats every 800. The platform slides away behind you, and the next one comes to meet you.
+    const way = (state.scene === "onHsr" ? fastCar() : metroCar()).way; // 1 for a train going right, which sees the land go left
+    const platform = trip.phase === "slow" || trip.phase === "arrived" ? -trip.ahead : trip.gone, sliding = !still.matches;
+    $("outside")?.setAttribute("transform", `translate(${sliding ? way > 0 ? -(trip.gone % 800) : trip.gone % 800 - 800 : -800} 0)`);
+    $("platform")?.setAttribute("transform", `translate(${sliding ? -way * Math.max(-3000, Math.min(3000, platform)) : trip.speed ? 3000 : 0} 0)`);
+    if (trip.phase === "arrived" && y < 534) getOff();
+    else if (free && state.scene === "onHsr") {
+      const { way: ahead, ends } = fastCar(), side = x > ends[1] - 38 ? ahead : x < ends[0] + 38 ? -ahead : 0;
+      if (side > 0 && here().includes("next")) changeCar(1);
+      if (side < 0 && here().includes("back")) changeCar(-1);
+    }
+  }
+  function atDoors() {
+    if (state.trip?.phase === "arrived") return getOff();
+    if (state.trip?.phase === "run") state.trip.left = 0;
+  }
+  function getOff() {
+    const { name, asked, seated, stowed, dispute, ate, bento, chatted } = state.trip, fast = state.scene === "onHsr";
+    const did = (fast ? [dispute === "settled" && "On the way you got your seat back without a fight.", dispute === "fined" && "You were fined for fighting, and stood all the way.", ate ? "You ate a bento as the towns lit up outside." : bento && "You still have your bento. It will do for later.", chatted && "The passenger in seat 7 will remember the visitor from Singapore."]
+      : [asked && "On the way you asked how far it was.", seated && "An old lady had a comfortable ride, thanks to you.", stowed && "Your suitcase rode on the top shelf. Getting it down was much easier."]).filter(Boolean);
+    player.stop();
+    RIDES[name].arrive(did);
+  }
+  const repaint = () => { paint(); if (onTrain()) openDoors(state.trip.open); nearNow = null; place(); refresh(); };
   async function talkRider() {
-    const { trip } = state, [right, wrong] = MRT_STOPS[trip.to];
-    while (await reply("rider", null, [right, wrong].sort(), `You're going to ${MRT_STOPS[trip.to][2]}. What do you ask?`) !== right) await say("rider", "rider.notThere");
-    if (await choose("rider", STOPS_LEFT[trip.stops - trip.stop], ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("rider", "thanks");
+    const { trip } = state;
+    while (await reply("rider", null, ["me.stopsAirport", "me.stopsShuanglian", "me.stopsTaipei"], "You're going to Shuanglian Station. What do you ask?") !== "me.stopsShuanglian") await say("rider", "rider.notThere");
+    if (await choose("rider", trip.phase === "arrived" ? "rider.here" : "rider.one", ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("rider", "thanks");
     trip.asked = true;
   }
   async function talkElder() {
@@ -806,32 +967,6 @@
     trip.seated = true; manners("elder", "seat"); repaint();
     await say("elder", "elder.thanks");
   }
-  // The doors open at each stop. Leaving the conversation is the same as not having decided, so the stop isn't counted.
-  async function atDoors(who, line, last, helper) {
-    const { trip } = state;
-    $("world").classList.add("stopped");
-    try {
-      let answer = await reply(who, line, ["me.getOff", "me.stayOn"], undefined);
-      if (!last) {
-        if (answer === "me.getOff") await say(helper, "rider.notYet");
-        trip.stop++;
-        if (state.scene === "onMrt") overhead = announced(null, "clip.mrtClosing");
-        return;
-      }
-      while (answer !== "me.getOff") answer = await reply(helper, "rider.here", ["me.getOff", "me.stayOn"]);
-    } finally { $("world").classList.remove("stopped"); }
-    leaveTrain();
-  }
-  const mrtDoors = () => { const { to, stop, stops } = state.trip, last = stop + 1 === stops; return atDoors("mrtDoor", announced("train.arrived", ...(last ? [arriving("mrt", to)] : []), "clip.mrtDoors"), last, "rider"); };
-  const hsrDoors = () => { const { to, stop } = state.trip, cities = HSR_STOPS[to]; return atDoors("hsrDoor", announced(ARRIVED[cities[stop]], arriving("hsr", cities[stop])), stop === cities.length - 1, "crew"); };
-  function leaveTrain() {
-    const { name, leg, to, asked, seated, mine, ate, bento, chatted } = state.trip, fast = state.scene === "onHsr";
-    const did = (fast ? [mine && "You found your seat, and got it back politely.", ate ? "You ate a bento as the fields went by." : bento && "You still have your bento. It will do for later.", chatted && "The passenger in seat 7 will remember the visitor from Singapore."]
-      : [asked && "You asked how far it was, and counted the stops.", seated && "An old lady had a comfortable ride, thanks to you."]).filter(Boolean);
-    card(el("h2", {}, `You got off at ${fast ? HSR_NAMES[to] : MRT_STOPS[to][2]}`), ...did.map(text => el("p", {}, text)),
-      ...(fast ? recap("on a long train ride", "me.whereSeat", "me.mySeat", "me.noProblem", "me.inside", "me.takeOne", "me.view", "me.getOff") : recap("on the MRT", MRT_STOPS[to][0], "me.offerSeat", "me.insist", "me.getOff", "me.stayOn")),
-      el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => rideOn(name, leg + 1) }, "Continue")));
-  }
   async function talkCrew() {
     await reply("crew", null, ["me.whereSeat"], "You have a ticket, but you don't know where to sit. What do you ask?");
     if (await choose("crew", SEAT_LINES[state.trip.seat][0], ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("crew", "thanks");
@@ -840,15 +975,76 @@
   async function talkSeat(number) {
     const { trip } = state, who = `seat${number}`;
     if (trip.mine && number === trip.seat) return sitDown();
-    if (await reply(who, null, ["me.mySeat", "me.seat"], "Someone is sitting here. What do you say?") === "me.seat") return say(who, "seat.taken");
+    if (trip.dispute === "here" && number === trip.seat) return settle();
+    if (await reply(who, null, ["me.mySeat", "me.seat"], "Someone is sitting here. What do you say?") === "me.seat" || trip.dispute === "fined") return say(who, "seat.taken");
     if (number !== trip.seat) return say(who, SEAT_LINES[number][1]);
+    // The passenger won't move. Keep calm and fetch the conductor, or lose your temper.
+    let answer = await choose(who, "seat.no", ["me.myTicket", "me.getUp"]);
+    if (answer === "me.myTicket") answer = await choose(who, "seat.wont", ["me.callHelp", "me.getUp"]);
+    if (answer === "me.getUp") answer = await choose(who, "seat.tryMe", ["me.callHelp", "me.fight"]);
+    if (answer === "me.fight") return brawl();
+    trip.dispute = "fetch"; repaint();
+  }
+  // With the conductor beside you: a kind word settles it, and a fight ends in a fine.
+  async function settle() {
+    const { trip } = state, who = `seat${trip.seat}`;
+    await say("chief", "chief.tickets"); await say("chief", "chief.theirs");
+    let answer = await choose(who, "seat.still", ["me.slowly", "me.noQuarrel", "me.getUp"]);
+    if (answer === "me.getUp") answer = await choose(who, "seat.tryMe", ["me.noQuarrel", "me.fight"]);
+    if (answer === "me.fight") return brawl();
+    manners(who, "calm");
     if (await choose(who, "seat.sorry", ["me.ok", "me.noProblem"]) === "me.noProblem") manners(who, "polite");
-    trip.mine = true; repaint();
+    trip.mine = true; trip.dispute = "settled"; repaint();
+  }
+  const FINE = 300;
+  async function brawl() {
+    const { trip } = state, x = fastCar().seats[trip.seat], due = Math.min(FINE, state.twd), left = state.twd - due;
+    trip.dispute = "fined"; // from here on there is no way out of it
+    $("actions").replaceChildren(); $("line").replaceChildren(el("p", {}, "You grab each other, and it turns into a fight."));
+    $("world").insertAdjacentHTML("beforeend", `<g transform="translate(${x} 560)"><g class="brawl">${[[-70, 0, 46], [-30, -46, 50], [34, -50, 52], [76, -4, 46], [36, 38, 48], [-34, 40, 48], [0, 0, 66]].map(([dx, dy, r]) => `<circle cx="${dx}" cy="${dy}" r="${r}" fill="#efe9dc" stroke="#b9ad92" stroke-width="4"/>`).join("")}<circle r="70" fill="#efe9dc"/>${[[-62, -58, "#f0c419"], [70, -62, "#d9452f"], [88, 34, "#f0c419"], [-84, 40, "#d9452f"], [4, -14, "#f0c419"]].map(([dx, dy, colour]) => `<path transform="translate(${dx} ${dy})" d="M0-24L6-7 24-7 10 4 15 22 0 11-15 22-10 4-24-7-6-7z" fill="${colour}" stroke="#2b2136" stroke-width="3" stroke-linejoin="round"/>`).join("")}</g></g>`);
+    await new Promise(done => setTimeout(done, 1800));
+    document.querySelector(".brawl")?.parentNode.remove();
+    try {
+      await say("chief", "chief.stop");
+      let change = null;
+      if (due === FINE) while (change === null) change = await pay("chief", "chief.fine", FINE);
+      else { await say("chief", "chief.fine"); state.twd = left; refresh(); }
+      const sorry = reply("chief", "chief.stop", ["me.sorry"]);
+      showChange(change);
+      await sorry;
+    } finally { // walking away does not get you out of the fine
+      state.twd = left; repaint();
+      card(el("h2", {}, "You were fined"), el("p", {}, `Fighting on a train is against the law. ${due === FINE ? `You paid a fine of NT$${FINE}` : `The fine is NT$${FINE}, so you handed over all the money you had`}, and the conductor makes you stand for the rest of the way.`), el("p", {}, "It was your seat, too. Next time, stay calm and let the conductor settle it."), closeButton("Oh no"));
+    }
+  }
+  async function talkChief() {
+    const { trip } = state;
+    if (trip.dispute === "here") return settle();
+    while (await reply("chief", null, ["me.inMySeat", "me.whereSeat"], "You've found the conductor. What do you say?") === "me.whereSeat") await say("chief", SEAT_LINES[trip.seat][0]);
+    manners("chief", "calm");
+    await say("chief", "chief.come");
+    trip.dispute = "here"; trip.car = 0;
+    changeCar(0, [fastCar().seats[trip.seat] - 10, 690]);
+    card(el("h2", {}, "Back at your seat"), el("p", {}, "The conductor walks back through the carriages with you. The passenger still hasn't moved."), closeButton("Settle it"));
+  }
+  async function talkFolk() {
+    const { trip } = state;
+    if (trip.past?.[trip.car]) return say("folk", "folk.sure");
+    await reply("folk", null, ["me.letMe"], "Suitcases are blocking the way. What do you say?");
+    if (await choose("folk", "folk.sure", ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("folk", "thanks");
+    trip.past = { ...trip.past, [trip.car]: true }; repaint();
+  }
+  // Through the end of the carriage into the one next to it.
+  function changeCar(step, at = null) {
+    const { trip } = state;
+    trip.car = (trip.car || 0) + step;
+    [x, y] = at || [carEnd(-step) + step * fastCar().way * 78, 772]; [state.x, state.y] = [x, y];
+    stop(); camera = null; repaint(); face($("me"), at ? 0 : step * fastCar().way, at ? -1 : 0);
   }
   function sitDown() {
-    const { trip } = state, eating = trip.bento && !trip.ate;
+    const { trip } = state, eating = trip.bento && !trip.ate, lunch = riding("hsrTaipei");
     if (eating) { trip.ate = true; refresh(); }
-    card(el("h2", {}, eating ? "Lunch on the train" : "Your seat"), el("p", {}, eating ? "Chicken, egg and rice, with the fields going by. It tastes better at 300 km an hour." : trip.ate ? "You watch the fields go by for a while." : "You sit for a while and watch the fields go by. A bento would be nice."), closeButton("Get up"));
+    card(el("h2", {}, eating ? "A bento on the train" : "Your seat"), el("p", {}, eating ? "Chicken, egg and rice, as the towns light up outside. It tastes better at 300 km an hour." : lunch ? `You sit for a while and watch the towns go by.${trip.ate ? "" : " A bento would be nice."}` : "You sit for a while and watch the fields go by. It was worth keeping your temper."), closeButton("Get up"));
   }
   async function talkCart() {
     const { trip } = state;
@@ -865,36 +1061,90 @@
     await closing("cart", change, "me.thanksMiss");
   }
   async function talkMate() {
-    while (await choose("mate", "kway.whereFrom", ["me.threeDays", "me.singaporean"]) === "me.threeDays") await say("mate", "kway.huh");
+    while (await choose("mate", "taro.whereFrom", ["me.threeDays", "me.singaporean"]) === "me.threeDays") await say("mate", "taro.huh");
     await choose("mate", "mate.view", ["me.view"]);
     state.trip.chatted = true;
   }
+  // Lifting the suitcase: every press heaves it up a little, and it sinks between presses. After a while it sinks less, so
+  // that anyone can get it up there in the end.
+  const HEAVE = .075, SINK = .17, PATIENCE = 12;
+  function liftCase() {
+    const { trip } = state, scene = el("div", { class: "lift" }), bar = el("i"), hint = el("p", { "aria-live": "polite" }, "It's heavy! Press the button again and again, as fast as you can.");
+    scene.innerHTML = `<svg viewBox="0 0 360 330" aria-hidden="true">${PASAR_TRAIN.closeUp({ rect })}<g transform="translate(92 316) scale(1.3)">${figure(LOOKS.me).side}</g><path id="arms" fill="none" stroke="${LOOKS.me.skin}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const lifted = scene.querySelector("#lifted"), arms = scene.querySelector("#arms");
+    let height = 0, spent = 0, before = performance.now();
+    const draw = () => {
+      const base = 312 - 152 * height;
+      lifted.setAttribute("transform", `translate(0 ${base})`);
+      arms.setAttribute("d", `M104 206Q${134 - 10 * height} ${(206 + base - 26) / 2 + 26} 182 ${base - 26}`);
+      bar.style.width = `${height * 100}%`;
+    };
+    const lift = el("button", { type: "button", class: "main heave", onkeydown: event => { if (event.repeat) event.preventDefault(); }, onclick: () => { // holding a key down is not lifting
+      if (trip.stowed) return;
+      height = Math.min(1, height + HEAVE);
+      draw();
+      if (height < 1) return;
+      trip.stowed = true; noteQuests(); repaint();
+      hint.textContent = "Up it goes! Your suitcase is on the top shelf.";
+      buttons.replaceChildren(closeButton("Done")); buttons.firstChild.focus();
+    } }, "Lift!");
+    const buttons = el("div", { class: "row" }, lift, el("button", { type: "button", onclick: () => $("card").close() }, "Leave it for now"));
+    const sink = now => {
+      if (trip.stowed || !$("card").open || !scene.isConnected) return;
+      const seconds = Math.min(.1, (now - before) / 1000);
+      before = now;
+      if (height) { spent += seconds; height = Math.max(0, height - SINK * Math.max(0, 1 - Math.max(0, spent - PATIENCE) / PATIENCE) * seconds); draw(); }
+      requestAnimationFrame(sink);
+    };
+    const line = data.lines["me.heavy"];
+    draw();
+    card(el("h2", {}, "Up on the rack"), el("div", { class: "says" }, listen(line), hokkien(line), el("span", {}, line.en)), scene, el("div", { class: "meter", "aria-hidden": "true" }, bar), hint, buttons);
+    lift.focus(); meet(line); speak(line);
+    requestAnimationFrame(sink);
+  }
   function trainQuest() {
-    const { trip } = state, fast = state.scene === "onHsr", tick = ([want, done]) => `${done ? "✓" : "○"} ${want}`;
-    if (!trip) return "Wait at the doors to get off.";
-    return fast ? `To ${HSR_NAMES[trip.to]}: ${[["find your seat", trip.mine], [trip.bento ? "eat it in your seat" : "buy a bento", trip.ate], ["talk to seat 7", trip.chatted]].map(tick).join("  ")}`
-      : `To ${MRT_STOPS[trip.to][2]}: ${[["ask how many stops", trip.asked], ["offer your seat", trip.seated]].map(tick).join("  ")}  Stops so far: ${trip.stop}`;
+    const { trip } = state, tick = ([want, done]) => `${done ? "✓" : "○"} ${want}`;
+    if (!trip) return "";
+    if (trip.phase === "arrived") return `You've arrived at ${goingTo()}. The doors are open: step out.`;
+    if (trip.dispute === "fetch") return inCar(3) ? "The conductor is at the far end of this carriage." : `Someone won't leave your seat. Find the conductor, ${3 - (trip.car || 0)} carriage${trip.car === 2 ? "" : "s"} along.`;
+    if (trip.dispute === "here") return "The conductor is with you. Settle it with the passenger in your seat.";
+    return { mrtTaipei: [["lift your suitcase onto the rack", trip.stowed]], mrtAirport: [["offer your seat to the old lady", trip.seated]], redShuanglian: [["ask how many stops", trip.asked]],
+      hsrTainan: [trip.dispute === "fined" ? ["your seat: you were fined", false] : ["find your seat", trip.mine]], hsrTaipei: [[trip.bento ? "eat it in your seat" : "buy a bento", trip.ate], ["talk to seat 7", trip.chatted]] }[trip.name]?.map(tick).join("  ") || `On the way to ${goingTo()}.`;
+  }
+  // ---- Helping people in the stations
+  async function talkLost() {
+    if (state.helped.lost) return say("lost", "lost.thanks");
+    while (await choose("lost", "lost.where", ["me.onLeft", "me.onRight"]) !== "me.onLeft") await say("lost", "lost.none");
+    state.helped.lost = true; manners("lost", "help");
+    await say("lost", "lost.thanks");
+  }
+  async function talkPorter() {
+    if (state.helped.porter) return say("porter", "porter.thanks");
+    if (!state.helped.carrying) { await reply("porter", null, ["me.help"], "He is struggling with a big suitcase. What do you say?"); await say("porter", "porter.heavy"); }
+    await choose("porter", "porter.bus", ["me.ok"]);
+    state.helped.carrying = true; repaint();
+  }
+  async function putLuggage() {
+    Object.assign(state.helped, { carrying: false, porter: true }); manners("porter", "help"); repaint();
+    await say("porter", "porter.thanks");
   }
   async function takeSingaporeBus(who) {
     if (together()) return busToClinic(who);
     for (;;) {
-      const to = await reply(who, "driver.where", ["me.goTaipei", "me.goAirport", "me.noThanks"]);
+      const to = await reply(who, "driver.where", ["me.goClinic", "me.goTaipei", "me.goAirport", "me.noThanks"]);
       if (to === "me.noThanks") return;
-      if (to === "me.goAirport") break;
-      await say(who, "driver.notThere");
+      if (to === "me.goTaipei") { await say(who, "driver.notThere"); continue; }
+      await say(who, "driver.on");
+      return ride(to === "me.goClinic" ? "clinicAlone" : "changi");
     }
-    await say(who, "driver.on");
-    ride("changi");
   }
-  async function takeBusHome() {
+  async function takeBusFromChangi() {
     while (true) {
-      const to = await reply("busChangi", "driver.where", ["me.goAirport", "me.goHomeSg", "me.noThanks"]);
+      const to = await reply("busChangi", "driver.where", ["me.goAirport", "me.goHawker", "me.goHome", "me.noThanks"]);
       if (to === "me.noThanks") return;
-      if (to === "me.goHomeSg") break;
+      if (to !== "me.goAirport") { await say("busChangi", "driver.on"); return ride(to === "me.goHome" ? "flat" : "block505"); }
       await say("busChangi", "driver.isAirport");
     }
-    await say("busChangi", "driver.on");
-    ride("block505");
   }
   function changi() {
     state.checkedIn = false;
@@ -929,32 +1179,61 @@
     await say(who, "staff.on");
     ride(ways[to]);
   }
-  async function flyHome() {
-    if (await reply("departures", "staff.where", ["me.goSingapore", "me.goHome", "me.noThanks"]) === "me.noThanks") return;
+  async function flyToSingapore() {
+    if (await reply("departures", "staff.where", ["me.goSingapore", "me.noThanks"]) === "me.noThanks") return;
     await reply("departures", "officer.passport", ["me.passportHere"]);
     ride("home");
   }
-  function backToAirport() {
+  const noted = notes => notes.map(text => el("p", {}, text));
+  function backToAirport(notes = []) {
     Object.assign(state, { ticket: null, passed: true, twd: Math.max(state.twd, 1500) });
-    enter("airport", [1460, 640]); $("card").close();
+    enter("airport", [1460, 640]);
+    if (notes.length) card(el("h2", {}, "Taoyuan Airport"), ...noted(notes), closeButton("Continue")); else $("card").close();
+  }
+  function taipeiStation(notes = [], by = "byMrt") {
+    Object.assign(state, { ticket: null, twd: Math.max(state.twd, 1700) });
+    enter("taipeiStation", Object.values(PASAR_HSR.taipei[by]));
+    card(el("h2", {}, "Taipei Station"), ...noted(notes), el("p", {}, "Everything meets here. The MRT, up the escalator on the left, goes to Shuanglian, for Ningxia Night Market, and back to the airport. The fast trains to Tainan are down the escalator on the right, and need a ticket."), closeButton("Start"));
+  }
+  function shuanglian(notes = []) {
+    enter("shuanglian");
+    card(el("h2", {}, "Shuanglian Station"), ...noted(notes), el("p", {}, "Ningxia Night Market is a short walk from here, but the station has two exits. Ask the staff behind the glass which way to go."), closeButton("Start"));
+  }
+  async function talkGateStaff() {
+    await reply("gateStaff", null, ["me.whereNight"], "You're looking for the night market. What do you ask?");
+    if (await choose("gateStaff", "shuang.exit", ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("gateStaff", "thanks");
+    state.helped.exit = true;
+  }
+  function tainanStation(notes = [], at = Object.values(PASAR_HSR.tainan.byTrain)) {
+    Object.assign(state, { ticket: null, twd: Math.max(state.twd, 1700) });
+    enter("tainanStation", at);
+    card(el("h2", {}, "Tainan Station"), ...noted(notes), el("p", {}, "It's warmer here, and nobody is in a hurry. The bus to the temple stops on the road outside. Tickets for the trains north are sold at the counter."), closeButton("Start"));
   }
   // How to reach another place on the map from here.
+  const ROADS = {
+    flat: { market: "go out of the front door, and down in the lift" },
+    market: { flat: "take the lift at the far left of the block", wet: "go through the doorway in the back row", clinic: "take the bus from the stop on the road outside to the clinic", changi: "take the bus from the stop on the road outside to the airport" },
+    wet: { market: "go through the doorway in the back row" },
+    clinic: { market: "take the bus from the stop on the road outside" },
+    changi: { market: "take the bus from the stop on the road outside", airport: "check in, and fly to Taoyuan" },
+    airport: { changi: "fly to Singapore, from the counter at the far right of the hall", taipeiStation: "buy an MRT ticket to Taipei, and go down the escalator" },
+    taipeiStation: { shuanglian: "take the MRT to Shuanglian, up the escalator on the left", airport: "take the MRT to the airport, up the escalator on the left", tainanStation: "buy a ticket to Tainan, and go down the escalator on the right" },
+    shuanglian: { night: "walk out of Exit 1", taipeiStation: "take the MRT to Taipei, down the escalator on the left" },
+    night: { shuanglian: "walk to Shuanglian Station, from the corner at the left end of the street" },
+    tainanStation: { temple: "take the bus from the stop on the road outside", taipeiStation: "buy a ticket to Taipei, and go down the escalator on the right" },
+    temple: { tainanStation: "take the bus from the stop on the road outside" },
+  };
   function wayTo(place) {
-    if (state.scene === "clinic") return state.clinic?.stage === "leave" ? "Take the bus from the stop on the road outside back to Block 505 first." : "Finish at the clinic first, then take the bus back to Block 505.";
-    if (state.trip) return "Finish this train ride first: wait at the doors for your stop.";
-    if (place === "clinic") return state.scene !== "market" && state.scene !== "wet" ? "Go back to 阿媽 at the hawker centre in Block 505 first." : together() ? "Take the bus from the stop on the road outside." : state.stage !== "done" ? "Have dinner with 阿媽 first. Then talk to her again." : state.clinic ? "You've taken 阿媽 already. To go again, talk to her." : "Talk to 阿媽 at the hawker centre. She has a cough.";
-    const at505 = state.scene === "market" || state.scene === "wet", abroad = { airport: "", hsr: " Then take the MRT to the high-speed rail station.", night: " Then take the MRT to Taipei.", temple: " Then take the MRT to the high-speed rail station, and the fast train to Tainan." }[place];
-    const atAirport = state.scene === "airport", toAirport = { hsr: "Take the MRT upstairs to the airport", night: "Take the MRT to the airport", temple: "Take the bus towards the airport" }[state.scene];
-    if (place === "market" || place === "wet") return at505 ? "Go through the doorway in the back row." : state.scene === "changi" ? "Take the bus from the stop on the road outside." : atAirport ? "Fly home from the Singapore counter, at the far right of the hall. Then take the bus from Changi." : `${toAirport}, then fly home.`;
-    if (place === "changi") return at505 ? "Take the bus from the stop on the road outside." : atAirport ? "Fly home from the Singapore counter, at the far right of the hall." : `${toAirport}, then fly home.`;
-    if (at505) return `Take the bus from the stop on the road outside to Changi, then fly to Taoyuan.${abroad}`;
-    if (state.scene === "changi") return `Check in, then board the flight to Taoyuan.${abroad}`;
-    if (atAirport) return { night: "Buy an MRT ticket to Taipei, then take the escalator down.", hsr: "Buy an MRT ticket to the high-speed rail station, then take the escalator down.", temple: "Take the MRT to the high-speed rail station, then buy a ticket to Tainan there." }[place];
-    if (state.scene === "hsr") return place === "temple" ? "Buy a ticket to Tainan, then take the escalator down to the train." : "Take the MRT, up the escalator on the left.";
-    if (place === "hsr") return `${toAirport}.${abroad}`;
-    return state.scene === "night" ? "Take the MRT from the station beside the stalls." : "Take the bus from the stop on the road outside the temple.";
+    if (visiting()) return state.clinic.stage === "leave" ? "Take the bus from the stop on the road outside home first." : "Finish at the clinic first, then take the bus home.";
+    if (state.trip) return "Finish this train ride first.";
+    const from = { [state.scene]: null }, queue = [state.scene]; // the fewest journeys
+    for (const at of queue) for (const next of Object.keys(ROADS[at])) if (!(next in from)) { from[next] = at; queue.push(next); }
+    const steps = [];
+    for (let at = place; from[at]; at = from[at]) steps.unshift(ROADS[from[at]][at]);
+    return steps.map((step, i) => `${i ? `Then ${step}` : step[0].toUpperCase() + step.slice(1)}.`).join(" ");
   }
-  // Petting a cat saves the game. You walk up to it, kneel and stroke it, and can't help saying so. Moving gets you up again.
+  // Petting a cat is how to save. You walk up to it, kneel and stroke it, and can't help saying so. Then the save files open.
+  // Moving before that gets you up again.
   let petted = 0;
   function petCat(arrived = false) {
     const [px, py] = PEOPLE.cat.spot;
@@ -968,9 +1247,9 @@
     void $("me").getBoundingClientRect(); // so that the strokes start again
     $("me").classList.add("petting"); $("cat").classList.add("happy");
     meet(line); speak(line);
-    box.replaceChildren(hokkien(line), el("span", {}, line.en), el("strong", {}, save() ? "Game saved" : "This browser didn't allow the game to be saved."));
+    box.replaceChildren(hokkien(line), el("span", {}, line.en));
     box.hidden = false;
-    petted = setTimeout(() => { box.hidden = true; standUp(); }, 2700);
+    petted = setTimeout(() => { standUp(); clearTimeout(petted); box.hidden = true; saveFiles(); }, 2700);
   }
   function standUp() {
     clearTimeout(petted);
@@ -978,9 +1257,11 @@
     $("me").classList.remove("petting"); $("cat").classList.remove("happy");
     petted = setTimeout(() => { $("cuddle").hidden = true; }, 1200);
   }
+  // The fruit seller is outside, by the hawker centre.
+  const fromWetMarket = () => Object.keys(state.groceries).some(who => who !== "fruiter");
   // Through the doorway between the hawker centre and the wet market.
   function cross(scene) {
-    const first = scene === "market" && Object.keys(state.groceries).length && !state.shopped;
+    const first = scene === "market" && fromWetMarket() && !state.shopped;
     enter(scene, [1351, 612]); // just outside the portal, which is in the middle of both
     if (!first) return;
     state.shopped = true;
@@ -989,7 +1270,7 @@
 
   // ---- The Taipei night market
   const DISHES = { dou: { name: "tofu pudding", price: 50, taste: "sweet" }, oyster: { name: "oyster omelette", price: 80, taste: "salty" },
-    chicken: { name: "popcorn chicken", price: 100, taste: "salty" }, kway: { name: "radish cake", price: 50 } };
+    chicken: { name: "popcorn chicken", price: 100, taste: "salty" }, taro: { name: "taro balls", price: 50 } };
   const QUESTIONS = ["whatIs", "sweetSalty", "inside", "isSpicy"];
   async function payStall(who, details = {}) {
     const change = await pay(who, `${who}.price`, DISHES[who].price);
@@ -1015,34 +1296,34 @@
     if (who === "oyster") { await choose(who, "oyster.here", ["me.here", "me.pack"]); return payStall(who); }
     return payStall(who, { spicy: await choose(who, "chicken.chilli", ["me.chilli", "me.noChilli"]) === "me.chilli" });
   }
-  // 菜頭粿 is a different dish here, so say what the one at home is like.
-  const LIKE_HOME = { "me.isBlack": "kway.black", "me.hasEgg": "kway.egg", "me.isFried": "kway.fried" }, NOT_HOME = { "me.isWhite": "kway.white", "me.hasOyster": "kway.oyster" };
-  async function talkKway() {
-    await reply("kway", "kway.order", ["me.oneKway"]);
-    for (let heard = "kway.here";;) {
-      const asked = reply("kway", heard, ["me.notThis", ...(heard === "kway.here" ? ["me.whatIs"] : []), "me.fineThis"]);
-      $("line").prepend(picture(PASAR_NIGHT.dishes.kway));
+  // They don't sell 菜頭粿, so say what the one in Singapore is like.
+  const LIKE_HOME = { "me.isBlack": "taro.black", "me.hasEgg": "taro.egg", "me.isFried": "taro.fried" }, NOT_HOME = { "me.isWhite": "taro.white", "me.hasOyster": "taro.oyster" };
+  async function talkTaro() {
+    await reply("taro", "taro.order", ["me.oneKway"]);
+    for (let heard = "taro.none";;) {
+      const asked = reply("taro", heard, ["me.notThis", ...(heard === "taro.none" ? ["me.whatIs"] : []), "me.fineThis"]);
+      $("line").prepend(picture(PASAR_NIGHT.dishes.taro));
       const answer = await asked;
-      if (answer === "me.fineThis") return payStall("kway");
+      if (answer === "me.fineThis") return payStall("taro");
       if (answer === "me.notThis") break;
-      heard = "kway.itIs";
+      heard = "taro.itIs";
     }
     const left = Object.keys(LIKE_HOME);
-    let heard = "kway.whatThen";
+    let heard = "taro.whatThen";
     while (left.length) {
       const wrong = Object.keys(NOT_HOME)[left.length % 2];
-      const asked = reply("kway", heard, [wrong, ...left].sort(), undefined);
-      $("line").append(el("p", { class: "goal" }, "Describe the one from home: black, stir-fried, with egg."));
+      const asked = reply("taro", heard, [wrong, ...left].sort(), undefined);
+      $("line").append(el("p", { class: "goal" }, "Describe the one from Singapore: black, stir-fried, with egg."));
       const answer = await asked;
       if (LIKE_HOME[answer]) left.splice(left.indexOf(answer), 1);
       heard = LIKE_HOME[answer] || NOT_HOME[answer];
     }
-    await say("kway", heard);
-    while (await choose("kway", "kway.whereFrom", ["me.threeDays", "me.singaporean"]) === "me.threeDays") await say("kway", "kway.huh");
+    await say("taro", heard);
+    while (await choose("taro", "taro.whereFrom", ["me.threeDays", "me.singaporean"]) === "me.threeDays") await say("taro", "taro.huh");
     state.described = true; refresh();
-    await say("kway", "kway.different");
-    if (await reply("kway", "kway.try", ["me.takeOne", "me.noThanks"]) === "me.noThanks") return say("kway", "street.never");
-    return payStall("kway");
+    await say("taro", "taro.different");
+    if (await reply("taro", "taro.try", ["me.takeOne", "me.noThanks"]) === "me.noThanks") return say("taro", "street.never");
+    return payStall("taro");
   }
   async function talkDiner() {
     await reply("diner", null, ["me.seat"], "You want to sit down. What do you say?");
@@ -1066,12 +1347,16 @@
       el("div", { class: "row" }, closeButton("Stay at the night market"), el("button", { type: "button", onclick: () => { state.supper = {}; state.described = state.ate = false; state.twd = Math.max(state.twd, 500); enter("night"); $("card").close(); } }, "Start supper again")));
     state.ate = true; refresh();
   }
-  function nightMarket() {
-    Object.assign(state, { supper: {}, described: false, ate: false, twd: Math.max(state.twd, 500) });
+  function nightMarket(notes = []) {
+    // Walking out and back keeps your supper so far. After eating, it's a new evening.
+    const halfway = !state.ate && (state.described || Object.keys(state.supper).length);
+    if (!halfway) Object.assign(state, { supper: {}, described: false, ate: false });
+    state.twd = Math.max(state.twd, 500);
     enter("night");
-    card(el("h2", {}, "A night market in Taipei"),
+    if (halfway) return $("card").close();
+    card(el("h2", {}, "Ningxia Night Market"), ...noted(notes),
       el("p", {}, "It's your first evening, and you're hungry. The signs have no English, so ask before you buy."),
-      el("ul", { class: "wants" }, el("li", {}, "Find something sweet."), el("li", {}, "Find something salty, but not with oysters. You can't eat them."), el("li", {}, "Ask for 菜頭粿, and explain what it's like at home.")),
+      el("ul", { class: "wants" }, el("li", {}, "Find something sweet."), el("li", {}, "Find something salty, but not with oysters. You can't eat them."), el("li", {}, "Ask for 菜頭粿, and explain what it's like in Singapore.")),
       el("p", {}, "Then find a seat. Do these in any order, or skip any you like."), closeButton("Start"));
   }
   // ---- The Tainan temple
@@ -1133,36 +1418,53 @@
     for (const { name, to } of TASKS) $(`placed-${to}`)?.classList.toggle("shown", state.temple.placed.includes(name));
     $("waiting")?.classList.toggle("placed", state.temple.placed.length === TASKS.length);
   }
+  // Each door goes one way, like the custom: in by the right, out by the left. `inTemple` changes once you are right through.
+  let inTemple = false;
+  function templeDoors(painted = false) {
+    if (state.scene !== "temple") { inTemple = false; return; }
+    const { room: { left, right, front }, gates } = PASAR_TEMPLE, within = x > left && x < right;
+    const now = within && y <= front - 43 ? true : !within || y >= front + 14 ? false : inTemple;
+    if (!painted && now === inTemple) return;
+    const leaving = inTemple && !now && !painted;
+    inTemple = now;
+    for (const gate of Object.values(gates)) { const at = solids.indexOf(gate); if (at >= 0) solids.splice(at, 1); }
+    solids.push(inTemple ? gates.right : gates.left);
+    open = null; nearNow = null;
+    if (leaving) leaveTemple();
+  }
   function leaveTemple() {
     const { placed, prayed, looked } = state.temple;
     const did = [prayed ? "You worshipped the way the old lady showed you." : looked && "You looked around, quietly.", placed.length === TASKS.length ? "The table, the altar and the doorway are ready for the festival, thanks to you." : placed.length && "You helped set out a few things."].filter(Boolean);
-    card(el("h2", {}, "A morning at the temple"), ...(did.length ? did : ["You had a look inside. There is more to do if you go back."]).map(text => el("p", {}, text)), el("p", {}, "The bus on the road outside goes to Taipei, and to the airport for your flight home."),
+    if (!did.length) return;
+    stop();
+    card(el("h2", {}, "A morning at the temple"), ...noted(did), el("p", {}, "The bus on the road outside goes back to Tainan Station. You can also go in again."),
       ...recap("at a temple, or when you'd like to help", "me.whereEnter", "me.dontKnow", "me.howWorship", "me.mayLook", "me.askPeace", "me.help", "me.thanksBrother"),
-      el("div", { class: "row" }, el("button", { type: "button", class: "main", onclick: () => { [x, y] = [760, 960]; [state.x, state.y] = [x, y]; stop(); $("card").close(); } }, "Stay in Tainan"),
-        el("button", { type: "button", onclick: temple }, "Start the visit again")));
+      el("div", { class: "row" }, closeButton("Continue"), el("button", { type: "button", onclick: temple }, "Start the visit again")));
   }
   function temple() {
     state.temple = { placed: [] }; state.twd = Math.max(state.twd, 500);
     enter("temple");
     card(el("h2", {}, "A temple in Tainan"),
-      el("p", {}, "There's a festival tomorrow, and people are getting ready. You know some of this from home, but not all of it."),
+      el("p", {}, "There's a festival tomorrow, and people are getting ready. You know some of this from Singapore, but not all of it."),
       el("ul", { class: "wants" }, el("li", {}, "Find out which door to use, then go in."), el("li", {}, "Ask how to worship, or ask if you may just look around."), el("li", {}, "Offer to help set up.")),
       el("p", {}, "People will tell you where to go and where things belong. Listen for the place."), closeButton("Start"));
   }
-  const TALK = { ama: talkAma, boss: talkBoss, auntie: talkAuntie, ...Object.fromEntries(Object.keys(GROCERIES).map(who => [who, () => talkSeller(who)])), officer: talkOfficer, info: () => talkInfo("info"), guide: () => talkInfo("guide"),
-    mrt: () => buyTicket("mrt"), hsr: () => buyTicket("hsr"), upstairs: () => rideInTaiwan("upstairs", { "me.goAirport": "airport", "me.goTaipei": "taipeiFromStation" }),
-    dou: () => talkStall("dou"), oyster: () => talkStall("oyster"), chicken: () => talkStall("chicken"), kway: talkKway, diner: talkDiner,
+  const TALK = { ama: talkAma, boss: talkBoss, auntie: talkAuntie, ...Object.fromEntries(Object.keys(GROCERIES).map(who => [who, () => talkSeller(who)])), officer: talkOfficer, info: () => talkInfo("info"),
+    mrt: () => buyTicket("mrt"),
+    guideTaipei: () => talkInfo("guideTaipei"), guideTainan: () => talkInfo("guideTainan"), hsrTaipei: () => buyTicket("hsrTaipei"), hsrTainan: () => buyTicket("hsrTainan"), upTaipei: () => rideInTaiwan("upTaipei", { "me.goShuanglian": "redShuanglian", "me.goAirport": "mrtAirport" }),
+    lost: talkLost, porter: talkPorter, busQueue: putLuggage, busTainan: () => rideInTaiwan("busTainan", { "me.goTemple": "toTemple" }), outRight: () => say("uncle", "uncle.enter"),
+    dou: () => talkStall("dou"), oyster: () => talkStall("oyster"), chicken: () => talkStall("chicken"), taro: talkTaro, diner: talkDiner,
     uncle: talkUncle, granny: talkGranny, helper: talkHelper, leftDoor: wrongDoor, midDoor: wrongDoor, table: () => putDown("table"), doorway: () => putDown("doorway"),
-    busMarket: () => takeSingaporeBus("busMarket"), busWet: () => takeSingaporeBus("busWet"), departures: flyHome,
-    busChangi: takeBusHome, checkin: checkIn, gateLeft: () => toGate("gateLeft"), gateRight: () => toGate("gateRight"),
-    station: () => rideInTaiwan("station", { "me.goAirport": "airport", "me.goTainan": "tainan" }), busTemple: () => rideInTaiwan("busTemple", { "me.goTaipei": "taipei", "me.goAirport": "airportFromTainan" }),
-    busClinic: () => busFromClinic("busClinic"), clinic: talkCounter, seat: waitTurn, nurse: talkNurse, doctor: talkDoctor, pharmacist: talkPharmacist,
-    rider: talkRider, elder: talkElder, mrtDoor: mrtDoors, hsrDoor: hsrDoors, crew: talkCrew, seat5: () => talkSeat(5), seat8: () => talkSeat(8), seat10: () => talkSeat(10), mate: talkMate, cart: talkCart,
+    busMarket: () => takeSingaporeBus("busMarket"), departures: flyToSingapore,
+    busChangi: takeBusFromChangi, checkin: checkIn, gateLeft: () => toGate("gateLeft"), gateRight: () => toGate("gateRight"),
+    toMrt: () => rideInTaiwan("toMrt", { "me.goTaipei": "redTaipei" }), gateStaff: talkGateStaff, exitTwo: () => say("gateStaff", "shuang.wrong"), busTemple: () => rideInTaiwan("busTemple", { "me.goTaipei": "toTainanStation", "me.goAirport": "toTainanStation" }),
+    busClinic: () => busFromClinic("busClinic"), clinic: talkCounter, seat: waitTurn, nurse: alone(talkNurse), doctor: alone(talkDoctor), pharmacist: alone(talkPharmacist),
+    rider: talkRider, elder: talkElder, crew: talkCrew, chief: talkChief, folk: talkFolk, seat5: () => talkSeat(5), seat8: () => talkSeat(8), seat10: () => talkSeat(10), mate: talkMate, cart: talkCart,
     altar: () => state.temple.carrying ? putDown("altar") : worship() };
 
   async function talk(who) {
     if (busy || performance.now() - talkedAt < 350) return; // a held Enter must not start it all again
-    const way = { down: board, platform: boardFast, exit: leaveTemple, toWet: () => cross("wet"), toFood: () => cross("market"), cat: petCat }[who];
+    const way = { down: board, platTaipei: boardFast, platTainan: boardFast, exit: () => walkTo(760, 960), exitOne: () => nightMarket(), toShuanglian: () => enter("shuanglian", Object.values(PASAR_SHUANGLIAN.exit)), mrtDoor: atDoors, hsrDoor: atDoors, rack: liftCase, next: () => changeCar(1), back: () => changeCar(-1), tv: watchTv, toWet: () => cross("wet"), toBlock: () => enter("market", [LIFT, 640]), toFlat: () => enter("flat"), toFood: () => cross("market"), cat: petCat }[who];
     if (way) { stop(); return way(); }
     busy = who;
     stop(); standUp();
@@ -1190,30 +1492,34 @@
   function card(...children) {
     $("card").classList.remove("atlas");
     $("cardBody").replaceChildren(...children.filter(Boolean));
-    if (!$("card").open) $("card").showModal();
+    if ($("card").open) return;
+    $("card").showModal();
+    $("card").scrollTop = $("cardBody").scrollTop = 0; // the first button may be at the bottom of a long card
   }
   const closeButton = (label = "Close") => el("button", { type: "button", class: "main", onclick: () => $("card").close() }, label);
-  // `asking` is the file and action waiting for a second click, because it would lose a saved game.
+  // The save files, which only open beside a cat. `asking` is the file and action waiting for a second click, because it would
+  // lose a saved game.
   function saveFiles(message = "", asking = "") {
     const button = (label, onclick, main = false) => el("button", { type: "button", class: main ? "main" : "", onclick }, label);
     const confirm = (key, label, sure, act) => asking === key ? button(sure, act, true) : button(label, () => saveFiles("", key));
-    const files = readFiles(), last = lastSave(), when = at => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-    card(el("h2", {}, "Save files"), el("p", {}, "To save your game, pet a cat. There is one at the hawker centre, the wet market, the night market and the temple. If you leave, you come back to your last save."),
-      el("p", { role: "status" }, message || (last ? `Last save: ${when(last.at)}. Keep a copy in a file to come back to it later.` : "You haven't saved yet.")),
-      el("ol", { class: "files" }, ...files.map((file, i) => {
-        const name = `File ${i + 1}`, store = () => saveFiles(writeFile(i, last) ? `Your last save is in ${name}.` : "This browser didn't allow the file to be saved.");
+    const refused = "This browser didn't allow that. The files are as they were.";
+    const when = at => new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    card(el("h2", {}, "Save your game"), el("p", { role: "status" }, message || "Pick a file to save in."),
+      el("ol", { class: "files" }, ...readFiles().map((file, i) => {
+        const name = `File ${i + 1}`;
+        const store = () => saveFiles(writeFile(i, { at: Date.now(), state: JSON.parse(JSON.stringify(state)) }) && keep(CURRENT, i) ? `Saved in ${name}. Next time, you carry on from here.` : refused);
         const about = file ? [el("strong", {}, `${name}: ${SCENES[file.state.scene].place}`), el("span", {}, `${when(file.at)} · ${file.state.met.length} words met`)] : [el("strong", {}, name), el("span", {}, "Empty")];
-        return el("li", {}, el("div", {}, ...about), el("div", { class: "row" }, ...(file
-          ? [confirm(`load${i}`, "Load", "Leave this game and load", () => loadFile(file)), ...(last ? [confirm(`save${i}`, "Keep last save here", "Replace this file", store)] : []), confirm(`delete${i}`, "Delete", "Delete for good", () => saveFiles(writeFile(i, null) ? `${name} deleted.` : "This browser didn't allow the file to be deleted."))]
-          : last ? [button("Keep last save here", store, true)] : [])));
+        return el("li", {}, el("div", {}, ...about), el("div", { class: "row" }, ...(file ? [confirm(`save${i}`, "Save here", "Replace this save", store), confirm(`load${i}`, "Load", "Leave this game and load", () => loadFile(i)), confirm(`delete${i}`, "Delete", "Delete for good", () => saveFiles(writeFile(i, null) ? `${name} deleted.` : refused))]
+          : [button("Save here", store, true)])));
       })), closeButton());
   }
-  function loadFile(file) {
-    state = restore(JSON.parse(JSON.stringify(file.state)));
+  function loadFile(index) {
+    const file = readFiles()[index];
+    state = restore(file.state);
     const spot = [state.x, state.y];
     enter(state.scene);
     if (!blocked(...spot)) { [x, y] = spot; [state.x, state.y] = spot; place(); }
-    keep(SAVE, file); // so that leaving the page comes back here
+    keep(CURRENT, index); // so that leaving the page comes back to this one
     $("card").close();
   }
   // Kept apart from the saved game, so it stays the same on this device whichever file is loaded.
@@ -1231,7 +1537,37 @@
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
       el("p", { class: "credit" }, "The sounds on the trains and in the high-speed rail station were recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
         ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), "."),
+      el("p", { class: "credit" }, "The TV in the flat plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), "."),
       Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". This game is not connected with the train companies.") : null, closeButton("Done"));
+  }
+  // Every quest: its name, where it is, whether it has been started and finished, and its steps or a hint. A finished quest is
+  // noted in `state.done`, because the train rides, the night market and the temple start afresh on every visit.
+  const steps = (...list) => list.map(([step, done]) => `${done ? "✓" : "○"} ${step}`).join("  ");
+  const QUESTS = {
+    dinner: () => ({ name: "Dinner for 阿媽", where: "Her flat, and the Hawker Centre", begun: state.stage !== "start", done: state.stage === "done", hint: state.stage === "start" ? "Find 阿媽 and talk to her." : steps(["buy her food", state.food], ["buy her drink", state.drink], ["take them up to her", false]) }),
+    groceries: () => ({ name: "Buy something at the wet market", where: "Wet Market", done: fromWetMarket(), hint: "Ask what things are, how to cook them and what they cost." }),
+    clinic: () => ({ name: "Take 阿媽 to the doctor", where: "Her flat, then the Clinic", locked: state.stage !== "done", begun: Boolean(state.clinic), done: state.clinic?.stage === "done", hint: CLINIC_QUEST[state.clinic?.stage] || "She has a cough. Talk to her after dinner." }),
+    fly: () => ({ name: "Fly to Taiwan", where: "Changi Airport", begun: state.checkedIn || state.scene === "airport", done: state.passed, hint: steps(["check in", state.checkedIn || state.scene === "airport"], ["find your gate", state.scene === "airport"], ["show your passport in Taoyuan", state.passed]) }),
+    far: () => ({ name: "Ask how far it is", where: "On the MRT to Shuanglian Station", done: state.trip?.asked, hint: "Ask a passenger how many more stops there are." }),
+    offer: () => ({ name: "Give up your seat", where: "On the MRT to Taoyuan Airport", done: state.trip?.seated, hint: "An old lady is standing. She may refuse at first." }),
+    rack: () => ({ name: "Put your suitcase on the rack", where: "On the MRT from Taoyuan Airport to Taipei", done: state.trip?.stowed, hint: "It goes on the top shelf, and it is heavy. Press the button again and again, fast." }),
+    lost: () => ({ name: "Help a lost passenger", where: "Taipei Station", done: state.helped.lost, hint: "Tell them which way to go." }),
+    exit: () => ({ name: "Find the right exit", where: "Shuanglian Station", done: state.helped.exit, hint: "Ask the staff the way to the night market." }),
+    supper: () => ({ name: "Supper at the night market", where: "Ningxia Night Market", begun: Object.keys(state.supper).length > 0 || state.described, done: state.ate, hint: steps(["something sweet", state.supper.dou], ["something salty, no oysters", state.supper.chicken], ["explain 菜頭粿", state.described], ["find a seat", state.ate]) }),
+    seat: () => ({ name: "Get your seat back", where: "On the high-speed rail to Tainan", begun: riding("hsrTainan") && (state.trip.knows || state.trip.dispute), done: state.trip?.dispute === "settled", hint: state.trip?.dispute === "fined" ? "You were fined for fighting. Try again on another ride." : steps(["ask the attendant for your seat", state.trip?.knows], ["fetch the conductor, three carriages along", ["here", "settled"].includes(state.trip?.dispute)], ["settle it without a fight", false]) }),
+    lunch: () => ({ name: "A bento on the train", where: "On the high-speed rail to Taipei", begun: state.trip?.bento, done: state.trip?.ate, hint: steps(["buy a bento", state.trip?.bento], ["eat it in your seat", state.trip?.ate]) }),
+    chat: () => ({ name: "Meet the passenger in seat 7", where: "On the high-speed rail to Taipei", done: state.trip?.chatted, hint: "Say where you're from." }),
+    porter: () => ({ name: "Carry an old man's suitcase", where: "Tainan Station", begun: state.helped.carrying, done: state.helped.porter, hint: state.helped.carrying ? "Take it to the bus stop out in front." : "He is struggling with it. Offer to help." }),
+    worship: () => ({ name: "Visit the temple", where: "Temple, Tainan", begun: state.temple.incense, done: state.temple.prayed || state.temple.looked, hint: state.temple.incense ? "Go to the altar, and do as she told you." : "Find the right door. Ask how to worship, or if you may look around." }),
+    festival: () => ({ name: "Set up the festival", where: "Temple, Tainan", begun: state.temple.placed.length > 0 || state.temple.carrying, done: state.temple.placed.length === TASKS.length, hint: `Put each thing where you are told: ${state.temple.placed.length} of ${TASKS.length} done.` }),
+  };
+  function noteQuests() { for (const [key, quest] of Object.entries(QUESTS)) if (quest().done) state.done[key] = true; }
+  function questList() {
+    noteQuests();
+    const all = Object.entries(QUESTS).map(([key, quest]) => ({ ...quest(), done: Boolean(state.done[key]) }));
+    const section = (title, quests, none) => [el("h3", {}, `${title} (${quests.length})`), quests.length ? el("ul", { class: "quests" }, ...quests.map(({ name, where, hint, done }) => el("li", { class: done ? "done" : "" }, el("strong", {}, `${done ? "✓ " : ""}${name}`), el("span", {}, where), done ? null : el("p", {}, hint)))) : el("p", {}, none)];
+    card(el("h2", {}, "Quests"), ...section("In progress", all.filter(quest => !quest.done && quest.begun), "Nothing started yet."),
+      ...section("Available", all.filter(quest => !quest.done && !quest.begun && !quest.locked), "You've started everything there is for now."), ...section("Completed", all.filter(quest => quest.done), "None yet."), closeButton());
   }
   function phrasebook() {
     card(el("h2", {}, "Phrasebook"), el("p", {}, state.met.length ? "Words you have heard, said or read so far." : "Words appear here as you hear them."),
@@ -1241,7 +1577,7 @@
   // The map opens on the area you are in. Zooming out shows all three. `picked` is the place being read about.
   // The map shows the way but doesn't take you there. Only the journey that starts in Singapore can be played.
   const lineOf = spot => data.lines[spot.line] || { en: spot.name };
-  const mapSpot = () => state.home === "singapore" ? { market: ["singapore", "market"], wet: ["singapore", "wet"], clinic: ["singapore", "clinic"], changi: ["singapore", "airport"], temple: ["tainan", "temple"], airport: ["taipei", "airport"], hsr: ["taipei", "hsr"], night: ["taipei", "night"], onMrt: ["taipei"], onHsr: ["taipei"] }[state.scene] : [state.home, PASAR_MAP.HOMES[state.home].start];
+  const mapSpot = () => state.home === "singapore" ? { flat: ["singapore", "home"], market: ["singapore", "market"], wet: ["singapore", "wet"], clinic: ["singapore", "clinic"], changi: ["singapore", "airport"], temple: ["tainan", "temple"], airport: ["taipei", "airport"], taipeiStation: ["taipei", "station"], shuanglian: ["taipei", "shuanglian"], tainanStation: ["tainan", "station"], night: ["taipei", "night"], onMrt: ["taipei"], onHsr: ["taipei"] }[state.scene] : [state.home, PASAR_MAP.HOMES[state.home].start];
   const localMap = () => worldMap(...mapSpot());
   function worldMap(area = null, picked = area ? Object.keys(PASAR_MAP.AREAS[area].places)[0] : state.home) {
     const { AREAS, HOMES, draw } = PASAR_MAP, home = state.home;
@@ -1271,7 +1607,27 @@
     el("div", { class: "mapbody" }, sheet, el("div", { class: "place" }, homes, chosen.line ? el("div", { class: "row cardword" }, hokkien(name), listen(name)) : null, el("h3", {}, name.en),
       tag ? el("p", { class: "how" }, tag) : null, el("p", {}, chosen.about[home]), action)));
     $("card").classList.add("atlas");
+    fitMap();
     sheet.querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+  }
+  // Everything in the map window shows at once, without scrolling: the map takes the room that the words beside it (or under it,
+  // on a narrow screen) leave. If that is too little, the words get smaller. A very small map shrinks its labels too.
+  function fitMap() {
+    const box = $("card"), sheet = box.querySelector(".sheet");
+    if (!box.open || !box.classList.contains("atlas") || !sheet) return;
+    const head = box.querySelector(".maphead"), body = box.querySelector(".mapbody"), words = box.querySelector(".place");
+    const beside = matchMedia("(min-width:761px)").matches, least = beside ? 500 : 300, tall = width => (width - 8) * 600 / 640 + 8, wide = height => (height - 8) * 640 / 600 + 8;
+    for (const size of ["", "tight", "tiny"]) {
+      box.classList.remove("tight", "tiny");
+      if (size) box.classList.add(size);
+      const { paddingTop, paddingBottom } = getComputedStyle(box);
+      const room = innerHeight - 20 - (box.offsetHeight - box.clientHeight) - parseFloat(paddingTop) - parseFloat(paddingBottom) - head.offsetHeight - 10;
+      const width = Math.floor(beside ? Math.min(wide(room), body.clientWidth - 286) : Math.min(wide(room - words.offsetHeight - 8), body.clientWidth));
+      const shown = Math.max(120, width), zoom = Math.min(1, shown / least);
+      sheet.style.width = `${shown / zoom}px`; sheet.style.zoom = zoom;
+      body.style.gridTemplateColumns = beside ? `${shown}px minmax(0, 1fr)` : "minmax(0, 1fr)";
+      if (beside ? words.offsetHeight <= room : tall(width) >= 230) return;
+    }
   }
   function readSign(id) {
     const entry = data.lines[`sign.${id}`], parts = entry.g.flatMap(group => group.w.map(word => data.words[word.k]));
@@ -1293,55 +1649,50 @@
       state.clinic ? null : el("p", {}, "阿媽 has started coughing. Talk to her again when you're ready."),
       el("p", {}, "When you want to see Taiwan, take the bus from the stop on the road outside."),
       ...recap("at a food stall", "food,call,one,carrot", "me.noChilli", "me.howMuch", "drink,call,one,tea,hot", "me.again"),
-      el("div", { class: "row" }, closeButton("Stay at the hawker centre"), el("button", { type: "button", onclick: () => worldMap() }, "World map"), state.clinic ? clinicAgain() : null, el("button", { type: "button", onclick: restart }, "Play again")));
+      el("div", { class: "row" }, closeButton("Stay at home"), el("button", { type: "button", onclick: () => worldMap() }, "World map"), el("button", { type: "button", onclick: restart }, "Play again")));
   }
   function restart() {
     const { met, home } = state;
     state = { ...fresh(), begun: true, met, home };
-    enter("market"); $("card").close();
+    enter("flat"); $("card").close();
   }
   // Go to a scene's starting point.
   function enter(scene, at = [SCENES[scene].start.x, SCENES[scene].start.y]) {
     if (busy) abort?.(); // leave any conversation first
     state.scene = scene;
-    overhead = null;
+    setTv(null);
+    hush();
     if (!["onMrt", "onHsr"].includes(scene)) state.trip = null;
     PASAR_MUSIC.play(scene);
     [x, y] = at; [state.x, state.y] = at;
     stop(); camera = null; nearNow = null; stepped = portalHere();
     paint(); meetGrandma(); meetCat(); face($("me"), scene === "market" ? 0 : 1, scene === "market" ? -1 : 0); place(); refresh();
+    arrivedAt = 0; $("placeName").hidden = true; // its name comes up once you can look around
   }
   function fly() {
     Object.assign(state, { passed: false, ticket: null, twd: 2000 });
     enter("airport");
     card(el("h2", {}, "You've landed in Taiwan"),
-      el("p", {}, "This is Taoyuan Airport (TPE). 阿媽 gave you NT$2,000 for the trip. From here the MRT goes to Taipei, and to the high-speed rail station for the fast train to Tainan."),
+      el("p", {}, "This is Taoyuan Airport (TPE). 阿媽 gave you NT$2,000 for the trip. From here the MRT goes to Taipei. Fast trains leave from there to Tainan."),
       el("p", {}, "Show your passport, ask the way, buy a ticket, and go down to the MRT."),
       el("p", {}, "People here speak with Taipei tones, so some words will sound a little different from yours."), closeButton("Start"));
   }
   function board() {
-    const city = state.ticket;
-    if (!city) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "The MRT counter is beside the escalator. It sells tickets to Taipei, and to the high-speed rail station for the train to Tainan."), closeButton());
-    const taipei = city === "taipei";
-    ride(taipei ? "night" : "toStation", ...recap("at an airport", "me.passportHere", "me.threeDays", taipei ? "me.toTaipei" : "me.toTainan", `ticket,call,one,${city}`, "me.toilet", "me.thanksMiss"));
-  }
-  function fastStation() {
-    Object.assign(state, { ticket: null, twd: Math.max(state.twd, 1200) });
-    enter("hsr");
-    card(el("h2", {}, "Taoyuan HSR"), el("p", {}, "This is the high-speed rail station near the airport. Fast trains to Tainan leave from here. Buy a ticket, then find your train. If you're lost, ask the helper in the middle."), closeButton("Start"));
+    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "The MRT counter is beside the escalator. It sells tickets to Taipei, where the fast trains to Tainan leave from."), closeButton());
+    ride("mrtTaipei", ...recap("at an airport", "me.passportHere", "me.threeDays", "me.toTaipei", "ticket,call,one,taipei", "me.toilet", "me.thanksMiss"));
   }
   function boardFast() {
-    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "Tickets to Tainan are sold at the orange counter in this station."), closeButton());
-    ride("temple", ...recap("at a train station", "me.toTainan", "ticket,call,one,tainan", "me.three", "me.toilet", "me.thanksMiss"));
+    if (!state.ticket) return card(el("h2", {}, "You need a ticket first"), el("p", {}, "Tickets for the fast train are sold at the counter beside the escalator."), closeButton());
+    ride({ tainan: "hsrTainan", taipei: "hsrTaipei" }[state.ticket], ...recap("at a train station", state.ticket === "tainan" ? "me.toTainan" : "me.toTaipei", `ticket,call,one,${state.ticket}`, "me.three", "me.toilet", "me.thanksMiss"));
   }
   function welcome() {
     const form = el("form", { onsubmit: event => { event.preventDefault(); state.begun = true; refresh(); $("card").close(); } },
       el("h2", {}, "Dinner for Ah Ma"),
-      el("p", {}, "You're staying with your grandmother in Jurong West, Singapore. It's nearly dinner time, the market and hawker centre at Block 505 is still open, and you're both hungry. Everyone here speaks Hokkien."),
-      el("p", {}, "Explore with the arrow keys, WASD or the joystick, or tap where you want to go. Press Enter or tap someone to talk. Tap any word they say to hear it and see what it means. Press M for the map, and right-click it to zoom out to the whole world."),
+      el("p", {}, "You're staying with your grandmother, 阿媽, in her flat in Jurong West, Singapore. It's nearly dinner time, and you're both hungry. Ask her what she wants, then take the lift down to the hawker centre. Everyone here speaks Hokkien."),
+      el("p", {}, "Explore with the arrow keys, WASD or the joystick, or tap where you want to go. Press Enter or tap someone to talk. Tap any word they say to hear it and see what it means. Press M for the world map, and right-click it to zoom out."),
       el("p", {}, "Stallholders are busy and get straight to the point, so you can too. Calling them 頭家 (boss) or 安娣 (auntie) and saying thanks is all the manners you need."),
-      el("p", {}, "To save your game, pet a cat. There is one at the hawker centre, the wet market, the night market and the temple. If you leave without saving, you lose what you did since your last save."),
-      el("button", { type: "submit", class: "main" }, "Go to the hawker centre"));
+      el("p", {}, "To save, pet a cat and pick a file. There is one in the flat, the hawker centre, the wet market, the night market and the temple. If you leave without saving, you lose what you did since your last save."),
+      el("button", { type: "submit", class: "main" }, "Start"));
     card(form);
   }
 
@@ -1354,6 +1705,7 @@
   const keys = new Set(), stick = { x: 0, y: 0 };
   // The cats to save at, wherever pets are allowed (so not in the clinic, airports or station): coat, legs and where each wanders, starting at the first.
   const CATS = {
+    flat: ["#f0e2c8", "#d4bf9a", [[720, 700], [860, 760], [980, 680], [900, 900], [700, 860], [1040, 920]]],
     market: ["#e0913f", "#c67a2f", [[1290, 900], [1400, 930], [1351, 1000], [1250, 960], [1160, 880], [1460, 880]]],
     wet: ["#8f98a3", "#737c87", [[1450, 660], [1530, 690], [1330, 670], [1440, 860], [1450, 1000], [1200, 1010]]],
     night: ["#e0913f", "#c67a2f", [[420, 760], [520, 720], [380, 860], [500, 900], [640, 700]]],
@@ -1405,7 +1757,7 @@
   const price = (cx, y, value) => rect(cx - 1.5, y, 3, 20, "#8a5a34") + `<g transform="rotate(${cx % 2 ? -4 : 4} ${cx} ${y})">${rect(cx - 17, y - 20, 34, 22, "#fffdf2", 'stroke="#c23b2e" stroke-width="2"')}<text x="${cx}" y="${y - 4}" font-size="14" font-weight="800" fill="#c23b2e" text-anchor="middle">${value}</text></g>`;
 
   // ---- The place: 505 Jurong West Market & Food Centre, drawn from photographs and squeezed to fit.
-  // It is seen from the service road: Block 503 and the fruit sellers' tree on the left, Block 506 and the
+  // It is seen from the service road: Block 503, the lift and a big tree on the left, Block 506, the fruit seller and the
   // steps on the right. ROOM is the ground under the market roof, which fades when you walk in.
   const ROOM = { left: 560, right: 2142, front: 1040 };
   const line = (d, colour, width, more = "") => `<path d="${d}" stroke="${colour}" stroke-width="${width}" fill="none" ${more}/>`;
@@ -1493,7 +1845,7 @@
   }
   const ball = (r, fill, line = "#2b213633") => (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${line}"/>`;
   const greens = (cx, cy) => `<path d="M${cx} ${cy + 8}q-16-8-10-22 6 4 10 0 4 4 10 0 6 14-10 22z" fill="#5d9a3f"/><path d="M${cx - 2} ${cy + 8}h5v-12h-5z" fill="#e9f0d2"/>`;
-  // The fruit sellers under the big tree.
+  // Fruit sold in the open air, under a parasol.
   function umbrella(cx, base, colour) {
     return rect(cx - 4, base - 214, 7, 150, "#8d949b") + `<path d="M${cx - 124} ${base - 186}q30-62 124-68 94 6 124 68-31-13-62 0-31-13-62 0-31-13-62 0-31-13-62 0z" fill="${colour}"/><path d="M${cx - 62} ${base - 186}q12-52 62-68 50 16 62 68-31-13-62 0-31-13-62 0z" fill="#ffffff26"/>`;
   }
@@ -1575,19 +1927,26 @@
   LOOKS.rider = long(passer("#c65d7b", "#3a2622", "#e2ac80"));
   LOOKS.elder = { ...LOOKS.ama, shirt: "#6f7f4a" };
   LOOKS.crew = long(uniform("#5a4a63", "#3a2622", "#d9641e"));
+  LOOKS.chief = uniform("#26324f", "#2b2136", "#f0c419");
+  LOOKS.folk = passer("#d9833f", "#5b3a29", "#dba47a");
   LOOKS.cart = long(uniform("#d9641e", "#3a2622", "#fff0e4"));
   LOOKS.mate = passer("#5b8fc4", "#b9b9c3", "#d2a075");
   LOOKS.seat5 = passer("#7a9a5a", "#5b3a29", "#dba47a");
   LOOKS.seat8 = passer("#e0a22e", "#2b2136", "#dba47a");
   LOOKS.seat10 = passer("#a35d8c", "#2b2136", "#e2ac80");
-  LOOKS.hsr = long(uniform("#d9641e", "#3a2622", "#fff0e4"));
-  LOOKS.guide = uniform("#fbf7f1", "#2b2136", "#d9641e");
+  LOOKS.gateStaff = long(uniform("#5b7fb0", "#3a2622", "#c9303a"));
+  LOOKS.guideTaipei = long(uniform("#f3f6f8", "#3a2622", "#2f6f9f"));
+  LOOKS.hsrTaipei = long(uniform("#d9641e", "#3a2622", "#fff0e4"));
+  LOOKS.guideTainan = uniform("#fdf3e0", "#2b2136", "#b8502f");
+  LOOKS.hsrTainan = uniform("#d9641e", "#2b2136", "#fff0e4");
+  LOOKS.lost = passer("#8b6fb0", "#b9b9c3", "#dba47a");
+  LOOKS.porter = passer("#7a8a5a", "#d9d9e0", "#d2a075");
   const apron = colour => `<path d="M-17-84h34l4 50h-42z" fill="${colour}"/>`, cap = colour => `<path d="M-26-134q4-24 26-24t26 24z" fill="${colour}"/><path d="M-28-137h56v6h-56z" fill="${colour}"/>`;
   const cook = (shirt, hair, front, hat = "") => { const look = passer(shirt, hair, "#e2ac80"); return { ...look, front: apron(front) + look.front + hat }; };
   LOOKS.dou = long(cook("#f4f1e8", "#3a2622", "#2f7a9e"));
   LOOKS.oyster = cook("#f0b63a", "#2b2136", "#b8372b", cap("#b8372b"));
   LOOKS.chicken = long(cook("#4d8a5a", "#3a2622", "#f0c776"));
-  LOOKS.kway = cook("#dfe6ea", "#b9b9c3", "#3f7d4a", cap("#3f7d4a"));
+  LOOKS.taro = cook("#dfe6ea", "#b9b9c3", "#3f7d4a", cap("#3f7d4a"));
   LOOKS.uncle = passer("#dfe6ea", "#b9b9c3", "#d2a075");
   LOOKS.granny = { ...LOOKS.ama, shirt: "#5a7a9c" };
   LOOKS.helper = { ...passer("#d9452f", "#2b2136", "#dba47a"), front: passer("#d9452f", "#2b2136", "#dba47a").front + '<path d="M-26-138h52v8h-52z" fill="#f0c419"/>' };
@@ -1645,8 +2004,8 @@
     }
   }
   function questBubbles() {
-    return here().filter(who => isPerson(who) || who === "seat" || who.startsWith("bus")).map(who => {
-      const { x: cx, y: base } = PEOPLE[who], [bx, by] = who === "seat" ? [cx, 846] : who.startsWith("bus") ? [cx - 96, 1204] : [cx, base - (who === "mate" ? 200 : 134)]; // clear of the seat number
+    return here().filter(who => isPerson(who) || who === "seat" || who === "rack" || who === "next" || who.startsWith("bus") && who !== "busQueue").map(who => {
+      const { x: cx, y: base } = PEOPLE[who], [bx, by] = who === "seat" ? [cx, 846] : who === "rack" ? [cx, 424] : who === "next" ? [cx - fastCar().way * 48, 730] : who.startsWith("bus") ? [cx - 96, 1204] : [cx, base - (who === "mate" ? 200 : 134)]; // clear of the seat number
       return `<g class="quest" data-quest="${who}" transform="translate(${bx} ${by})"><g class="bob"><path d="M-17-46h34a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H8L0 4l-8-10h-9a8 8 0 0 1-8-8v-24a8 8 0 0 1 8-8z" fill="#ffd23f" stroke="#2b2136" stroke-width="3" stroke-linejoin="round"/><text y="-16" font-size="29" font-weight="900" fill="#b8372b" text-anchor="middle"></text></g></g>`;
     }).join("");
   }
@@ -1664,7 +2023,7 @@
     const at = (cx, base, look, view) => `<g transform="translate(${cx} ${base}) scale(.8)">${figure(look)[view]}</g>`;
     const [uncle, aunt, girl, youth] = [["#5b7fa6", "#b9b9c2", "#d9a271"], ["#c9607a", "#3a2a33", "#e2ac80"], ["#f0c9d2", "#2b2136", "#dba47a"], ["#33363d", "#2b2136", "#c98f63"]].map(colours => passer(...colours));
 
-    // Cooked-food stalls, left to right. 安娣 and 頭家 must stay either side of 阿媽.
+    // Cooked-food stalls, left to right.
     solids.push([ROOM.left, 440, ROOM.right, 540]);
     const [s1, s2, s3, s4, s5, s6, s7] = Array.from({ length: 7 }, (_, i) => ROOM.left + 113 + i * 226);
     shop(s1, "pudding", { colour: "#8a5a94", shut: true });
@@ -1676,14 +2035,14 @@
     shop(s6, "carrot", { colour: "#c8372b", who: "boss", goods: `<path d="M${s6 + 30} 428h72l-8 18h-56z" fill="#26242a"/>` + oval(s6 + 66, 428, 36, 8, "#3a383e") + oval(s6 + 66, 427, 28, 5, "#e8c27a") + rect(s6 - 98, 426, 46, 20, "#e9dcc0") + each(4, i => oval(s6 - 90 + i * 10, 426, 5, 6, "#d9a271")) + steam(s6 + 58, 416) });
     shop(s7, "beehoon", { colour: "#e8792b", shut: true });
 
-    // Tables, and 阿媽 in the aisle between them
+    // Tables
     table(1690, 740, "orange", [[0, "front", girl], [2, "back", uncle]]); table(1950, 740, "orange", [[1, "front", aunt]]);
     table(1690, 920, "blue", [[1, "back", youth]]); table(1950, 920, "blue", [[0, "front", uncle], [1, "front", aunt]]);
     table(720, 760, "orange", [[1, "front", youth]]); table(1000, 760, "orange", [[0, "back", girl], [2, "front", uncle]]);
     table(720, 940, "blue", [[2, "front", girl]]); table(1000, 940, "blue", []);
     solid(2088, 800, 70, 26);
     put(800, shade(2088, 798, 44, 10) + rect(2055, 700, 66, 100, "#c3c9cc") + each(4, i => rect(2059, 707 + i * 23, 58, 17, "#7f888e") + rect(2063, 715 + i * 23, 50, 7, ["#f08a24", "#5d9a3f", "#f08a24", "#c23b2e"][i])) + rect(2046, 664, 84, 28, "#fff", 'stroke="#c23b2e" stroke-width="3"') + `<text x="2088" y="683" font-size="13" font-weight="700" fill="#1d1b1f" text-anchor="middle">Tray Return</text>`);
-    for (const [sx, base, look, view] of [[1125, 590, girl, "back"], [860, 868, aunt, "side"], [1577, 592, youth, "back"], [2440, 640, uncle, "front"]]) {
+    for (const [sx, base, look, view] of [[1125, 590, girl, "back"], [860, 868, aunt, "side"], [1577, 592, youth, "back"], [2290, 812, uncle, "back"]]) {
       solid(sx, base, 40, 14);
       put(base, shade(sx, base, 28, 8) + at(sx, base, look, view) + `<path d="M${sx + 22} ${base - 44}q8-10 16 0l4 26q-12 6-24 0z" fill="#d9352b"/>`);
     }
@@ -1693,17 +2052,33 @@
     placeSign(START.x, 1140);
     solid(1566, 1140, 34, 14);
     put(1140, shade(1566, 1138, 24, 7) + rect(1556, 1092, 20, 46, "#cf4f55") + oval(1566, 1092, 14, 9, "#e0656a") + rect(1548, 1104, 36, 10, "#e0656a") + rect(1552, 1132, 28, 7, "#b13f45") + oval(1566, 1083, 6, 5, "#b13f45"));
-    if (!together()) solid(PEOPLE.ama.x, PEOPLE.ama.y, 40, 14);
-    busStop("busMarket", "singapore");
+    // The lift lobby, at the foot of 阿媽's block
+    put(539, rect(LIFT - 170, 190, 340, 350, "#efe9da") + rect(LIFT - 170, 190, 340, 18, "#c9583f") + rect(LIFT + 118, 340, 40, 110, "#8d989e", 'rx="4"') + each(8, i => rect(LIFT + 123 + (i % 2) * 17, 346 + Math.floor(i / 2) * 26, 13, 20, "#dfe5e6")) + rect(LIFT - 158, 356, 40, 74, "#fff", 'stroke="#8d989e" stroke-width="2"') + rect(LIFT - 152, 364, 28, 20, "#5b9ac2") + each(3, i => rect(LIFT - 152, 392 + i * 11, 28 - i * 6, 4, "#b9c2c4")));
+    doorway(LIFT, "toFlat", "#8d989e", rect(LIFT - 88, 310, 176, 230, "#c3cbce") + rect(LIFT - 2, 310, 4, 230, "#7f888e") + [-44, 44].map(dx => rect(LIFT + dx - 14, 336, 28, 120, "#9fc3d2", 'rx="6"')).join(""), rect(LIFT - 72, 232, 144, 48, "#1f5f92", 'rx="7"') + `<text x="${LIFT}" y="265" font-size="28" font-weight="800" fill="#fff" text-anchor="middle">505 ▲</text>`);
+    busStop("busMarket", "singapore", -1);
+    // The fruit seller in the open space by Block 506
+    fruitStall(2270, 750, "#3f9b5f", [durian, durian, durian], rect(2208, 558, 5, 192, "#8d949b") + durian(2210, 554, 46, 17) + [-9, 9].map(dx => `<path d="M${2210 + dx} 530q${dx * 1.6} 24 0 48q${-dx * 1.6}-24 0-48z" fill="#f6dc6a" stroke="#d9b93f"/>`).join(""), price(2303, 642, "$15") + price(2344, 642, "$22"));
+    fruitStall(2530, 780, "#58ad72", [melon, melon], "", sign("fruit", 2530, 716, { colour: "#e0651f", food: "fruit", width: 190, height: 56 }) + price(2480, 672, "$5") + price(2582, 672, "$5"));
+    solid(2400, 764, 40, 14);
     here().filter(who => !PEOPLE[who].action && ready(who)).forEach(who => stand(who));
     return outside();
   }
 
-  // What both halves of Block 505 share: the columns and roof, the tree, and the steps by Block 506.
+  // The wet market is all indoors: tiled walls, a low ceiling with lights and fans, and a wet concrete floor.
+  function wetHall() {
+    const left = 500, right = 2196, front = 1168;
+    solids.push([0, 0, left, HEIGHT], [right, 0, WIDTH, HEIGHT], [0, 440, WIDTH, 540], [0, front, WIDTH, HEIGHT]);
+    for (let i = 0; i < 6; i++) column(ROOM.left + 20 + i * 308.4, ROOM.front);
+    return rect(0, 0, WIDTH, HEIGHT, "#26242f") + rect(left, 60, right - left, 480, "#e6eeee") + each(22, i => line(`M${left + i * 80} 130v410`, "#cbd8d8", 2)) + each(10, i => line(`M${left} ${150 + i * 40}h${right - left}`, "#cbd8d8", 2)) + rect(left, 440, right - left, 100, "#4d9a8a", 'opacity=".55"')
+      + rect(left, 60, right - left, 66, "#b9c2c4") + each(7, i => rect(540 + i * 240, 84, 170, 12, "#fffef0", 'rx="6"')) + each(3, i => rect(820 + i * 520, 60, 6, 78, "#7f888e") + oval(823 + i * 520, 140, 15, 8, "#f4f6f6") + `<path d="M${810 + i * 520} 140l-84-8q-6 8 0 14zM${836 + i * 520} 140l84-8q6 8 0 14z" fill="#aab4b7"/>`)
+      + rect(left, 540, right - left, front - 540, "#b4bebd") + each(15, i => line(`M${left + i * 120} 540v${front - 540}`, "#a3aeae", 2)) + each(6, i => line(`M${left} ${620 + i * 100}h${right - left}`, "#a3aeae", 2))
+      + rect(left - 16, 60, 16, front - 44, "#8d9a9b") + rect(right, 60, 16, front - 44, "#8d9a9b") + rect(left - 16, front, right - left + 32, 18, "#8d9a9b");
+  }
+  // What stands around the hawker centre: the columns and roof, the tree, and the steps by Block 506.
   function outside() {
     put(ROOM.front, roof());
     for (let i = 0; i < 6; i++) column(ROOM.left + 20 + i * 308.4, ROOM.front);
-    tree(270, 800);
+    tree(330, 990); // clear of the lift
     pot(520, 520); pot(2190, 520); pot(2610, 520);
     discLamp(500, 1090); discLamp(2212, 930);
     put(1091, string(500, 862, ROOM.left + 6, 716, [], 24)); put(1092, string(ROOM.right, 722, 2212, 700, [.5], 20));
@@ -1716,10 +2091,19 @@
   }
   const lamp = (cx, top) => line(`M${cx} ${top}v26`, "#4a4a4a", 2) + `<path d="M${cx - 20} ${top + 46}q4-22 20-22t20 22z" fill="#d9352b"/>` + oval(cx, top + 47, 12, 5, "#fff2b8") + oval(cx, top + 56, 30, 16, "#ffe9a0", 'opacity=".28"');
   // A bus waiting at the kerb with its stop by the front door. It faces right in Singapore, where traffic keeps left.
-  function busStop(who, country) {
-    const { x: cx } = PEOPLE[who], front = country === "singapore" ? 1 : -1;
-    solid(cx + 200 * front, 1232, 20, 12);
-    put(1232, `<g transform="translate(${cx + 200 * front} 1232)">${PASAR_TRANSPORT.stop}</g>`);
+  // Singapore's has a shelter with a bench too, on the left (`side` -1) or the right of the bus.
+  function busStop(who, country, side = 1) {
+    const { x: cx } = PEOPLE[who], front = country === "singapore" ? 1 : -1, name = { busMarket: "Blk 505", busClinic: "Polyclinic", busChangi: "Changi Airport" }[who];
+    if (name) {
+      const at = cx + side * 372;
+      solid(at, 1196, 304, 34);
+      put(1196, `<g transform="translate(${at} 1196)">${PASAR_TRANSPORT.shelter(name)}</g>`);
+      solid(cx + side * 200, 1204, 20, 12);
+      put(1204, `<g transform="translate(${cx + side * 200} 1204)">${PASAR_TRANSPORT.pole}</g>`);
+    } else {
+      solid(cx + 200 * front, 1232, 20, 12);
+      put(1232, `<g transform="translate(${cx + 200 * front} 1232)">${PASAR_TRANSPORT.stop}</g>`);
+    }
     put(1372, `<g role="button" tabindex="0" data-person="${who}" aria-label="Bus" transform="translate(${cx} 1372)"><rect class="halo" x="-178" y="-170" width="356" height="178" rx="18"/><g transform="scale(${-front} 1)">${PASAR_TRANSPORT.BUSES[country]}</g></g>`);
   }
   function doorway(cx, who, colour, view, board) {
@@ -1753,23 +2137,14 @@
       solid(sx, base, 40, 14);
       put(base, shade(sx, base, 28, 8) + at(sx, base, look, view) + `<path d="M${sx + 22} ${base - 44}q8-10 16 0l4 26q-12 6-24 0z" fill="${sx % 4 ? "#d9352b" : "#3b78b5"}"/>`);
     }
-    busStop("busWet", "singapore");
-    // The fruit sellers outside, and a lorry unloading
-    fruitStall(150, 930, "#3f9b5f", [durian, durian, durian], rect(88, 738, 5, 192, "#8d949b") + durian(90, 734, 46, 17) + [-9, 9].map(dx => `<path d="M${90 + dx} 710q${dx * 1.6} 24 0 48q${-dx * 1.6}-24 0-48z" fill="#f6dc6a" stroke="#d9b93f"/>`).join(""), price(183, 822, "$15") + price(224, 822, "$22"));
-    fruitStall(410, 960, "#58ad72", [melon, melon], "", sign("fruit", 410, 896, { colour: "#e0651f", food: "fruit", width: 190, height: 56 }) + price(360, 852, "$5") + price(462, 852, "$5"));
-    baskets(90, 620, 120, "#d9584a", [ball(11, "#f0a02c")]); baskets(452, 640, 120, "#2f6f9f", [ball(10, "#e6c94a"), ball(10, "#c23b2e")]);
-    solid(280, 944, 40, 14);
     here().filter(who => !PEOPLE[who].action).forEach(who => stand(who));
-    // A lorry unloading at the kerb
-    put(1372, shade(790, 1368, 170, 14) + rect(650, 1226, 190, 120, "#e9e4d6") + rect(650, 1226, 190, 10, "#c9c2ae") + `<path d="M844 1346v-92h62l26 44v48z" fill="#1f7a4a"/><path d="M856 1264h44l18 32h-62z" fill="#bfe0ea"/>` + rect(640, 1340, 296, 14, "#33363d") + [700, 876].map(wx => `<circle cx="${wx}" cy="1352" r="20" fill="#26242a"/><circle cx="${wx}" cy="1352" r="9" fill="#aab2b7"/>`).join(""));
-    const ground = outside();
-    return ground + rect(ROOM.left, 540, ROOM.right - ROOM.left, ROOM.front - 546, "#7fa9b8", 'opacity=".16"') + [[700, 640, 90], [1240, 660, 120], [1820, 640, 100], [1450, 900, 130], [780, 1000, 100]].map(([cx, cy, w]) => oval(cx, cy, w, w * .14, "#eef8fb", 'opacity=".55"')).join("") + rect(ROOM.left, 856, ROOM.right - ROOM.left, 12, "#7d898e") + each(60, i => rect(ROOM.left + 8 + i * 26, 858, 14, 8, "#59656a"));
+    return wetHall() + rect(ROOM.left, 540, ROOM.right - ROOM.left, ROOM.front - 546, "#7fa9b8", 'opacity=".16"') + [[700, 640, 90], [1240, 660, 120], [1820, 640, 100], [1450, 900, 130], [780, 1000, 100]].map(([cx, cy, w]) => oval(cx, cy, w, w * .14, "#eef8fb", 'opacity=".55"')).join("") + rect(ROOM.left, 856, ROOM.right - ROOM.left, 12, "#7d898e") + each(60, i => rect(ROOM.left + 8 + i * 26, 858, 14, 8, "#59656a"));
   }
   function paint() {
     solids.length = sprites.length = 0;
     open = null;
     const ground = state.scene === "market" ? paintMarket() : state.scene === "wet" ? paintWet()
-      : { night: PASAR_NIGHT, airport: PASAR_AIRPORT, hsr: PASAR_HSR, temple: PASAR_TEMPLE, onMrt: PASAR_TRAIN.mrt, onHsr: PASAR_TRAIN.hsr, changi: PASAR_CHANGI, clinic: PASAR_CLINIC }[state.scene].paint({ rect, oval, line, each, put, solid, solids, sign, stand, table, string, lantern, busStop, here, seated: seat, trip: state.trip || {}, person: who => LOOKS[who], traveller: (shirt, hair) => passer(shirt, hair, "#e2ac80"),
+      : { night: PASAR_NIGHT, airport: PASAR_AIRPORT, taipeiStation: PASAR_HSR.taipei, shuanglian: PASAR_SHUANGLIAN, tainanStation: PASAR_HSR.tainan, temple: PASAR_TEMPLE, onMrt: metroCar(), onHsr: fastCar(), changi: PASAR_CHANGI, clinic: PASAR_CLINIC, flat: PASAR_FLAT }[state.scene].paint({ tv: state.tv, rect, oval, line, each, put, solid, solids, sign, stand, table, string, lantern, busStop, here, seated: seat, trip: state.trip || {}, helped: state.helped, person: who => LOOKS[who], traveller: (shirt, hair) => passer(shirt, hair, "#e2ac80"),
         at: (cx, base, drawing, view, size = .8) => `<g transform="translate(${cx} ${base}) scale(${size})" class="face-${view}">${typeof drawing === "string" ? drawing : person(drawing)}</g>` });
     for (const who of here()) if (PEOPLE[who].portal) put(541, `<g data-person="${who}">${portalArt(PEOPLE[who].x)}</g>`);
     nameTags();
@@ -1797,6 +2172,8 @@
       + `<g id="gran" class="face-front" aria-hidden="true"${together() ? "" : " hidden"}>${person(LOOKS.ama)}<g id="granTag">${label(PEOPLE.ama.name, 0, 8)}</g></g>`
       + `<g id="me" class="face-front" aria-hidden="true">${person(LOOKS.me, kneeling(LOOKS.me))}</g></g><g aria-hidden="true">${bubbles}${questBubbles()}</g>`;
     showPlaced(); showQuests();
+    if (onTrain() && state.trip) openDoors(state.trip.open);
+    templeDoors(true);
     if (state.scene === "airport") state.passed ? openBarrier() : solids.push(PASAR_AIRPORT.gate);
     statics = [...$("things").children].slice(0, sprites.length).map((node, index) => ({ node, base: sprites[index].base, hides: sprites[index].hides }));
   }
@@ -1987,6 +2364,10 @@
     const ease = !camera || still.matches ? 1 : Math.min(1, seconds * 7);
     camera = camera ? camera.map((value, axis) => value + (target[axis] - value) * ease) : target;
     $("world").style.transform = `translate(${-camera[0] * scale}px, ${-camera[1] * scale}px)`;
+    if (screen) {
+      const { x: left, y: top, width: wide, height: high } = PASAR_FLAT.SCREEN;
+      Object.assign(screen.style, { width: `${wide * scale}px`, height: `${high * scale}px`, transform: `translate(${(left - camera[0]) * scale}px, ${(top - camera[1]) * scale}px)` });
+    }
   }
   function place() {
     $("me").setAttribute("transform", `translate(${x} ${y}) scale(${.8 * ($("me").dataset.flip || 1)} .8)`);
@@ -2002,6 +2383,18 @@
     $("talk").textContent = near ? PEOPLE[near].action || `Talk to ${PEOPLE[near].name.split(" · ")[0]}` : "Talk";
     document.querySelectorAll("[data-bubble]").forEach(node => node.classList.toggle("near", node.dataset.bubble === near));
   }
+  // The name of the map you are on, large for a moment as you arrive. It stays in the top left corner.
+  let arrivedAt = 0;
+  function showPlaceName(now, free) {
+    const node = $("placeName");
+    if (arrivedAt) { if (!node.hidden && now > arrivedAt + 3400) node.hidden = true; return; }
+    if (!free) return;
+    arrivedAt = now;
+    node.replaceChildren(...placeName(), el("strong", {}, SCENES[state.scene].place));
+    node.hidden = false;
+  }
+  // A train is named after where it goes: 高鐵 → 台南車頭.
+  const placeName = () => [hokkien(data.lines[SCENES[state.scene].line]), ...(state.trip && onTrain() ? [el("span", { class: "to" }, "→"), hokkien(data.lines[state.scene === "onHsr" ? HSR_STOPS[state.trip.to][1] : MRT_STOPS[state.trip.to][1]])] : [])];
   function tick(now) {
     const seconds = Math.min(.05, (now - last) / 1000);
     last = now;
@@ -2013,7 +2406,8 @@
     $("cat").classList.toggle("walking", Boolean(cat.goal));
     place(); look(seconds);
     if (!paused) stepIn();
-    runOverhead(!paused && !busy && !$("card").open);
+    const free = !busy && !$("card").open;
+    templeDoors(); runTrain(seconds, free); runOverhead(now, free && $("placeName").hidden); showPlaceName(now, free);
     if (!paused && !busy && pending && !route.length) { const who = pending; pending = null; if (who === "cat") petCat(true); else if (nearest() === who) talk(who); }
     requestAnimationFrame(tick);
   }
@@ -2028,29 +2422,31 @@
   };
   const nightQuest = () => {
     const wants = [["sweet", state.supper.dou], ["salty, no oysters", state.supper.chicken], ["explain 菜頭粿", state.described]];
-    if (state.ate) return "The MRT station on the left goes to Tainan, and to the airport for your flight home.";
+    if (state.ate) return "To go on to Tainan or the airport, walk back to Shuanglian Station, at the corner on the left.";
     return wants.every(([, done]) => done) ? "Now find a seat at a shared table." : `Ask the stalls: ${wants.map(([want, done]) => `${done ? "✓" : "○"} ${want}`).join("  ")}`;
   };
   const CLINIC_QUEST = { bus: "Take 阿媽 to the clinic. The bus stops on the road outside.", counter: "Go to the counter on the left.", wait: "Sit down in the middle and listen for your number.", nurse: "It's your turn. See the nurse.",
-    doctor: "See the doctor. Which side did the nurse say?", medicine: "Get the medicine from the pharmacy.", leave: "Take 阿媽 home on the bus.", tell: "阿媽 is waiting in the hawker centre. Tell her what the doctor said." };
+    doctor: "See the doctor. Which side did the nurse say?", medicine: "Get the medicine from the pharmacy.", leave: "Take 阿媽 home on the bus.", tell: "You're home. Tell 阿媽 what the doctor said." };
   const airportQuest = () => !state.passed ? "Show your passport at the desk." : state.ticket ? "The train is 樓跤. Go down the escalator."
-    : "Going to Taipei or Tainan? Ask the way, then buy an MRT ticket. To fly home to Singapore, go to the far right.";
-  const stationQuest = () => state.ticket ? "The train to Tainan is 樓跤. Go down the escalator." : "Buy a ticket to Tainan. If you can't find the counter, ask the helper.";
+    : "Going to Taipei or Tainan? Ask the way, then buy an MRT ticket. To fly to Singapore, go to the far right.";
+  const STATION_QUEST = { taipeiStation: "Take the MRT to Shuanglian for the night market, or buy a ticket to Tainan.", tainanStation: "Take the bus outside to the temple, or buy a ticket north." };
+  const stationQuest = () => state.helped.carrying ? "Carry the old man's suitcase to the bus stop, where he said." : state.ticket ? `The train to ${CITY[state.ticket]} is 樓跤. Go down the escalator.` : STATION_QUEST[state.scene];
   function refresh() {
-    showQuests();
-    const { purse, sign: money, title } = SCENES[state.scene];
-    document.querySelector("h1").textContent = title;
+    showQuests(); noteQuests();
+    const { purse, sign: money, place: english } = SCENES[state.scene];
+    document.querySelector("h1").replaceChildren(el("span", { class: "name" }, ...placeName()), el("span", { class: "english" }, english));
     $("wallet").textContent = `${money}${state[purse]}`;
     $("bookCount").textContent = state.met.length;
-    $("quest").textContent = state.scene === "onMrt" || state.scene === "onHsr" ? trainQuest() : (state.scene === "clinic" || state.scene === "market" || together()) && CLINIC_QUEST[state.clinic?.stage] ? CLINIC_QUEST[state.clinic.stage] : state.scene === "airport" ? airportQuest() : state.scene === "hsr" ? stationQuest() : state.scene === "changi" ? (state.checkedIn ? "You're checked in. Go to your gate. Which side did she say?" : "Check in for Taipei, or take the bus back to Block 505.") : state.scene === "night" ? nightQuest() : state.scene === "temple" ? templeQuest() : state.scene === "wet" ? "Ask what things are, how to cook them and what they cost." : state.stage === "start" ? "Find 阿媽 (Ah Ma) and talk to her." : state.stage === "done" ? state.clinic ? "The bus to Changi Airport stops on the road outside." : "阿媽 has a cough: talk to her. The bus to Changi Airport stops on the road outside."
-      : state.food && state.drink ? "Take dinner back to 阿媽." : "Buy what 阿媽 asked for. If you forget, ask her again.";
+    $("quest").textContent = state.scene === "onMrt" || state.scene === "onHsr" ? trainQuest() : state.scene === "clinic" && !visiting() ? clinicHint() : state.scene === "shuanglian" ? state.helped.exit ? "Go out of the exit you were told, or take the MRT back to Taipei Station." : "Ask the staff which exit is for the night market." : (["clinic", "market", "flat"].includes(state.scene) || together()) && CLINIC_QUEST[state.clinic?.stage] ? CLINIC_QUEST[state.clinic.stage] : state.scene === "airport" ? airportQuest() : STATION_QUEST[state.scene] ? stationQuest() : state.scene === "changi" ? (state.checkedIn ? "You're checked in. Go to your gate. Which side did she say?" : "Check in for Taipei, or take the bus back to Block 505.") : state.scene === "night" ? nightQuest() : state.scene === "temple" ? templeQuest() : state.scene === "wet" ? "Ask what things are, how to cook them and what they cost." : state.stage === "start" ? "Find 阿媽 (Ah Ma) and talk to her." : state.stage === "done" ? state.clinic ? "The bus to Changi Airport stops on the road by the hawker centre." : "阿媽 has a cough: talk to her. The bus to Changi Airport stops on the road by the hawker centre."
+      : state.food && state.drink ? "Take dinner up to 阿媽, in the lift." : "Buy what 阿媽 asked for. If you forget, ask her again.";
     if (state.scene === "temple") return $("bag").replaceChildren(...(state.temple.incense && !state.temple.prayed ? [el("span", {}, "🕯️ incense")] : []), ...(state.temple.carrying ? [el("span", {}, `${task().icon} ${task().name}`)] : []));
     if (state.scene === "night") return $("bag").replaceChildren(...Object.keys(state.supper).map(who => el("span", {}, `🍽️ ${DISHES[who].name}`)));
     if (state.scene === "clinic" || state.clinic?.stage === "tell") return $("bag").replaceChildren(...(["leave", "tell"].includes(state.clinic?.stage) ? [el("span", {}, "💊 Medicine")] : []));
     if (state.scene === "changi") return $("bag").replaceChildren(...(state.checkedIn ? [el("span", {}, "🎫 Boarding pass")] : []));
-    if (state.scene === "onMrt" || state.scene === "onHsr") return $("bag").replaceChildren(...(state.trip?.bento && !state.trip.ate ? [el("span", {}, "🍱 Bento")] : []));
-    if (state.scene === "airport" || state.scene === "hsr") return $("bag").replaceChildren(...(state.ticket ? [el("span", {}, `🎫 ${CITY[state.ticket]}`)] : []));
-    $("bag").replaceChildren(...[state.food && `🥡 ${state.food.count} × ${FOOD[state.food.item]}`, state.drink && `🥤 ${state.drink.count} × ${state.drink.item}`, ...Object.keys(state.groceries).map(who => `${GROCERIES[who].icon} ${GROCERIES[who].name}`)].filter(Boolean).map(text => el("span", {}, text)));
+    if (state.scene === "onMrt" || state.scene === "onHsr") return $("bag").replaceChildren(...(state.trip?.bento && !state.trip.ate ? [el("span", {}, "🍱 Bento")] : []), ...(heavyCase() && !state.trip.stowed ? [el("span", {}, "🧳 Your suitcase")] : []));
+    if (state.scene === "airport" || STATION_QUEST[state.scene]) return $("bag").replaceChildren(...(state.helped.carrying ? [el("span", {}, "🧳 His suitcase")] : []), ...(state.ticket ? [el("span", {}, `🎫 ${CITY[state.ticket]}`)] : []));
+    const carrying = state.stage !== "done"; // 阿媽 has eaten it by then
+    $("bag").replaceChildren(...[carrying && state.food && `🥡 ${state.food.count} × ${FOOD[state.food.item]}`, carrying && state.drink && `🥤 ${state.drink.count} × ${state.drink.item}`, ...Object.keys(state.groceries).map(who => `${GROCERIES[who].icon} ${GROCERIES[who].name}`)].filter(Boolean).map(text => el("span", {}, text)));
   }
 
   const KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
@@ -2071,11 +2467,10 @@
     $("talk").onclick = () => { const who = nearest(); if (who) talk(who); };
     $("leave").onclick = () => abort?.();
     $("bookButton").onclick = phrasebook;
+    $("questButton").onclick = questList;
     $("settingsButton").onclick = settings;
     $("stage").classList.toggle("left", leftStick());
     $("mapButton").onclick = localMap;
-    $("saveButton").onclick = () => saveFiles();
-    $("english").onchange = event => { wantsEnglish = event.target.checked; showEnglish(wantsEnglish); };
     $("card").addEventListener("cancel", event => { if (!state.begun) event.preventDefault(); });
     const act = target => {
       const signNode = target.closest?.("[data-sign]"), who = target.closest?.("[data-person], [data-talk]")?.dataset;
@@ -2099,7 +2494,11 @@
       }
     });
     addEventListener("keyup", event => keys.delete(event.code));
-    addEventListener("blur", () => { keys.clear(); release(); });
+    addEventListener("blur", () => {
+      keys.clear(); release();
+      setTimeout(() => { if (screen && document.activeElement === screen) { screen.blur(); window.focus(); } }); // a click on the TV must not take the keyboard away
+    });
+    addEventListener("resize", fitMap);
     // Focusing a person or sign with the keyboard must not scroll the stage under the camera.
     $("stage").addEventListener("scroll", () => { $("stage").scrollTop = $("stage").scrollLeft = 0; });
     // The Back button can bring the page back as it was left. Start again from the last save instead.
@@ -2113,11 +2512,11 @@
     addClips();
     // Everyone's own name goes before what they do: "阿興 · Hawker".
     for (const [who, person] of Object.entries(PEOPLE)) if (data.lines[`name.${who}`]) person.name = `${hanri(`name.${who}`)} · ${person.name}`;
-    const saved = lastSave();
+    const saved = currentFile();
     if (saved) state = restore(saved.state);
     paint(); controls(); refresh();
     PASAR_MUSIC.play(state.scene);
-    PASAR_MUSIC.start(() => player.isPlaying() ? .15 : busy ? .4 : 1); // low in a conversation, and lower while someone speaks
+    PASAR_MUSIC.start(() => screen ? 0 : (player.isPlaying() ? .15 : busy ? .4 : 1) * (state.trip && onTrain() ? .4 + .6 * state.trip.speed / FASTEST[state.scene] : 1)); // low in a conversation, and lower while someone speaks
     ({ x, y } = blocked(state.x, state.y) ? SCENES[state.scene].start : state);
     meetGrandma(); meetCat();
     stepped = portalHere();

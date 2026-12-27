@@ -1,6 +1,20 @@
 {
   "comment": "Words for the game: [Hanri, citation reading, meaning shown in the game]. Each must exist in data/hokkien_hanri_dict.tsv. The dialogue is in dialogue.txt.",
   "words": {
+    "往": ["往", "엉2", "towards; for"],
+    "線": ["線", "솰", "line"],
+    "台": ["台", "대4", "Taiwan (in names)"],
+    "鐵": ["鐵", "팋", "rail (in names)"],
+    "盤": ["盤", "봘4", "change (trains)"],
+    "起身": ["起身", "키1신1", "get up"],
+    "相拍": ["相拍", "쇼5팧", "fight"],
+    "讓": ["讓", "뉴5", "let"],
+    "過": ["過", "궤", "pass"],
+    "毋通": ["毋通", "음탕1", "don't"],
+    "冤家": ["冤家", "완5게1", "quarrel"],
+    "叫": ["叫", "교", "call"],
+    "伊": ["伊", "이1", "he; she; they"],
+    "慢慢": ["慢慢", "빤빤5", "slowly"],
     "꽈": ["꽈ˋ", "꽈2", "I; me"],
     "릐": ["릐ˋ", "릐2", "you"],
     "一": ["一", "짇1", "one"],
@@ -26,6 +40,7 @@
     "是": ["是", "시5", "is"],
     "佇": ["佇", "듸5", "at; in"],
     "底位": ["底位", "돟1위5", "where"],
+    "底落": ["底落", "돟1롷1", "where"],
     "正手": ["正手", "쟐2츄2", "right-hand side"],
     "倒手": ["倒手", "도2츄2", "left-hand side"],
     "제": ["제ˋ", "제2", "this"],
@@ -272,7 +287,6 @@
     "佮": ["佮", "갛", "and"],
     "風景": ["風景", "헝5곙2", "view; scenery"],
     "媠": ["媠", "쉬2", "beautiful"],
-    "台中": ["台中", "대뎡1", "Taichung"],
     "終點": ["終點", "졍5댬2", "last stop; terminus"],
     "車站": ["車站", "챠5잠5", "station"],
     "時": ["時", "시4", "time; when"],
@@ -293,8 +307,18 @@
     "旅途": ["旅途", "루1더4", "journey"],
     "快樂": ["快樂", "쾌2럭1", "happy; pleasant"],
     "本": ["本", "분2", "this (formal)"],
-    "列車": ["列車", "롇챠1", "train"]
+    "列車": ["列車", "롇챠1", "train"],
+    "百": ["百", "밯", "hundred"],
+    "重": ["重", "당5", "heavy"],
+    "寧": ["寧", "롕4", "Ning, in Ningxia"],
+    "夏": ["夏", "하5", "Xia, in Ningxia; summer"],
+    "賣": ["賣", "뾔5", "sell"],
+    "卵仁": ["卵仁", "능띤4", "egg yolk"],
+    "肉": ["肉", "빻", "meat"],
+    "雙": ["雙", "샹1", "double, in Shuanglian"],
+    "連": ["連", "롄4", "connect, in Shuanglian"],
+    "出口": ["出口", "춛1ᄏᅷ2", "exit"]
   },
   "neutral": {"앟": "now; already", "ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀ˊ": "makes a yes-or-no question", "매": "“…or not?”, after 愛 (want)"},
-  "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "hsr", "tainan"], "ends": []}}
+  "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}
 }

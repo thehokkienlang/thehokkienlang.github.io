@@ -7,6 +7,8 @@ const PASAR_MUSIC = (() => {
   const SCALE = [0, 2, 4, 7, 9];
   const CHORDS = { 1: [0, 4, 7], 2: [2, 5, 9], 4: [5, 9, 12], 5: [7, 11, 14], 6: [-3, 0, 4] };
   const TUNES = {
+    flat: { bpm: 76, root: 60, voice: "guitar", backing: "pad", drums: "", chords: "1645164541256451",
+      tune: "3---2--- 4---3--- 5---4--- 2-----.. 3---5--- 4---2--- 3---4--- 5-----.. 4---5--- 3---1--- 2---4--- 5---4--- 3---1--- 2---4--- 3---1--- 0-----.." },
     market: { bpm: 96, root: 60, voice: "guitar", backing: "offbeat", drums: "k...k.h.", chords: "1645165141254561",
       tune: "3-2-3-5- 4---2-4- 5-4-5-4- 3------. 3-2-3-5- 7-6-5-4- 3-1-3-1- 0------. 5---5-6- 7-5-3--- 4---4-5- 6-3-1--- 5-4-5-6- 6-5-3-1- 4-5-4-2- 0------." },
     wet: { bpm: 106, root: 62, voice: "guitar", backing: "offbeat", drums: "k...k..w", chords: "1145115166412551",
@@ -17,8 +19,12 @@ const PASAR_MUSIC = (() => {
       tune: "3---5--- 4-5-4--- 3---2--- 1-----.. 2---4--- 5-4-5-6- 3---1-3- 0-----.. 5---4-5- 3---5--- 1---3--- 4---1-4- 4-5-4-2- 5---4--- 3---1--- 0-----.." },
     airport: { bpm: 80, root: 60, voice: "keys", backing: "pad", drums: "", chords: "1141665146254151",
       tune: "0---2--- 3------- 4---5--- 3-----.. 4---2--- 4------- 3---1--- 0-----.. 5---4--- 2------- 1---4--- 3-----.. 4---5--- 3---2--- 1------- 0-----.." },
-    hsr: { bpm: 88, root: 60, voice: "keys", backing: "pad", drums: "k.......", chords: "1564156141624151",
-      tune: "2---3--- 3------- 4---2--- 5-----.. 3---2--- 3---1--- 4------- 0-----.. 5---4--- 3------- 4---2--- 1-----.. 4---5--- 3---2--- 1------- 0-----.." },
+    taipeiStation: { bpm: 90, root: 60, voice: "keys", backing: "pad", drums: "k...k...", chords: "1645164514256451",
+      tune: "0---3--- 4---2--- 5---4--- 3-----.. 2---3--- 4---5--- 4------- 1-----.. 3---2--- 4---5--- 1---4--- 3-----.. 2---4--- 5---4--- 3---1--- 0-----.." },
+    shuanglian: { bpm: 84, root: 60, voice: "keys", backing: "pad", drums: "k.......", chords: "1641516416425451",
+      tune: "2---0--- 4---2--- 5------- 3-----.. 1---3--- 2---5--- 4------- 4-----.. 3---5--- 2---4--- 5---4--- 1-----.. 3---1--- 4---5--- 3---1--- 0-----.." },
+    tainanStation: { bpm: 74, root: 62, voice: "guitar", backing: "pad", drums: "", chords: "1416145114265451",
+      tune: "3---2--- 4------- 3---5--- 4-----.. 2---3--- 5---4--- 3------- 0-----.. 2------- 4---3--- 1---4--- 4-----.. 3---1--- 4---5--- 3---1--- 0-----.." },
     onMrt: { bpm: 90, root: 60, voice: "guitar", backing: "pad", drums: "k...k...", chords: "1415641514256451",
       tune: "0---2--- 4---2--- 3------- 1-----.. 2---4--- 5---4--- 3---2--- 3-----.. 3---5--- 4------- 4---1--- 3-----.. 4---2--- 4---5--- 3---1--- 0-----.." },
     onHsr: { bpm: 102, root: 62, voice: "guitar", backing: "pad", drums: "k...k...", chords: "1145164564156251",
@@ -31,7 +37,7 @@ const PASAR_MUSIC = (() => {
   // Real recordings by Wu Tsan-Cheng (吳燦政), CC BY 3.0, cut and looped. Settings credits them, as the licence requires. Their
   // tunes above are only played if the recording can't be. Each file is a 40-second loop with half a second more at both ends.
   const RECORDINGS = {
-    hsr: { file: "hsr-station.mp3", title: "HSR Taoyuan station hall", source: "https://archive.org/details/aporee_39359_44987" },
+    taipeiStation: { file: "hsr-station.mp3", title: "HSR Taoyuan station hall", source: "https://archive.org/details/aporee_39359_44987" },
     onHsr: { file: "hsr-train.mp3", title: "High-speed rail to Taoyuan", source: "https://archive.org/details/aporee_21441_24917" },
     onMrt: { file: "mrt-train.mp3", title: "Taipei MRT train", source: "https://archive.org/details/aporee_16156_18742" },
   };

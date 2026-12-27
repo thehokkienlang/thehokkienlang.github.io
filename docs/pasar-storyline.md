@@ -25,7 +25,7 @@ You choose where home is.
 
 | Home | Where you can go | What the trip is about |
 | --- | --- | --- |
-| **Singapore** | Fly to Taoyuan, then take the MRT to **Taipei** or the high-speed rail to **Tainan** | A Singaporean getting to know Taiwanese culture |
+| **Singapore** | Fly to Taoyuan, then take the MRT to **Taipei**, and the high-speed rail from there to **Tainan** | A Singaporean getting to know Taiwanese culture |
 | **Taipei** | Take the high-speed rail to **Tainan** | Someone from the north getting to know the south |
 | **Taipei** | Fly to **Singapore** | A Taiwanese person hearing Hokkien in another country |
 
@@ -34,7 +34,7 @@ words slip into the Hokkien, as they do in real life.
 
 ## Starting in Singapore
 
-**Home.** You are staying with your grandmother (阿媽) in Jurong West. She is hungry, so you go down to Block 505 and buy
+**Home.** You are staying with your grandmother (阿媽) in Jurong West. You start in her flat. She is hungry, so you take the lift down to Block 505 and buy
 dinner from 頭家 and 安娣. *(This part is built.)* Over dinner you mention that you have a few days off. 阿媽 has old
 family friends in Taiwan, and an opinion about everything you should eat there. She gives you some snacks to take to
 them.
@@ -50,7 +50,7 @@ tell you the plane is on the right, so you have to catch that to find your gate.
 on your own in the arrivals hall, with NT$2,000 and a choice to make.
 
 - **Take the MRT to Taipei.** Ask the way, find the counter, and buy one ticket.
-- **Take the high-speed rail to Tainan.** It has its own station, so take the MRT there first. Then find the counter, buy a
+- **Take the high-speed rail to Tainan.** It leaves from Taipei Station, so take the MRT there first. Then find the counter, buy a
   ticket and choose a time.
 
 If you ask for the wrong place, the clerk tells you where to go. Once you have a ticket, listen for where the train is:
@@ -63,9 +63,9 @@ You arrive proud of your Hokkien, and find that it sounds a little foreign. Even
 
 Things you might do, in any order:
 
-- **Get lost in the night market.** *(This part is built.)* The signs have no English, so you ask: what is it, is it sweet
-  or salty, what's in it, is it spicy. You can't eat oysters, so the answers matter. Ask for 菜頭粿 and you get slabs of
-  radish cake, not the black, eggy dish from home. Explain what you meant, say where you are from, then ask a stranger
+- **Get lost in Ningxia Night Market.** *(This part is built.)* The signs have no English, so you ask: what is it, is it sweet
+  or salty, what's in it, is it spicy. You can't eat oysters, so the answers matter. Ask for 菜頭粿 and they don't have it, so
+  you explain the black, eggy dish from home, say where you are from, and try the taro balls instead. Then ask a stranger
   whether the seat is free.
 - **Watch a Hokkien opera.** You catch perhaps half of it. The person beside you happily explains the rest.
 - **Have tea at the family friends' home.** The grandfather (阿公) asks about 阿媽, then about you, then whether you have
@@ -145,12 +145,14 @@ the shelf, and someone mentions "the one from Singapore".
 | **Asking the way** *(built)* | Taoyuan Airport | Excuse me, where is…, left and right, please say that again |
 | **Changing trains** *(built)* | High-speed rail station | Where do I buy a ticket, upstairs and downstairs, left and right |
 | **Taking a bus or train** *(built)* | Everywhere | To the airport, to Taipei, to Tainan, I'm going home |
-| **Riding the MRT** *(built)* | Between the airport, Taipei and the high-speed rail | Please have a seat, how many more stops, I want to get off |
+| **Riding the MRT** *(built)* | Between the airport, Taipei Station and Shuanglian | Please have a seat, how many more stops |
+| **Finding the right exit** *(built)* | Shuanglian Station | Where is the night market, and understanding “Exit 1, on the left” |
+| **Giving directions** *(built)* | Taipei Station | It's on the left, it's on the right |
 | **Riding a long-distance train** *(built)* | The high-speed rail | Where is my seat, this is my seat, buying a bento, what a beautiful view |
 | **Taking someone to the doctor** *(built)* | The clinic, with 阿媽 | She has a cough, for three days now, no fever, where does it hurt, how many times a day |
-| **Buying a train ticket** *(built)* | Taoyuan Airport and the high-speed rail station | One ticket to…, what time, paying, understanding "downstairs" |
+| **Buying a train ticket** *(built)* | Taoyuan Airport, Taipei Station and Tainan Station | One ticket to…, what time, paying, understanding "downstairs" |
 | **Asking about food you don't know** *(built)* | Night market | What is this, is it sweet or salty, what's in it, is it spicy, I can't eat oysters, no thank you |
-| **Getting the wrong thing** *(built)* | Night market | Not this one, it's black, there's egg in it, it's stir-fried, I'm Singaporean |
+| **Describing what you want** *(built)* | Night market | Not this one, it's black, there's egg in it, it's stir-fried, I'm Singaporean |
 | **Finding a seat** *(built)* | Night market | Is anyone sitting here, very tasty |
 | **Being a guest** | 阿公's or 阿媽's home | Greeting elders, giving a gift, accepting and refusing food, saying goodbye |
 | **Introducing yourself** | Anywhere | Where you are from, how long you are staying, whose grandchild you are |

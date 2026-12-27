@@ -6,16 +6,20 @@ A short RPG that teaches what to say in Hokkien in real situations. Eight scenes
   from the hawker (頭家) and the drinks stall (安娣).
 - **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks five sellers what
   things are, how to cook them and what they cost, then buys or not.
+- **阿媽's flat, Singapore.** The story starts here. 阿媽 says what she wants for dinner, and the player takes the lift down to
+  buy it. There is a TV to watch and a cat to save with.
 - **Changi Airport, Singapore.** Take the bus from Block 505. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
-- **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei or
-  to the high-speed rail station. Fly there from Changi.
-- **The high-speed rail station, Taoyuan.** The player finds the counter, buys a ticket to Tainan and goes 樓跤 to the
-  train. Take the MRT from the airport.
-- **A night market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
-  the 菜頭粿 from home, and asks for a seat. Take the MRT from the airport.
+- **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei.
+  Fly there from Changi.
+- **Taipei Station.** The only place to change trains: the MRT to the airport and to Shuanglian, and the fast train to
+  Tainan. The player also gives a lost passenger directions.
+- **Shuanglian Station, Taipei.** The player asks which exit is for the night market.
+- **Ningxia Night Market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
+  the 菜頭粿 from home, and asks for a seat. Walk there from Shuanglian Station.
+- **Tainan Station.** The player carries an old man's suitcase to the bus stop. The bus goes to the temple.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
-  things to where they are told. Take the high-speed rail from its station.
+  things to where they are told. Take the bus from Tainan Station.
 - **A clinic, Singapore.** The player takes 阿媽 there after dinner. Take the bus from Block 505.
 
 The other places on the map are not built.
@@ -34,7 +38,7 @@ After changing the game, run `python -X utf8 tools/build_pasar.py` to refresh it
 Walk in any direction with the arrow keys, WASD or the on-screen joystick, or tap a spot to walk there.
 Press Enter beside someone, or tap them, to talk.
 The joystick is at the bottom centre on phones and tablets. On a phone held sideways it is at the right, because the
-centre would cover the player, and the header moves to the left side. On touch screens, **Settings** can put the joystick on the left.
+centre would cover the player. On touch screens, **Settings** can put the joystick on the left.
 
 To travel, walk to the bus, station or check-in counter in each location and say where you're going (`RIDES` in
 `game.js`). The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
@@ -43,10 +47,15 @@ conversation at a station or gate. Any new location needs its own bus or station
 Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the far side of the road, so vehicles beside it
 face right in Singapore and left in Taiwan.
 
-Petting a cat is the only way to save. Cats live only where pets are allowed (`CATS` in `game.js`): the hawker centre, the
-wet market, the night market and outside the temple, but not the clinic, the airports, the station or the trains. Leaving the page
-brings the player back to their last save, or to the start of a new game if there is none. **Saves** keeps copies of the
-last save in up to four files. All of it is in the browser's storage on that device.
+There is no header. The name of the map, the current task and the money are at the top left, over the game, and the map, the
+quests, the phrasebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in
+progress, available and completed, and a new quest needs an entry there. Every map has a name (`line` and `place` in `SCENES`), which also
+shows large for a moment on arriving.
+
+Petting a cat opens the save files, and is the only way to save, load or delete a game. Cats live only where pets are allowed
+(`CATS` in `game.js`): the flat, the hawker centre, the wet market, the night market and outside the temple. Whoever comes back to the
+page carries on from the file they last saved or loaded, or starts from the beginning if no file has a save. The files are
+in the browser's storage on that device.
 
 ## Version number
 
@@ -67,18 +76,21 @@ in both places in `apps/pasar/index.html`:
   directions.
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
   a right click: the areas, their places and the drawings. You can
-  start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the food centre, the wet market, the clinic, Taoyuan
-  Airport, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
+  start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the flat, the food centre, the wet market, the clinic, Taoyuan
+  Airport, the stations, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
 - `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `hsr.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
-  Taoyuan's arrivals hall, the high-speed rail station, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
+  Taoyuan's arrivals hall, the two high-speed rail stations, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
-- `apps/pasar/train.js`: the MRT and high-speed rail carriages, which the player rides in between places.
+- `apps/pasar/shuanglian.js`: Shuanglian MRT station, for the night market.
+- `apps/pasar/flat.js`: 阿媽's flat.
+- `apps/pasar/train.js`: the MRT and high-speed rail carriages, one for each trip in `RIDES`. A return trip has a map of its
+  own, never the same one again.
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
   `game.js`). They are simplified game money, not copies of the real designs.
 - `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride. Singapore's bus is the green one.
 - `apps/pasar/music.js`: an original tune for each scene, written as notes and played by the browser. It drops in a
   conversation and lower still while someone speaks. **Settings** turns it off. A new scene needs a tune in `TUNES`.
-  The high-speed rail station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
+  Taipei Station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
   recordings by Wu Tsan-Cheng (吳燦政) on the Internet Archive, under CC BY 3.0. **Settings** must keep crediting them.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
   group, and attaches the recordings. It stops if a word, reading or recording is missing.
@@ -86,6 +98,8 @@ in both places in `apps/pasar/index.html`:
 Readings are stored with Taipei sandhi digits like the rest of the repository. Whatever the reader's site preference,
 people in Taiwan (`TAIPEI_SPEAKERS` in the build script) are shown and heard with Taipei sandhi, and everyone else, the
 player included, with Singapore sandhi.
+
+“Where” is 底落 in the Singapore scenes and 底位 in the Taiwan ones, including the player's own lines there.
 
 ## The place
 
@@ -96,8 +110,8 @@ seen from the service road.
   columns, the hydrant and the striped kerb.
 - **Food centre:** the row of lit stall signs under silver ducts, the grey tiles, the lanterns, and the fixed tables with
   round stools (orange and blue).
-- **Wet market:** tiled counters under red lamps, baskets of goods, a wet floor and drain, and the fruit sellers outside. `roof()` fades when the player walks in.
-- **Around it:** Block 503 and the fruit sellers' tree on the left, Block 506 and the steps on the right.
+- **Wet market:** tiled counters under red lamps, baskets of goods, a wet floor and drain. It is all indoors (`wetHall`).
+- **Around it:** Block 503, the lift and a big tree on the left, Block 506, the fruit seller and the steps on the right.
 
 The stall names, stallholders and customers are invented. Do not put real stall names, unit numbers or shop
 brands in the game. Which stall stands where is not taken from the real floor plan.
@@ -123,41 +137,99 @@ exchange, so Haru's ear decides.
 
 ## The airport
 
-The hall is invented and squeezed to fit. As in real life, only the MRT stops at the airport, and the high-speed rail has
-its own station a short MRT ride away. The [MRT fare to Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160)
-and the 35-minute journey are real. The NT$35 fare to the high-speed rail
-station and the NT$1,190 fare to Tainan have not been confirmed. A game saved before 0.3 with an airport-bought ticket to
-Tainan gets the money back.
+The hall is invented and squeezed to fit. As in real life, only the MRT stops at the airport. The [MRT fare to
+Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160) and the 35-minute journey are real. A game saved before
+0.3 with an airport-bought ticket to Tainan gets the money back.
 
 ## On the trains
 
-Every MRT and high-speed rail ride goes through a carriage (`rideOn` in `game.js`), and a longer journey goes through each
-one in turn. `stops` in `RIDES` says where to get off each train, and `state.trip` holds the ride so far. The quests can
-be done in any order or skipped. Nothing ends the ride but getting off at the right stop.
+Each ride is a train of its own, named after where it goes, such as “High-speed rail to Tainan” (`boardTrain` in `game.js`).
+It goes straight there: it leaves, runs for a while, slows into the station and opens its doors, and stepping out puts the
+player at the destination (`runTrain`). At the doors the player can skip ahead to the station. `state.trip` holds the ride.
+Each quest is on one train only (`WANTS`), and can be skipped.
 
-- **MRT:** offer an old lady the empty seat (she refuses once, to be polite), ask how many stops are left, and count them
-  at the doors. The number changes from ride to ride.
-- **High-speed rail:** ask the conductor for the seat number (5, 8 or 10), ask the person sitting there to move, buy a
-  bento and eat it in the seat, talk to the passenger in seat 7, and listen at the doors for the right city.
+- **Airport to Taipei Station:** get your own suitcase up onto the top shelf of the luggage rack. It is heavy, so press the
+  button again and again (`liftCase`): it sinks between presses, but less after a while, so that slow pressers can finish too.
+- **Taipei Station to Shuanglian:** ask how many stops are left.
+- **Taipei to Tainan:** ask the attendant for your seat (5, 8 or 10). The passenger sitting there won't move, so go
+  through three more carriages to the conductor, asking the owners of suitcases in the aisle to let you through. Then a
+  calm answer gets the seat back, and a fight ends in a fine that the player pays (`talkSeat`, `settle` and `brawl`;
+  `trip.dispute` and `trip.car` hold where things stand). The player can start the fight before fetching the conductor
+  too. The train doesn't arrive during the quarrel unless the player skips ahead. The NT$300 fine is invented.
+- **Tainan to Taipei:** buy a bento and eat it in your seat, and talk to the passenger in seat 7.
+- **Taipei Station to the airport:** offer an old lady your seat. She refuses once, to be polite.
+- **Shuanglian to Taipei Station:** nothing, as it is a short ride back.
 
 Where there is a clip of the real Hokkien announcement (`CLIPS` in `game.js`, `say-*.mp3`), it is played instead of the
-game's own voice: on arriving, when the MRT doors open and close, and on boarding the high-speed rail. Haru
-typed out their words (section 27d of `dialogue.txt`). Taichung and the night market have no clip. The MRT clips come from
+game's own voice: on leaving and arriving, with its words on the screen. Haru
+typed out their words (section 27d of `dialogue.txt`). The two Red Line clips are from Taipei
+Metro. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. All the MRT clips come from
 [@ShippoHsuVlog](https://hippoinwindow20.github.io/tymetro/), who asks for a link and an email before public use. The
 high-speed rail clips come from [EVERYTHING TAIWAN TRAIN](https://www.youtube.com/watch?v=n-Q35EAFEIo) and carry no
 permission. If anyone objects, empty `CLIPS` and delete the files and section 27d.
 
-The carriages, the NT$100 bento and the trolley are invented, and the trains skip most real stops. All the lines
+The six carriages are drawn from photographs and squeezed to fit:
+
+- **High-speed rail** ([photographs](https://commons.wikimedia.org/wiki/Category:Train_seats_in_THSR_700T)): teal patterned
+  seats, headrest covers and one window to a row on the way to Tainan, by day. On the way to Taipei, in the evening, the newer blue seats, a
+  luggage rack and the doors at the other end.
+- **Airport MRT** ([express](https://commons.wikimedia.org/wiki/Category:Taoyuan_Metro_2000_series),
+  [commuter](https://commons.wikimedia.org/wiki/Category:Taoyuan_Metro_1000_series)): the express to Taipei, with purple pairs of
+  seats, a luggage rack and flight screens, and the commuter train to the airport, with lilac benches and ringed poles.
+- **Red Line** ([photographs](https://commons.wikimedia.org/wiki/File:C371-longitudinal.JPG)): cream walls, aqua seats, navy
+  priority seats and a tunnel outside. Long benches to Shuanglian, and seats that face each other on the way back.
+
+All the MRT trains go left on the screen, so that the doors are on the right-hand side, as the announcement says (正手爿開門).
+
+The passengers, the NT$100 bento and the trolley are invented, and the trains skip the stops in between. All the lines
 are drafts from 0.4 for Haru to check (sections 27b and 27c of `dialogue.txt`).
+
+## The flat
+
+阿媽's home is an older HDB flat upstairs from the hawker centre (`flat.js`), drawn after homes in Channel 8 dramas: the family
+photographs on a beige wall in [118](https://contentdistribution.mediacorp.sg/products/118), the wooden dining table, rattan
+chairs and gold curtains of [a family dinner](https://goodyfeed.com/10-best-channel-8-dramas-every-singaporean-re-watch/), and
+the olive cabinets, white tiles and shelf of bottles in [吃饱没? Eat Already?](https://www.mewatch.sg/episode/Eat-Already-E3-58447).
+Nothing is copied from them. The metal gate, window grilles, altar and teak sofa are from photographs of older flats. The TV
+plays the official 30-second trailer of 《吃饱没?》 from [govsg](https://www.youtube.com/watch?v=Zs3MizmQD6M) in YouTube's own player (`DRAMA` in
+`game.js`), right on the screen of the set. YouTube asks for a player of at least 200 × 200 pixels, and in a small window it is already a little lower, so don't
+make the TV smaller. Don't copy the footage into the repository. YouTube is only contacted once the TV is on,
+and if a clip can't be played the TV is spoiled: static, and a note.
+
+阿媽 is always there, except when she comes along to the clinic. 轉厝 (`me.goHome`) means going to her flat, and nothing else.
+Anywhere else, the player names the place: 去小販中心, 去新加坡.
+
+The wet market is all indoors (`wetHall`), so its nearest bus stop is by the hawker centre. Singapore's bus stops have a
+shelter and a pole with invented bus numbers (`shelter` and `pole` in `transport.js`).
+
+## The stations
+
+Taipei Station and Tainan Station share one plan (`hsr.js`), so the same directions are true in both: the toilets and the MRT on
+the left, the tickets and the fast trains on the right. Both are invented and squeezed to fit. Taipei Station is the only
+place in Taiwan where the player changes trains. In real life most people go from the airport to Tainan through Taoyuan's
+high-speed rail station, which was taken out in 0.5 to keep the route simple. The NT$1,350 fare has not been confirmed, and
+the lines in section 27e are drafts from 0.5. `ROADS` in `game.js` lists what each place connects to, for the directions on the map.
 
 ## The night market
 
-It is invented, not a real market. 豆花, 蚵仔煎 and 鹹酥雞 share one conversation (`talkStall`), in which the player asks
-any of four questions before ordering or turning it down. The 菜頭粿 stall has its own.
+It is Ningxia Night Market (寧夏夜市), drawn from [photographs taken from 2015 to
+2026](https://commons.wikimedia.org/wiki/Category:Ningxia_Road_Night_Market) and squeezed to fit: the red neon name between
+the trees, the pillar with a lit yellow panel for each character, steel carts with numbered plates under blue tarpaulins,
+brick paving, folding tables with red plastic stools, pinball machines, and old apartment blocks with lit signs.
+
+Its MRT station is Shuanglian (雙連站, `shuanglian.js`), a short walk away and on the Red Line from Taipei Station. The
+concourse is drawn from [photographs](https://commons.wikimedia.org/wiki/Category:Shuanglian_Station) too. The player asks
+the staff which exit to take. The lines in section 27f and the reading of 雙連 are drafts for Haru to check.
+
+The four dishes are sold there: 豆花, 蚵仔煎, 鹹酥雞 (on [a list of its stalls](https://lordcat.net/archives/124)) and the fried
+taro balls with salted egg yolk that people queue for. The stalls and stallholders are invented, so keep real stall names out.
+豆花, 蚵仔煎 and 鹹酥雞 share one conversation (`talkStall`), in which the player asks any of four questions before ordering or
+turning it down. The taro ball stall has its own (`talkTaro`): the player asks for 菜頭粿, which nobody there was found to sell,
+and explains what it's like at home. 芋丸 and the reading of 寧夏 are guesses for Haru to check.
 
 ## The temple
 
-It is invented, not a real temple. Going in on the right and out on the left, and keeping the middle door for the gods,
+It is invented, not a real temple. Its doors go one way (`templeDoors`): in by the right-hand one and out by the left. Going in on the right and out on the left, and keeping the middle door for the gods,
 is [usual in Taiwan](https://taiwanese-gods.pages.dev/en/culture/rituals/temple-etiquette). The order of worship (one
 stick of incense, say where you are from, ask for safety, bow three times) is simplified and needs Haru's check, because
 customs differ between temples. `TASKS` in `game.js` lists what to set out and where each thing goes.
@@ -199,5 +271,5 @@ Hanri and reading for Haru to check. Once a word is approved, add it to the dict
 it, from `PEOPLE` in `game.js`. A title says what the person does, not where they are. A bubble above someone shows whose turn it is, from `questMark()`: `!` for the next thing to do and
 `?` for something to bring back. It leaves out anything the player is meant to work out by listening.
 
-**The clinic** (`clinic.js`, and the clinic section of `game.js`) follows dinner: talk to 阿媽 again. `state.clinic.stage`
+**The clinic** (`clinic.js`, and the clinic section of `game.js`) follows dinner: talk to 阿媽 again. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
 holds the step the visit has reached, and she walks behind the player until they are back at the food centre.

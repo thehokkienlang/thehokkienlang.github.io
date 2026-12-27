@@ -29,7 +29,7 @@ const PASAR_AIRPORT = {
     solids.push([2005, 440, 2265, 540]);
     put(540, rect(2015, 250, 240, 290, "#dbe5ea") + [2075, 2195].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 2135, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
 
-    // Flights home, as big as the train counters
+    // Flights to Singapore, as big as the train counters
     counter(2440, "singapore", "#1f6f8f", "departures", rect(2276, 300, 118, 140, "#a9d8ee") + rect(2276, 410, 118, 30, "#9aa3a8") + `<g transform="translate(2335 392) scale(.36)"><path d="M-150 0Q-132-30-60-30H80Q140-24 150 0 140 22 80 26H-60Q-136 24-150 0z" fill="#fff"/><path d="M-138-14L-176-82h34l54 54z" fill="#d9452f"/><path d="M-20 6L-84 66h44L52 8z" fill="#cfd9df"/></g>` + rect(2270, 296, 130, 8, "#7d8f9b")
       + rect(2490, 300, 116, 96, "#243240", 'rx="6"') + each(4, i => rect(2502, 314 + i * 19, 40 + (i * 23) % 34, 8, i ? "#9fd0c0" : "#ffd75e") + rect(2584, 314 + i * 19, 12, 8, "#9fd0c0")));
 

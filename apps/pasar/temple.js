@@ -4,12 +4,13 @@
 const PASAR_TEMPLE = {
   start: { x: 1440, y: 1190 },
   room: { left: 560, right: 2080, front: 900 },
+  gates: { left: [680, 866, 840, 906], right: [1800, 866, 1960, 906] }, // game.js shuts one or the other (templeDoors)
   paint(t) {
     const { rect, oval, line, each, put, solid, solids, at, traveller, stand, sign, lantern, busStop } = t;
     const { left, right, front } = PASAR_TEMPLE.room, wide = right - left, DOORS = [760, 1320, 1880];
     const gold = "#e2b93b", red = "#b8372b", dark = "#7d1f18";
-    // Walls: solid except for the right-hand door
-    solids.push([left, 440, right, 540], [left - 10, 440, left + 14, front + 6], [right - 14, 440, right + 10, front + 6], [left, front - 34, 1800, front + 6], [1960, front - 34, right, front + 6]);
+    // Walls: solid except for the left-hand and right-hand doors
+    solids.push([left, 440, right, 540], [left - 10, 440, left + 14, front + 6], [right - 14, 440, right + 10, front + 6], [left, front - 34, 680, front + 6], [840, front - 34, 1800, front + 6], [1960, front - 34, right, front + 6]);
 
     // Mazu's altar, with a place in front for the offerings
     solids.push([1150, 530, 1490, 600]);
@@ -41,8 +42,8 @@ const PASAR_TEMPLE = {
     const ridge = (x, y, size) => line(`M${x - 150 * size} ${y}q${40 * size}-${40 * size} ${80 * size}-${12 * size} ${30 * size}-${46 * size} ${70 * size}-${10 * size} ${40 * size}-${36 * size} ${70 * size} ${10 * size} ${40 * size}-${28 * size} ${80 * size} ${12 * size}`, "#3f8f7a", 13 * size) + `<circle cx="${x}" cy="${y - 34 * size}" r="${15 * size}" fill="#e8593c"/>`;
     put(front, `<g id="roof">` + rect(left - 6, 0, wide + 12, 476, "url(#sky)") + `<path d="M${left - 14} 570V486l46-26h${wide - 64}l46 26v84z" fill="#c9701c" stroke="#5b2c23" stroke-width="5"/>` + rect(left, 640, wide, 260, "#c9553f") + rect(left, 640, wide, 24, dark) + each(24, i => rect(left + 10 + i * 64, 644, 44, 14, gold)) + rect(left, 868, wide, 32, "#b9b1a4")
       + [990, 1560].map(x => rect(x, 716, 130, 130, "#e7d9b8", `stroke="${dark}" stroke-width="6"`) + `<circle cx="${x + 65}" cy="781" r="44" fill="none" stroke="#2f7a9e" stroke-width="7"/>` + each(5, i => line(`M${x + 33 + i * 16} 745v72`, "#2f7a9e", 5))).join("") + door(DOORS[0], false) + door(DOORS[1], true) + door(DOORS[2], false)
-      + rect(DOORS[0] - 70, 716, 140, 184, "#00000055") + `<path d="M${left - 90} 640q70-14 100-96H${right - 10}q30 82 100 96-50 34-120 18H${left + 30}q-70 16-120-18z" fill="#e58a2c" stroke="#5b2c23" stroke-width="5"/>` + each(24, i => line(`M${left + 20 + i * 63} 552l-${12 - i} 96`, "#c9701c", 5))
-      + `<path d="M${left + 330} 544q50-12 74-78h${wide - 808}q24 66 74 78z" fill="#f0a63a" stroke="#5b2c23" stroke-width="5"/>` + each(12, i => line(`M${left + 430 + i * 60} 474l-${10 - i * 1.7} 64`, "#d98a22", 5)) + ridge(1320, 462, 1.5) + ridge(left + 130, 540, .8) + ridge(right - 130, 540, .8)
+      + `<path d="M${left - 90} 640q70-14 100-96H${right - 10}q30 82 100 96-50 34-120 18H${left + 30}q-70 16-120-18z" fill="#e58a2c" stroke="#5b2c23" stroke-width="5"/>` + each(24, i => line(`M${left + 20 + i * 63} 552l${i - 12} 96`, "#c9701c", 5))
+      + `<path d="M${left + 330} 544q50-12 74-78h${wide - 808}q24 66 74 78z" fill="#f0a63a" stroke="#5b2c23" stroke-width="5"/>` + each(12, i => line(`M${left + 430 + i * 60} 474l${(i * 1.7 - 10).toFixed(1)} 64`, "#d98a22", 5)) + ridge(1320, 462, 1.5) + ridge(left + 130, 540, .8) + ridge(right - 130, 540, .8)
       + sign("temple", 1320, 580, { colour: dark, ink: "#f7d774", width: 270, height: 80, bare: true }) + [640, 900, 1190, 1450, 1740, 2000].map(x => lantern(x, 676, 19)).join("") + "</g>");
 
     // The courtyard
@@ -61,6 +62,6 @@ const PASAR_TEMPLE = {
     return rect(0, 0, 2640, 476, "url(#sky)") + oval(420, 120, 90, 26, "#fff", 'opacity=".8"') + oval(490, 104, 60, 24, "#fff", 'opacity=".8"') + oval(2180, 90, 100, 26, "#fff", 'opacity=".8"') + house(-20, 260, 280, "#d98f6c", "#8f4a38") + house(290, 220, 250, "#e8d8b4", "#a9553f") + house(2110, 240, 260, "#d9b48c", "#8f4a38") + house(2400, 210, 260, "#c97f62", "#a9553f")
       + rect(0, 440, 2640, 36, "#a88f74") + rect(0, 476, 2640, 924, "url(#paving)") + rect(left, 440, wide, front - 440, "url(#hall)") + rect(left, 0, wide, 480, "#a8402f") + rect(left, 236, wide, 12, gold) + rect(left, 462, wide, 18, dark)
       + each(6, i => i === 2 || i === 3 ? "" : `<g transform="translate(${left + 60 + i * 256} 290)">` + rect(0, 0, 150, 130, "#f0dfb4", `stroke="${gold}" stroke-width="6"`) + `<circle cx="104" cy="38" r="17" fill="#e8593c"/><path d="M8 78q34-46 62 0zM52 78q34-34 60 0z" fill="#5f9a86"/>` + each(3, row => each(6 - row % 2, k => `<path d="M${10 + row % 2 * 11 + k * 22} ${90 + row * 12}q11-12 22 0" fill="none" stroke="#2f7a9e" stroke-width="3.5"/>`)) + "</g>")
-      + rect(1802, front - 30, 156, 34, "#e7c98a") + rect(1800, front - 6, 160, 12, "#a9a298") + rect(1810, front + 8, 140, 330, "#c8372b", 'opacity=".5"') + rect(0, 1290, 2640, 110, "#8f8a86") + rect(0, 1284, 2640, 8, "#6d6864");
+      + DOORS.filter(x => x !== 1320).map(x => rect(x - 78, front - 30, 156, 34, "#e7c98a") + rect(x - 80, front - 6, 160, 12, "#a9a298") + rect(x - 70, front + 8, 140, 330, "#c8372b", 'opacity=".5"')).join("") + rect(0, 1290, 2640, 110, "#8f8a86") + rect(0, 1284, 2640, 8, "#6d6864");
   },
 };

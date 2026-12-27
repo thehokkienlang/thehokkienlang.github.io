@@ -17,12 +17,21 @@ button.main:hover:not(:disabled) { background:#08524f; }
 .access-form button { width:100%; }
 .lock-home { margin:18px 0 0; font-size:14px; }
 .lock-home a { color:#0a7180; }
-.bar { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; padding:8px 16px; background:var(--paper); }
-.bar h1 { margin:0; font-size:24px; color:var(--red); }
-#quest { flex:1 1 220px; margin:0; font-weight:600; }
-.tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
-.tools label { display:flex; align-items:center; gap:6px; min-height:44px; }
-#wallet { font-weight:700; }
+/* Over the game: where you are and what to do at the top left, and the menu as icons at the top right. */
+#hud { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:calc(10px + env(safe-area-inset-left)); z-index:1; display:flex; flex-direction:column; align-items:flex-start; gap:6px; max-width:min(330px, calc(100% - 84px)); pointer-events:none; }
+#hud > :not(#bag) { border-radius:12px; background:#fff8eaf2; box-shadow:0 2px 8px #1b122638; }
+#hud > :empty { display:none; }
+#hud h1 { display:grid; gap:2px; margin:0; padding:7px 14px 8px; color:var(--red); font-size:24px; }
+#hud h1 .name { display:flex; flex-wrap:wrap; align-items:end; gap:0 8px; }
+#hud h1 .hok { font-size:23px; }
+#hud h1 .word { border-bottom:0; }
+#hud h1 .english { color:var(--ink); font:700 15px/1.2 system-ui, sans-serif; }
+#quest { margin:0; padding:6px 12px; font-size:15px; font-weight:600; line-height:1.35; }
+#wallet { padding:4px 12px; font-weight:700; }
+#tools { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:1; display:flex; flex-direction:column; gap:8px; }
+#tools button { position:relative; display:grid; place-items:center; width:48px; height:48px; padding:0; border-radius:14px; background:#fff8eaf2; box-shadow:0 2px 8px #1b122638; }
+#tools svg { width:26px; height:26px; fill:none; stroke:var(--teal); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#bookCount { position:absolute; top:-7px; right:-7px; min-width:22px; padding:0 5px; border-radius:99px; background:var(--red); color:#fff; font-size:12px; line-height:22px; }
 main { position:relative; flex:1; min-height:0; }
 #stage { position:absolute; inset:0; overflow:hidden; background:#74767b; touch-action:manipulation; }
 #stage::after { content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 110px #1b122640; }
@@ -57,7 +66,7 @@ main { position:relative; flex:1; min-height:0; }
 .walking .side .legB { animation-name:swing; }
 @keyframes lift { from { transform:translateY(0) } to { transform:translateY(-9px) } }
 @keyframes swing { from { transform:translateX(-9px) } to { transform:translateX(9px) } }
-#bag { position:absolute; top:10px; left:12px; display:flex; flex-direction:column; gap:4px; font-size:14px; }
+#bag { display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size:14px; }
 #bag span { padding:4px 10px; border-radius:99px; background:#fff8eaee; }
 #stick { position:absolute; left:50%; bottom:18px; z-index:1; display:none; place-items:center; width:120px; height:120px; border:3px solid #fff8ea99; border-radius:50%; background:#2b213677; transform:translateX(-50%); touch-action:none; }
 #stick span { width:52px; height:52px; border-radius:50%; background:#fff8eadd; }
@@ -65,20 +74,14 @@ main { position:relative; flex:1; min-height:0; }
 @media (pointer:coarse) { #stick { display:grid; } #talk { left:calc(50% + 70px); right:10px; bottom:78px; min-width:0; max-width:190px; min-height:56px; padding-inline:8px; font-size:15px; line-height:1.2; transform:translateY(50%); } }
 @media (pointer:coarse) and (max-width:360px) { #talk { left:calc(50% + 66px); right:4px; padding-inline:4px; font-size:14px; } }
 @media (pointer:coarse) { .left #stick { left:18px; transform:none; } .left #talk { left:auto; right:18px; max-width:min(190px, calc(100% - 170px)); } }
-/* A phone on its side: the header stands on the left, leaving the game the full height. The joystick goes to an edge,
+/* A phone on its side: the menu icons go in a row and the text is smaller. The joystick goes to an edge,
    because the player stands where a centred one would be. */
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
-  #game { flex:1; min-height:0; display:grid; grid-template:"bar main" 1fr "bar draft" auto / auto 1fr; }
-  #game .bar { grid-area:bar; flex-flow:column; align-items:stretch; justify-content:flex-start; gap:8px; width:calc(172px + env(safe-area-inset-left)); padding:10px 10px 10px calc(10px + env(safe-area-inset-left)); overflow:auto; }
-  .bar h1 { font-size:20px; }
-  .bar #quest { flex:none; font-size:14px; line-height:1.3; }
-  .bar .tools { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:14px; }
-  .bar .tools button { padding-inline:4px; }
-  :is(#wallet, .tools label) { grid-column:1/-1; }
-  .bar .long { display:none; }
-  .bar .short { display:inline; }
-  main { grid-area:main; }
-  .draft { grid-area:draft; font-size:12px; }
+  #tools { flex-direction:row; }
+  #hud { gap:4px; max-width:min(300px, 45%); }
+  #hud h1 { padding:4px 10px; } #hud h1 .hok { font-size:18px; } #hud h1 .english { font-size:13px; }
+  #quest { padding:4px 10px; font-size:13px; }
+  .draft { font-size:11px; }
   #stage:not(.left) #stick { left:auto; right:18px; transform:none; }
   #stage:not(.left) #talk { left:auto; right:18px; bottom:146px; transform:none; }
 }
@@ -135,11 +138,11 @@ dialog h3 { margin:16px 0 0; }
 dialog input[type="text"] { width:100%; min-height:44px; padding:6px 12px; font:inherit; border:2px solid var(--line); border-radius:10px; }
 .book { display:grid; gap:4px; padding:0; list-style:none; }
 .book li { display:flex; align-items:center; gap:12px; padding:4px 0; border-bottom:1px solid var(--line); }
-dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:12px 16px 16px; border:10px solid #a8713c; background:#fbeecb; box-shadow:0 0 0 4px #6d4629, inset 0 0 0 3px #e4bd7a; }
+dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 12px); padding:12px 16px 16px; border:10px solid #a8713c; background:#fbeecb; box-shadow:0 0 0 4px #6d4629, inset 0 0 0 3px #e4bd7a; }
 .maphead { flex-wrap:nowrap; margin:0 0 8px; }
 .maphead h2 { flex:1; margin:0; color:#6d3f1f; }
 .mapbody { display:grid; grid-template-columns:minmax(0, 1fr) 270px; gap:16px; align-items:start; }
-.sheet { position:relative; width:100%; max-width:calc((94vh - 120px) * 1.066); margin:auto; border:4px solid #8a5a34; border-radius:10px; overflow:hidden; }
+.sheet { position:relative; width:100%; margin:0 auto; box-sizing:border-box; border:4px solid #8a5a34; border-radius:10px; overflow:hidden; }
 .sheet svg { display:block; width:100%; height:auto; }
 .pin { position:absolute; display:flex; flex-direction:column; align-items:center; min-width:64px; padding:0; border:0; background:none; transform:translate(-50%, -16px); line-height:1.15; }
 .pin:hover:not(:disabled) { background:none; }
@@ -168,11 +171,15 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .placed.shown { opacity:1; }
 #me.bowing .body { animation:bow .5s ease-in-out; }
 @keyframes bow { 50% { transform:scaleY(.8); } }
-.short { display:none; }
 .setting { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:600; }
 .credit { font-size:14px; color:#6b5a5f; }
 .credit a { color:inherit; }
 .setting input { width:22px; height:22px; }
+.quests { display:grid; gap:8px; margin:0 0 14px; padding:0; list-style:none; }
+.quests li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; padding:9px 14px; border:2px solid var(--line); border-radius:12px; background:#fff; }
+.quests span { color:#6b5a5f; font-size:14px; }
+.quests p { flex:1 0 100%; margin:3px 0 0; font-size:15px; }
+.quests .done { background:#eef6ee; border-color:#b9d8bd; }
 .files { display:grid; gap:10px; margin:0 0 12px; padding:0; list-style:none; }
 .files li { padding:10px 14px; border:2px solid var(--line); border-radius:12px; background:#fff; }
 .files li > div:first-child { display:flex; flex-direction:column; }
@@ -184,20 +191,25 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .passing.fast { animation-duration:2.5s; }
 .passing.rightward { animation-direction:reverse; }
 @keyframes passing { from { transform:translateX(-400px); } to { transform:translateX(0); } }
-/* On a train the land outside slides past, until the train stands at a station and its doors open. */
-.outside { animation:outside 16s linear infinite; }
-.outside.fast { animation-duration:6s; }
-@keyframes outside { from { transform:translateX(-800px); } to { transform:translateX(0); } }
-.stopped .outside { animation-play-state:paused; }
-.platform { opacity:0; transition:opacity .3s; }
-.stopped .platform { opacity:1; }
-.leaf { transition:transform .6s ease-in-out; }
-.stopped .leaf.left { transform:translateX(-62px); }
-.stopped .leaf.right { transform:translateX(62px); }
 .riding { animation:riding .5s ease-in-out infinite alternate; }
 @keyframes riding { to { transform:translateY(-2px); } }
 #cuddle { position:absolute; left:50%; top:14px; z-index:1; display:flex; flex-direction:column; align-items:center; padding:8px 18px; border-radius:16px; background:var(--paper); box-shadow:0 4px 14px #1b122655; transform:translateX(-50%); }
 #cuddle .word { border-bottom:0; }
+#announce { position:absolute; left:50%; bottom:82px; z-index:2; width:max-content; max-width:calc(100% - 24px); transform:translateX(-50%); }
+#announce button { display:flex; align-items:center; gap:12px; padding:8px 18px; border:3px solid #ffd75e; border-radius:14px; background:#1d2733; color:#fff; text-align:left; box-shadow:0 4px 14px #1b122655; }
+#announce .word { border-bottom:0; color:#fff; }
+#announce small { color:#ffd75e; }
+#announce p { margin:4px 0 0; font-size:15px; }
+#placeName { position:absolute; left:50%; top:34%; z-index:1; display:flex; flex-wrap:wrap; align-items:end; justify-content:center; gap:4px 14px; width:max-content; max-width:calc(100% - 32px); padding:14px 30px; border-radius:18px; background:#1b1226e0; color:#ffe08a; text-align:center; transform:translate(-50%, -50%); pointer-events:none; animation:arrive 3.4s ease-out both; }
+#placeName strong { flex:1 0 100%; color:#fff; font-size:20px; }
+#placeName .hok { font-size:38px; }
+#placeName .word { border-bottom:0; }
+#placeName small { color:#fff; }
+#placeName .to { padding-bottom:6px; font-size:30px; }
+#announce .hok { font-size:24px; }
+@media (max-width:1000px) and (min-height:501px) { #cuddle { top:190px; } }
+@media (pointer:coarse) and (min-height:501px) { #announce { bottom:152px; } #announce .hok { font-size:21px; } }
+@keyframes arrive { 0% { opacity:0; } 10%, 82% { opacity:1; } 100% { opacity:0; } }
 /* Petting a cat: the hand goes from its neck along its back, lifts and comes round again, three times. */
 #me.petting .view { display:none; }
 #me.petting .kneeling { display:inline; animation:crouch .22s ease-out; }
@@ -243,7 +255,7 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .soon { padding:8px 12px; border-radius:10px; background:#e9d9ad; }
 @media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:18px; height:18px; border-width:3px; } .pin:not(.area) .hok { font-size:14px; } .pin:not(.area) .tag { padding:2px 4px; font-size:10px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
-@media (max-width:600px) { .hok { font-size:24px; } .bar { padding:6px 10px; } .bar h1 { font-size:20px; } .tools { gap:4px 9px; font-size:14px; } .tools button { padding-inline:9px; } .cash { width:77px; } .cash.coin { width:42px; } .long { display:none; } .short { display:inline; } #quest { flex-basis:60%; font-size:14px; } }
+@media (max-width:600px) { .hok { font-size:24px; } .cash { width:77px; } .cash.coin { width:42px; } #hud h1 .hok { font-size:20px; } #quest { font-size:14px; } }
 .pin.small { min-width:0; transform:translate(-50%, -11px); }
 .pin.small i { width:16px; height:16px; border-width:3px; }
 .pin.small .tag { padding:2px 6px; font-size:10px; }
@@ -259,4 +271,20 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .pin:is(.left, .right) i { margin:0; }
 .pin:is(.left, .right).here::before { top:calc(50% - 44px); left:calc(var(--dot) - 12px); }
 .pin.left.here::before { left:auto; right:calc(var(--dot) - 12px); }
-@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .outside, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .pin.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .pin.here::before { animation:none; } }
+.lift svg { display:block; width:100%; max-height:38vh; border-radius:12px; }
+.meter { height:16px; margin:12px 0 0; border:2px solid var(--line); border-radius:99px; overflow:hidden; background:#fff; }
+.meter i { display:block; width:0; height:100%; background:#f0b429; }
+.heave { min-width:150px; min-height:60px; font-size:22px; font-weight:700; touch-action:manipulation; user-select:none; }
+.says { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-bottom:10px; }
+.brawl { animation:brawl .16s linear infinite alternate; }
+@keyframes brawl { from { transform:translate(-5px, 3px) rotate(-4deg); } to { transform:translate(5px, -4px) rotate(5deg); } }
+@media (prefers-reduced-motion:reduce) { .brawl { animation:none; } }
+#tv { position:absolute; top:0; left:0; border:0; background:#000; }
+.static { animation:static .22s steps(2) infinite; }
+@keyframes static { from { opacity:1; } to { opacity:.72; } }
+@media (prefers-reduced-motion:reduce) { .static { animation:none; } }
+.atlas .place p { margin:8px 0; }
+.atlas:is(.tight, .tiny) .place { font-size:14px; line-height:1.35; } .atlas:is(.tight, .tiny) .place p { margin:4px 0; } .atlas:is(.tight, .tiny) .place h3 { margin-top:2px; font-size:17px; }
+.atlas:is(.tight, .tiny) .homes { margin-bottom:4px; padding-bottom:6px; } .atlas:is(.tight, .tiny) .maphead { margin-bottom:4px; }
+.atlas.tiny .place { font-size:12.5px; line-height:1.3; } .atlas.tiny .place .hok { font-size:20px; } .atlas.tiny button:not(.pin) { min-height:36px; padding-block:2px; }
