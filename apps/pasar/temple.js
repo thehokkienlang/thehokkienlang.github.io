@@ -54,7 +54,7 @@ const PASAR_TEMPLE = {
     festive(2240, 1080); festive(420, 1090);
     for (const [x, y, shirt, hair, view] of [[2140, 1150, "#5b7fb0", "#b9b9c3", "side"], [560, 1130, "#7c9a4d", "#2b2136", "side"], [860, 1050, "#c65d7b", "#5b3a29", "back"], [1450, 760, "#e0a22e", "#b9b9c3", "back"]]) { solid(x, y, 40, 14); put(y, at(x, y, traveller(shirt, hair), view)); }
 
-    busStop("busTemple", "#f3e7c9", "#2f7a9e");
+    busStop("busTemple", "taiwan");
 
     // Sky, neighbours and the ground
     const house = (x, top, width, wall, tiles) => rect(x, top, width, 476 - top, wall) + `<path d="M${x - 14} ${top}l24-34h${width - 20}l24 34z" fill="${tiles}"/>` + each(Math.floor(width / 74), i => rect(x + 20 + i * 74, top + 34, 42, 56, "#7f98a3", 'stroke="#fff3dc" stroke-width="5"'));

@@ -1765,13 +1765,307 @@ English: I'm going home.
 Note: Said in Taiwan.
 
 
+# ==== 27b. On the MRT ====
+# New in 0.4, all of it a draft to check. The player gives up a seat, asks how many stops there are and counts them.
+
+[me.stopsTaipei]  You
+Hokkien: 請問, 台北 閣幾站?
+Reading: 請問[챨ˊ믕ˉ], 台北[대박] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
+English: Excuse me, how many more stops to Taipei?
+Note: Would you say 閣幾站, or 閣有幾站?
+
+[me.stopsHsr]  You
+Hokkien: 請問, 高鐵站 閣幾站?
+Reading: 請問[챨ˊ믕ˉ], 高鐵[고ˉ팋ˆ]站[잠ˉ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
+English: Excuse me, how many more stops to the high-speed rail?
+Note:
+
+[me.stopsAirport]  You
+Hokkien: 請問, 機場 閣幾站?
+Reading: 請問[챨ˊ믕ˉ], 機場[기ˉ듈ˊ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
+English: Excuse me, how many more stops to the airport?
+Note:
+
+[me.stopsNight]  You
+Hokkien: 請問, 夜市 閣幾站?
+Reading: 請問[챨ˊ믕ˉ], 夜市[야치ˉ] 閣[곻ˆ]幾[귀ˊ]站[잠ˉ]?
+English: Excuse me, how many more stops to the night market?
+Note:
+
+[rider.notThere]  Passenger
+Hokkien: 無去.
+Reading: 無[뽀]去[킈].
+English: It doesn't go there.
+Note: Said when the player asks for a place in the other direction.
+
+[rider.one]  Passenger
+Hokkien: 閣一站.
+Reading: 閣[곻ˆ]一[짇]站[잠ˉ].
+English: One more stop.
+Note:
+
+[rider.two]  Passenger
+Hokkien: 閣兩站.
+Reading: 閣[곻ˆ]兩[능]站[잠ˉ].
+English: Two more stops.
+Note:
+
+[rider.three]  Passenger
+Hokkien: 閣三站.
+Reading: 閣[곻ˆ]三[살ˉ]站[잠ˉ].
+English: Three more stops.
+Note:
+
+[rider.four]  Passenger
+Hokkien: 閣四站.
+Reading: 閣[곻ˆ]四[시ˋ]站[잠ˉ].
+English: Four more stops.
+Note:
+
+[train.arrived]  Announcement
+Hokkien: 到站’ᄅᆤˋ!
+Reading: 到[ᄀᅷˋ]站[잠ˉ]’ᄅᆤˋ!
+English: We have arrived at a station.
+Note: Heard each time the MRT doors open. Is 到站 natural?
+
+[me.getOff]  You
+Hokkien: 꽈 欲落車.
+Reading: 꽈[ˎ] 欲[뼇ˆ]落車[롷챠ˆ].
+English: I want to get off.
+Note:
+
+[me.stayOn]  You
+Hokkien: 猶未到.
+Reading: 猶未[얗ˆ쀄]到[ᄀᅷ].
+English: I'm not there yet.
+Note:
+
+[rider.notYet]  Passenger or conductor
+Hokkien: 毋著, 猶未到!
+Reading: 毋著[음둏ˆ], 猶未[얗ˆ쀄]到[ᄀᅷ]!
+English: No, you're not there yet!
+Note: Said when the player tries to get off too early.
+
+[rider.here]  Passenger or conductor
+Hokkien: 到’ᄅᆤˋ! 緊落車!
+Reading: 到[ᄀᅷ]’ᄅᆤˋ! 緊[긴ˆ]落車[롷챠ˆ]!
+English: You're here! Quick, get off!
+Note: Said when the player is about to miss the stop.
+
+[me.offerSeat]  You
+Hokkien: 阿婆, 來坐.
+Reading: 阿婆[아ˉ보ˊ], 來[래]坐[제ˉ].
+English: Please have a seat, Granny.
+Note: Is 阿婆 polite to a stranger in Taipei?
+
+[elder.no]  Old lady
+Hokkien: 毋免, 毋免.
+Reading: 毋免[음뼨ˋ], 毋免[음뼨ˋ].
+English: No need, no need.
+Note: She refuses once, out of politeness.
+
+[me.insist]  You
+Hokkien: 無要緊, 꽈 緊欲落車.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ], 꽈[ˎ] 緊[긴ˊ]欲[뼇ˆ]落車[롷챠ˆ].
+English: It's all right, I'm getting off soon.
+Note: Is 緊欲 right for “soon”?
+
+[elder.thanks]  Old lady
+Hokkien: 感謝! 릐 真乖.
+Reading: 感謝[감ˆ샤ˉ]! 릐[ˎ] 真[진ˉ]乖[괘ˆ].
+English: Thank you! You're a good child.
+Note:
+
+# ==== 27c. On the high-speed rail ====
+# New in 0.4, all of it a draft to check. The player finds the right seat, buys a bento and listens for the stop.
+# The conductor also says [rider.notYet] and [rider.here], and the passenger asks [kway.whereFrom].
+
+[me.whereSeat]  You
+Hokkien: 請問, 꽈’에 位 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 꽈[ˎ]’에 位[위ˉ] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is my seat?
+Note: The dictionary has 位 but not 座位.
+
+[crew.seat5]  Conductor
+Hokkien: 五號, 窗仔邊.
+Reading: 五[꺼]號[호ˉ], 窗仔[탕ˉ아ˆ]邊[빌ˆ].
+English: Number 5, by the window.
+Note:
+
+[crew.seat8]  Conductor
+Hokkien: 八號, 窗仔邊.
+Reading: 八[뵣ˆ]號[호ˉ], 窗仔[탕ˉ아ˆ]邊[빌ˆ].
+English: Number 8, by the window.
+Note:
+
+[crew.seat10]  Conductor
+Hokkien: 十號, 窗仔邊.
+Reading: 十[잡]號[호ˉ], 窗仔[탕ˉ아ˆ]邊[빌ˆ].
+English: Number 10, by the window.
+Note:
+
+[me.mySeat]  You
+Hokkien: 歹勢, 쟈 是꽈’에 位.
+Reading: 歹勢[팰ˊ세], 쟈[ꞈ] 是[시]꽈[ˎ]’에 位[위ˉ].
+English: Sorry, this is my seat.
+Note:
+
+[seat.taken]  Passenger
+Hokkien: 有人.
+Reading: 有[우]人[랑ˊ].
+English: It's taken.
+Note: The answer to 쟈 有人’뽀ˊ?
+
+[seat.is5]  Passenger
+Hokkien: 毋著, 쟈 是五號.
+Reading: 毋著[음둏ˆ], 쟈[ꞈ] 是[시]五[꺼]號[호ˉ].
+English: No, this is number 5.
+Note:
+
+[seat.is8]  Passenger
+Hokkien: 毋著, 쟈 是八號.
+Reading: 毋著[음둏ˆ], 쟈[ꞈ] 是[시]八[뵣ˆ]號[호ˉ].
+English: No, this is number 8.
+Note:
+
+[seat.is10]  Passenger
+Hokkien: 毋著, 쟈 是十號.
+Reading: 毋著[음둏ˆ], 쟈[ꞈ] 是[시]十[잡]號[호ˉ].
+English: No, this is number 10.
+Note:
+
+[seat.sorry]  Passenger
+Hokkien: 歹勢! 꽈 坐毋著’ᄅᆤˋ.
+Reading: 歹勢[팰ˆ세]! 꽈[ˎ] 坐[제]毋著[음둏ˆ]’ᄅᆤˋ.
+English: Sorry! I sat in the wrong place.
+Note:
+
+[me.noProblem]  You
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: It's all right.
+Note:
+
+[cart.hello]  Trolley seller
+Hokkien: 便當! 欲便當’뽀ˊ?
+Reading: 便當[볜덩ˆ]! 欲[뼇ˆ]便當[볜덩ˆ]’뽀ˊ?
+English: Bento! Would you like a bento?
+Note:
+
+[cart.inside]  Trolley seller
+Hokkien: 雞肉 佮卵.
+Reading: 雞肉[괴ˉ빻] 佮[갛ˆ]卵[능ˉ].
+English: Chicken and egg.
+Note:
+
+[cart.price]  Trolley seller
+Hokkien: 一百箍.
+Reading: 一百[짇밯ˆ]箍[커ˆ].
+English: 100 dollars.
+Note: An invented price.
+
+[mate.view]  Passenger
+Hokkien: 릐 看, 風景 真媠!
+Reading: 릐[ˎ] 看[콸], 風景[헝ˉ곙ˋ] 真[진ˉ]媠[쉬ˋ]!
+English: Look, what a beautiful view!
+Note:
+
+[me.view]  You
+Hokkien: 真媠!
+Reading: 真[진ˉ]媠[쉬ˋ]!
+English: It's beautiful!
+Note:
+
+[train.taichung]  Announcement
+Hokkien: 台中 到’ᄅᆤˋ!
+Reading: 台中[대뎡ˆ] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived in Taichung.
+Note: Real announcements are longer. Is this natural?
+
+[train.taoyuan]  Announcement
+Hokkien: 桃園 到’ᄅᆤˋ!
+Reading: 桃園[토흥ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived in Taoyuan.
+Note:
+
+[train.taipei]  Announcement
+Hokkien: 台北 到’ᄅᆤˋ!
+Reading: 台北[대박] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived in Taipei.
+Note:
+
+[train.tainan]  Announcement
+Hokkien: 台南 到’ᄅᆤˋ!
+Reading: 台南[대람ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived in Tainan.
+Note:
+
+
+# ==== 27d. Real train announcements ====
+# The words of the real clips (say-*.mp3), which are played instead of the game's own voice. See CLIPS in game.js.
+
+[clip.mrtTaipei]  Announcement
+Hokkien: 終點站: 台北車站. 落車’에 時 請會記會隨身紮’에 物件, 感謝.
+Reading: 終點[졍ˉ댬ˆ]站[잠ˉ]: 台北[대박ˆ]車站[챠ˉ잠ˉ]. 落車[롷챠ˆ]’에 時[시ˊ] 請[챨ˆ]會[에]記[기ˋ]會[에]隨[쉬]身[신ˉ]紮[잫]’에 物件[밓걀ˉ], 感謝[감ˆ샤ˉ].
+English: Last stop: Taipei Main Station. When you get off, please remember the things you brought with you. Thank you.
+Note: Typed by Haru from the clip. Is 會記會 right here, or 會記得?
+
+[clip.mrtAirport]  Announcement
+Hokkien: 機場第一航廈.
+Reading: 機場[기ˉ듈]第一[데읻ˆ]航廈[항하ˉ].
+English: Airport Terminal 1.
+Note: Typed by Haru from the clip.
+
+[clip.mrtHsr]  Announcement
+Hokkien: 高鐵桃園站.
+Reading: 高鐵[고ˉ팋ˆ]桃園[토흥]站[잠ˉ].
+English: Taoyuan High-Speed Rail Station.
+Note: Typed by Haru from the clip.
+
+[clip.mrtDoors]  Announcement
+Hokkien: 正手爿 開門.
+Reading: 正手[쟐ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
+English: The doors open on the right.
+Note: Typed by Haru from the clip.
+
+[clip.mrtClosing]  Announcement
+Hokkien: 車門 得欲關’앟.
+Reading: 車[챠ˉ]門[믕ˊ] 得[딛ˆ]欲[뼇ˆ]關[귈ˆ]’앟.
+English: The doors are about to close.
+Note: Typed by Haru from the clip. 得 is 딛 here, as Haru confirmed.
+
+[clip.hsrWelcome]  Announcement
+Hokkien: 各位旅客 릐 好, 台灣高鐵 祝릐 旅途 快樂.
+Reading: 各[걱ˆ]位[위]旅客[루ˆ켛] 릐[ˎ] 好[호ˋ], 台灣[대완]高鐵[고ˉ팋] 祝[젹ˆ]릐[ˎ] 旅途[루ˆ더ˊ] 快樂[쾌ˋ럭ˆ].
+English: Hello, passengers. Taiwan High Speed Rail wishes you a pleasant journey.
+Note: Typed by Haru from the clip.
+
+[clip.hsrTaoyuan]  Announcement
+Hokkien: 本列車 得欲到桃園站.
+Reading: 本[분ˆ]列車[롇챠ˆ] 得[딛ˆ]欲[뼇ˆ]到[ᄀᅷˋ]桃園[토흥]站[잠ˉ].
+English: This train is about to arrive at Taoyuan Station.
+Note: Typed by Haru from the clip.
+
+[clip.hsrTaipei]  Announcement
+Hokkien: 本列車 得欲到台北站.
+Reading: 本[분ˆ]列車[롇챠ˆ] 得[딛ˆ]欲[뼇ˆ]到[ᄀᅷˋ]台北[대박ˆ]站[잠ˉ].
+English: This train is about to arrive at Taipei Station.
+Note: Typed by Haru from the clip.
+
+[clip.hsrTainan]  Announcement
+Hokkien: 本列車 得欲到台南站.
+Reading: 本[분ˆ]列車[롇챠ˆ] 得[딛ˆ]欲[뼇ˆ]到[ᄀᅷˋ]台南[대람]站[잠ˉ].
+English: This train is about to arrive at Tainan Station.
+Note: Typed by Haru from the clip.
+
+
 # ==== 28. The cat ====
 
 [me.cute]  You
 Hokkien: 真古錐!
 Reading: 真[진ˉ]古錐[거ˊ쥐ˆ]!
 English: So cute!
-Note: Said when the player pets the cat in the food centre.
+Note: Said when the player pets a cat, which saves the game.
 
 
 # ==== 29. Changi Airport ====
@@ -2566,6 +2860,19 @@ Hokkien: 麻煩
 Reading: 마환ˊ
 English: troublesome
 Note: Or 費氣?
+
+
+[word.terminal]  New word
+Hokkien: 航廈
+Reading: 항하ˉ
+English: airport terminal
+Note: Haru's reading, from the real announcement.
+
+[word.carry]  New word
+Hokkien: 紮
+Reading: 잫
+English: carry with you
+Note: Haru's reading, from the real announcement.
 
 
 # ==== DRAFTS ====

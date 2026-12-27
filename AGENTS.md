@@ -21,6 +21,9 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **This repository is authoritative.** Any other local copy is reference only,
   including `Documents\Tangliengim`, the old `Hokkien Hangul IME` folder and the
   OneDrive `Hokkien Hangul Project` folder.
+- **Every update to the game (`apps/pasar/`) raises its version number**, in both
+  places in `apps/pasar/index.html`. `docs/pasar-prototype.md` says which number to
+  raise.
 - **Never edit generated files:** `_site/` and `public/data/*.json`.
 
 ## Git workflow

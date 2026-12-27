@@ -41,7 +41,7 @@ const PASAR_CLINIC = (() => {
     for (const x of [640, 2160]) { solid(x, 1010, 54, 30); put(1010, oval(x, 1010, 44, 11, "#1d2a3a33") + rect(x - 24, 560, 48, 450, "#eef4f2") + rect(x - 24, 560, 14, 450, "#fbfdfc") + rect(x - 24, 940, 48, 8, "#2f9e8f") + rect(x - 28, 988, 56, 22, "#a9bdb8"), [x, 40, 430]); }
     solid(420, 800, 60, 18); put(800, at(420, 800, traveller("#7a8fb0", "#b9b9c3"), "front") + line("M448 800V738h-10", "#6d4a2f", 5));
     solid(2360, 860, 40, 14); put(860, at(2360, 860, traveller("#e8a0b4", "#2b2136"), "side"));
-    busStop("busClinic", "#e9eef0", "#c23b2e", "right");
+    busStop("busClinic", "singapore");
 
     return rect(0, 0, 2640, 446, "#e3efec") + rect(0, 0, 2640, 60, "#c5dcd6") + each(11, i => rect(80 + i * 240, 76, 150, 14, "#fff", 'rx="6"') + rect(80 + i * 240, 90, 150, 6, "#fff6cf")) + rect(0, 150, 2640, 8, "#2f9e8f") + rect(0, 446, 2640, 30, "#a9bdb8") + rect(0, 476, 2640, 640, "url(#terrazzo)") + rect(0, 476, 2640, 640, "#8fd0c2", 'opacity=".12"')
       + rect(180, 640, 2280, 14, "#2f9e8f", 'opacity=".5"') + each(4, i => `<path d="M${440 + [0, 520, 960, 1420][i]} 640l-14-22h28z" fill="#2f9e8f" opacity=".7"/>`)

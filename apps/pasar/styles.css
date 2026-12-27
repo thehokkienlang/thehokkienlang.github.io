@@ -170,6 +170,8 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 @keyframes bow { 50% { transform:scaleY(.8); } }
 .short { display:none; }
 .setting { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:600; }
+.credit { font-size:14px; color:#6b5a5f; }
+.credit a { color:inherit; }
 .setting input { width:22px; height:22px; }
 .files { display:grid; gap:10px; margin:0 0 12px; padding:0; list-style:none; }
 .files li { padding:10px 14px; border:2px solid var(--line); border-radius:12px; background:#fff; }
@@ -182,16 +184,36 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .passing.fast { animation-duration:2.5s; }
 .passing.rightward { animation-direction:reverse; }
 @keyframes passing { from { transform:translateX(-400px); } to { transform:translateX(0); } }
+/* On a train the land outside slides past, until the train stands at a station and its doors open. */
+.outside { animation:outside 16s linear infinite; }
+.outside.fast { animation-duration:6s; }
+@keyframes outside { from { transform:translateX(-800px); } to { transform:translateX(0); } }
+.stopped .outside { animation-play-state:paused; }
+.platform { opacity:0; transition:opacity .3s; }
+.stopped .platform { opacity:1; }
+.leaf { transition:transform .6s ease-in-out; }
+.stopped .leaf.left { transform:translateX(-62px); }
+.stopped .leaf.right { transform:translateX(62px); }
 .riding { animation:riding .5s ease-in-out infinite alternate; }
 @keyframes riding { to { transform:translateY(-2px); } }
 #cuddle { position:absolute; left:50%; top:14px; z-index:1; display:flex; flex-direction:column; align-items:center; padding:8px 18px; border-radius:16px; background:var(--paper); box-shadow:0 4px 14px #1b122655; transform:translateX(-50%); }
 #cuddle .word { border-bottom:0; }
-.love { opacity:0; }
-.happy .love { opacity:1; }
-.happy .love path { animation:love 1.3s ease-out 2 both; }
-@keyframes love { from { transform:translateY(8px); opacity:0; } 30% { opacity:1; } to { transform:translateY(-34px); opacity:0; } }
-.happy .body { animation:purr .16s linear infinite alternate; }
-@keyframes purr { from { transform:translateX(-.8px); } to { transform:translateX(.8px); } }
+/* Petting a cat: the hand goes from its neck along its back, lifts and comes round again, three times. */
+#me.petting .view { display:none; }
+#me.petting .kneeling { display:inline; animation:crouch .22s ease-out; }
+#me.petting .body { animation:none; }
+@keyframes crouch { from { transform:translateY(-16px); } }
+.stroking { transform:rotate(27deg); }
+.petting .stroking { animation:stroking .85s ease-in-out 3; }
+@keyframes stroking { 0% { transform:rotate(24deg) scaleX(.8); } 55% { transform:rotate(28deg) scaleX(1.3); } 80% { transform:rotate(13deg) scaleX(1.05); } 100% { transform:rotate(24deg) scaleX(.8); } }
+.petting .lean { animation:lean .85s ease-in-out 3; }
+@keyframes lean { 55% { transform:translate(4px, 1px); } }
+.content, .happy .awake { display:none; }
+.happy .content { display:inline; }
+.happy .body { animation:nuzzle .85s ease-in-out 3; }
+@keyframes nuzzle { 0%, 100% { transform:scaleY(1.05); } 30% { transform:translateX(3px) scaleY(.92); } 60% { transform:scaleY(1); } }
+.happy .tail { transform-origin:-22px -20px; animation:tail .42s ease-in-out infinite alternate; }
+@keyframes tail { from { transform:rotate(-9deg); } to { transform:rotate(13deg); } }
 .picture { flex:none; width:104px; padding:4px; border-radius:12px; background:#ffe9c4; }
 .picture svg { display:block; }
 .goal { flex-basis:100%; margin:4px 0 0; padding:6px 10px; border-radius:10px; background:#ffe9a8; }
@@ -237,4 +259,4 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:94vh; padding:1
 .pin:is(.left, .right) i { margin:0; }
 .pin:is(.left, .right).here::before { top:calc(50% - 44px); left:calc(var(--dot) - 12px); }
 .pin.left.here::before { left:auto; right:calc(var(--dot) - 12px); }
-@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, .happy .body, .happy .love path, .pin.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .outside, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .pin.here::before { animation:none; } }

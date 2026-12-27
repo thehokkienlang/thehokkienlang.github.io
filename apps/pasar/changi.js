@@ -30,7 +30,7 @@ const PASAR_CHANGI = {
     for (const [x, y] of [[1120, 560], [1820, 560], [60, 1100], [2580, 1100]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#f1ecf5", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
     const bag = (x, y, colour) => rect(x - 14, y - 46, 28, 42, colour, 'rx="5"') + line(`M${x - 7} ${y - 46}v-20h14v20`, "#4c5660", 4) + oval(x - 8, y - 3, 4, 4, "#2b2136") + oval(x + 8, y - 3, 4, 4, "#2b2136");
     for (const [x, y, shirt, hair, view, colour] of [[660, 640, "#c65d7b", "#2b2136", "back", "#2f6f9f"], [1080, 860, "#5b7fb0", "#b9b9c3", "side", "#c8372b"], [1700, 900, "#e0a22e", "#5b3a29", "side", "#4d8a5a"], [2080, 700, "#4d8a5a", "#2b2136", "back", "#e0a22e"]]) { solid(x + 14, y, 84, 16); put(y, at(x, y, traveller(shirt, hair), view) + bag(x + 42, y, colour)); }
-    busStop("busChangi", "#e9eef0", "#c23b2e", "right");
+    busStop("busChangi", "singapore");
 
     // The hall under its glass dome, and the kerb outside
     return rect(0, 0, 2640, 476, "#bfe2ef") + each(23, i => line(`M${i * 120} 0L${i * 120 + 60} 130L${i * 120 + 120} 0M${i * 120 + 60} 130H${i * 120 + 180}`, "#ffffff", 5, 'opacity=".8"')) + rect(0, 130, 2640, 316, "#f3eef7") + rect(0, 130, 2640, 8, "#cfc3dc") + each(44, i => `<path d="M${i * 62} 446q-10-60 16-${70 + (i % 4) * 22} 26 ${20 + (i % 3) * 8} 20 ${70 + (i % 4) * 22}z" fill="${["#5d9a4d", "#3f7d45", "#74ad5c"][i % 3]}"/>`)

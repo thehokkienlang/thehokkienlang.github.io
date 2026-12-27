@@ -23,10 +23,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "apps" / "pasar"
 OUTPUT = ROOT / "_site" / "game"
-PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "changi.js", "clinic.js", "transport.js")
+PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "train.js", "changi.js", "clinic.js", "transport.js", "music.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
+              # Clips of the real train announcements: CLIPS in game.js
+              "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-hsr.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3", "say-hsr-welcome.mp3", "say-hsr-taoyuan.mp3", "say-hsr-taipei.mp3", "say-hsr-tainan.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
-TAIPEI_SPEAKERS = {"officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "staff"}
+TAIPEI_SPEAKERS = {"officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "kway", "street", "diner", "uncle", "granny", "helper", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip"}
 LOW_MARKS = {"1": "ꞈ", "2": "ˎ", "3": "", "4": "ˏ", "5": "ˍ"}
 CHECKED_FINALS = set("ᆨᆮᆸᇂᆭᆶ")
 SYLLABLE = re.compile(r"([가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*)([1-5]?)")
@@ -196,7 +198,7 @@ class Builder:
     def line(self, text, english, taipei=False, silent=False):
         groups, stored, spoken, expected = [], [], [], []
         for chunk in text.split(" "):
-            body = chunk.rstrip(".,?!")
+            body = chunk.rstrip(".,?!:")
             tokens, reading, singapore, shown = self.group(body, taipei)
             groups.append({"w": tokens, "p": chunk[len(body):]})
             stored.append(reading + chunk[len(body):])
@@ -230,7 +232,7 @@ class Builder:
         lines, tiles, problems = {}, {}, []
         for key, value in self.dialogue.items():
             try:
-                line = self.line(value["Hokkien"], value["English"], key.split(".")[0] in TAIPEI_SPEAKERS)
+                line = self.line(value["Hokkien"], value["English"], key.split(".")[0] in TAIPEI_SPEAKERS, silent=key.startswith("clip."))  # a clip has its own recording
             except ValueError as error:
                 problems.append(f"[{key}] {error}")
                 continue

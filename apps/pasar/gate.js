@@ -9,9 +9,11 @@
     "hsr.js",
     "night.js",
     "temple.js",
+    "train.js",
     "changi.js",
     "clinic.js",
     "transport.js",
+    "music.js",
     "game.js",
   ];
   // tools/build_site.py replaces the next line with content hashes, so a deployed

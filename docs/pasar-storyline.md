@@ -145,6 +145,8 @@ the shelf, and someone mentions "the one from Singapore".
 | **Asking the way** *(built)* | Taoyuan Airport | Excuse me, where is…, left and right, please say that again |
 | **Changing trains** *(built)* | High-speed rail station | Where do I buy a ticket, upstairs and downstairs, left and right |
 | **Taking a bus or train** *(built)* | Everywhere | To the airport, to Taipei, to Tainan, I'm going home |
+| **Riding the MRT** *(built)* | Between the airport, Taipei and the high-speed rail | Please have a seat, how many more stops, I want to get off |
+| **Riding a long-distance train** *(built)* | The high-speed rail | Where is my seat, this is my seat, buying a bento, what a beautiful view |
 | **Taking someone to the doctor** *(built)* | The clinic, with 阿媽 | She has a cough, for three days now, no fever, where does it hurt, how many times a day |
 | **Buying a train ticket** *(built)* | Taoyuan Airport and the high-speed rail station | One ticket to…, what time, paying, understanding "downstairs" |
 | **Asking about food you don't know** *(built)* | Night market | What is this, is it sweet or salty, what's in it, is it spicy, I can't eat oysters, no thank you |

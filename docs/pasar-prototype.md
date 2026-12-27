@@ -34,20 +34,23 @@ After changing the game, run `python -X utf8 tools/build_pasar.py` to refresh it
 Walk in any direction with the arrow keys, WASD or the on-screen joystick, or tap a spot to walk there.
 Press Enter beside someone, or tap them, to talk.
 The joystick is at the bottom centre on phones and tablets. On a phone held sideways it is at the right, because the
-centre would cover the player, and the header moves to the left side. **Settings** can put the joystick on the left.
+centre would cover the player, and the header moves to the left side. On touch screens, **Settings** can put the joystick on the left.
 
 To travel, walk to the bus, station or check-in counter in each location and say where you're going (`RIDES` in
 `game.js`). The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
 building, joined by a doorway. Every way into another area has a portal (`portal` in `PEOPLE`): stepping inside goes through the doorway, or starts the
-conversation at a station or gate. Any new location needs its own bus or station.
+conversation at a station or gate. Any new location needs its own bus or station, and a cat if pets are allowed there.
 Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the far side of the road, so vehicles beside it
 face right in Singapore and left in Taiwan.
 
-The game saves by itself. **Save** also keeps up to four save files, in the browser's storage on that device.
+Petting a cat is the only way to save. Cats live only where pets are allowed (`CATS` in `game.js`): the hawker centre, the
+wet market, the night market and outside the temple, but not the clinic, the airports, the station or the trains. Leaving the page
+brings the player back to their last save, or to the start of a new game if there is none. **Saves** keeps copies of the
+last save in up to four files. All of it is in the browser's storage on that device.
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.1 beta. When publishing a change to the game, raise it
+The lock screen and the line under the game show the version, such as 0.1 beta. Every update to the game raises it
 in both places in `apps/pasar/index.html`:
 
 - **First number:** a big update. The others start again from 0, so 0.3.2 becomes 1.0.
@@ -69,9 +72,14 @@ in both places in `apps/pasar/index.html`:
 - `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `hsr.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
   Taoyuan's arrivals hall, the high-speed rail station, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
+- `apps/pasar/train.js`: the MRT and high-speed rail carriages, which the player rides in between places.
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
   `game.js`). They are simplified game money, not copies of the real designs.
-- `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride.
+- `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride. Singapore's bus is the green one.
+- `apps/pasar/music.js`: an original tune for each scene, written as notes and played by the browser. It drops in a
+  conversation and lower still while someone speaks. **Settings** turns it off. A new scene needs a tune in `TUNES`.
+  The high-speed rail station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
+  recordings by Wu Tsan-Cheng (吳燦政) on the Internet Archive, under CC BY 3.0. **Settings** must keep crediting them.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
   group, and attaches the recordings. It stops if a word, reading or recording is missing.
 
@@ -120,6 +128,27 @@ its own station a short MRT ride away. The [MRT fare to Taipei](https://travel.t
 and the 35-minute journey are real. The NT$35 fare to the high-speed rail
 station and the NT$1,190 fare to Tainan have not been confirmed. A game saved before 0.3 with an airport-bought ticket to
 Tainan gets the money back.
+
+## On the trains
+
+Every MRT and high-speed rail ride goes through a carriage (`rideOn` in `game.js`), and a longer journey goes through each
+one in turn. `stops` in `RIDES` says where to get off each train, and `state.trip` holds the ride so far. The quests can
+be done in any order or skipped. Nothing ends the ride but getting off at the right stop.
+
+- **MRT:** offer an old lady the empty seat (she refuses once, to be polite), ask how many stops are left, and count them
+  at the doors. The number changes from ride to ride.
+- **High-speed rail:** ask the conductor for the seat number (5, 8 or 10), ask the person sitting there to move, buy a
+  bento and eat it in the seat, talk to the passenger in seat 7, and listen at the doors for the right city.
+
+Where there is a clip of the real Hokkien announcement (`CLIPS` in `game.js`, `say-*.mp3`), it is played instead of the
+game's own voice: on arriving, when the MRT doors open and close, and on boarding the high-speed rail. Haru
+typed out their words (section 27d of `dialogue.txt`). Taichung and the night market have no clip. The MRT clips come from
+[@ShippoHsuVlog](https://hippoinwindow20.github.io/tymetro/), who asks for a link and an email before public use. The
+high-speed rail clips come from [EVERYTHING TAIWAN TRAIN](https://www.youtube.com/watch?v=n-Q35EAFEIo) and carry no
+permission. If anyone objects, empty `CLIPS` and delete the files and section 27d.
+
+The carriages, the NT$100 bento and the trolley are invented, and the trains skip most real stops. All the lines
+are drafts from 0.4 for Haru to check (sections 27b and 27c of `dialogue.txt`).
 
 ## The night market
 
