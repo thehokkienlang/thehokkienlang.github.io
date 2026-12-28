@@ -53,16 +53,16 @@
     officer: { scene: "airport", x: 520, y: 772, spot: [520, 850], near: [520, 850], tag: [753, 802], name: "Passport officer" },
     info: { scene: "airport", x: 1460, y: 782, spot: [1460, 850], tag: [816, 816], name: "Information clerk" },
     mrt: { scene: "airport", x: 1080, y: 504, spot: [1080, 590], name: "MRT ticket clerk" },
-    down: { scene: "airport", x: 1460, y: 540, spot: [1460, 562], portal: true, name: "Escalator", action: "Go down" },
+    down: { scene: "airport", x: 1460, y: 540, spot: [1460, 562], portal: true, name: "Escalator", action: "Go down to the MRT" },
     // Taipei Station and Tainan Station share one plan.
     guideTaipei: { scene: "taipeiStation", as: "info", x: 1230, y: 782, spot: [1230, 850], tag: [816, 816], name: "Station helper" },
     hsrTaipei: { scene: "taipeiStation", as: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "HSR ticket clerk" },
     upTaipei: { scene: "taipeiStation", x: 700, y: 540, spot: [700, 562], portal: true, name: "MRT staff", action: "Take the MRT" },
-    platTaipei: { scene: "taipeiStation", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down" },
+    platTaipei: { scene: "taipeiStation", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down to the HSR" },
     lost: { scene: "taipeiStation", x: 1560, y: 760, spot: [1480, 764], name: "Lost passenger" },
     guideTainan: { scene: "tainanStation", as: "info", x: 1230, y: 782, spot: [1230, 850], tag: [816, 816], name: "Station helper" },
     hsrTainan: { scene: "tainanStation", as: "hsr", x: 1780, y: 504, spot: [1780, 590], name: "HSR ticket clerk" },
-    platTainan: { scene: "tainanStation", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down" },
+    platTainan: { scene: "tainanStation", x: 2300, y: 540, spot: [2300, 562], portal: true, name: "Escalator", action: "Go down to the HSR" },
     busTainan: { scene: "tainanStation", x: 760, y: 1290, spot: [760, 1180], name: "運將 · Bus driver", action: "Get on the bus" },
     porter: { scene: "tainanStation", get x() { return state.helped.porter ? 1210 : 1560; }, get y() { return state.helped.porter ? 1190 : 800; }, get spot() { return state.helped.porter ? [1290, 1194] : [1480, 804]; }, name: "Old man" },
     busQueue: { scene: "tainanStation", x: 1130, y: 1176, spot: [1130, 1176], name: "Bus stop", action: "Put the luggage here", when: () => state.helped.carrying },
@@ -826,7 +826,7 @@
   const CLIPS = {
     "clip.mrtTaipei": "say-mrt-taipei.mp3", "clip.mrtAirport": "say-mrt-airport.mp3", "clip.mrtDoors": "say-mrt-doors.mp3", "clip.mrtClosing": "say-mrt-closing.mp3",
     "clip.redShuanglian": "say-red-shuanglian.mp3", "clip.redTaipei": "say-red-taipei.mp3",
-    "clip.mrtTransfer": "say-mrt-transfer.mp3", "clip.mrtLeft": "say-mrt-left.mp3",
+    "clip.mrtTransfer": "say-mrt-transfer.mp3",
     "clip.hsrWelcome": "say-hsr-welcome.mp3", "clip.hsrTaipei": "say-hsr-taipei.mp3", "clip.hsrTainan": "say-hsr-tainan.mp3",
     "clip.hsrReminder": "say-hsr-reminder.mp3", "clip.hsrLeft": "say-hsr-left.mp3", "clip.hsrRight": "say-hsr-right.mp3",
   };
@@ -834,15 +834,7 @@
   // What a clip of arriving somewhere is called, and the first clip there is, or else the game's own line.
   const arriving = (train, place) => `clip.${train}${place[0].toUpperCase()}${place.slice(1)}`;
   const announced = (line, ...clips) => clips.find(id => CLIPS[id]) || line;
-  // Clips whose words have not been typed out yet, so only their English is shown. Once they are in dialogue.txt, remove them here.
-  const WORDLESS = {
-    "clip.mrtTransfer": "Next and final stop, Taipei Main Station. Change here for Taiwan Railway, high-speed rail and Taipei Metro.",
-    "clip.hsrReminder": "If you are getting off here, please collect your luggage from the luggage area and mind the platform gap.",
-    "clip.hsrLeft": "When the train stops, the doors will open on the left.",
-    "clip.hsrRight": "When the train stops, the doors will open on the right.",
-  };
   function addClips() {
-    for (const [id, en] of Object.entries(WORDLESS)) if (CLIPS[id]) data.lines[id] = { g: [], en };
     for (const [id, file] of Object.entries(CLIPS)) data.lines[id].a = [{ file }];
   }
   // Things announced as you walk about, with their words on show. They wait until nobody is talking and no card is open.
@@ -890,8 +882,7 @@
     state.trip = { name, to, line, phase: "boarding", wait: fast ? 2.5 : .25, left: fast ? 45 : 30, speed: 0, gone: 0, open: true, gap: 1, ...(fast ? { seat: pick([5, 8, 10]) } : {}) };
     enter(fast ? "onHsr" : "onMrt");
     openDoors(true);
-    if (line === "red") announce("cue:chirp");
-    else if (!fast) announce(announced(null, "clip.mrtClosing"), "cue:airport");
+    if (!fast) announce(announced(null, "clip.mrtClosing"), line === "red" ? null : "cue:airport");
     const wants = WANTS[name];
     if (name === "hsrTaipei") state.trip.mine = true; // nobody is in your seat this time
     card(el("h2", {}, rideName()), el("p", {}, `${text}${name === "hsrTaipei" ? ` You have seat number ${state.trip.seat}, and your bag is on it.` : ""}`),
@@ -928,10 +919,8 @@
     }
   }
   function announceDoors(fast) {
-    const left = (fast ? fastCar() : metroCar()).way > 0;
-    if (fast) announce(announced(null, left ? "clip.hsrLeft" : "clip.hsrRight"));
-    else if (state.trip.line === "red") announce("train.left");
-    else announce(announced(null, left ? "clip.mrtLeft" : "clip.mrtDoors"));
+    if (fast) announce(announced(null, fastCar().way > 0 ? "clip.hsrLeft" : "clip.hsrRight"));
+    else if (state.trip.line !== "red") announce(announced(null, "clip.mrtDoors"));
   }
   function runTrain(seconds, free) {
     const { trip } = state;
@@ -939,7 +928,6 @@
     const top = FASTEST[state.scene], braking = top * SLOWING / 2;
     if (trip.phase === "boarding") {
       if (free && !overhead.length && !showing && (trip.wait -= seconds) <= 0) {
-        if (trip.open && trip.line === "red") PASAR_MUSIC.signal("closing");
         openDoors(false);
         if (!trip.gap) {
           trip.phase = "run";
@@ -1608,7 +1596,7 @@
     card(el("h2", {}, "Settings"), el("label", { class: "setting" }, music, "Play music and background sound"),
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
       el("p", { class: "credit" }, "The sounds on the trains and in the high-speed rail station were recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
-        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. The Red Line door call is a Hokkien adaptation."),
+        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. Both MRT systems use the Airport MRT closing announcement."),
       el("p", { class: "credit" }, "The TV in the flat plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), "."),
       Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". This game is not connected with the train companies.") : null, closeCross());
   }
@@ -1799,12 +1787,26 @@
   const solid = (cx, base, width, depth) => solids.push([cx - width / 2, base - depth, cx + width / 2, base]);
 
   // A shop signboard: the name in Hanri, its reading, its English name and a picture of what is sold.
-  function sign(id, cx, top, { colour, ink = "#fff", food = "", width = 216, height = 66, bare = false }) {
+  function sign(id, cx, top, { colour, ink = "#fff", food = "", width = 216, height = 66, bare = false, rail = "" }) {
     const entry = data.lines[`sign.${id}`], size = height / 66, left = cx - width / 2;
     const middle = food ? cx + 25 * size : cx, room = width - (food ? 62 * size : 12);
     const name = entry.g.map((group, i) => (i > 1 ? " " : "") + group.w.map(word => word.b).join("")).join("");
     const reading = entry.g.map(group => group.w.map(word => word.r).join("")).join(" "), english = entry.en.toUpperCase().replace("&", "&amp;");
     const row = (y, px, value, weight, font = 'class="sign" lang="nan"') => `<text ${font} x="${middle}" y="${top + y * size}" font-size="${px}" font-weight="${weight}" fill="${ink}" text-anchor="middle">${value}</text>`;
+    if (rail) {
+      const fast = id === "hsr", label = fast ? "HSR" : "MRT";
+      const train = fast
+        ? '<path d="M-24 8V-9h19Q5-9 22 6Q26 10 17 10H-24Z" fill="white"/><path d="M-20-5h13l7 6h-20zm21 0 9 6H5l-7-6z" fill="currentColor"/><path d="M-24 14h46" stroke="white" stroke-width="3"/>'
+        : '<rect x="-16" y="-20" width="32" height="34" rx="7" fill="white"/><path d="M-12-12h24v12h-24z" fill="currentColor"/><g fill="currentColor"><circle cx="-9" cy="7" r="3"/><circle cx="9" cy="7" r="3"/></g><path d="M-8 13l-7 8m23-8 7 8" stroke="white" stroke-width="4"/>';
+      return `<g role="button" tabindex="0" data-sign="${id}" aria-label="${name} · ${label} · ${rail}" transform="translate(${cx} ${top + height / 2})" fill="white" color="${colour}">
+        ${rect(-125, -37, 250, 74, colour, 'rx="7" stroke="white" stroke-width="3"')}
+        <g transform="translate(-90 0)">${train}</g>
+        <text class="sign" lang="nan" x="-24" y="4" font-size="32" font-weight="700" text-anchor="middle">${name}</text>
+        <text class="sign" lang="nan" x="-24" y="24" font-size="16" text-anchor="middle">${reading}</text>
+        <text x="43" y="10" font-size="26" font-weight="800" text-anchor="middle">${label}</text>
+        <path transform="translate(98 0) rotate(${rail === "up" ? 180 : 0})" d="M0-16V16M-12 4 0 16 12 4" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <rect class="halo" x="-130" y="-42" width="260" height="84" rx="9"/></g>`;
+    }
     return `<g role="button" tabindex="0" data-sign="${id}" aria-label="Sign: ${name}">${rect(left, top, width, height, colour, 'stroke="#f7f3e6" stroke-width="3"')}`
       + (food ? `<circle cx="${left + 29 * size}" cy="${top + height / 2}" r="${25 * size}" fill="#fff"/><g transform="translate(${left + 29 * size} ${top + height / 2}) scale(${size})">${FOODS[food]}</g>` : "")
       + (bare ? row(36, 34 * size, name, 700) + row(57, 16 * size, reading, 400) : row(29, Math.min(29 * size, room / name.length), name, 700) + row(44.5, 13 * size, reading, 400) + row(59, Math.min(12 * size, room / (entry.en.length * .68)), english, 700, ""))
@@ -2499,10 +2501,10 @@
   };
   const CLINIC_QUEST = { bus: "Take 阿媽 to the clinic. The bus stops on the road outside.", counter: "Go to the counter on the left.", wait: "Sit down in the middle and listen for your number.", nurse: "It's your turn. See the nurse.",
     doctor: "See the doctor. Which side did the nurse say?", medicine: "Get the medicine from the pharmacy.", leave: "Take 阿媽 home on the bus.", tell: "You're home. Tell 阿媽 what the doctor said." };
-  const airportQuest = () => !state.passed ? "Show your passport at the desk." : state.ticket ? "The train is 樓跤. Go down the escalator."
+  const airportQuest = () => !state.passed ? "Show your passport at the desk." : state.ticket ? "Follow the purple MRT sign down to the train."
     : "Going to Taipei or Tainan? Ask the way, then buy an MRT ticket. To fly to Singapore, go to the far right.";
   const STATION_QUEST = { taipeiStation: "Take the MRT to Shuanglian for the night market, or buy a ticket to Tainan.", tainanStation: "Take the bus outside to the temple, or buy a ticket north." };
-  const stationQuest = () => state.helped.carrying ? "Carry the old man's suitcase to the bus stop, where he said." : state.ticket ? `The train to ${CITY[state.ticket]} is 樓跤. Go down the escalator.` : STATION_QUEST[state.scene];
+  const stationQuest = () => state.helped.carrying ? "Carry the old man's suitcase to the bus stop, where he said." : state.ticket ? `Follow the orange HSR sign down for ${CITY[state.ticket]}.` : STATION_QUEST[state.scene];
   function refresh() {
     showQuests(); noteQuests();
     const { purse, sign: money, place: english } = SCENES[state.scene];

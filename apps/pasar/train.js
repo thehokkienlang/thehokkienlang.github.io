@@ -125,7 +125,7 @@ const PASAR_TRAIN = (() => {
     };
   }
 
-  // The visible doors are on the left when travelling right. A1 uses a right-side platform.
+  // The visible doors are on the left when travelling right. Both Airport MRT rides use the right side.
   // `benches` are along the wall: [middle, places, the priority places, who sits where]. `pairs` face along the train: [x, way, who].
   const STYLES = {
     // The Airport MRT's express: high-backed purple pairs, and a screen with the flights
@@ -207,7 +207,7 @@ const PASAR_TRAIN = (() => {
       pairs: [[540, -1, ["#5b7fb0", "#2b2136"]], [700, -1, ["#4d8a5a", "#b9b9c3"]], [860, -1], [1010, -1, null, true], [1690, -1, ["#e0a22e", "#5b3a29"]], [1840, -1], [1990, -1, ["#c65d7b", "#2b2136"]], [2140, -1, ["#6f7d8a", "#b9b9c3"]]],
       rack: 1510, poles: [1150], posters: [[1480, "#8a6cc0"]], screens: [1010, 1740] }),
     // Taipei Station to the airport: the commuter train
-    mrtAirport: metro({ way: 1, kind: "commuter", door: 760, start: { x: 700, y: 830 }, ends: [420, 2220], view: "airport", windows: [[446, 256, 200, 150], [900, 256, 250, 150], [1190, 256, 250, 150], [1610, 256, 250, 150], [1900, 256, 250, 150]],
+    mrtAirport: metro({ way: -1, kind: "commuter", door: 760, start: { x: 700, y: 830 }, ends: [420, 2220], view: "airport", windows: [[446, 256, 200, 150], [900, 256, 250, 150], [1190, 256, 250, 150], [1610, 256, 250, 150], [1900, 256, 250, 150]],
       benches: [[1180, 6, [0], [[2, "#33587a", "#2b2136"], [4, "#d9833f", "#5b3a29"], [5, "#6f9b46", "#b9b9c3"]]], [1890, 6, [5], [[0, "#8b5a7a", "#2b2136"], [3, "#5b9ac2", "#5b3a29"], [4, "#c8372b", "#2b2136"]]]],
       poles: [600, 866, 1535], luggage: [[1352, 640, "#c8372b"], [1700, 640, "#4d5560"], [470, 640, "#d9a441"]], posters: [[1480, "#5b9ac2"]], elder: { seat: 1042, stand: 1010, spot: [1090, 744] } }),
     // Taipei Station to Shuanglian: long benches

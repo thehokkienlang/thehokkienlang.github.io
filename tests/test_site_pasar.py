@@ -50,10 +50,7 @@ class PasarTests(unittest.TestCase):
         self.assertLessEqual(names, {f"name.{who}" for who in people})
         hanri = [self.builder.dialogue[key]["Hokkien"] for key in names]
         self.assertEqual(len(hanri), len(set(hanri)), "two people share a name")
-        # Clips still waiting for their words are named in WORDLESS and are not in dialogue.txt yet.
-        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME, re.S)[1]))
-        self.assertFalse(wordless & set(self.builder.dialogue))
-        named -= wordless
+
         self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "rider", "elder", "train", "crew", "chief", "folk", "cart", "seat", "mate", "clip", "lost", "porter", "shuang", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", *sellers)})
 
     def test_every_word_and_line_has_audio(self):
@@ -61,7 +58,7 @@ class PasarTests(unittest.TestCase):
             for key, line in self.data[section].items():
                 used = {word.get("k") for group in line["g"] for word in group["w"]}
                 if not line["a"] and not key.startswith("clip."):  # only a new word that has never been recorded may be silent
-                    self.assertTrue(used & {"眩", "紮", "航廈", "芋丸"}, key)
+                    self.assertTrue(used & {"眩", "紮", "航廈", "芋丸", "月台"}, key)
 
     def test_a_low_syllable_is_not_played_as_the_word_this(self):
         heard = [(segment["unit"], str(segment["tone"])) for segment in self.data["lines"]["me.sitWell"]["a"]]
@@ -179,8 +176,8 @@ class PasarTests(unittest.TestCase):
 
     def test_the_announcement_clips_are_built_and_credited(self):
         clips = dict(re.findall(r'"(clip\.\w+)": "(say-[\w-]+\.mp3)"', GAME))
-        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME, re.S)[1]))
-        self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")} | wordless)
+        self.assertTrue(all(self.data["lines"][key]["g"] for key in clips))
+        self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")})
         self.assertEqual(set(clips.values()), {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
         for name in clips.values():
             self.assertTrue((ROOT / "apps/pasar" / name).is_file(), name)
@@ -192,12 +189,18 @@ class PasarTests(unittest.TestCase):
     def test_train_doors_match_the_arrival_platforms(self):
         train = (ROOT / "apps/pasar/train.js").read_text(encoding="utf-8")
         ways = dict(re.findall(r"^    (\w+): (?:fast|metro)\(\{ way: (-?1),", train, re.M))
-        self.assertEqual(ways, {"redShuanglian": "1", "redTaipei": "1", "mrtAirport": "1",
+        self.assertEqual(ways, {"redShuanglian": "1", "redTaipei": "1", "mrtAirport": "-1",
                                 "mrtTaipei": "-1", "hsrTainan": "1", "hsrTaipei": "-1"})
-        self.assertEqual(self.builder.dialogue["train.left"]["Hokkien"],
-                         self.builder.dialogue["clip.mrtLeft"]["Hokkien"])
-        for key in ("train.left", "rider.two"):
-            self.assertTrue(self.data["lines"][key]["a"], key)
+        self.assertNotIn("train.left", GAME)
+        self.assertNotIn("cue:chirp", GAME)
+        self.assertIn('if (!fast) announce(announced(null, "clip.mrtClosing")', GAME)
+        self.assertIn('else if (state.trip.line !== "red") announce(announced(null, "clip.mrtDoors"))', GAME)
+        self.assertTrue(self.data["lines"]["rider.two"]["a"])
+
+    def test_escalators_show_the_rail_system(self):
+        self.assertIn('sign("mrt", 1460', AIRPORT)
+        self.assertIn('"Go up to the MRT", "mrt"', HSR)
+        self.assertIn('"Go down to the HSR", "hsr"', HSR)
 
     def test_only_petting_the_cat_saves(self):
         pet = re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0]

@@ -681,6 +681,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 台灣人	台湾人	대완랑4	〃	台湾人	Taiwanese person		lexical	U+53F0_U+7063_U+4EBA_00
 台灣話	台湾话	대완웨5	〃	台湾话	Taiwanese language		lexical	U+53F0_U+7063_U+8A71_00
 代誌	代志	대지	事情	〃	matter; affair		lexical	U+4EE3_U+8A8C_00
+台鐵	台铁	대팋	〃	台铁	Taiwan Railway		lexical	U+53F0_U+9435_00
 大鐵圍山	大铁围山	대팋1위솰1	〃	大铁围山	big; great; mountain		lexical	U+5927_U+9435_U+570D_U+5C71_00
 爹	爹	댜1	爹	爹	father		lexical	U+7239_00
 鼎	〃	댤2	〃	〃	pot; cauldron		lexical	U+9F0E_00
@@ -821,6 +822,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 島嶼	岛屿	도1수5	〃	岛屿	island		lexical	U+5CF6_U+5DBC_00
 多情	〃	도5졩4	〃	〃	sentimental; affectionate		lexical	U+591A_U+60C5_00
 倒手	〃	도2츄2	左手	〃	left hand		lexical	U+5012_U+624B_00
+倒手爿	〃	도2츄1볭4	左邊	左边	left-hand side		lexical	U+5012_U+624B_U+723F_00
 桌	〃	돟	〃	〃	table; desk		lexical	U+684C_00
 桌頂	桌顶	돟1뎽2	桌子	桌子	table; tabletop		lexical	U+684C_U+9802_00
 底落	〃	돟1롷1	哪裡	哪里	where		lexical	U+5E95_U+843D_00
@@ -1409,6 +1411,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 平常	〃	볭셩4	〃	〃	ordinary; usually		lexical	U+5E73_U+5E38_00
 平安	〃	볭안1	〃	〃	safe; peaceful		lexical	U+5E73_U+5B89_00
 朋友	〃	볭유2	〃	〃	friend		lexical	U+670B_U+53CB_00
+並且	并且	볭챨2	〃	并且	and, furthermore		lexical	U+4E26_U+4E14_00
 兵褲	兵裤	볭5커	軍褲	军裤	soldier		lexical	U+5175_U+8932_00
 兵頭	兵头	볭5ᄐᅷ4	軍官	军官	officer; superior		lexical	U+5175_U+982D_00
 坡	〃	보1	斜坡; 新加坡的簡稱	斜坡; 新加坡的简称	slope; Singapore (short form)		lexical	U+5761_00
@@ -1438,6 +1441,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 盤	盘	봘4	〃	盘	plate; tray		lexical	U+76E4_00
 半暝	〃	봘2메4	半夜	〃	midnight		lexical	U+534A_U+669D_00
 半暝	〃	봘2미4	半夜	〃	midnight		lexical	U+534A_U+669D_01
+盤車	盘车	봘챠1	轉車	转车	transfer, change trains		lexical	U+76E4_U+8ECA_00
 跋	〃	봫1	擲筊	掷筊	divine by moon blocks		lexical	U+8DCB_00
 撥	拨	봫	〃	拨	push aside; allocate		lexical	U+64A5_00
 跋筊	〃	봫ᄀᆤ2	擲筊	掷筊	divine by moon blocks		lexical	U+8DCB_U+7B4A_00
@@ -1459,6 +1463,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 本性難移	本性难移	분1솅2란이4	〃	本性难移	one's nature is hard to change		lexical	U+672C_U+6027_U+96E3_U+79FB_00
 糞掃	粪扫	분2소	垃圾	〃	sweep		lexical	U+7CDE_U+6383_00
 呠是	呠是	분1시5	也是	也是	also		lexical	U+5460_U+662F_00
+本站	〃	분1잠5	〃	〃	this station		lexical	U+672C_U+7AD9_00
 本錢	本钱	분1질4	〃	本钱	capital		lexical	U+672C_U+9322_00
 不	〃	붇	〃	〃	not; no		lexical	U+4E0D_00
 不知不覺	不知不觉	붇1디5붇1각	〃	不知不觉	unconsciously; without realizing		lexical	U+4E0D_U+77E5_U+4E0D_U+89BA_00
@@ -2579,6 +2584,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 誠	诚	쟐4	〃	诚	sincere; honest		lexical	U+8AA0_00
 成做	〃	쟐죄	當作; 成為	当作; 成为	become; turn into; act as		lexical	U+6210_U+505A_00
 正手	〃	쟐2츄2	右手	〃	right hand		lexical	U+6B63_U+624B_00
+正手爿	〃	쟐2츄1볭4	右邊	右边	right-hand side		lexical	U+6B63_U+624B_U+723F_00
 誠好	诚好	쟐호2	很好	〃	good		lexical	U+8AA0_U+597D_00
 尖	〃	쟘1	〃	〃	sharp; pointed		lexical	U+5C16_00
 暫	暂	쟘5	暫時	暂时	temporarily; for a short time		lexical	U+66AB_00
@@ -3192,6 +3198,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 孔	〃	캉2	孔洞	〃	hole; opening		lexical	U+5B54_00
 空喙薄舌	〃	캉5취2봏짛1	尖嘴薄舌; 多嘴	〃	sharp-tongued; talkative		lexical	U+7A7A_U+5599_U+8584_U+820C_00
 空空	〃	캉5캉1	〃	〃	empty		lexical	U+7A7A_U+7A7A_00
+空隙	〃	캉5컇	〃	〃	gap, opening		lexical	U+7A7A_U+9699_00
 空虛	空虚	캉5희1	〃	空虚	empty; air; weak		lexical	U+7A7A_U+865B_00
 較	较	캏	更	〃	more; even more		lexical	U+8F03_00
 口	〃	ᄏᅷ2	〃	〃	mouth		lexical	U+53E3_00
@@ -3396,6 +3403,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 停	〃	톙4	停止; 停留	〃	stop; stay		lexical	U+505C_00
 停頓	停顿	톙둔	〃	停顿	pause; halt		lexical	U+505C_U+9813_00
 亭仔跤	〃	톙아1카1	騎樓	骑楼	covered arcade; five-foot way		lexical	U+4EAD_U+4ED4_U+8DE4_00
+停車	停车	톙챠1	〃	停车	stop a vehicle		lexical	U+505C_U+8ECA_00
 討	讨	토2	索取; 討回	索取; 讨回	ask for; claim back		lexical	U+8A0E_00
 桃	〃	토4	桃子	〃	peach		lexical	U+6843_00
 迌	〃	토4	玩耍（見𨑨迌）	玩耍（见𨑨迌）	second syllable of 𨑨迌 (play; have fun)		lexical	U+8FCC_00
@@ -3659,6 +3667,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 胸	〃	혱1	胸部	〃	chest		lexical	U+80F8_00
 興	兴	혱1	〃	兴	interest; prosper		lexical	U+8208_00
 形	〃	혱4	形狀; 外貌	形状; 外貌	shape; appearance		lexical	U+5F62_00
+行	〃	혱4	前往	前往	go, proceed (literary)		lexical	U+884C_01
 衡	〃	혱4	〃	〃	balance; weigh		lexical	U+8861_00
 幸	〃	혱5	〃	〃	fortunate; happiness		lexical	U+5E78_00
 行李	〃	혱리2	〃	〃	luggage		lexical	U+884C_U+674E_00

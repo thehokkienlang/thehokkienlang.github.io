@@ -26,7 +26,7 @@ OUTPUT = ROOT / "_site" / "game"
 PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "train.js", "shuanglian.js", "changi.js", "clinic.js", "flat.js", "transport.js", "music.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
               # Clips of the real train announcements: CLIPS in game.js
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
-              "say-mrt-transfer.mp3", "say-mrt-left.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3",
+              "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3",
               "say-hsr-welcome.mp3", "say-hsr-taipei.mp3", "say-hsr-tainan.mp3", "say-hsr-reminder.mp3",
               "say-hsr-left.mp3", "say-hsr-right.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
@@ -260,7 +260,7 @@ class Builder:
                     lines[key] = self.line(hokkien, english[0].upper() + english[1:])
         words = {}
         for key, (_hanri, _reading, gloss) in self.words.items():
-            words[key] = {**self.line(key, gloss)}
+            words[key] = self.line(key, gloss, silent=key == "月台")  # 꽏3 is only heard in the HSR recording
         return {"lines": lines, "tiles": tiles, "words": words, "neutral": self.story["neutral"]}
 
     def rewrite_readings(self):

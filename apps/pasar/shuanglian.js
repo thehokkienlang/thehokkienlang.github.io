@@ -10,7 +10,7 @@ const PASAR_SHUANGLIAN = {
     // The escalator down to the platform
     solids.push([290, 440, 550, 540]);
     put(540, `<g role="button" tabindex="0" data-person="toMrt" aria-label="Go down to the MRT"><rect class="halo" x="286" y="250" width="268" height="296" rx="12"/>` + rect(296, 262, 248, 278, "#4c5157") + each(9, i => rect(332 + i * 4, 312 + i * 25, 176 - i * 8, 13, i % 2 ? "#7d858c" : "#9aa3aa"))
-      + '<path d="M296 540V300l40-14v254zM544 540V300l-40-14v254z" fill="#d3d9dd"/>' + line("M316 540V300M524 540V300", "#2b2136", 7) + '<path d="M420 350v64m-22-22l22 24 22-24" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>' + sign("mrt", 420, 176, { colour: red, width: 250, height: 74 }));
+      + '<path d="M296 540V300l40-14v254zM544 540V300l-40-14v254z" fill="#d3d9dd"/>' + line("M316 540V300M524 540V300", "#2b2136", 7) + '<path d="M420 350v64m-22-22l22 24 22-24" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>' + sign("mrt", 420, 176, { colour: red, rail: "down", width: 250, height: 74 }));
 
     // Ticket machines: black steel, a line map on top and a bright blue panel
     solids.push([690, 440, 1070, 540]);

@@ -968,19 +968,6 @@ Reading: 便所[볜서ˋ]
 English: Toilets
 Note:
 
-[sign.up]
-Hokkien: 樓頂
-Reading: 樓頂[ᄅᅷ뎽ˋ]
-English: Upstairs to the MRT
-Note: New in 0.3.
-
-[sign.down]
-Hokkien: 樓跤
-Reading: 樓跤[ᄅᅷ카ˆ]
-English: Downstairs to the trains
-Note:
-
-
 # ==== 16. Taipei night market: asking about a dish ====
 # The stall signs have no English, so the player has to ask. These questions work at every stall.
 
@@ -1791,12 +1778,6 @@ Reading: 到[ᄀᅷˋ]站[잠ˉ]’ᄅᆤˋ!
 English: We have arrived at a station.
 Note: Fallback if the airport arrival recording is removed.
 
-[train.left]  Announcement
-Hokkien: 倒手爿 開門.
-Reading: 倒手[도ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
-English: The doors open on the left.
-Note: Hokkien learning adaptation for the Red Line.
-
 [rider.here]  Passenger or conductor
 Hokkien: 到’ᄅᆤˋ! 緊落車!
 Reading: 到[ᄀᅷ]’ᄅᆤˋ! 緊[긴ˆ]落車[롷챠ˆ]!
@@ -2065,6 +2046,30 @@ Note:
 # ==== 27d. Real train announcements ====
 # The words of the real clips (say-*.mp3), which are played instead of the game's own voice. See CLIPS in game.js.
 
+[clip.mrtTransfer]  Announcement
+Hokkien: 後一站, 終點站 台北車站. 欲去台鐵, 高鐵, 台北捷運’에 旅客 請佇咧本站 盤車.
+Reading: 後[ᄋᅷ]一[짇]站[잠ˉ], 終點[졍ˉ댬ˆ]站[잠ˉ] 台北[대박ˆ]車站[챠ˉ잠ˉ]. 欲[뼇ˆ]去[킈ˋ]台鐵[대팋], 高鐵[고ˉ팋], 台北[대박ˆ]捷運[졛운ˉ]’에 旅客[루ˆ켛] 請[챨ˆ]佇咧[듸렣ˆ]本站[분ˆ잠ˉ] 盤車[봘챠ˆ].
+English: Next and final stop, Taipei Main Station. Change here for Taiwan Railway, high-speed rail and Taipei Metro.
+Note:
+
+[clip.hsrReminder]  Announcement
+Hokkien: 佇本站 落車’에 旅客, 請行到行李區 摕릐’에 行李, 並且注意月台邊’에 空隙.
+Reading: 佇[듸]本站[분ˆ잠ˉ] 落車[롷챠ˆ]’에 旅客[루ˆ켛], 請[챨ˆ]行[혱]到[ᄀᅷˋ]行李[혱리ˆ]區[쿠ˆ] 摕[텧]릐[ˎ]’에 行李[혱리ˋ], 並且[볭챨ˆ]注意[주ˋ이ˋ]月台[꽏대]邊[빌ˆ]’에 空隙[캉ˉ컇].
+English: If you are getting off here, please collect your luggage from the luggage area and mind the platform gap.
+Note:
+
+[clip.hsrLeft]  Announcement
+Hokkien: 停車了後, 倒手爿 開門.
+Reading: 停車[톙챠ˉ]了後[ᄅᆤˆᄋᅷˉ], 倒手爿[도ˋ츄ˆ볭ˊ] 開門[퀴ˉ믕ˊ].
+English: When the train stops, the doors will open on the left.
+Note:
+
+[clip.hsrRight]  Announcement
+Hokkien: 停車了後, 正手爿 開門.
+Reading: 停車[톙챠ˉ]了後[ᄅᆤˆᄋᅷˉ], 正手爿[쟐ˋ츄ˆ볭ˊ] 開門[퀴ˉ믕ˊ].
+English: When the train stops, the doors will open on the right.
+Note:
+
 [clip.mrtTaipei]  Announcement
 Hokkien: 終點站: 台北車站. 落車’에 時 請會記會隨身紮’에 物件, 感謝.
 Reading: 終點[졍ˉ댬ˆ]站[잠ˉ]: 台北[대박ˆ]車站[챠ˉ잠ˉ]. 落車[롷챠ˆ]’에 時[시ˊ] 請[챨ˆ]會[에]記[기ˋ]會[에]隨[쉬]身[신ˉ]紮[잫]’에 物件[밓걀ˉ], 感謝[감ˆ샤ˉ].
@@ -2079,15 +2084,9 @@ Note: Typed by Haru from the clip.
 
 [clip.mrtDoors]  Announcement
 Hokkien: 正手爿 開門.
-Reading: 正手[쟐ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
+Reading: 正手爿[쟐ˋ츄ˆ볭ˊ] 開門[퀴ˉ믕ˊ].
 English: The doors open on the right.
 Note: Typed by Haru from the clip.
-
-[clip.mrtLeft]  Announcement
-Hokkien: 倒手爿 開門.
-Reading: 倒手[도ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
-English: The doors open on the left.
-Note: Airport MRT, Terminal 1.
 
 [clip.mrtClosing]  Announcement
 Hokkien: 車門 得欲關’앟.
@@ -2097,7 +2096,7 @@ Note: Typed by Haru from the clip. 得 is 딛 here, as Haru confirmed.
 
 [clip.redTaipei]  Announcement
 Hokkien: 台北車頭. 往板南線, 台鐵, 高鐵, 桃園機場捷運, 請佇本站 盤車.
-Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]. 往[엉ˆ]板南[반ˆ람]線[솰], 台[대]鐵[팋], 高鐵[고ˉ팋], 桃園[토흥]機場[기ˉ듈]捷運[졛운ˉ], 請[챨ˆ]佇[듸]本[분ˆ]站[잠ˉ] 盤[봘]車[챠ˆ].
+Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]. 往[엉ˆ]板南[반ˆ람]線[솰], 台鐵[대팋], 高鐵[고ˉ팋], 桃園[토흥]機場[기ˉ듈]捷運[졛운ˉ], 請[챨ˆ]佇[듸]本站[분ˆ잠ˉ] 盤車[봘챠ˆ].
 English: Taipei Main Station. Please change here for the Bannan Line, Taiwan Railway, the high-speed rail and the Airport MRT.
 Note: Typed by Haru from the clip. The English is Claude's.
 

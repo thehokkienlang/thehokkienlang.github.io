@@ -20,10 +20,10 @@ const PASAR_HSR = (() => {
       solids.push([cx - 130, 440, cx + 130, 540]);
       put(540, `<g role="button" tabindex="0" data-person="${who}" aria-label="${label}"><rect class="halo" x="${cx - 134}" y="250" width="268" height="296" rx="12"/>` + rect(cx - 124, 262, 248, 278, "#5a4a40")
         + each(9, i => rect(cx - 88 + (up ? 32 - i * 4 : i * 4), 312 + i * 25, 176 - (up ? 64 - i * 8 : i * 8), 13, i % 2 ? "#8d8178" : "#a89b90")) + `<path d="M${cx - 124} 540V300l40-14v254zM${cx + 124} 540V300l-40-14v254z" fill="#ddd3c8"/>` + line(`M${cx - 104} 540V300M${cx + 104} 540V300`, "#2b2136", 7)
-        + `<path d="${up ? `M${cx} 414v-64m-22 22l22-24 22 24` : `M${cx} 350v64m-22-22l22 24 22-24`}" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>` + sign(id, cx, 176, { colour, width: 250, height: 74 }));
+        + `<path d="${up ? `M${cx} 414v-64m-22 22l22-24 22 24` : `M${cx} 350v64m-22-22l22 24 22-24`}" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>` + sign(id, cx, 176, { colour, rail: up ? "up" : "down", width: 250, height: 74 }));
     };
-    if (mrt) escalator(700, mrt, "Go up to the MRT", "up", "#7a3f98", true);
-    escalator(2300, trains, "Go down to the trains", "down", "#3c6e47", false);
+    if (mrt) escalator(700, mrt, "Go up to the MRT", "mrt", "#743691", true);
+    escalator(2300, trains, "Go down to the HSR", "hsr", "#bd4800", false);
 
     // The ticket counter, with timetables beside the clerk
     solids.push([1590, 440, 1970, 540]);

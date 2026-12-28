@@ -127,14 +127,6 @@ const PASAR_MUSIC = (() => {
       osc.connect(gain).connect(context.destination);
       osc.start(at); osc.stop(at + duration);
     }
-    if (kind === "chirp") {
-      for (let i = 0; i < 6; i++) pulse(i * .21, 2350, 1220, .145, .057);
-      return 1250;
-    }
-    if (kind === "closing") {
-      for (let i = 0; i < 3; i++) pulse(i * .2, 810, 1490, .19, .065);
-      return 600;
-    }
     if (kind === "airport") {
       for (let i = 0; i < 4; i++) pulse(i * .28, 1060, 1060, .19, .075);
       return 1100;
