@@ -8,7 +8,7 @@ const PASAR_FLAT = (() => {
   const DARK = "#2b2136", TEAK = "#8a5530", TEAK_DARK = "#5f3820", OLIVE = "#8a7a45", OLIVE_DARK = "#5f5430", RED = "#8f2a22", GOLD = "#e3b04b";
 
   function paint(t) {
-    const { rect, oval, line, each, put, solid, solids, stand, here, tv } = t;
+    const { rect, oval, line, each, put, solid, solids, stand, here, tv, ruby } = t;
     const shadow = (cx, base, rx) => oval(cx, base, rx, 9, "#2b213633");
     const frame = (x, y, w, h, colour, inside) => rect(x, y, w, h, colour, `rx="3" stroke="${DARK}" stroke-width="1.500"`) + rect(x + 5, y + 5, w - 10, h - 10, "#f3ead6") + inside;
     solids.push([0, 0, LEFT, 1400], [RIGHT, 0, 2640, 1400], [0, 440, 2640, 540], [0, FRONT, 2640, 1400]);
@@ -34,7 +34,7 @@ const PASAR_FLAT = (() => {
 
     // ---- A bedroom door
     const bedroom = rect(984, 256, 112, 284, TEAK_DARK) + rect(992, 264, 96, 276, "#b98a5a") + [[1002, 276, 76, 96], [1002, 386, 76, 138]].map(([x, y, w, h]) => rect(x, y, w, h, "none", `stroke="${TEAK}" stroke-width="3"`)).join("") + oval(1078, 402, 5, 6, GOLD)
-      + `<g transform="translate(1040 326)"><path d="M0-27L27 0 0 27-27 0z" fill="#d0342c" stroke="${GOLD}" stroke-width="3"/><text y="9" font-size="25" font-weight="800" fill="#ffe08a" text-anchor="middle">福</text></g>`;
+      + `<g role="button" tabindex="0" data-sign="fortune" aria-label="Sign: 福"><path d="M1040 286L1080 326 1040 366 1000 326z" fill="#d0342c" stroke="${GOLD}" stroke-width="3"/>${ruby("sign.fortune", 1040, 340, 27, { fill: "#ffe08a" })}<rect class="halo" x="998" y="284" width="84" height="84" rx="10"/></g>`;
 
     // ---- The TV on its console, under the family photographs
     const face = (x, y, hair, shirt, size = 1) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-10 18q0-13 10-13t10 13z" fill="${shirt}"/><circle r="7" fill="#e2ac80"/><path d="M-7.500 0q0-9 7.500-9t7.500 9q-7-4-15 0z" fill="${hair}"/></g>`;
@@ -58,11 +58,13 @@ const PASAR_FLAT = (() => {
     solid(1280, 736, 176, 40);
     put(736, shadow(1280, 736, 98) + rect(1196, 700, 8, 36, TEAK_DARK) + rect(1356, 700, 8, 36, TEAK_DARK) + `<path d="M1186 702l14-30h160l14 30z" fill="#a86a3c" stroke="${TEAK_DARK}" stroke-width="2"/>` + rect(1186, 700, 188, 9, TEAK_DARK, 'rx="3"') + rect(1296, 680, 40, 8, DARK, 'rx="3"') + `<path d="M1212 692l7-13h42l5 13z" fill="#fff" stroke="#b9ad92"/>` + line("M1222 688h32M1223 684h28", "#8d989e", 2) + oval(1274, 684, 14, 6, "#c8372b") + oval(1274, 682, 10, 3.5, "#8a5a30"));
     solid(1280, 872, 340, 46);
+    for (const x of [1182, 1281, 1380]) t.sit(x, 862, { base: 871, view: "back", from: [x, 786] }); // facing the TV, so the sofa hides all but your head
     put(872, shadow(1280, 872, 182) + [1118, 1434].map(x => rect(x, 790, 14, 82, TEAK, `rx="4" stroke="${TEAK_DARK}" stroke-width="2"`) + rect(x - 7, 784, 28, 11, TEAK, `rx="5" stroke="${TEAK_DARK}" stroke-width="2"`)).join("") + each(3, i => rect(1134 + i * 99, 764, 96, 74, "#c9a227", `rx="13" stroke="#8f7016" stroke-width="2"`) + rect(1142 + i * 99, 772, 80, 8, "#ddbb4a", 'rx="4"')) + rect(1128, 800, 306, 12, TEAK, `stroke="${TEAK_DARK}" stroke-width="2"`) + rect(1128, 842, 306, 12, TEAK, `stroke="${TEAK_DARK}" stroke-width="2"`) + each(13, i => rect(1144 + i * 22.5, 812, 6, 30, TEAK)) + `<path d="M1352 762q24-10 50 0l-3 40h-44z" fill="#d98fa6"/>` + each(4, i => line(`M${1360 + i * 10} 763v36`, "#c06f88", 2)));
 
     // ---- The dining table, with rattan chairs and a cover over the food
     const chair = (cx, base, way) => { solid(cx, base, 46, 16); put(base, `<g transform="translate(${cx} ${base}) scale(${way} 1)">` + oval(0, 0, 30, 7, "#2b213633") + line("M-20 0v-40M18 0v-40M-20-40v-46", "#8a5a2e", 6) + `<path d="M-24-38h46v-9h-46z" fill="#c08a4a"/><path d="M-24-46q-9-48 5-52 12 2 9 52z" fill="#d3a05c" stroke="#8a5a2e" stroke-width="3"/>` + each(3, i => line(`M-23 ${-58 - i * 12}h13`, "#8a5a2e", 2)) + "</g>"); };
     chair(1462, 772, 1); chair(1688, 772, -1);
+    t.sit(1462, 764, { base: 772, view: "side" }); t.sit(1688, 764, { base: 772, view: "side", way: -1 });
     solid(1575, 800, 176, 56);
     put(800, shadow(1575, 800, 86) + rect(1565, 736, 20, 60, TEAK_DARK) + oval(1575, 796, 44, 9, TEAK_DARK) + oval(1575, 736, 96, 27, TEAK_DARK) + oval(1575, 730, 96, 27, "#b8763f") + oval(1575, 728, 82, 21, "#c98a50")
       + `<path d="M1530 728q3-46 45-46t45 46q-45 13-90 0z" fill="#ff9db5" opacity=".72" stroke="#d65f80" stroke-width="2"/>` + line("M1553 731q2-38 22-48M1597 731q-2-38-22-48M1534 712q41 11 82 0", "#d65f80", 1.5) + `<circle cx="1575" cy="680" r="4" fill="#d65f80"/>` + oval(1638, 728, 13, 5, "#fff") + `<path d="M1628 726q0-13 10-13t10 13z" fill="#dfeef2" stroke="#8fb0bf"/>`);
@@ -92,5 +94,35 @@ const PASAR_FLAT = (() => {
       + floor + rect(LEFT, 540, RIGHT - LEFT, 10, "#2b213622") + rect(LEFT - 16, 60, 16, FRONT - 44, "#cbbb92") + rect(RIGHT, 60, 16, FRONT - 44, "#c3cfc6") + rect(LEFT - 16, FRONT, RIGHT - LEFT + 32, 20, "#cbbb92")
       + door + bedroom + photos + clock + window + kitchen + fan;
   }
-  return { start, SCREEN, paint };
+  // ---- 阿媽's bedroom: her bed, a teak wardrobe, a dressing table, her old sewing machine and a wedding photograph
+  const bedroom = {
+    start: { x: 1000, y: 650 },
+    paint(t) {
+      const { rect, oval, line, each, put, solid, solids } = t, L = 900, R = 1760, FRONT_WALL = 920;
+      const shadow = (cx, base, rx) => oval(cx, base, rx, 9, "#2b213633");
+      solids.push([0, 0, L, 1400], [R, 0, 2640, 1400], [0, 440, 2640, 540], [0, FRONT_WALL, 2640, 1400]);
+      const door = rect(934, 246, 132, 294, TEAK_DARK) + rect(944, 256, 112, 284, "#efe0bd") + rect(944, 440, 112, 100, "#ddd2bb") + rect(962, 300, 76, 60, "#b8d8e4", `stroke="${TEAK}" stroke-width="4"`) + `<path d="M934 246l-26 20v290l26-14z" fill="${TEAK}" stroke="${TEAK_DARK}" stroke-width="2"/>`;
+      // The wardrobe, with a suitcase and biscuit tins on top
+      solid(1170, 566, 160, 30);
+      put(566, shadow(1170, 566, 90) + rect(1092, 250, 156, 312, TEAK, `rx="5" stroke="${TEAK_DARK}" stroke-width="3"`) + [1100, 1173].map(x => rect(x, 262, 67, 224, "#9c6438", `rx="3" stroke="${TEAK_DARK}" stroke-width="2"`)).join("") + rect(1110, 274, 47, 200, "#dfeef2", `rx="3" stroke="${TEAK_DARK}" stroke-width="2"`) + `<path d="M1116 466l28-184h9l-28 184z" fill="#fff" opacity=".6"/>` + [1100, 1173].map(x => rect(x, 494, 67, 56, "#9c6438", `rx="3" stroke="${TEAK_DARK}" stroke-width="2"`) + oval(x + 33, 522, 5, 4, GOLD)).join("") + oval(1180, 378, 4, 7, GOLD)
+        + rect(1104, 216, 80, 34, "#33587a", 'rx="5"') + rect(1134, 209, 20, 9, "none", 'stroke="#22405a" stroke-width="4"') + rect(1194, 222, 44, 28, "#c8372b", 'rx="4"') + rect(1194, 230, 44, 9, GOLD));
+      // The dressing table: a round mirror, talcum powder, medicated oil and a comb
+      solid(1322, 562, 112, 26);
+      put(562, shadow(1322, 562, 64) + `<circle cx="1322" cy="368" r="52" fill="${TEAK}"/><circle cx="1322" cy="368" r="44" fill="#dfeef2"/><path d="M1296 396l34-62h12l-34 66z" fill="#fff" opacity=".7"/>` + rect(1264, 440, 116, 14, TEAK, 'rx="4"') + rect(1270, 454, 104, 40, "#9c6438", `stroke="${TEAK_DARK}" stroke-width="2"`) + oval(1322, 474, 6, 4, GOLD) + [1272, 1362].map(x => rect(x, 494, 10, 66, TEAK_DARK)).join("") + rect(1276, 416, 18, 24, "#f7d9e2", 'rx="3"') + rect(1279, 409, 12, 8, "#d98fa6") + rect(1302, 422, 10, 18, "#4d8a5a", 'rx="2"') + rect(1304, 416, 6, 7, GOLD) + rect(1336, 434, 30, 6, DARK, 'rx="2"'));
+      // The window over the bed, with a calendar and the wedding photograph beside it
+      const window = rect(1436, 214, 150, 160, "#bfe3f2") + rect(1450, 262, 122, 112, "#f1e6d2") + each(4, r => each(5, i => rect(1456 + i * 23, 272 + r * 26, 15, 14, "#8fb0bf"))) + each(4, i => line(`M${1466 + i * 30} 214v160`, "#fbfaf4", 3)) + [262, 312].map(y => line(`M1436 ${y}h150`, "#fbfaf4", 3)).join("") + rect(1432, 210, 158, 168, "none", `stroke="${TEAK}" stroke-width="7"`) + [1408, 1576].map(x => rect(x, 200, 38, 200, "#d98fa6") + each(3, i => rect(x + 5 + i * 12, 200, 4, 200, "#c4728c"))).join("") + rect(1398, 192, 226, 11, TEAK_DARK, 'rx="5"');
+      const photo = rect(1644, 206, 90, 112, GOLD, 'rx="4"') + rect(1652, 214, 74, 96, "#f3ead6") + `<path d="M1660 306q2-42 19-44 17 2 18 44z" fill="#33363d"/><path d="M1692 306q0-46 17-46 16 2 17 46z" fill="#fff"/>` + `<circle cx="1679" cy="250" r="10" fill="#e2ac80"/><circle cx="1709" cy="250" r="10" fill="#e2ac80"/><path d="M1669 249q0-13 10-13t10 13q-10-6-20 0zM1699 251q-2-16 10-16t10 16q-10-9-20 0z" fill="${DARK}"/>`;
+      // The bed, with a flowered blanket. You can sit on its near side.
+      solid(1580, 700, 330, 128);
+      put(700, oval(1580, 698, 184, 14, "#2b213633") + rect(1412, 440, 14, 256, TEAK_DARK) + rect(1734, 400, 16, 296, TEAK_DARK) + rect(1424, 560, 312, 132, TEAK) + rect(1420, 540, 318, 96, "#fbf7ec", 'rx="10"') + rect(1660, 516, 72, 54, "#fff", 'rx="14" stroke="#d9d3c6" stroke-width="2"') + rect(1660, 562, 72, 46, "#f7d9e2", 'rx="14" stroke="#c4728c" stroke-width="2"')
+        + `<path d="M1420 546q0-10 10-10h210q12 0 12 12v116q0 8-8 8H1428q-8 0-8-8z" fill="#8fc1b5" stroke="#5d9a8a" stroke-width="2"/>` + each(14, i => { const x = 1440 + (i % 5) * 46 + (i % 2) * 8, y = 556 + Math.floor(i / 5) * 40; return each(5, p => oval(x + Math.cos(p * 1.257) * 6, y + Math.sin(p * 1.257) * 6, 4.5, 4.5, i % 3 ? "#d9566f" : "#fff")) + oval(x, y, 3.5, 3.5, GOLD); }) + rect(1412, 684, 338, 12, TEAK_DARK));
+      for (const x of [1470, 1560]) t.sit(x, 704, { base: 701, from: [x, 746] });
+      // The treadle sewing machine, with cloth on it
+      solid(1010, 800, 130, 30);
+      put(800, shadow(1010, 800, 74) + line("M960 796l14-74h72l14 74M968 762h84M980 796q30-34 60 0", "#3a3d45", 6) + `<circle cx="1040" cy="752" r="22" fill="none" stroke="#3a3d45" stroke-width="5"/>` + rect(942, 706, 136, 14, TEAK, `rx="4" stroke="${TEAK_DARK}" stroke-width="2"`) + `<path d="M978 706v-40q0-12 12-12h46q12 0 12 12v14h-12v-8h-40v34z" fill="${DARK}"/>` + rect(984, 662, 40, 4, GOLD) + `<circle cx="1050" cy="674" r="11" fill="none" stroke="#8d989e" stroke-width="4"/>` + `<path d="M944 706q12-14 40-6l22 6-10 22q-30 6-52-4z" fill="#d9566f"/>`);
+      const floor = rect(L, 540, R - L, FRONT_WALL - 540, "#b98a5a") + each(8, r => rect(L, 540 + r * 48, R - L, 2, "#9c7040") + each(6, i => rect(L + (r % 2) * 70 + i * 150, 540 + r * 48, 2, 48, "#9c7040"))) + `<ellipse cx="1290" cy="800" rx="170" ry="52" fill="#a5372c"/><ellipse cx="1290" cy="800" rx="150" ry="43" fill="none" stroke="${GOLD}" stroke-width="4"/>`;
+      return rect(0, 0, 2640, 1400, "#26242f") + rect(L, 60, R - L, 50, "#f7f3e8") + rect(L, 110, R - L, 430, "#dfe6d6") + rect(L, 110, R - L, 12, "#bccbb0") + rect(L, 526, R - L, 14, TEAK) + floor + rect(L, 540, R - L, 10, "#2b213622") + rect(L - 16, 60, 16, FRONT_WALL - 44, "#bccbb0") + rect(R, 60, 16, FRONT_WALL - 44, "#bccbb0") + rect(L - 16, FRONT_WALL, R - L + 32, 20, "#bccbb0") + door + window + photo;
+    },
+  };
+  return { start, SCREEN, paint, bedroom };
 })();

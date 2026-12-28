@@ -18,7 +18,7 @@ const PASAR_NIGHT = {
     };
   })(),
   paint(t) {
-    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, string, seated } = t;
+    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, string, seated, characters } = t;
     const stalls = [["dou", 700, "#2f7a9e"], ["oyster", 1110, "#c8372b"], ["chicken", 1520, "#d9861e"], ["taro", 1930, "#7a4a8c"]];
     const glow = (cx, cy, rx, ry, colour = "#ffcf7a") => oval(cx, cy, rx, ry, colour, 'opacity=".17"') + oval(cx, cy, rx * .6, ry * .6, colour, 'opacity=".2"');
     const hanri = (x, y, size, text, fill, more = "") => `<text class="sign" lang="nan" x="${x}" y="${y}" font-size="${size}" font-weight="700" fill="${fill}" text-anchor="middle" ${more}>${text}</text>`;
@@ -36,7 +36,7 @@ const PASAR_NIGHT = {
         + rect(cx - 172, 446, 344, 14, "#f3f6f7") + rect(cx - 172, 460, 344, 80, "#aab5bb") + rect(cx - 172, 460, 344, 9, "#00000030") + each(4, k => rect(cx - 164 + k * 84, 476, 76, 54, "#c3ccd1", 'rx="3" stroke="#8d989e" stroke-width="2"') + rect(cx - 140 + k * 84, 484, 28, 5, "#7d888f")) + rect(cx - 60, 470, 120, 66, colour, 'rx="4"') + each(3, k => rect(cx - 48, 482 + k * 16, 96 - k * 18, 7, "#ffffff66"))
         + [-112, 64].map(dx => rect(cx + dx, 286, 104, 7, "#fff") + rect(cx + dx - 8, 280, 120, 20, "#f4fbff", 'opacity=".3" rx="10"')).join("") + [-184, 176].map(dx => rect(cx + dx, 236, 8, 304, "#9aa5ab")).join("")
         + `<circle cx="${cx + 160}" cy="402" r="17" fill="#fff" stroke="#c8372b" stroke-width="4"/><text x="${cx + 160}" y="409" font-size="20" font-weight="800" fill="#c8372b" text-anchor="middle">${i + 1}</text></g>`
-        + sign(who, cx, 158, { colour, width: 300, height: 74, bare: true }));
+        + sign(who, cx, 124, { colour, width: 300, height: 74, bare: true }));
     });
     // One blue tarpaulin after another, tied between the poles
     put(541, each(4, i => { const x = 508 + i * 410; return `<path d="M${x - 6} 232l34-20h340l34 20v34q-51 22-102 4t-102 4-102-4-102-4z" fill="#27407f"/><path d="M${x - 6} 232l34-20h340l34 20z" fill="#3b5bab"/>` + each(3, k => line(`M${x + 88 + k * 102} 214l${(k - 1) * 8} 50`, "#1d3166", 3)); }));
@@ -47,7 +47,7 @@ const PASAR_NIGHT = {
     put(540, `<g role="button" tabindex="0" data-person="toShuanglian" aria-label="Walk to Shuanglian Station"><rect class="halo" x="88" y="150" width="334" height="396" rx="12"/>` + rect(100, 236, 310, 304, "#1c2036") + '<path d="M100 236h60l60 150v90L100 540zM410 236h-60l-60 150v90l120 64z" fill="#3b3550"/>' + each(3, i => `<path d="M${112 + i * 34} ${290 + i * 34}l22 ${16 + i * 4}v34l-22-8z" fill="#ffdf9a"/><path d="M${398 - i * 34} ${290 + i * 34}l-22 ${16 + i * 4}v34l22-8z" fill="${["#ff9a80", "#ffdf9a", "#8fd0ec"][i]}"/>`)
       + '<path d="M100 540l120-64h70l120 64z" fill="#4a4358"/>' + each(4, i => `<path d="M${196 - i * 16} ${490 + i * 13}h${118 + i * 32}l4 6h-${126 + i * 32}z" fill="#fff" opacity=".55"/>`) + each(2, i => line(`M${180 + i * 150} 430V300q0-14 ${i ? -16 : 16}-14`, "#8d989e", 5) + `<circle cx="${196 + i * 118}" cy="290" r="8" fill="#fff2b8"/>`) + rect(248, 392, 14, 40, "#c9303a") + sign("shuanglian", 255, 160, { colour: "#c9303a", width: 250, height: 74 }) + "</g>");
     const pillar = (x, base) => { solid(x, base, 62, 30); put(base, oval(x, base, 48, 10, "#00000050") + rect(x - 36, base - 26, 72, 26, "#4a4448") + rect(x - 27, base - 396, 54, 372, "#7a2018") + rect(x - 24, base - 392, 48, 84, "#d9281e") + oval(x, base - 300, 32, 32, "#8f2a20") + oval(x, base - 300, 26, 26, "#fff3dc") + `<path d="M${x - 15} ${base - 312}l3-12 8 7h8l8-7 3 12q4 20-15 24-19-4-15-24z" fill="#e58a2c"/>` + [-6, 6].map(dx => `<circle cx="${x + dx}" cy="${base - 304}" r="2.4" fill="#2b2136"/>`).join("")
-      + ["寧", "夏", "夜", "市"].map((word, i) => rect(x - 23, base - 262 + i * 58, 46, 54, "#ffe14a") + hanri(x, base - 220 + i * 58, 36, word, "#b8372b")).join("") + oval(x, base - 150, 74, 150, "#ffe14a", 'opacity=".1"')); };
+      + characters("place.night").map(([word, sound], i) => rect(x - 23, base - 262 + i * 58, 46, 54, "#ffe14a") + hanri(x, base - 246 + i * 58, 13, sound, "#b8372b") + hanri(x, base - 216 + i * 58, 29, word, "#b8372b")).join("") + oval(x, base - 150, 74, 150, "#ffe14a", 'opacity=".1"')); };
     pillar(464, 560);
 
     // The way in on the right: the name in red neon, strung between two poles in front of the trees
@@ -55,7 +55,7 @@ const PASAR_NIGHT = {
     const leaves = (x, y, r, fill) => oval(x, y, r, r * .72, fill);
     put(539, [[2250, 250, 120, "#1f3a2c"], [2400, 190, 150, "#25452f"], [2560, 240, 140, "#1c3528"], [2330, 300, 110, "#2b5236"], [2490, 310, 120, "#27492f"]].map(tree => leaves(...tree)).join("") + rect(2392, 320, 26, 220, "#3f3226") + rect(2180, 470, 460, 70, "#2a2d3a") + each(12, i => rect(2184 + i * 39, 430, 5, 110, "#4a5566")) + rect(2180, 440, 460, 6, "#4a5566"));
     put(540, rect(2202, 190, 12, 350, "#8d989e") + rect(2612, 190, 12, 350, "#8d989e") + line("M2208 214Q2412 236 2618 214M2208 330Q2412 350 2618 330", "#6d767c", 3)
-      + ["寧", "夏", "夜", "市"].map((word, i) => { const x = 2268 + i * 96; return rect(x - 42, 226, 84, 98, "#2b1a1ecc", 'stroke="#5b4636" stroke-width="3"') + hanri(x, 304, 80, word, "none", 'stroke="#ff2a1a" stroke-width="11" opacity=".3"') + hanri(x, 304, 80, word, "#4a1410", 'stroke="#ff5238" stroke-width="3"'); }).join(""));
+      + characters("place.night").map(([word, sound], i) => { const x = 2268 + i * 96; return rect(x - 42, 214, 84, 114, "#2b1a1ecc", 'stroke="#5b4636" stroke-width="3"') + hanri(x, 242, 22, sound, "#ff8a70") + hanri(x, 312, 62, word, "none", 'stroke="#ff2a1a" stroke-width="9" opacity=".3"') + hanri(x, 312, 62, word, "#4a1410", 'stroke="#ff5238" stroke-width="2.500"'); }).join(""));
     pillar(2150, 1010);
 
     // Folding tables and red plastic stools; one has a free seat
@@ -65,12 +65,14 @@ const PASAR_NIGHT = {
     const board = (cx, base) => `<path d="M${cx - 92} ${base - 48}l14-34h156l14 34z" fill="#e8edf0"/>` + rect(cx - 92, base - 48, 184, 7, "#b3bdc3");
     const folding = (cx, base, diners) => {
       solids.push([cx - 96, base - 60, cx + 96, base + 22]);
+      for (const dx of [-52, 52]) if (!diners.some(d => d[0] === dx && d[2])) t.sit(cx + dx, base + 22, { view: "back" });
       put(base + 22, oval(cx, base + 4, 116, 24, "#00000040") + [-52, 52].map(dx => stool(cx + dx, base - 40)).join("") + diners.filter(d => !d[2]).map(([dx, dressed]) => seated(cx + dx, base - 38, dressed, "front")).join("") + legs(cx, base) + board(cx, base)
         + diners.map(([dx], i) => at(cx + dx, base - 64, PASAR_NIGHT.dishes[["dou", "taro", "oyster"][i % 3]], "front", .42)).join("") + [-52, 52].map(dx => stool(cx + dx, base + 20)).join("") + diners.filter(d => d[2]).map(([dx, dressed]) => seated(cx + dx, base + 22, dressed, "back")).join(""));
     };
     folding(900, 830, [[-52, look("#c65d7b", "#2b2136")], [52, look("#5b7fb0", "#5b3a29"), true]]);
     folding(1840, 830, [[52, look("#7c9a4d", "#2b2136")], [-52, look("#a35d8c", "#b9b9c3"), true]]);
     solid(1390, 846, 200, 76);
+    t.sit(1430, 860, { base: 846, view: "back" });
     put(790, oval(1390, 846, 116, 26, "#00000040") + `<g role="button" tabindex="0" data-person="diner" aria-label="Talk to the person at the table"><rect class="halo" x="1296" y="678" width="80" height="120" rx="16"/>` + at(1336, 806, person("diner"), "front") + "</g>");
     put(846, legs(1390, 842) + board(1390, 842) + at(1336, 778, PASAR_NIGHT.dishes.oyster, "front", .45) + stool(1430, 858));
 
@@ -78,7 +80,7 @@ const PASAR_NIGHT = {
     solid(1110, 1120, 330, 60);
     put(1120, oval(1110, 1120, 184, 16, "#00000045") + rect(948, 876, 324, 128, "#5a3a78") + each(24, i => `<circle cx="${968 + (i % 8) * 40}" cy="${898 + Math.floor(i / 8) * 40}" r="15" fill="${["#ff6b8a", "#ffd23f", "#5fc3e4", "#8ed36b", "#ff9a3c"][(i * 3 + Math.floor(i / 8)) % 5]}"/><circle cx="${963 + (i % 8) * 40}" cy="${893 + Math.floor(i / 8) * 40}" r="4" fill="#fff" opacity=".7"/>`)
       + rect(944, 868, 332, 10, "#fff") + [946, 1266].map(x => rect(x, 868, 8, 250, "#8d989e")).join("") + each(4, i => { const x = 990 + i * 80, colour = i % 2 ? "#3f9a4a" : "#d9352b"; return `<path d="M${x - 32} 1034h64l8 46h-80z" fill="${colour}"/><path d="M${x - 25} 1040h50l5 32h-60z" fill="#dff3ff"/>` + each(6, k => `<circle cx="${x - 16 + (k % 3) * 16}" cy="${1049 + Math.floor(k / 3) * 13}" r="2.6" fill="#b8372b"/>`) + rect(x - 30, 1080, 6, 38, "#59656f") + rect(x + 24, 1080, 6, 38, "#59656f") + rect(x - 32, 1012, 64, 24, "#ffd23f", 'stroke="#b8372b" stroke-width="2"'); }), [1110, 170, 250]);
-    for (const x of [990, 1070, 1230]) { solid(x, 1012, 34, 12); put(1012, stool(x, 1012)); }
+    for (const x of [990, 1070, 1230]) { solid(x, 1012, 34, 12); put(1012, stool(x, 1012)); t.sit(x, 1013, { base: 1012, from: [x, 974] }); }
     solid(1660, 1120, 260, 56);
     put(1120, oval(1660, 1120, 146, 16, "#00000045") + [-96, 96].map(dx => `<circle cx="${1660 + dx}" cy="1104" r="17" fill="#26242a"/><circle cx="${1660 + dx}" cy="1104" r="7" fill="#aab2b7"/>`).join("") + rect(1534, 1034, 252, 60, "#aab5bb") + rect(1534, 1034, 252, 8, "#00000030") + each(3, i => rect(1544 + i * 82, 1048, 72, 38, "#c3ccd1", 'rx="3" stroke="#8d989e" stroke-width="2"'))
       + each(2, i => `<path d="M${1560 + i * 104} 1010h84q-4 26-42 26t-42-26z" fill="#59656f"/>` + oval(1602 + i * 104, 1010, 42, 9, i ? "#8a5a34" : "#d9a33a") + each(3, k => `<circle class="steam" cx="${1584 + i * 104 + k * 18}" cy="996" r="8" fill="#fff" style="animation-delay:${k * .6 + i * .3}s"/>`)) + rect(1656, 850, 8, 184, "#8d989e")

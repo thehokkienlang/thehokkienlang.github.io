@@ -34,7 +34,8 @@ const PASAR_CLINIC = (() => {
     // The waiting area: rows of chairs, some of them taken. You sit in the middle of the front row.
     const row = (cx, base, people = []) => {
       solid(cx, base, 330, 40);
-      put(base, oval(cx, base, 176, 12, "#1d2a3a2e") + rect(cx - 160, base - 12, 320, 6, "#7d8890") + each(5, i => rect(cx - 158 + i * 64, base - 78, 58, 46, "#2f9e8f", 'rx="9"')) + people.map(([seat, shirt, hair]) => at(cx - 129 + seat * 64, base - 4, traveller(shirt, hair), "back", .74)).join("") + each(5, i => rect(cx - 158 + i * 64, base - 38, 58, 22, "#55bcae", 'rx="7"')));
+      put(base, oval(cx, base, 176, 12, "#1d2a3a2e") + rect(cx - 160, base - 12, 320, 6, "#7d8890") + each(5, i => rect(cx - 158 + i * 64, base - 78, 58, 46, "#2f9e8f", 'rx="9"')) + each(5, i => rect(cx - 158 + i * 64, base - 38, 58, 22, "#55bcae", 'rx="7"')) + people.map(([seat, shirt, hair]) => t.sitter(cx - 129 + seat * 64, base + 2, traveller(shirt, hair))).join(""));
+      for (let i = 0; i < 5; i++) if (!people.some(([seat]) => seat === i)) t.sit(cx - 129 + i * 64, base + 2, { base });
     };
     row(900, 780, [[0, "#c65d7b", "#b9b9c3"], [3, "#5b7fb0", "#2b2136"]]); row(1400, 780, [[4, "#e0a22e", "#b9b9c3"]]); row(1900, 780, [[1, "#4d8a5a", "#5b3a29"], [2, "#8a5a94", "#b9b9c3"]]);
     row(900, 930, [[2, "#d9707a", "#2b2136"]]); row(1400, 930); row(1900, 930, [[4, "#33475b", "#b9b9c3"]]);

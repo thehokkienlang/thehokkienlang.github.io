@@ -1,13 +1,15 @@
 # The game
 
-A short RPG that teaches what to say in Hokkien in real situations. Eight scenes can be played:
+A short RPG that teaches what to say in Hokkien in real situations. These scenes can be played:
 
 - **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
-  from the hawker (頭家) and the drinks stall (安娣).
+  from the hawker (頭家) and the drinks stall (安娣), and eats it with her at the table she has kept.
 - **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks five sellers what
   things are, how to cook them and what they cost, then buys or not.
-- **阿媽's flat, Singapore.** The story starts here. 阿媽 says what she wants for dinner, and the player takes the lift down to
-  buy it. There is a TV to watch and a cat to save with.
+- **阿媽's flat, Block 503A, Singapore.** The story starts here. 阿媽 says what she wants for dinner, then goes down to keep a table.
+  There is a TV to watch, a cat to save with, and her bedroom to look round.
+- **The corridor and the lift of Block 503A.** Neighbours call out to the player as they pass. The lift is a small map of its own, and
+  breaks down on the way home from the clinic.
 - **Changi Airport, Singapore.** Take the bus from Block 505. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
 - **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei.
@@ -49,11 +51,14 @@ face right in Singapore and left in Taiwan.
 
 There is no header. The name of the map, the current task and the money are at the top left, over the game, and the map, the
 quests, the phrasebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in
-progress, available and completed, and a new quest needs an entry there. Every map has a name (`line` and `place` in `SCENES`), which also
+progress, available and completed, and a new quest needs an entry there. A finished quest isn't offered again until its giver has no
+others left (`GIVES`). Then they have a grey light bulb, and offer it again in grey when the player talks to them (`offerAgain`). Quests that start
+afresh on each ride or visit are in grey too once done. Finishing a quest shows “Quest complete” (`cheer`), which fades by itself,
+so don't add an ending card. Put a comment on how it went in `OUTCOME`, and phrases to hear again in `LEARNT`. Every map has a name (`line` and `place` in `SCENES`), which also
 shows large for a moment on arriving.
 
 Petting a cat opens the save files, and is the only way to save, load or delete a game. Cats live only where pets are allowed
-(`CATS` in `game.js`): the flat, the hawker centre, the wet market, the night market and outside the temple. Every
+(`CATS` in `game.js`): the flat, its bedroom, the corridor, the hawker centre, the wet market, the night market and outside the temple. Every
 visit opens on the home page (`homePage`), where the player loads a file or starts a new game. Saving over a file, loading
 another and deleting one all ask first (`warn`). The files are
 in the browser's storage on that device.
@@ -76,14 +81,17 @@ in both places in `apps/pasar/index.html`:
   each one blocks. 頭家 must stay to the right of 阿媽 and 安娣 to the left, because the dialogue gives those
   directions.
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
-  a right click: the areas, their places and the drawings. You can
+  a right click: the areas, their places and the drawings. On the world map you pick the land: Singapore, or the outline of Taipei or
+  Tainan (`SHAPES`, simplified from OpenStreetMap, which **Settings** must keep crediting). On the closer maps you pick a scroll. You can
   start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the flat, the food centre, the wet market, the clinic, Taoyuan
   Airport, the stations, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
 - `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `hsr.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
   Taoyuan's arrivals hall, the two high-speed rail stations, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
 - `apps/pasar/shuanglian.js`: Shuanglian MRT station, for the night market.
-- `apps/pasar/flat.js`: 阿媽's flat.
+- `apps/pasar/platform.js`: the platforms, one for each train the player can take.
+- `apps/pasar/flat.js`: 阿媽's flat and bedroom.
+- `apps/pasar/block.js`: her block: the void deck, the corridor and the inside of the lift.
 - `apps/pasar/train.js`: the MRT and high-speed rail carriages, one for each trip in `RIDES`. A return trip has a map of its
   own, never the same one again.
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
@@ -112,7 +120,7 @@ seen from the service road.
 - **Food centre:** the row of lit stall signs under silver ducts, the grey tiles, the lanterns, and the fixed tables with
   round stools (orange and blue).
 - **Wet market:** tiled counters under red lamps, baskets of goods, a wet floor and drain. It is all indoors (`wetHall`).
-- **Around it:** Block 503, the lift and a big tree on the left, Block 506, the fruit seller and the steps on the right.
+- **Around it:** the void deck and lift of 阿媽's block, 503A, and a big tree on the left, the stop for Block 502, Block 506, the fruit seller and the steps on the right.
 
 The stall names, stallholders and customers are invented. Do not put real stall names, unit numbers or shop
 brands in the game. Which stall stands where is not taken from the real floor plan.
@@ -162,7 +170,7 @@ Each quest is on one train only (`WANTS`), and can be skipped.
 - **Shuanglian to Taipei Station:** nothing, as it is a short ride back.
 
 Where there is a clip of the real Hokkien announcement (`CLIPS` in `game.js`, `say-*.mp3`), it is played instead of the
-game's own voice. Section 27d of `dialogue.txt` contains all 13 clips with Hokkien text and English captions. The [Red Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
+game's own voice. Section 27d of `dialogue.txt` contains the clips with Hokkien text and English captions. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. The [Red Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
 [@ShippoHsuVlog](https://hippoinwindow20.github.io/tymetro/), who asks for a link and an email before public use. The
 high-speed rail clips come from [EVERYTHING TAIWAN TRAIN](https://www.youtube.com/watch?v=n-Q35EAFEIo) and carry no
 permission. If anyone objects, empty `CLIPS` and delete the files and section 27d.
@@ -179,7 +187,8 @@ The six carriages are drawn from photographs and squeezed to fit:
   priority seats and a tunnel outside. Long benches to Shuanglian, and seats that face each other on the way back.
 
 The visible doors are on the left for trains moving right (both Red Line rides and HSR Tainan).
-Both Airport MRT rides and HSR Taipei use right-side doors in the game. Both MRT systems play the Airport MRT closing recording.
+Both Airport MRT rides and HSR Taipei use right-side doors in the game. Each metro plays its own closing-door announcement. The Red Line's is the Hokkien part of a longer Taipei Metro recording
+(`close.mp3`), which also has Mandarin, English and Hakka.
 The Red Line omits the door-side call and passes Zhongshan halfway through the ride, so the passenger's answer changes from two stops to one.
 
 The Airport MRT transfer call and the HSR luggage and gap reminder start during the approach. Skipping ahead before
@@ -202,7 +211,7 @@ plays the official 30-second trailer of 《吃饱没?》 from [govsg](https://ww
 make the TV smaller. Don't copy the footage into the repository. YouTube is only contacted once the TV is on,
 and if a clip can't be played the TV is spoiled: static, and a note.
 
-阿媽 is always there, except when she comes along to the clinic. 轉厝 (`me.goHome`) means going to her flat, and nothing else.
+阿媽 is there, except while she keeps a table in the hawker centre (`dining`) and when she comes along to the clinic. 轉厝 (`me.goHome`) means going to her flat, and nothing else.
 Anywhere else, the player names the place: 去小販中心, 去新加坡.
 
 The wet market is all indoors (`wetHall`), so its nearest bus stop is by the hawker centre. Singapore's bus stops have a
@@ -215,6 +224,26 @@ the left, the tickets and the fast trains on the right. Both are invented and sq
 place in Taiwan where the player changes trains. In real life most people go from the airport to Tainan through Taoyuan's
 high-speed rail station, which was taken out in 0.5 to keep the route simple. The NT$1,350 fare has not been confirmed, and
 the lines in section 27e are drafts from 0.5. `ROADS` in `game.js` lists what each place connects to, for the directions on the map.
+
+### The platforms
+
+Every train leaves from a platform (`PLACES` in `platform.js`) at the end of an escalator. The train pulls in, opens its doors and
+waits, and walking through them is all it takes to get on: nobody asks where the player is going. Getting off is on the
+platform too, where that train leaves and the next one comes (`runPlatform` in `game.js`). Trains that need a ticket (`NEEDS`)
+are checked at the top of the escalator and again at the doors.
+
+At Taipei Station each line has its own way in: purple, up to the Airport MRT; red, down to the Red Line; and orange, down to
+the high-speed rail.
+
+They are drawn from photographs: the half-height gates with a red strip and the grey walls of
+[Shuanglian](https://commons.wikimedia.org/wiki/Category:Shuanglian_Station), the full-height glass doors of the
+[Airport MRT](https://commons.wikimedia.org/wiki/Category:Taoyuan_Metro_1000_series), the black-framed gates at Taipei's
+high-speed platform, and Tainan's open-air one with its ribbed fence.
+
+## Signs
+
+Every sign shows the reading above the Hanri, with clear space round the edge. The yellow sign in front of Block 505 is the exception: it keeps the real sign's Mandarin, and its card gives the Hokkien. Draw the Hanri with `ruby`, or with `characters` for a sign
+with a panel for each, so that both come from `dialogue.txt`. A test stops Hanri being typed straight into a drawing.
 
 ## The night market
 
@@ -274,8 +303,17 @@ Hanri and reading for Haru to check. Once a word is approved, add it to the dict
 `[word.…]` entry. A line using a syllable that was never recorded is silent and says “No recording yet”.
 
 **Names and quest bubbles.** Each person has a name tag: their own name from the `[name.…]` lines, with their title below
-it, from `PEOPLE` in `game.js`. A title says what the person does, not where they are. A bubble above someone shows whose turn it is, from `questMark()`: `!` for the next thing to do and
-`?` for something to bring back. It leaves out anything the player is meant to work out by listening.
+it, from `PEOPLE` in `game.js`. A title says what the person does, not where they are. A bubble above someone shows whose turn it is, from `questMark()`: a light bulb for a new
+quest, three dots for a step of one in progress, and `!` where it can be completed. All are grey if the quest has been done before. It leaves out anything the player is meant to work out by listening.
+
+**Seats.** A scene marks each empty seat with `sit()`, and the player can sit there with the button, Enter or a click, and get
+up by moving. People already sitting are drawn with `sitter()` or `seated()`. A new seat needs a `sit()` unless someone is on it.
+
+**The lift and the neighbours** (the 阿媽's block section of `game.js`). `lift` holds the floor, the doors and the ride, which `runLift` moves
+along. When 阿媽 is on her way home from the clinic (`home`), it breaks down halfway up, once per visit to the clinic. In the
+minigame (`fightFear`) the player answers each of her worries (`WORRIES`) with the right words, then presses in time with her
+breathing. Reading is never a race, and each failed try makes the next one slower, so everyone can finish. Neighbours call out
+when the player comes near (`HAILS`), once each time the corridor is entered, without stopping the player.
 
 **The clinic** (`clinic.js`, and the clinic section of `game.js`) follows dinner: talk to 阿媽 again. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
-holds the step the visit has reached, and she walks behind the player until they are back at the food centre.
+holds the step the visit has reached, and she walks behind the player until they are back in her flat.

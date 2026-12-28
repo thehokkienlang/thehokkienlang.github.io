@@ -57,7 +57,7 @@ const PASAR_AIRPORT = {
     put(806, `<g data-talk="info">` + `<path d="M1320 742q140-34 280 0v44q-140 40-280 0z" fill="#1f8a86"/><path d="M1312 738q148-38 296 0-148 34-296 0z" fill="#f4f7f9"/><circle cx="1460" cy="780" r="17" fill="#fff"/><path d="M1460 777v13m0-22v3" stroke="#1f8a86" stroke-width="6" stroke-linecap="round"/></g>`);
 
     // Seats, plants, columns and other travellers
-    const seats = (cx, base) => { solid(cx, base, 250, 44); put(base, oval(cx, base, 136, 12, "#1d2a3a2e") + rect(cx - 120, base - 14, 240, 6, "#7d8890") + each(4, i => rect(cx - 118 + i * 60, base - 74, 54, 42, "#2f7f92", 'rx="8"') + rect(cx - 118 + i * 60, base - 36, 54, 20, "#3f9db3", 'rx="6"'))); };
+    const seats = (cx, base) => { solid(cx, base, 250, 44); for (let i = 0; i < 4; i++) t.sit(cx - 91 + i * 60, base + 4, { base }); put(base, oval(cx, base, 136, 12, "#1d2a3a2e") + rect(cx - 120, base - 14, 240, 6, "#7d8890") + each(4, i => rect(cx - 118 + i * 60, base - 74, 54, 42, "#2f7f92", 'rx="8"') + rect(cx - 118 + i * 60, base - 36, 54, 20, "#3f9db3", 'rx="6"'))); };
     seats(1840, 960); seats(1840, 1130); seats(2300, 960);
     for (const [x, y] of [[800, 560], [2560, 1190]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e6e9ea", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
     for (const x of [1270, 1650, 2090]) { solid(x, 1190, 54, 30); put(1190, oval(x, 1190, 44, 11, "#1d2a3a33") + rect(x - 25, 760, 50, 430, "#dfe6ea") + rect(x - 25, 760, 14, 430, "#f3f6f8") + rect(x - 29, 1168, 58, 22, "#9aa7b0"), [x, 42, 400]); }

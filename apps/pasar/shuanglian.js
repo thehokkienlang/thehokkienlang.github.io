@@ -6,7 +6,7 @@ const PASAR_SHUANGLIAN = {
   start: { x: 420, y: 680 },
   exit: { x: 1960, y: 640 }, // just inside Exit 1
   paint(t) {
-    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign } = t, red = "#c9303a";
+    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, ruby } = t, red = "#c9303a";
     // The escalator down to the platform
     solids.push([290, 440, 550, 540]);
     put(540, `<g role="button" tabindex="0" data-person="toMrt" aria-label="Go down to the MRT"><rect class="halo" x="286" y="250" width="268" height="296" rx="12"/>` + rect(296, 262, 248, 278, "#4c5157") + each(9, i => rect(332 + i * 4, 312 + i * 25, 176 - i * 8, 13, i % 2 ? "#7d858c" : "#9aa3aa"))
@@ -25,7 +25,7 @@ const PASAR_SHUANGLIAN = {
     const exit = (cx, who, number) => {
       solids.push([cx - 130, 440, cx + 130, 540]);
       put(540, `<g role="button" tabindex="0" data-person="${who}" aria-label="Exit ${number}"><rect class="halo" x="${cx - 134}" y="170" width="268" height="376" rx="12"/>` + rect(cx - 124, 252, 248, 288, "#8a7666") + rect(cx - 104, 268, 208, 272, "#1f2438") + each(3, i => `<circle cx="${cx - 60 + i * 58}" cy="${292 + i % 2 * 16}" r="4" fill="#ffd98a"/>`) + each(8, i => rect(cx - 104, 330 + i * 26, 208, 26, i % 2 ? "#9a8a7b" : "#b3a394")) + each(8, i => rect(cx - 104, 330 + i * 26, 208, 5, "#f0c419", 'opacity=".55"')) + line(`M${cx - 88} 540V350M${cx + 88} 540V350`, "#d3d9dd", 8)
-        + rect(cx - 138, 172, 276, 78, red, 'stroke="#d3d9dd" stroke-width="6"') + `<path d="M${cx - 135} 175h70l-18 72h-52z" fill="#ffcf2e"/><text x="${cx - 104}" y="234" font-size="60" font-weight="900" fill="#2b2136" text-anchor="middle">${number}</text><text class="sign" lang="nan" x="${cx + 40}" y="214" font-size="38" font-weight="700" fill="#fff" text-anchor="middle">雙連</text><text x="${cx + 40}" y="238" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="1">SHUANGLIAN</text></g>`);
+        + rect(cx - 142, 160, 284, 92, red, 'stroke="#d3d9dd" stroke-width="6"') + `<path d="M${cx - 139} 163h74l-20 86h-54z" fill="#ffcf2e"/><text x="${cx - 104}" y="234" font-size="60" font-weight="900" fill="#2b2136" text-anchor="middle">${number}</text>${ruby("clip.redShuanglian", cx + 38, 215, 33)}<text x="${cx + 40}" y="238" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="1">SHUANGLIAN</text></g>`);
     };
     exit(1960, "exitOne", 1);
     exit(2400, "exitTwo", 2);
@@ -40,6 +40,7 @@ const PASAR_SHUANGLIAN = {
     for (const [x, base] of [[640, 1180], [1240, 1180], [1800, 1180], [2580, 1180]]) { solid(x, base, 60, 32); put(base, oval(x, base, 50, 12, "#1d2a3a33") + rect(x - 30, base - 440, 60, 440, "#e9e0cc") + rect(x - 30, base - 440, 18, 440, "#f8f2e4") + rect(x + 16, base - 440, 14, 440, "#d3c8b0") + rect(x - 33, base - 26, 66, 26, "#8d9196"), [x, 46, 410]); }
     for (const [x, y] of [[1180, 560], [1330, 560], [2180, 560], [110, 760]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#f1efe8", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
     solid(1500, 1000, 300, 44);
+    for (const x of [1400, 1500, 1600]) t.sit(x, 989, { base: 1000 });
     put(1000, oval(1500, 1000, 166, 12, "#1d2a3a2e") + rect(1350, 950, 300, 18, "#b98a5a", 'rx="6"') + rect(1350, 926, 300, 12, "#c99b6b", 'rx="5"') + [1376, 1500, 1624].map(x => rect(x - 5, 966, 10, 34, "#7d868d")).join(""));
     for (const [x, y, shirt, hair, view] of [[1130, 760, "#5b7fb0", "#2b2136", "side"], [2180, 820, "#c65d7b", "#5b3a29", "back"], [600, 960, "#e0a22e", "#2b2136", "side"], [2090, 1080, "#4d8a5a", "#b9b9c3", "side"], [1760, 700, "#7a3f98", "#2b2136", "back"]]) { solid(x, y, 40, 14); put(y, at(x, y, traveller(shirt, hair), view)); }
 

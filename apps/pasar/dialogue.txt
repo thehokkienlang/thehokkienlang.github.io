@@ -95,6 +95,13 @@ English: What?
 Note:
 
 
+[ama.goFirst]  阿媽
+Hokkien: 꽈 先去坐.
+Reading: 꽈[ˎ] 先[솅ˉ]去[킈ˋ]坐[제ˉ].
+English: I'll go and sit down first.
+Note: New in 0.7. She goes down to the hawker centre to keep a table. Please check it.
+
+
 # ==== 3. 頭家: ordering ====
 # He speaks first and keeps it short. He only asks what the order left out.
 
@@ -499,10 +506,10 @@ Note:
 # The name and the goods are separate tone groups. The English is also written on the sign.
 
 [sign.market]
-Hokkien: 巴剎
-Reading: 巴剎[바ˉ삳]
-English: Market
-Note: The yellow sign outside. The English is only shown on the card.
+Hokkien: 巴剎 佮小販中心
+Reading: 巴剎[바ˉ삳] 佮[갛ˆ]小販中心[쇼ˊ환ˋ뎡ˉ심ˆ]
+English: Market and hawker centre
+Note: The card for the yellow sign outside. The sign itself keeps the real one's Mandarin.
 
 [sign.carrot]
 Hokkien: 春興 菜頭粿
@@ -675,6 +682,25 @@ Hokkien: 碼頭
 Reading: 碼頭[뻬ˊᄐᅷˊ]
 English: Harbour
 Note:
+
+
+[place.bedroom]
+Hokkien: 阿媽’에 房
+Reading: 阿媽[아ˉ마ˋ]’에 房[방ˊ]
+English: Grandma's bedroom
+Note: New in 0.7. Please check it.
+
+[place.corridor]
+Hokkien: 樓頂
+Reading: 樓頂[ᄅᅷ뎽ˋ]
+English: Upstairs
+Note: New in 0.7, for the corridor outside 阿媽's flat. Is there a better word for an HDB corridor?
+
+[place.lift]
+Hokkien: 電梯
+Reading: 電梯[뎬ˉ튀ˆ]
+English: Lift
+Note: New in 0.7. Please check it, with the new word below.
 
 
 # ==== 11. Taoyuan airport: the passport desk ====
@@ -853,6 +879,12 @@ Reading: 捷運[졛운ˉ] 佇[듸]樓頂[ᄅᅷ뎽ˋ].
 English: The MRT is upstairs.
 Note: Please check it.
 
+[info.downstairs]  Station helper
+Hokkien: 紅線 佇樓跤.
+Reading: 紅[앙]線[솰] 佇[듸]樓跤[ᄅᅷ카ˆ].
+English: The Red Line is downstairs.
+Note: New in 0.7. Please check it.
+
 [hsr.order]  High-speed rail clerk
 Hokkien: 去底位?
 Reading: 去[킈ˋ]底位[돟ˆ위ˉ]?
@@ -949,6 +981,24 @@ Hokkien: 捷運
 Reading: 捷運[졛운ˉ]
 English: MRT
 Note:
+
+[sign.airportMrt]  Sign
+Hokkien: 機場捷運
+Reading: 機場[기ˉ듈]捷運[졛운ˉ]
+English: Airport MRT
+Note: New in 0.7, for its own way in at Taipei Station.
+
+[sign.redLine]  Sign
+Hokkien: 紅線
+Reading: 紅[앙]線[솰]
+English: Red Line
+Note: New in 0.7. Please check it.
+
+[sign.fortune]  Sign
+Hokkien: 福
+Reading: 福[헉]
+English: Good fortune
+Note: New in 0.7, on the bedroom door in 阿媽's flat. The reading is the dictionary's.
 
 [sign.hsr]
 Hokkien: 高鐵
@@ -2077,8 +2127,8 @@ English: Last stop: Taipei Main Station. When you get off, please remember the t
 Note: Typed by Haru from the clip. Is 會記會 right here, or 會記得?
 
 [clip.mrtAirport]  Announcement
-Hokkien: 機場第一航廈.
-Reading: 機場[기ˉ듈]第一[데읻ˆ]航廈[항하ˉ].
+Hokkien: 機場 第一航廈.
+Reading: 機場[기ˉ듈ˊ] 第一[데읻ˆ]航廈[항하ˉ].
 English: Airport Terminal 1.
 Note: Typed by Haru from the clip.
 
@@ -2093,6 +2143,12 @@ Hokkien: 車門 得欲關’앟.
 Reading: 車[챠ˉ]門[믕ˊ] 得[딛ˆ]欲[뼇ˆ]關[귈ˆ]’앟.
 English: The doors are about to close.
 Note: Typed by Haru from the clip. 得 is 딛 here, as Haru confirmed.
+
+[clip.redClosing]  Announcement
+Hokkien: 車門 隨欲關’키래앟
+Reading: 車[챠ˉ]門[믕ˊ] 隨[쉬]欲[뼇ˆ]關[귈ˆ]’키래앟
+English: The doors are about to close.
+Note: Typed by Haru from the Hokkien part of Taipei Metro's recording. The English is Claude's.
 
 [clip.redTaipei]  Announcement
 Hokkien: 台北車頭. 往板南線, 台鐵, 高鐵, 桃園機場捷運, 請佇本站 盤車.
@@ -2129,16 +2185,16 @@ Note: Typed by Haru from the clip.
 # New in 0.5, all of it a draft to check. The clerks and helpers also use the lines in 13b.
 
 [me.whereMrt]  You
-Hokkien: 請問, 捷運 佇底位?
-Reading: 請問[챨ˊ믕ˉ], 捷運[졛운ˉ] 佇[듸]底位[돟ˆ위ˉ]?
-English: Excuse me, where is the MRT?
-Note:
+Hokkien: 請問, 機場捷運 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 機場[기ˉ듈]捷運[졛운ˉ] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the Airport MRT?
+Note: Changed in 0.7, as each line now has its own way in at Taipei Station. Please check it.
 
-[me.goShuanglian]  You
-Hokkien: 去雙連.
-Reading: 去[킈ˋ]雙[샹ˉ]連[롄ˊ].
-English: To Shuanglian.
-Note: The MRT station for Ningxia Night Market.
+[me.whereRed]  You
+Hokkien: 請問, 紅線 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 紅[앙]線[솰] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the Red Line?
+Note: New in 0.7. Is 紅線 what people say?
 
 [me.goTemple]  You
 Hokkien: 去廟.
@@ -2227,15 +2283,6 @@ Hokkien: 雙連 到’ᄅᆤˋ!
 Reading: 雙[샹ˉ]連[롄ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
 English: We have arrived at Shuanglian.
 Note: In the game's own voice.
-
-
-# ==== 28. The cat ====
-
-[me.cute]  You
-Hokkien: 真古錐!
-Reading: 真[진ˉ]古錐[거ˊ쥐ˆ]!
-English: So cute!
-Note: Said when the player pets a cat, which saves the game.
 
 
 # ==== 29. Changi Airport ====
@@ -2753,6 +2800,123 @@ English: Come back again next time.
 Note: Fine for a check-up, or does it sound like an invitation?
 
 
+# ==== 35b. The lift breaks down ====
+# On the way up to the flat the lift stops, and 阿媽 is frightened. The player picks what to say to each of her worries. All new in
+# 0.7, and drafts: please check every line.
+
+[ama.dark]  阿媽
+Hokkien: 真暗! 꽈 真驚!
+Reading: 真[진ˉ]暗[암]! 꽈[ˎ] 真[진ˉ]驚[걀ˆ]!
+English: It's so dark! I'm scared!
+Note: New in 0.7.
+
+[me.dontFear]  You
+Hokkien: 毋免驚. 꽈 陪릐.
+Reading: 毋免[음뼨ˊ]驚[걀ˆ]. 꽈[ˎ] 陪[붸]릐[ˎ].
+English: Don't be scared. I'm with you.
+Note: New in 0.7. 毋免驚 or 免驚?
+
+[me.scaredToo]  You
+Hokkien: 꽈 嘛驚!
+Reading: 꽈[ˎ] 嘛[마]驚[걀ˆ]!
+English: I'm scared too!
+Note: New in 0.7. A wrong answer, which makes her more afraid.
+
+[ama.doorShut]  阿媽
+Hokkien: 門 𣍐開!
+Reading: 門[믕ˊ] 𣍐[뾔]開[퀴ˆ]!
+English: The door won't open!
+Note: New in 0.7.
+
+[me.someoneComes]  You
+Hokkien: 有人 欲來 開門.
+Reading: 有[우]人[랑ˊ] 欲[뼇ˆ]來[래ˊ] 開門[퀴ˉ믕ˊ].
+English: Someone is coming to open the door.
+Note: New in 0.7.
+
+[ama.cantBreathe]  阿媽
+Hokkien: 꽈 𣍐當喘氣!
+Reading: 꽈[ˎ] 𣍐當[뾔당ˋ]喘氣[촨ˊ퀴]!
+English: I can't breathe!
+Note: New in 0.7.
+
+[me.breatheSlow]  You
+Hokkien: 慢慢 喘氣.
+Reading: 慢慢[빤빤ˉ] 喘氣[촨ˊ퀴].
+English: Breathe slowly.
+Note: New in 0.7.
+
+[ama.howLong]  阿媽
+Hokkien: 愛等到 幾點鐘?
+Reading: 愛[애ˋ]等[단ˊ]到[ᄀᅷ] 幾[귀ˊ]點鐘[댬ˊ졩ˆ]?
+English: How long do we have to wait? (lit. until what time)
+Note: New in 0.7.
+
+[me.soon]  You
+Hokkien: 無要緊, 等’짇에.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ], 等[단ˋ]’짇에.
+English: It's all right, just a moment.
+Note: New in 0.7.
+
+[ama.notScared]  阿媽
+Hokkien: 有릐 陪꽈, 꽈 毋驚’ᄅᆤˋ.
+Reading: 有[우]릐[ˎ] 陪[붸]꽈[ˎ], 꽈[ˎ] 毋驚[음걀ˆ]’ᄅᆤˋ.
+English: With you here, I'm not scared any more.
+Note: New in 0.7.
+
+[me.letsHome]  You
+Hokkien: 阿媽, 來去 轉厝.
+Reading: 阿媽[아ˉ마ˋ], 來去[래킈] 轉厝[등ˊ추].
+English: Grandma, let's go home.
+Note: New in 0.7.
+
+
+# ==== 35c. The neighbours ====
+# They call out as the player walks along the corridor outside 阿媽's flat. All new in 0.7, and drafts: please check every line.
+
+[neigh.eaten]  Neighbour
+Hokkien: 食飽’쀄?
+Reading: 食飽[쟣바ˋ]’쀄?
+English: Have you eaten?
+Note: New in 0.7. Natural from a neighbour?
+
+[neigh.withMe]  Neighbour
+Hokkien: 來, 佮꽈 食.
+Reading: 來[래ˊ], 佮[갛ˆ]꽈[ˎ] 食[쟣ˆ].
+English: Come and eat with me.
+Note: New in 0.7.
+
+[neigh.where]  Neighbour
+Hokkien: 欲去底落?
+Reading: 欲[뼇ˆ]去[킈ˋ]底落[돟ˆ롷ˆ]?
+English: Where are you off to?
+Note: New in 0.7.
+
+[neigh.slow]  Neighbour
+Hokkien: 好, 慢慢去.
+Reading: 好[호ˋ], 慢慢[빤빤]去[킈].
+English: All right, take care. (lit. go slowly)
+Note: New in 0.7. Would people say 慢慢行?
+
+[neigh.ama]  Neighbour
+Hokkien: 阿媽 有好’뽀ˊ?
+Reading: 阿媽[아ˉ마ˋ] 有[우]好[호ˋ]’뽀ˊ?
+English: Is your grandma well?
+Note: New in 0.7.
+
+[neigh.tea]  Neighbour
+Hokkien: 叫伊 飲燒茶.
+Reading: 叫[교ˋ]伊[이ˆ] 飲[림ˉ]燒[쇼ˉ]茶[데ˊ].
+English: Tell her to drink hot tea.
+Note: New in 0.7.
+
+[neigh.great]  Neighbour
+Hokkien: 真好!
+Reading: 真[진ˉ]好[호ˋ]!
+English: Very good!
+Note: New in 0.7.
+
+
 # ==== 36. Going home ====
 # 阿媽 was not listening. You explain it all to her, and she has an answer for everything.
 
@@ -2888,6 +3052,24 @@ Hokkien: 阿利
 Reading: 阿[아ˉ]利[리ˉ]
 English: Ah Lee
 Note: From his sign, 大利.
+
+[name.neighA]  Neighbour
+Hokkien: 阿英
+Reading: 阿[아ˉ]英[옝ˆ]
+English: Ah Eng
+Note: New in 0.7.
+
+[name.neighB]  Neighbour
+Hokkien: 阿文
+Reading: 阿[아ˉ]文[뿐ˊ]
+English: Ah Boon
+Note: New in 0.7.
+
+[name.neighC]  Neighbour
+Hokkien: 阿麗
+Reading: 阿[아ˉ]麗[레ˉ]
+English: Ah Lay
+Note: New in 0.7.
 
 [name.checkin]  Check-in clerk
 Hokkien: 美華
@@ -3043,6 +3225,12 @@ Reading: 잫
 English: carry with you
 Note: Haru's reading, from the real announcement.
 
+
+[word.lift]  New word
+Hokkien: 電梯
+Reading: 뎬ˉ튀ˆ
+English: lift
+Note: New in 0.7. 電 is from the dictionary, and 梯 is a guess. Please check it.
 
 [word.taroBall]  New word
 Hokkien: 芋丸

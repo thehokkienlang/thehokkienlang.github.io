@@ -144,16 +144,6 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .mapbody { display:grid; grid-template-columns:minmax(0, 1fr) 270px; gap:16px; align-items:start; }
 .sheet { position:relative; width:100%; margin:0 auto; box-sizing:border-box; border:4px solid #8a5a34; border-radius:10px; overflow:hidden; }
 .sheet svg { display:block; width:100%; height:auto; }
-.pin { position:absolute; display:flex; flex-direction:column; align-items:center; min-width:64px; padding:0; border:0; background:none; transform:translate(-50%, -16px); line-height:1.15; }
-.pin:hover:not(:disabled) { background:none; }
-.pin i { flex:none; width:26px; height:26px; margin-bottom:3px; border:4px solid #fff; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ff9d7d, #d9321f 60%); box-shadow:0 0 0 2px #6d2a1c, 0 4px 5px #1b122666; }
-.pin.later i { background:radial-gradient(circle at 35% 30%, #d7e6ee, #6f8ea3 65%); box-shadow:0 0 0 2px #3f5665, 0 4px 5px #1b122666; }
-.tag { display:flex; flex-direction:column; align-items:center; padding:3px 9px 4px; border-radius:9px; background:#fffaebf2; font-size:12px; font-weight:600; white-space:nowrap; }
-.pin .hok { font-size:19px; font-weight:400; }
-.pin.area .hok { font-size:25px; }
-.pin .word { padding-block:0; border-bottom:0; }
-.pin[aria-pressed="true"] .tag, .pin:hover .tag { background:#ffe08a; }
-.pin.here::before { content:""; position:absolute; top:-30px; border:12px solid transparent; border-top:18px solid #ffcf3a; filter:drop-shadow(0 0 1px #6d2a1c) drop-shadow(0 0 1px #6d2a1c); animation:hop .6s ease-in-out infinite alternate; }
 @keyframes hop { to { transform:translateY(8px); } }
 .drift { animation:drift 14s ease-in-out infinite alternate; }
 .late { animation-duration:19s; animation-direction:alternate-reverse; }
@@ -193,8 +183,6 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 @keyframes passing { from { transform:translateX(-400px); } to { transform:translateX(0); } }
 .riding { animation:riding .5s ease-in-out infinite alternate; }
 @keyframes riding { to { transform:translateY(-2px); } }
-#cuddle { position:absolute; left:50%; top:14px; z-index:1; display:flex; flex-direction:column; align-items:center; padding:8px 18px; border-radius:16px; background:var(--paper); box-shadow:0 4px 14px #1b122655; transform:translateX(-50%); }
-#cuddle .word { border-bottom:0; }
 #announce { position:absolute; left:50%; bottom:82px; z-index:2; width:max-content; max-width:calc(100% - 24px); transform:translateX(-50%); }
 #announce button { display:flex; align-items:center; gap:12px; padding:8px 18px; border:3px solid #ffd75e; border-radius:14px; background:#1d2733; color:#fff; text-align:left; box-shadow:0 4px 14px #1b122655; }
 #announce .word { border-bottom:0; color:#fff; }
@@ -207,7 +195,6 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 #placeName small { color:#fff; }
 #placeName .to { padding-bottom:6px; font-size:30px; }
 #announce .hok { font-size:24px; }
-@media (max-width:1000px) and (min-height:501px) { #cuddle { top:190px; } }
 @media (pointer:coarse) and (min-height:501px) { #announce { bottom:152px; } #announce .hok { font-size:21px; } }
 @keyframes arrive { 0% { opacity:0; } 10%, 82% { opacity:1; } 100% { opacity:0; } }
 /* Petting a cat: the hand goes from its neck along its back, lifts and comes round again, three times. */
@@ -253,25 +240,10 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .dragging .pillbox { border-color:var(--teal); }
 #line .hint { color:#6b5a5f; }
 .soon { padding:8px 12px; border-radius:10px; background:#e9d9ad; }
-@media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .pin .hok { font-size:16px; } .pin.area .hok { font-size:19px; } .tag { padding-inline:6px; font-size:11px; } .maphead h2 { font-size:20px; } .pin i { width:18px; height:18px; border-width:3px; } .pin:not(.area) .hok { font-size:14px; } .pin:not(.area) .tag { padding:2px 4px; font-size:10px; } }
+@media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .maphead h2 { font-size:20px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .cash { width:77px; } .cash.coin { width:42px; } #hud h1 .hok { font-size:20px; } #quest { font-size:14px; } }
-.pin.small { min-width:0; transform:translate(-50%, -11px); }
-.pin.small i { width:16px; height:16px; border-width:3px; }
-.pin.small .tag { padding:2px 6px; font-size:10px; }
-.pin.small .hok { font-size:14px; }
-@media (max-width:760px) { .pin.small i { width:12px; height:12px; border-width:2px; } .pin.small:not(.area) .hok { font-size:12px; } .pin.small:not(.area) .tag { padding:1px 4px; font-size:9px; } }
-/* A name beside its pin, which stays where it is. --dot is the pin's radius. */
-.pin { --dot:13px; } .pin.small { --dot:8px; }
-@media (max-width:760px) { .pin { --dot:9px; } .pin.small { --dot:6px; } }
-.pin:is(.left, .right) { min-width:0; flex-direction:row; gap:5px; transform:translate(calc(-1 * var(--dot)), -50%); }
-@media (max-width:760px) { .pin:is(.left, .right) { gap:2px; } .pin:is(.left, .right) .tag { padding-inline:4px; } }
-@media (max-width:360px) { .pin:is(.left, .right):not(.area) .hok { font-size:12px; } .pin:is(.left, .right):not(.area) .tag { font-size:9px; } }
-.pin.left { flex-direction:row-reverse; transform:translate(calc(var(--dot) - 100%), -50%); }
-.pin:is(.left, .right) i { margin:0; }
-.pin:is(.left, .right).here::before { top:calc(50% - 44px); left:calc(var(--dot) - 12px); }
-.pin.left.here::before { left:auto; right:calc(var(--dot) - 12px); }
-@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .pin.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .scroll.here::before { animation:none; } }
 .lift svg { display:block; width:100%; max-height:38vh; border-radius:12px; }
 .meter { height:16px; margin:12px 0 0; border:2px solid var(--line); border-radius:99px; overflow:hidden; background:#fff; }
 .meter i { display:block; width:0; height:100%; background:#f0b429; }
@@ -287,7 +259,7 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .atlas .place p { margin:8px 0; }
 .atlas:is(.tight, .tiny) .place { font-size:14px; line-height:1.35; } .atlas:is(.tight, .tiny) .place p { margin:4px 0; } .atlas:is(.tight, .tiny) .place h3 { margin-top:2px; font-size:17px; }
 .atlas:is(.tight, .tiny) .homes { margin-bottom:4px; padding-bottom:6px; } .atlas:is(.tight, .tiny) .maphead { margin-bottom:4px; }
-.atlas.tiny .place { font-size:12.5px; line-height:1.3; } .atlas.tiny .place .hok { font-size:20px; } .atlas.tiny button:not(.pin) { min-height:36px; padding-block:2px; }
+.atlas.tiny .place { font-size:12.5px; line-height:1.3; } .atlas.tiny .place .hok { font-size:20px; } .atlas.tiny button:not(.scroll) { min-height:36px; padding-block:2px; }
 .cross { position:sticky; top:0; z-index:2; float:right; width:44px; margin:-10px -10px 4px 10px; padding:0; border-color:transparent; border-radius:50%; background:var(--paper); font-size:18px; line-height:1; }
 .maphead .cross { position:static; float:none; flex:none; margin:0; background:none; }
 .danger { border-color:#b3261e; color:#b3261e; font-weight:700; }
@@ -302,3 +274,50 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 #homeBody h1 { margin:0; font-size:30px; } #homeBody > button { width:100%; }
 #homeBody .files { margin:14px 0; } #homeBody .files li { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:2px 12px; }
 #homeBody .files button { grid-column:2; grid-row:1 / span 2; } #homeBody .files em { color:var(--teal); font-size:13px; font-style:normal; font-weight:700; } #homeBody .last { border-color:var(--teal); }
+/* The land that can be picked on the world map, and the scrolls that name places, which are what is picked on the closer maps. */
+.sheet svg * { pointer-events:none; }
+.sheet .region { pointer-events:all; cursor:pointer; fill:#fff; fill-opacity:0; stroke:#fffdf0; stroke-width:0; stroke-linejoin:round; outline:none; transition:fill-opacity .15s; }
+.sheet .region.city { fill-opacity:.3; stroke-width:2; }
+.sheet [data-spot]:hover .region { fill:#fff6c9; fill-opacity:.45; }
+.sheet [aria-pressed="true"] .region { fill:#ffe27a; fill-opacity:.6; stroke:#fff8dc; stroke-width:5; }
+.sheet [data-spot]:focus-visible .region { stroke:#f0a202; stroke-width:7; }
+.scroll { position:absolute; min-height:0; padding:0; border:0; background:none; line-height:1.15; pointer-events:none; filter:drop-shadow(0 3px 3px #1b122655); }
+.scroll.below { transform:translate(-50%, 11px); } .scroll.right { transform:translate(14px, -50%); } .scroll.left { transform:translate(calc(-100% - 14px), -50%); }
+.scroll > .paper { position:relative; display:flex; flex-direction:column; align-items:center; margin-inline:6px; padding:5px 13px 6px; border-block:1.5px solid #b98a4a; background:linear-gradient(90deg, #dcb877, #f7e6b9 14%, #fdf3d3 50%, #f7e6b9 86%, #dcb877); color:#3b2413; font-size:12px; font-weight:600; white-space:nowrap; }
+.scroll > .paper::before, .scroll > .paper::after { content:""; position:absolute; top:-5px; bottom:-5px; width:10px; border:1.5px solid #7a4d22; border-radius:5px; background:linear-gradient(90deg, #a8713c, #f3d79b 45%, #c08d50 75%, #8a5a2e); }
+.scroll > .paper::before { left:-6px; } .scroll > .paper::after { right:-6px; }
+.scroll .hok { font-size:19px; font-weight:400; } .scroll.area .hok { font-size:25px; } .scroll .word { padding-block:0; border-bottom:0; }
+.scroll.small > .paper { padding:3px 11px 4px; font-size:10px; } .scroll.small .hok { font-size:14px; }
+.scroll.picked { z-index:1; } .scroll.picked > .paper { background:linear-gradient(90deg, #e0a72e, #ffe28a 14%, #fff0b3 50%, #ffe28a 86%, #e0a72e); }
+.scroll.later > .paper { background:linear-gradient(90deg, #b9b09a, #e3ddcc 14%, #ece7d9 50%, #e3ddcc 86%, #b9b09a); color:#5b5346; }
+.scroll.here::before { content:""; position:absolute; left:calc(50% - 12px); top:-32px; z-index:1; border:12px solid transparent; border-top:18px solid #ffcf3a; filter:drop-shadow(0 0 1px #6d2a1c) drop-shadow(0 0 1px #6d2a1c); animation:hop .6s ease-in-out infinite alternate; }
+@media (max-width:760px) {
+  .scroll > .paper { margin-inline:4px; padding:3px 8px 4px; font-size:10px; } .scroll > .paper::before, .scroll > .paper::after { top:-3px; bottom:-3px; width:7px; } .scroll > .paper::before { left:-4px; } .scroll > .paper::after { right:-4px; }
+  .scroll .hok { font-size:14px; } .scroll.area > .paper { font-size:11px; } .scroll.area .hok { font-size:19px; } .scroll.small > .paper { padding:2px 7px; font-size:9px; } .scroll.small .hok { font-size:12px; }
+  .scroll.below { transform:translate(-50%, 7px); } .scroll.right { transform:translate(8px, -50%); } .scroll.left { transform:translate(calc(-100% - 8px), -50%); } .scroll.here::before { top:-28px; }
+}
+@media (prefers-reduced-motion:reduce) { .sheet .region { transition:none; } }
+button.scroll { pointer-events:auto; cursor:pointer; } button.scroll:hover:not(:disabled) { background:none; } button.scroll:hover > .paper { background:linear-gradient(90deg, #e0a72e, #ffe9a8 14%, #fff6cf 50%, #ffe9a8 86%, #e0a72e); }
+button.scroll:focus-visible { outline:3px solid #0a6b67; outline-offset:4px; border-radius:6px; }
+.sheet [data-spot] { outline:none; } .sheet .reach { pointer-events:all; cursor:pointer; fill:none; stroke:#000; stroke-opacity:0; stroke-width:40; stroke-linejoin:round; }
+/* A quest that has been done before */
+.quest.again .bob > path { fill:#e4e2de; stroke:#77736d; } .quest.again .new path { stroke:#77736d; } .quest.again .new path:first-child { fill:#c9c6c0; }
+.quest.again circle, .quest.again text { fill:#77736d; }
+button.again { border-color:#c4c0b8; color:#77736d; } .wants.again { color:#77736d; }
+/* The mark above someone: a light bulb for a new quest, dots for one in progress, an exclamation mark to complete it */
+.quest .bob > path { fill:#fffbea; } .quest[data-mark=busy] .bob > path { fill:#1f7a80; } .quest[data-mark=end] .bob > path { fill:#ffd23f; }
+.quest .bob > :is(.new, .busy, .end) { display:none; } .quest[data-mark=new] .new, .quest[data-mark=busy] .busy, .quest[data-mark=end] .end { display:inline !important; }
+#questDone { position:absolute; left:50%; top:34%; z-index:1; display:grid; gap:6px; justify-items:center; width:max-content; max-width:min(520px, calc(100% - 32px)); padding:18px 34px; border:4px solid #ffd23f; border-radius:18px; background:#0a6b67f2; color:#fff; text-align:center; transform:translate(-50%, -50%); pointer-events:none; animation:complete 5s ease-out both; }
+#questDone[hidden] { display:none; } #questDone span { color:#ffe08a; font-size:20px; font-weight:800; } #questDone strong { font-size:30px; line-height:1.2; } #questDone small { font-size:16px; }
+@keyframes complete { 0% { opacity:0; scale:.7; } 6% { opacity:1; scale:1.06; } 10%, 90% { opacity:1; scale:1; } 100% { opacity:0; scale:1; } }
+@media (prefers-reduced-motion:reduce) { #questDone { animation:none; } }
+.quests details { flex:1 0 100%; width:100%; } .quests summary { cursor:pointer; } .quests .book li { justify-content:flex-start; text-align:left; } .quests .book li span { margin-left:0; text-align:left; }
+#me.sitting .view, #me.sitting > ellipse { display:none; }
+#me[data-seat=front] .sit-front, #me[data-seat=side] .sit-side, #me[data-seat=back] .sit-back { display:inline !important; }
+/* Neighbours calling out, and the lift breaking down */
+.hail { opacity:0; pointer-events:none; transition:opacity .25s; } .hail.shown { opacity:1; }
+#things.jolt { animation:jolt .7s ease-out; } @keyframes jolt { 0%, 100% { transform:none; } 15% { transform:translateY(9px); } 30% { transform:translateY(-7px); } 50% { transform:translateY(5px); } 75% { transform:translateY(-3px); } }
+.fear svg { max-height:min(24vh, 210px); } .fear ~ p { margin:8px 0; } .fear ~ .says { margin-bottom:4px; } .fearmeter i { background:#7a3f98; } .fearplay { display:grid; gap:8px; margin-top:10px; } .fearplay .heave { width:100%; }
+.shaking > * { animation:shaking .12s linear infinite alternate; } @keyframes shaking { from { transform:translateX(-1.5px); } to { transform:translateX(1.5px); } }
+@media (prefers-reduced-motion:reduce) { #things.jolt, .shaking > * { animation:none; } }
+.hailed { display:grid; justify-items:center; gap:2px; color:#2b2136; } .hailed .hok { font-size:26px; flex-wrap:nowrap; white-space:nowrap; } .hailed .word { border-bottom:0; } .hailed small { color:#6b5a5f; font-size:13px; }
