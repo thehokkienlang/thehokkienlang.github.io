@@ -111,6 +111,41 @@ const PASAR_MUSIC = (() => {
   }
 
   let context = null, master = null, wanted = null, playing = null, on = true, quiet = () => 1;
+  // Original game signals, independent of the ducked carriage loop. Return the
+  // wait before speech starts, in milliseconds. No operator melodies are sampled.
+  function signal(kind) {
+    if (!on || context?.state !== "running" || document.hidden) return 0;
+    const now = context.currentTime;
+    function pulse(offset, hz, endHz, duration, level, ring = false) {
+      const osc = context.createOscillator(), gain = context.createGain(), at = now + offset;
+      osc.frequency.setValueAtTime(hz, at);
+      osc.frequency.exponentialRampToValueAtTime(endHz, at + duration);
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(level, at + .008);
+      if (!ring) gain.gain.setValueAtTime(level, at + duration * .7);
+      gain.gain.exponentialRampToValueAtTime(.0001, at + duration);
+      osc.connect(gain).connect(context.destination);
+      osc.start(at); osc.stop(at + duration);
+    }
+    if (kind === "chirp") {
+      for (let i = 0; i < 6; i++) pulse(i * .21, 2350, 1220, .145, .057);
+      return 1250;
+    }
+    if (kind === "closing") {
+      for (let i = 0; i < 3; i++) pulse(i * .2, 810, 1490, .19, .065);
+      return 600;
+    }
+    if (kind === "airport") {
+      for (let i = 0; i < 4; i++) pulse(i * .28, 1060, 1060, .19, .075);
+      return 1100;
+    }
+    // A resonant bell with a brighter strike on arrival.
+    const hz = kind === "arrival" ? 830 : 620;
+    for (const [ratio, duration, gain] of [[1, 1.55, .14], [2.03, .85, .045], [3.81, .42, .018]]) {
+      pulse(0, hz * ratio, hz * ratio, duration, gain, true);
+    }
+    return 1150;
+  }
   try { on = localStorage.getItem(KEY) !== "no"; } catch { /* on until the page is closed */ }
 
   function change() {
@@ -121,12 +156,13 @@ const PASAR_MUSIC = (() => {
     }
     const out = context.createGain();
     out.connect(master);
-    playing = { scene: wanted, out, step: 0, next: context.currentTime + (playing ? .7 : .1), waiting: Boolean(RECORDINGS[wanted]) };
+    const track = wanted === "airportTrain" ? "onMrt" : wanted;
+    playing = { scene: wanted, track, out, step: 0, next: context.currentTime + (playing ? .7 : .1), waiting: Boolean(RECORDINGS[track]) };
     if (playing.waiting) playRecording(playing);
   }
   const loaded = {};
   async function playRecording(now) {
-    const { file } = RECORDINGS[now.scene];
+    const { file } = RECORDINGS[now.track];
     try {
       loaded[file] ||= fetch(file).then(response => { if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`); return response.arrayBuffer(); }).then(bytes => context.decodeAudioData(bytes));
       const buffer = await loaded[file];
@@ -134,7 +170,13 @@ const PASAR_MUSIC = (() => {
       const source = now.recording = context.createBufferSource();
       source.buffer = buffer; source.loop = true;
       [source.loopStart, source.loopEnd] = LOOP;
-      source.connect(now.out);
+      // The airport train uses a softened, lower-pitched mix of the MRT ambience.
+      if (now.scene === "airportTrain") {
+        const filter = context.createBiquadFilter();
+        filter.type = "lowpass"; filter.frequency.value = 1150;
+        source.playbackRate.value = .89;
+        source.connect(filter).connect(now.out);
+      } else source.connect(now.out);
       now.out.gain.setValueAtTime(0, context.currentTime);
       now.out.gain.linearRampToValueAtTime(1, context.currentTime + 1.5);
       source.start(0, LOOP[0]);
@@ -150,7 +192,7 @@ const PASAR_MUSIC = (() => {
     master.gain.setTargetAtTime(VOLUME * quiet(), context.currentTime, .12);
     if (playing.waiting) return; // a recording plays by itself
     if (playing.next < context.currentTime) playing.next = context.currentTime + .05; // the page was held up
-    while (playing.next < context.currentTime + .3) playing.next += playStep(context, playing.out, TUNES[playing.scene], playing.step++, playing.next);
+    while (playing.next < context.currentTime + .3) playing.next += playStep(context, playing.out, TUNES[playing.track], playing.step++, playing.next);
   }
   // Browsers allow sound only after the visitor has pressed something, and it must stop when the page is out of sight.
   function wake() {
@@ -179,5 +221,5 @@ const PASAR_MUSIC = (() => {
     try { localStorage.setItem(KEY, on ? "yes" : "no"); } catch { /* It lasts until the page is closed. */ }
     if (on) wake(); else rest();
   }
-  return { RECORDINGS, start, turn, isOn: () => on, play: scene => { wanted = scene; } };
+  return { RECORDINGS, start, turn, signal, isOn: () => on, play: scene => { wanted = scene; } };
 })();

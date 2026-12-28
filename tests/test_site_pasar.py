@@ -51,7 +51,7 @@ class PasarTests(unittest.TestCase):
         hanri = [self.builder.dialogue[key]["Hokkien"] for key in names]
         self.assertEqual(len(hanri), len(set(hanri)), "two people share a name")
         # Clips still waiting for their words are named in WORDLESS and are not in dialogue.txt yet.
-        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME)[1]))
+        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME, re.S)[1]))
         self.assertFalse(wordless & set(self.builder.dialogue))
         named -= wordless
         self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "seller", "driver", "staff", "rider", "elder", "train", "crew", "chief", "folk", "cart", "seat", "mate", "clip", "lost", "porter", "shuang", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", *sellers)})
@@ -179,14 +179,25 @@ class PasarTests(unittest.TestCase):
 
     def test_the_announcement_clips_are_built_and_credited(self):
         clips = dict(re.findall(r'"(clip\.\w+)": "(say-[\w-]+\.mp3)"', GAME))
-        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME)[1]))
+        wordless = set(re.findall(r'"(clip\.\w+)":', re.search(r"const WORDLESS = \{(.*?)\};", GAME, re.S)[1]))
         self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")} | wordless)
         self.assertEqual(set(clips.values()), {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
         for name in clips.values():
             self.assertTrue((ROOT / "apps/pasar" / name).is_file(), name)
         if clips:
             self.assertIn("https://hippoinwindow20.github.io/tymetro/", GAME)
+            self.assertIn("https://hippoinwindow20.github.io/trtc/", GAME)
             self.assertIn("https://www.youtube.com/watch?v=n-Q35EAFEIo", GAME)
+
+    def test_train_doors_match_the_arrival_platforms(self):
+        train = (ROOT / "apps/pasar/train.js").read_text(encoding="utf-8")
+        ways = dict(re.findall(r"^    (\w+): (?:fast|metro)\(\{ way: (-?1),", train, re.M))
+        self.assertEqual(ways, {"redShuanglian": "1", "redTaipei": "1", "mrtAirport": "1",
+                                "mrtTaipei": "-1", "hsrTainan": "1", "hsrTaipei": "-1"})
+        self.assertEqual(self.builder.dialogue["train.left"]["Hokkien"],
+                         self.builder.dialogue["clip.mrtLeft"]["Hokkien"])
+        for key in ("train.left", "rider.two"):
+            self.assertTrue(self.data["lines"][key]["a"], key)
 
     def test_only_petting_the_cat_saves(self):
         pet = re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0]

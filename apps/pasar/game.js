@@ -826,16 +826,23 @@
   const CLIPS = {
     "clip.mrtTaipei": "say-mrt-taipei.mp3", "clip.mrtAirport": "say-mrt-airport.mp3", "clip.mrtDoors": "say-mrt-doors.mp3", "clip.mrtClosing": "say-mrt-closing.mp3",
     "clip.redShuanglian": "say-red-shuanglian.mp3", "clip.redTaipei": "say-red-taipei.mp3",
+    "clip.mrtTransfer": "say-mrt-transfer.mp3", "clip.mrtLeft": "say-mrt-left.mp3",
     "clip.hsrWelcome": "say-hsr-welcome.mp3", "clip.hsrTaipei": "say-hsr-taipei.mp3", "clip.hsrTainan": "say-hsr-tainan.mp3",
+    "clip.hsrReminder": "say-hsr-reminder.mp3", "clip.hsrLeft": "say-hsr-left.mp3", "clip.hsrRight": "say-hsr-right.mp3",
   };
-  const CLIP_CREDITS = [["MRT", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/tymetro/"], ["high-speed rail", "EVERYTHING TAIWAN TRAIN", "https://www.youtube.com/watch?v=n-Q35EAFEIo"]];
+  const CLIP_CREDITS = [["Airport MRT", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/tymetro/"], ["Taipei Metro", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/trtc/"], ["high-speed rail", "EVERYTHING TAIWAN TRAIN", "https://www.youtube.com/watch?v=n-Q35EAFEIo"]];
   // What a clip of arriving somewhere is called, and the first clip there is, or else the game's own line.
   const arriving = (train, place) => `clip.${train}${place[0].toUpperCase()}${place.slice(1)}`;
   const announced = (line, ...clips) => clips.find(id => CLIPS[id]) || line;
   // Clips whose words have not been typed out yet, so only their English is shown. Once they are in dialogue.txt, remove them here.
-  const WORDLESS = {};
+  const WORDLESS = {
+    "clip.mrtTransfer": "Next and final stop, Taipei Main Station. Change here for Taiwan Railway, high-speed rail and Taipei Metro.",
+    "clip.hsrReminder": "If you are getting off here, please collect your luggage from the luggage area and mind the platform gap.",
+    "clip.hsrLeft": "When the train stops, the doors will open on the left.",
+    "clip.hsrRight": "When the train stops, the doors will open on the right.",
+  };
   function addClips() {
-    for (const [id, en] of Object.entries(WORDLESS)) data.lines[id] = { g: [], en };
+    for (const [id, en] of Object.entries(WORDLESS)) if (CLIPS[id]) data.lines[id] = { g: [], en };
     for (const [id, file] of Object.entries(CLIPS)) data.lines[id].a = [{ file }];
   }
   // Things announced as you walk about, with their words on show. They wait until nobody is talking and no card is open.
@@ -845,7 +852,12 @@
   function runOverhead(now, free) {
     if (showing && (!free || !player.isPlaying() && now > showing)) { showing = 0; $("announce").hidden = true; }
     if (!free || showing || !overhead.length || player.isPlaying()) return;
-    const entry = data.lines[overhead.shift()], english = el("p", { hidden: entry.g.length > 0 }, entry.en);
+    const id = overhead.shift();
+    if (id.startsWith("cue:")) {
+      showing = now + PASAR_MUSIC.signal(id.slice(4));
+      return;
+    }
+    const entry = data.lines[id], english = el("p", { hidden: entry.g.length > 0 }, entry.en);
     showing = now + 3500;
     $("announce").replaceChildren(el("button", { type: "button", title: "Tap to hear it again in Hokkien and see the English", onclick: () => { english.hidden = false; showing = performance.now() + 5000; speak(entry); } }, el("span", {}, "📢"), el("div", {}, hokkien(entry), english)));
     $("announce").hidden = false;
@@ -875,10 +887,11 @@
   function boardTrain(name, more = []) {
     const { kinds: [kind], stops, text, line } = RIDES[name], to = stops[kind], fast = kind === "hsr";
     state.ticket = null;
-    state.trip = { name, to, line, phase: "boarding", wait: 2.5, left: fast ? 45 : 30, speed: 0, gone: 0, open: true, gap: 1, ...(fast ? { seat: pick([5, 8, 10]) } : {}) };
+    state.trip = { name, to, line, phase: "boarding", wait: fast ? 2.5 : .25, left: fast ? 45 : 30, speed: 0, gone: 0, open: true, gap: 1, ...(fast ? { seat: pick([5, 8, 10]) } : {}) };
     enter(fast ? "onHsr" : "onMrt");
     openDoors(true);
-    if (!fast) announce(announced(null, "clip.mrtClosing"));
+    if (line === "red") announce("cue:chirp");
+    else if (!fast) announce(announced(null, "clip.mrtClosing"), "cue:airport");
     const wants = WANTS[name];
     if (name === "hsrTaipei") state.trip.mine = true; // nobody is in your seat this time
     card(el("h2", {}, rideName()), el("p", {}, `${text}${name === "hsrTaipei" ? ` You have seat number ${state.trip.seat}, and your bag is on it.` : ""}`),
@@ -897,35 +910,67 @@
     if (!shut && at >= 0) solids.splice(at, 1);
     open = null;
   }
+  // Queue the longer messages while still cruising. Skip keeps the station and door calls.
+  function approachStation(trip, fast) {
+    const red = trip.line === "red", a1 = trip.name === "mrtTaipei";
+    const lead = fast ? 13 : a1 ? 14 : trip.name === "redTaipei" ? 4 : 0;
+    if (!trip.called && trip.left <= lead) {
+      trip.called = true;
+      const fallback = fast ? HSR_STOPS[trip.to][2] : red ? (trip.to === "taipei" ? "train.taipei" : "train.shuanglian") : "train.arrived";
+      if (fast) announce("cue:arrival");
+      if (a1 && !trip.skip) announce(announced(null, "clip.mrtTransfer"));
+      announce(announced(fallback, arriving(fast ? "hsr" : trip.line || "mrt", trip.to)));
+      if (fast && !trip.skip) announce(announced(null, "clip.hsrReminder"));
+    }
+    if (trip.left <= 0) {
+      trip.phase = "slow";
+      trip.ahead = APPROACH;
+    }
+  }
+  function announceDoors(fast) {
+    const left = (fast ? fastCar() : metroCar()).way > 0;
+    if (fast) announce(announced(null, left ? "clip.hsrLeft" : "clip.hsrRight"));
+    else if (state.trip.line === "red") announce("train.left");
+    else announce(announced(null, left ? "clip.mrtLeft" : "clip.mrtDoors"));
+  }
   function runTrain(seconds, free) {
     const { trip } = state;
     if (!trip || !onTrain()) return;
     const top = FASTEST[state.scene], braking = top * SLOWING / 2;
     if (trip.phase === "boarding") {
       if (free && !overhead.length && !showing && (trip.wait -= seconds) <= 0) {
+        if (trip.open && trip.line === "red") PASAR_MUSIC.signal("closing");
         openDoors(false);
         if (!trip.gap) {
           trip.phase = "run";
-          if (state.scene === "onHsr") announce(announced(null, "clip.hsrWelcome"));
+          if (state.scene === "onHsr") announce("cue:departure", announced(null, "clip.hsrWelcome"));
         }
       }
     } else if (trip.phase === "run") {
       trip.speed = Math.min(top, trip.speed + top / 4 * seconds);
       trip.gone += trip.speed * seconds;
-      if (free && (disputing() ? trip.left : trip.left -= seconds) <= 0) { // nobody gets off in the middle of a quarrel, unless they choose to
-        trip.phase = "slow"; trip.ahead = APPROACH;
-        const [kind, own] = state.scene === "onHsr" ? ["hsr", HSR_STOPS[trip.to][2]] : ["mrt", trip.line === "red" ? { shuanglian: "train.shuanglian", taipei: "train.taipei" }[trip.to] : null];
-        hush(); announce(announced(own, arriving(trip.line || kind, trip.to)));
+      if (free && (trip.skip || !disputing())) {
+        trip.left -= seconds;
+        approachStation(trip, state.scene === "onHsr");
       }
     } else if (trip.phase === "slow") {
       trip.speed = Math.min(trip.speed + top / 4 * seconds, trip.ahead < braking ? Math.max(14, top * Math.sqrt(trip.ahead / braking)) : top);
       const moved = Math.min(trip.ahead, trip.speed * seconds);
       trip.ahead -= moved; trip.gone += moved;
-      if (trip.ahead < .5) {
-        Object.assign(trip, { phase: "arrived", speed: 0, ahead: 0, wait: 12 }); openDoors(true); refresh();
-        if (state.scene === "onMrt") announce(announced("train.arrived", "clip.mrtDoors"));
+      if (!trip.doorCall && trip.ahead <= braking) {
+        trip.doorCall = true;
+        announceDoors(state.scene === "onHsr");
       }
-    } else if (free && (trip.wait -= seconds) <= 0) { trip.wait = 25; announce("rider.here"); }
+      if (trip.ahead < .5) {
+        trip.speed = 0;
+        // A stalled audio request must never trap the player at the platform.
+        if (free) trip.stopped = (trip.stopped || 0) + seconds;
+        if ((!overhead.length && !player.isPlaying()) || trip.stopped >= 12) {
+          if (trip.stopped >= 12) { hush(); player.stop(); }
+          trip.phase = "arrived"; trip.ahead = 0; openDoors(true); refresh();
+        }
+      }
+    }
     // The doors take a moment to slide, and the train waits for them.
     trip.gap = Math.max(0, Math.min(1, trip.gap + (trip.open ? 1.6 : -1.6) * seconds));
     document.querySelectorAll("#world .leaf").forEach((leaf, i) => leaf.setAttribute("transform", `translate(${(i ? 62 : -62) * trip.gap} 0)`));
@@ -943,7 +988,7 @@
   }
   function atDoors() {
     if (state.trip?.phase === "arrived") return getOff();
-    if (state.trip?.phase === "run") state.trip.left = 0;
+    if (state.trip?.phase === "run") Object.assign(state.trip, { skip: true, left: 0 });
   }
   function getOff() {
     const { name, asked, seated, stowed, dispute, ate, bento, chatted } = state.trip, fast = state.scene === "onHsr";
@@ -956,7 +1001,9 @@
   async function talkRider() {
     const { trip } = state;
     while (await reply("rider", null, ["me.stopsAirport", "me.stopsShuanglian", "me.stopsTaipei"], "You're going to Shuanglian Station. What do you ask?") !== "me.stopsShuanglian") await say("rider", "rider.notThere");
-    if (await choose("rider", trip.phase === "arrived" ? "rider.here" : "rider.one", ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("rider", "thanks");
+    // The ride passes Zhongshan halfway through, without a playable stop.
+    const answer = trip.phase === "arrived" ? "rider.here" : trip.left > 15 ? "rider.two" : "rider.one";
+    if (await choose("rider", answer, ["me.ok", "me.thanksMiss"]) === "me.thanksMiss") manners("rider", "thanks");
     trip.asked = true;
   }
   async function talkElder() {
@@ -1561,7 +1608,7 @@
     card(el("h2", {}, "Settings"), el("label", { class: "setting" }, music, "Play music and background sound"),
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
       el("p", { class: "credit" }, "The sounds on the trains and in the high-speed rail station were recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
-        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), "."),
+        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. The Red Line door call is a Hokkien adaptation."),
       el("p", { class: "credit" }, "The TV in the flat plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), "."),
       Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". This game is not connected with the train companies.") : null, closeCross());
   }
@@ -1688,7 +1735,7 @@
     setTv(null);
     hush();
     if (!["onMrt", "onHsr"].includes(scene)) state.trip = null;
-    PASAR_MUSIC.play(scene);
+    PASAR_MUSIC.play(scene === "onMrt" && state.trip?.line !== "red" ? "airportTrain" : scene);
     [x, y] = at; [state.x, state.y] = at;
     stop(); camera = null; nearNow = null; stepped = portalHere();
     paint(); meetGrandma(); meetCat(); face($("me"), scene === "market" ? 0 : 1, scene === "market" ? -1 : 0); place(); refresh();

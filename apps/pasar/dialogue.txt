@@ -1773,6 +1773,12 @@ Reading: 無[뽀]去[킈].
 English: It doesn't go there.
 Note: Said when the player asks for a place in the other direction.
 
+[rider.two]  Passenger
+Hokkien: 閣兩站.
+Reading: 閣[곻ˆ]兩[능]站[잠ˉ].
+English: Two more stops.
+Note: From Taipei Main, before Zhongshan.
+
 [rider.one]  Passenger
 Hokkien: 閣一站.
 Reading: 閣[곻ˆ]一[짇]站[잠ˉ].
@@ -1783,7 +1789,13 @@ Note:
 Hokkien: 到站’ᄅᆤˋ!
 Reading: 到[ᄀᅷˋ]站[잠ˉ]’ᄅᆤˋ!
 English: We have arrived at a station.
-Note: Heard each time the MRT doors open. Is 到站 natural?
+Note: Fallback if the airport arrival recording is removed.
+
+[train.left]  Announcement
+Hokkien: 倒手爿 開門.
+Reading: 倒手[도ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
+English: The doors open on the left.
+Note: Hokkien learning adaptation for the Red Line.
 
 [rider.here]  Passenger or conductor
 Hokkien: 到’ᄅᆤˋ! 緊落車!
@@ -2070,6 +2082,12 @@ Hokkien: 正手爿 開門.
 Reading: 正手[쟐ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
 English: The doors open on the right.
 Note: Typed by Haru from the clip.
+
+[clip.mrtLeft]  Announcement
+Hokkien: 倒手爿 開門.
+Reading: 倒手[도ˋ츄ˆ]爿[볭ˊ] 開門[퀴ˉ믕ˊ].
+English: The doors open on the left.
+Note: Airport MRT, Terminal 1.
 
 [clip.mrtClosing]  Announcement
 Hokkien: 車門 得欲關’앟.

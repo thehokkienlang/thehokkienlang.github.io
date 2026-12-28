@@ -162,9 +162,8 @@ Each quest is on one train only (`WANTS`), and can be skipped.
 - **Shuanglian to Taipei Station:** nothing, as it is a short ride back.
 
 Where there is a clip of the real Hokkien announcement (`CLIPS` in `game.js`, `say-*.mp3`), it is played instead of the
-game's own voice: on leaving and arriving, with its words on the screen. Haru
-typed out their words (section 27d of `dialogue.txt`). The two Red Line clips are from Taipei
-Metro. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. All the MRT clips come from
+game's own voice. Section 27d of `dialogue.txt` contains transcribed clips. The other clips have English captions in
+`WORDLESS` until their Hokkien is reviewed. The [Red Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
 [@ShippoHsuVlog](https://hippoinwindow20.github.io/tymetro/), who asks for a link and an email before public use. The
 high-speed rail clips come from [EVERYTHING TAIWAN TRAIN](https://www.youtube.com/watch?v=n-Q35EAFEIo) and carry no
 permission. If anyone objects, empty `CLIPS` and delete the files and section 27d.
@@ -180,7 +179,14 @@ The six carriages are drawn from photographs and squeezed to fit:
 - **Red Line** ([photographs](https://commons.wikimedia.org/wiki/File:C371-longitudinal.JPG)): cream walls, aqua seats, navy
   priority seats and a tunnel outside. Long benches to Shuanglian, and seats that face each other on the way back.
 
-All the MRT trains go left on the screen, so that the doors are on the right-hand side, as the announcement says (正手爿開門).
+The visible doors are on the left for trains moving right (both Red Line rides, A12 and HSR Tainan).
+The game chooses right-side platforms at A1 and HSR Taipei. The Red Line uses the game's Hokkien voice for the
+left-door call. It passes Zhongshan halfway through the ride, so the passenger's answer changes from two stops to one.
+
+The Airport MRT transfer call and the HSR luggage and gap reminder start during the approach. Skipping ahead before
+they start keeps the station and door calls. Both HSR arrivals use the same reminder cut from the Tainan announcement.
+The Red Line chirps and closing alarm, airport warning and HSR bells are original game signals in `music.js`.
+The Airport MRT ambience is a filtered mix of the Taipei Metro recording.
 
 The passengers, the NT$100 bento and the trolley are invented, and the trains skip the stops in between. All the lines
 are drafts from 0.4 for Haru to check (sections 27b and 27c of `dialogue.txt`).
