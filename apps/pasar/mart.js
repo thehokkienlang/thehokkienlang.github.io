@@ -3,6 +3,7 @@
 const PASAR_MART = (() => {
   "use strict";
   const LEFT = 520, RIGHT = 2160, FRONT = 1080, DOOR = 700, NAME = "HAPPY BASKET";
+  const KIOSKS = [600, 710, 820], kiosk = x => KIOSKS.reduce((best, at) => Math.abs(at - x) < Math.abs(best - x) ? at : best);
   const start = { x: DOOR, y: 660 };
   const COLOURS = ["#d9584a", "#f0c419", "#3b78b5", "#5d9a3f", "#e8792b", "#8a5a94", "#f3ecdd"];
 
@@ -67,17 +68,19 @@ const PASAR_MART = (() => {
     solid(tx + 20, 830, 330, 60);
     put(832, oval(tx + 20, 832, 176, 11, "#1d2a3a2e") + rect(tx - 144, 764, 328, 68, "#f4f7f7", 'rx="6"') + rect(tx - 144, 790, 328, 12, "#1f8a4a") + rect(tx - 148, 750, 336, 18, "#d5dcde", 'rx="5"') + rect(tx + 46, 753, 136, 10, "#2f3b4c") + each(4, i => rect(tx + 62 + i * 28, 728 - i % 2 * 6, 22, 26 + i % 2 * 6, COLOURS[i + 1], 'rx="3"')) + rect(tx - 6, 752, 34, 12, "#1b1a20") + rect(tx - 128, 700, 62, 44, "#2f3b4c", 'rx="4"') + rect(tx - 122, 706, 50, 30, "#7fd0ff") + rect(tx - 102, 742, 10, 9, "#2f3b4c")
       + line(`M${tx + 176} 750v-124`, "#8d989e", 5) + rect(tx + 150, 596, 54, 36, "#2f8f5b", 'rx="5"') + words(tx + 177, 622, 24, "1") + rect(tx + 96, 772, 70, 14, "#ffd92e") + words(tx - 84, 824, 17, "TILL 1", "#1f8a4a"));
-    for (const x of [600, 710, 820]) { solid(x, 1030, 74, 30); put(1030, oval(x, 1030, 46, 8, "#1d2a3a2e") + rect(x - 36, 950, 72, 80, "#e4e9ea", 'rx="5"') + rect(x - 36, 966, 72, 8, "#1f8a4a") + rect(x - 28, 886, 52, 58, "#2f3b4c", 'rx="5"') + rect(x - 23, 891, 42, 44, "#7fd0ff") + rect(x - 18, 897, 32, 8, "#fff") + rect(x - 18, 910, 14, 18, "#ffd92e") + rect(x + 1, 910, 14, 18, "#7ddf9a") + rect(x - 8, 984, 30, 20, "#26242a", 'rx="2"') + line(`M${x + 30} 950v-86`, "#8d989e", 4) + `<circle cx="${x + 30}" cy="858" r="8" fill="${x === 710 ? "#f08a24" : "#5dd879"}"/>`, [x, 40, 170]); }
+    for (const x of KIOSKS) { solid(x, 1030, 74, 30); put(1030, `<g role="button" tabindex="0" data-person="selfPay" aria-label="Self-checkout"><rect class="halo" x="${x - 48}" y="850" width="96" height="188" rx="12"/>` + oval(x, 1030, 46, 8, "#1d2a3a2e") + rect(x - 36, 950, 72, 80, "#e4e9ea", 'rx="5"') + rect(x - 36, 966, 72, 8, "#1f8a4a") + rect(x - 28, 886, 52, 58, "#2f3b4c", 'rx="5"') + rect(x - 23, 891, 42, 44, "#7fd0ff") + rect(x - 18, 897, 32, 8, "#fff") + rect(x - 18, 910, 14, 18, "#ffd92e") + rect(x + 1, 910, 14, 18, "#7ddf9a") + rect(x - 8, 984, 30, 20, "#26242a", 'rx="2"') + line(`M${x + 30} 950v-86`, "#8d989e", 4) + `<circle cx="${x + 30}" cy="858" r="8" fill="${x === 710 ? "#f08a24" : "#5dd879"}"/></g>`, [x, 40, 170]); }
+    const staff = t.where("martStaff");
+    solid(staff.x, staff.y, 40, 14); put(staff.y - 1, oval(staff.x, staff.y, 26, 7, "#2b213633"));
     // Shoppers with baskets
     for (const [x, y, shirt, hair, view] of [[1130, 850, "#8a5a94", "#5b3a29", "side"], [1575, 700, "#e0a22e", "#b9b9c3", "back"], [2000, 620, "#5b7fa6", "#2b2136", "back"], [1100, 1010, "#c9607a", "#2b2136", "front"]]) {
       solid(x, y, 36, 14); put(y, oval(x, y, 26, 7, "#2b213633") + t.at(x, y, t.traveller(shirt, hair), view) + rect(x + 14, y - 46, 32, 18, "#d9352b", 'rx="4"') + line(`M${x + 18} ${y - 46}q12-18 24 0`, "#a5281e", 3));
     }
-    t.here().filter(who => ["cashier", "martFish"].includes(who)).forEach(who => t.stand(who));
+    t.here().filter(who => ["cashier", "martFish", "martStaff"].includes(who)).forEach(who => t.stand(who));
 
     // A white ceiling with bright panels, the shop's green band, and a floor that shines
     return rect(0, 0, 2640, 1400, "#26242f") + rect(LEFT, 60, RIGHT - LEFT, 480, "#f4f1e6") + rect(LEFT, 60, RIGHT - LEFT, 84, "#e9ecea") + each(17, i => line(`M${LEFT + i * 100} 60v84`, "#d0d6d3", 2)) + line(`M${LEFT} 102h${RIGHT - LEFT}`, "#d0d6d3", 2) + each(8, i => rect(LEFT + 56 + i * 200, 70, 90, 26, "#fffef4") + rect(LEFT + 6 + i * 200, 108, 90, 26, "#fffef4"))
       + rect(LEFT, 144, RIGHT - LEFT, 34, "#1f8a4a") + rect(LEFT, 178, RIGHT - LEFT, 7, "#f0c419") + each(3, i => words(LEFT + 480 + i * 480, 169, 22, NAME)) + rect(LEFT, 540, RIGHT - LEFT, FRONT - 540, "#e9ecea") + each(17, i => line(`M${LEFT + i * 100} 540v${FRONT - 540}`, "#d6dbd8", 2)) + each(6, i => line(`M${LEFT} ${620 + i * 90}h${RIGHT - LEFT}`, "#d6dbd8", 2)) + each(8, i => oval(LEFT + 100 + i * 206, 600 + (i % 3) * 170, 78, 12, "#ffffff", 'opacity=".75"'))
       + rect(LEFT - 16, 60, 16, FRONT - 44, "#8d9a9b") + rect(RIGHT, 60, 16, FRONT - 44, "#8d9a9b") + rect(LEFT - 16, FRONT, RIGHT - LEFT + 32, 18, "#8d9a9b");
   }
-  return { start, front, paint, DOOR };
+  return { start, front, paint, DOOR, kiosk };
 })();

@@ -155,6 +155,7 @@ const PASAR_MUSIC = (() => {
       for (const offset of [0, .24]) for (const [hz, level] of [[415, .07], [523, .06], [830, .025], [1046, .02]]) pulse(offset, hz, hz, .17, level);
       return 600;
     }
+    if (kind === "scan") return pulse(0, 1760, 1760, .12, .06), 0; // the self-checkout
     if (kind === "shot") return pulse(0, 900, 420, .09, .03), 0; // the small game in the lift
     if (kind === "pop") return pulse(0, 320, 960, .14, .06), 0;
     if (kind === "fright") return pulse(0, 190, 80, .35, .09), 0;

@@ -35,7 +35,9 @@ words slip into the Hokkien, as they do in real life.
 ## Starting in Singapore
 
 **Home.** You are staying with your grandmother (阿媽) in Jurong West. You start in her flat. She is hungry, so you take the lift down to Block 505 and buy
-lunch from 頭家 and 安娣. *(This part is built.)* Over lunch you mention that you have a few days off. 阿媽 has old
+lunch from 頭家 and 安娣. She has a cough, so you take her to the polyclinic. She is impatient there, because she wants to hurry back and
+cook fish soup. You shop for it on the way home, and the lift breaks down on the way up. Then you tell her what the doctor said, and cook
+together. *(This part is built.)* Over lunch you mention that you have a few days off. 阿媽 has old
 family friends in Taiwan, and an opinion about everything you should eat there. She gives you some snacks to take to
 them.
 

@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "304c6e6700f900063a4d8af7f299b337d76be798002dbb5f5104661abca4d299",
+    "sourceSha256": "787de75d50976cc8ed64a41ac7c9eb72ce8dcf17659ca3ff99e5f257f0dbb348",
     "categorySourceSha256": "499cbe3fa3db9220bdd79449dda186e63dab43496a5a590e32a4e219368244a2",
-    "entryCount": 7786
+    "entryCount": 7790
   },
   "jsonSections": {
-    "entries": "96c67d18c61c463cdf1503681eb729288a49eba55dff89943495bd8ceae09403",
-    "entryIdentity": "f9d8afadbf8468109839cd3068d1e40c5272f2551a5274c73098a3aed0dbb34b",
-    "indexes": "7a9288c80bafe3c418b2a561537f2620085f03b2d8fb8732c7db49d3141ed05f",
+    "entries": "cecac2f23e10118e25a9bc9cb02719dfb4ce78b54e7e938b2b44af52a8d5816b",
+    "entryIdentity": "b87b39868cafa08f9a30e8f9dd356433604df3c1a92663903c973082377ae110",
+    "indexes": "1716be7a7163b22c3e76ab8201d1119280c3a62efe82ba9282bbdbe8914edd64",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
-    "runtime": "5bb5cd5b4bd1c1978391a7fba6550566f398a62fa222dbf2904d508b7df6af3d",
-    "counts": "4c9d76c10ad97925361f4617a27b87d82ccb9a7bb0570ef059c95283ab9f5e56",
+    "runtime": "4244d898b682322694a945355dd84a10e851e7bfa758d691c5ac9fb122d7aab1",
+    "counts": "f9235e28d6059878a453f77be50b3189ea8ded827476c4246bbeb57d42e89414",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "d1b222b7539bb17c3213f7e71ca124f4bfadb588ed46cb2ed413e6c804be37d7",
-    "staticRanking": "7416ea3e49ea9e9e6755039ff79c9dd9f3bd6dad82f483f650bf305f6bd5858a"
+    "lookupMetadata": "344c917e5efc6920ea5f7036e0e3bd8c0b7ac17ee34a9cc1f10202dc740a3d5f",
+    "staticRanking": "bb4c6ed41497e231431c1042d8633fa60a51cc599c3e2b8b6de84e79316f2d52"
   },
   "candidateOrder": [
     [
@@ -12780,6 +12780,13 @@
       ]
     ],
     [
+      "에새",
+      [
+        "U+6703_U+4F7F_00",
+        "U+6703_U+4F7F_00-sandhi"
+      ]
+    ],
+    [
       "에ᄒᆤ",
       [
         "U+6703_U+66C9_00",
@@ -17959,6 +17966,13 @@
       [
         "U+7A7A_U+6C23_00",
         "U+7A7A_U+6C23_00-sandhi"
+      ]
+    ],
+    [
+      "켏",
+      [
+        "U+5580_00",
+        "U+5580_00-sandhi"
       ]
     ],
     [
@@ -50739,6 +50753,21 @@
       ]
     ],
     [
+      "에새",
+      [
+        [
+          "U+6703_U+4F7F_00",
+          "會使",
+          "에새2"
+        ],
+        [
+          "fallback",
+          "에새",
+          "에새"
+        ]
+      ]
+    ],
+    [
       "에ᄒᆤ",
       [
         [
@@ -62570,6 +62599,21 @@
           "fallback",
           "컹키",
           "컹키"
+        ]
+      ]
+    ],
+    [
+      "켏",
+      [
+        [
+          "U+5580_00",
+          "喀",
+          "켏1"
+        ],
+        [
+          "fallback",
+          "켏",
+          "켏"
         ]
       ]
     ],

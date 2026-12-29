@@ -29,7 +29,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|cashier)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -158,7 +158,7 @@ class PasarTests(unittest.TestCase):
 
     def test_the_story_starts_in_the_flat_and_home_means_only_the_flat(self):
         self.assertIn('scene: "flat", groceries', GAME)
-        self.assertIn('state.atTable === true ? "market" : state.atTable === "deck" ? "deck" : "flat"', GAME)  # she waits downstairs between quests
+        self.assertIn('state.atTable ? "market" : "flat"', GAME)  # she waits at her table until the next quest
         self.assertNotRegex(GAME + AIRPORT + MAP, r"(?i)\b(?:fly|flight|flights) home\b")
         self.assertNotIn("busWet", GAME)  # the wet market is indoors
 
@@ -323,7 +323,7 @@ class PasarTests(unittest.TestCase):
         self.assertIn('const STORE = "tli-game-notebook"', NOTEBOOK)
 
     def test_the_spacebar_works_every_small_game_with_a_button(self):
-        self.assertEqual(GAME.count("spaceButton("), 3)  # the suitcase, the fears and bowing
+        self.assertEqual(GAME.count("spaceButton("), 4)  # the suitcase, the fears, the soup and bowing
         self.assertNotIn("main heave\"", GAME)
         self.assertIn('new Audio("say-meow.mp3")', re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0])
 
@@ -366,6 +366,37 @@ class PasarTests(unittest.TestCase):
         self.assertNotIn('"busMarket.where"', GAME)
         self.assertIn("bank: 800", GAME)
 
+    def test_every_word_for_a_thing_in_the_flat_has_a_story(self):
+        things = set(re.findall(r'^    (\w+): \["(?:flat|bedroom)", ', GAME, re.M))
+        self.assertGreaterEqual(len(things), 16)
+        self.assertLessEqual({key[6:] for key in self.data["lines"] if key.startswith("thing.")}, things)
+        self.assertNotIn("EXIT", (ROOT / "apps/pasar/block.js").read_text(encoding="utf-8"))  # nobody has one at home
+
+    def test_lunch_ends_with_returning_the_tray(self):
+        self.assertIn("state.atTable = state.tray = true", GAME)
+        self.assertIn("state.tray = false;", re.search(r"  function returnTray\(.*?\n  \}", GAME, re.S)[0])
+
+    def test_the_soup_uses_everything_on_the_counter_once(self):
+        foods = re.findall(r"^    (\w+): `<path", re.search(r"const IN_SOUP = \{(.*?)\n  \};", GAME, re.S)[1], re.M)
+        recipe = json.loads(re.search(r"const RECIPE = (\[.*\]);", GAME)[1])
+        self.assertEqual(sorted(foods), sorted(step[0] for step in recipe if step[0] != "boil"))
+
+    def test_a_bus_stops_in_its_bay(self):
+        street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
+        self.assertIn("rect(STAND - 220, TOP + 14, 440, 82", street)
+
+    def test_the_supermarket_takes_vouchers_and_cash_at_both_places(self):
+        self.assertIn("vouchers: { 10: 10, 5: 20 }", GAME)  # $200
+        self.assertIn("card.disabled = sum + value > price", GAME)  # no change for vouchers, so never more than the price
+        for who in ("cashier", "selfPay"):
+            self.assertIn(f'await payAtMart("{who}", "cashier.total", 13)', GAME)
+
+    def test_nobody_leaves_the_supermarket_without_paying(self):
+        self.assertIn("fromMart: leaveMart", GAME)
+        stop = re.search(r"  async function talkMartStaff\(.*?\n  \}", GAME, re.S)[0]
+        self.assertIn("state.pasar.got = []", stop)  # someone without enough money can give it back
+        self.assertIn("finally { stopped = false", stop)
+
     def test_the_bus_stop_is_across_a_road_with_lights(self):
         street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
         self.assertIn('busMarket: { scene: "busStop"', GAME)
@@ -373,7 +404,7 @@ class PasarTests(unittest.TestCase):
         for name, code, numbers in (("Blk 454", "28409", ["99", "157", "185", "198", "198A", "335", "502", "657"]), ("Blk 502", "28401", ["49", "99", "157", "185", "198", "334", "502", "657"])):
             self.assertIn(f'{{ name: "{name}", code: "{code}", numbers: {json.dumps(numbers)} }}', street)
         self.assertIn("if (!green()) solids.push(gate);", street)
-        for step in ('toStop: () => enter("busStop")', 'toHawker: () => enter("market"', 'toMart: () => enter("mart")', 'fromMart: () => enter("deck"'):
+        for step in ('toStop: () => enter("busStop")', 'toHawker: () => enter("market"', 'toMart: () => enter("mart")', 'if (!unpaid()) return enter("deck"'):
             self.assertIn(step, GAME)
 
     def test_the_void_deck_is_between_the_market_and_the_lift(self):

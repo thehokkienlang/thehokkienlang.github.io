@@ -63,8 +63,6 @@ const PASAR_BLOCK = (() => {
       table(1010, 760); table(1610, 800);
       const bench = cx => { solid(cx, 960, 230, 30); for (const dx of [-66, 0, 66]) t.sit(cx + dx, 951, { base: 960 }); put(960, oval(cx, 960, 124, 10, "#2b213633") + [-86, 86].map(dx => rect(cx + dx - 12, 926, 24, 34, "#a89f8e")).join("") + rect(cx - 114, 908, 228, 20, "#c98c7b", 'rx="5"') + rect(cx - 114, 908, 228, 7, "#dba596", 'rx="3"')); };
       bench(1300); bench(1900);
-      // 阿媽, resting after the shopping
-      if (t.here().includes("ama")) put(961, `<g role="button" tabindex="0" data-person="ama" aria-label="Talk to 阿媽"><rect class="halo" x="1326" y="830" width="80" height="130" rx="16"/>${t.sitter(1366, 951, t.person("ama"), "front")}</g>`);
       // Red chairs and folded tables, left from a wedding or a wake
       solid(470, 640, 120, 30);
       put(640, oval(470, 640, 74, 10, "#2b213633") + [440, 500].map(x => each(6, i => `<path d="M${x - 22} ${606 - i * 9}h44l4 34h-7l-3-22h-32l-3 22h-7z" fill="${i % 2 ? "#d9352b" : "#c22b22"}"/>`) + rect(x - 20, 524, 40, 34, "#d9352b", 'rx="6"')).join(""));
@@ -115,12 +113,11 @@ const PASAR_BLOCK = (() => {
           : `<path d="M${sx + dx + 8} 822h30l14 14-8 10-7-5v38h-28v-38l-7 5-8-10z" fill="${colour}" stroke="#8d7f6a"/>`).join("")).join(""));
       const below = each(3, f => rect(LEFT, 908 + f * 170, RIGHT - LEFT, 88, "#4c5560") + each(12, i => rect(LEFT + 30 + i * 156, 922 + f * 170, 40, 74, "#8a5f48") + rect(LEFT + 86 + i * 156, 930 + f * 170, 60, 34, "#8fa9b5")) + rect(LEFT, 992 + f * 170, RIGHT - LEFT, 86, f % 2 ? PINK : MINT));
 
-      const stairs = rect(2090 - 26, 220, 52, 34, "#2f7a3c", 'rx="4"') + `<text x="2090" y="243" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">EXIT</text>`;
       return rect(0, 0, 2640, 1400, "#26242f") + rect(LEFT, 60, RIGHT - LEFT, 56, "#e2d8c0") + each(6, i => rect(LEFT + 130 + i * 320, 88, 120, 12, "#fffdf0", 'rx="6"')) + brick(t, LEFT, 116, RIGHT - LEFT, 424) + rect(LEFT, 116, RIGHT - LEFT, 14, "#dcd8cd")
         + rect(LEFT, 540, RIGHT - LEFT, 260, "#cfc8ba") + each(13, i => line(`M${LEFT + i * 156} 540v260`, "#bcb4a4", 2)) + line(`M${LEFT} 660h${RIGHT - LEFT}`, "#bcb4a4", 2) + rect(LEFT, 540, RIGHT - LEFT, 12, "#2b213622") + each(6, i => `<path d="M${LEFT + 90 + i * 313} 800l46-120h150l-46 120z" fill="#fff6d8" opacity=".35"/>`) + rect(LEFT, 776, RIGHT - LEFT, 8, "#a79f90")
         + rect(LEFT - 16, 60, 16, 850, "#cbbb92") + rect(RIGHT, 60, 16, 850, "#cbbb92") + below
         + liftFront(t, LIFT_DOOR, FLOOR) + rect(LIFT_DOOR - 44, 232, 88, 44, "#1b1a20", 'rx="6"') + `<text x="${LIFT_DOOR}" y="264" font-size="30" font-weight="800" fill="#ff5f4a" text-anchor="middle">${FLOOR}</text>`
-        + flat(740, "A", "#b98a5a", "#6b7f8c") + louvres(860) + flat(1230, "B", "#8a4a3a", "#b98f3a") + louvres(1330) + home + louvres(1790) + flat(2010, "D", "#5b7f8c", "#5f6b75") + stairs;
+        + flat(740, "A", "#b98a5a", "#6b7f8c") + louvres(860) + flat(1230, "B", "#8a4a3a", "#b98f3a") + louvres(1330) + home + louvres(1790) + flat(2010, "D", "#5b7f8c", "#5f6b75");
     },
   };
 

@@ -425,6 +425,9 @@ textarea.nb-lines { flex:1; min-height:80px; width:100%; margin:0; padding:0 4px
 .stopping text { fill:#4a2a26; } .bellrung .stopping text { fill:#ff5a36; } .bellpush circle { transition:filter .2s; } .bellrung .bellpush circle { filter:brightness(1.5); }
 #world text { -webkit-user-select:none; user-select:none; } #world text.sign-word { cursor:pointer; }
 .honk { opacity:0; } .honk.on { opacity:1; }
-.cash { align-items:center; } .cash label { display:flex; align-items:center; gap:6px; font-size:22px; font-weight:700; } .cash input { width:130px; min-height:48px; padding:6px 12px; border:2px solid var(--line); border-radius:10px; font:inherit; }
+.withdraw { align-items:center; } .withdraw label { display:flex; align-items:center; gap:6px; font-size:22px; font-weight:700; } .withdraw input { width:130px; min-height:48px; padding:6px 12px; border:2px solid var(--line); border-radius:10px; font:inherit; }
 button kbd { margin-left:10px; padding:2px 8px; border:1.5px solid currentColor; border-radius:6px; font:600 13px/1.4 system-ui, sans-serif; opacity:.85; }
 .fridge button { width:104px; min-height:112px; padding:8px; } .fridge svg { display:block; width:100%; height:92px; }
+.voucher { display:grid; justify-items:center; gap:2px; min-width:118px; padding:10px 14px; border:2px dashed #c22b22; border-radius:10px; background:#fff4d6; color:#2b2136; } .voucher strong { font-size:26px; line-height:1.1; color:#c22b22; }
+.scan { width:88px; min-height:80px; font-size:38px; } .scanned p { display:flex; justify-content:space-between; gap:28px; min-width:180px; margin:4px 0; align-items:center; }
+.cook svg { max-height:min(38vh, 300px); } .cook ~ p { margin:8px 0; } .foods button:not(.heave) { width:84px; min-height:84px; padding:6px; } .foods button svg { display:block; width:100%; } .foods .no { animation:shaking .1s linear infinite alternate; border-color:#c22b22; }

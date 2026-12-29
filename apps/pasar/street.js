@@ -40,7 +40,8 @@ const PASAR_STREET = (() => {
     }
   }
   // Buses at Blk 454 take turns: the 99 goes to the clinic and the 657 to the airport. They show only their numbers.
-  const STAND = 920, STAY = 13;
+  // A bus stops with its front door by the pole, and the rest of it along the shelter, in the bay painted on the road.
+  const STAND = 560, STAY = 13;
   const NUMBERS = { clinic: "99", changi: "657" };
   const bus = { to: "clinic", phase: "wait", left: STAY, x: STAND, speed: 0 };
   function runBuses(seconds, busy) {
@@ -113,7 +114,7 @@ const PASAR_STREET = (() => {
     const [left, right] = CROSSING, wide = right - left, mid = MIDDLE[1] - MIDDLE[0];
     const road = rect(0, TOP, 2640, FOOT - TOP, "#6d6f75") + rect(0, TOP + 6, 2640, 4, "#f0c419") + rect(0, FOOT - 10, 2640, 4, "#f0c419")
       + each(30, i => [TOP + 80, 968].map(y => rect(i * 90 + 20, y, 46, 4, "#f4f6f7", 'opacity=".85"')).join("")) + rect(0, MIDDLE[0], 2640, mid, "#8fbf72") + rect(0, MIDDLE[0], 2640, 4, "#d9d5cb") + rect(0, MIDDLE[1] - 4, 2640, 4, "#d9d5cb") + each(24, i => Math.abs(i * 112 + 40 - CENTRE) < 130 ? "" : bush(i * 112 + 40, MIDDLE[0] + 16, 34, i % 2))
-      + rect(700, TOP + 14, 440, 82, "none", 'stroke="#f0c419" stroke-width="4"') + `<text x="920" y="${TOP + 70}" font-size="38" font-weight="800" fill="#f0c419" text-anchor="middle" letter-spacing="10">BUS STOP</text>`
+      + rect(STAND - 220, TOP + 14, 440, 82, "none", 'stroke="#f0c419" stroke-width="4"') + `<text x="${STAND}" y="${TOP + 70}" font-size="38" font-weight="800" fill="#f0c419" text-anchor="middle" letter-spacing="10">BUS STOP</text>`
       + rect(left, TOP, wide, FOOT - TOP, "#6d6f75") + rect(left, MIDDLE[0], wide, mid, "#c9c2ae") + each(2, i => each(23, k => rect(left - 4 + i * wide, TOP + 6 + k * 15, 8, 9, "#fff")).toString())
       + rect(left - 34, TOP + 82, 8, 78, "#fff") + rect(right + 26, 890, 8, 154, "#fff")
       + `<g font-size="17" font-weight="800" fill="#fff" text-anchor="middle"><text x="${CENTRE}" y="${FOOT - 16}">LOOK RIGHT →</text><text x="${CENTRE}" y="${TOP + 28}">← LOOK RIGHT</text></g>`;
@@ -156,5 +157,5 @@ const PASAR_STREET = (() => {
     cars.forEach(({ kind, colour, lane }, i) => put(lane.base, `<g data-car="${i}">` + (kind === "bus" ? BODIES.singapore : `<g>${rect(-LONG[kind] / 2, -7, LONG[kind], 10, "#1b122638", 'rx="5"')}${body[kind](colour)}${rect(-LONG[kind] / 2, -34, 9, 9, "#fff2b8", 'rx="2"')}${rect(LONG[kind] / 2 - 9, -34, 9, 9, "#d9352b", 'rx="2"')}${wheel(-LONG[kind] * .29)}${wheel(LONG[kind] * .29)}</g>`) + "</g>"));
     return ground;
   }
-  return { start, arrive, WALK, POLE, TOP, FOOT, gate, lights, bus, green, press, run, show, paint };
+  return { STAND, start, arrive, WALK, POLE, TOP, FOOT, gate, lights, bus, green, press, run, show, paint };
 })();

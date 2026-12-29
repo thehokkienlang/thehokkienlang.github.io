@@ -11,8 +11,9 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
   There is a TV to watch, a cat to save with, and her bedroom to look round.
 - **The void deck of Block 503.** Through a portal at the far left of the hawker centre: letterboxes, stone chess tables, benches, a cat
   and the lift.
-- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round, can buy eggs, and can do 阿媽's shopping
-  here instead of at the wet market. Its name is made up. The inside is put together from [photographs of several](https://commons.wikimedia.org/wiki/Category:Interiors_of_supermarkets_in_Singapore).
+- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round, can buy what is on offer at the till, and can do 阿媽's shopping
+  here instead of at the wet market. The staff stop anyone who tries to leave without paying (`leaveMart`).
+  The till and the self-checkout both take cash and [CDC vouchers](https://vouchers.cdc.gov.sg/residents/faq) (`payAtMart`). The player has $200 of them. They give no change, so they are used first, up to the price, and cash pays the rest. Its name is made up. The inside is put together from [photographs of several](https://commons.wikimedia.org/wiki/Category:Interiors_of_supermarkets_in_Singapore).
 - **The bus stops on Jurong West Avenue 1.** Along the covered walkway behind the fruit seller. The bus leaves from Blk 454, across the road, so the
   player presses the button and waits for the green man. Buses home stop on the near side, at Blk 502.
 - **The bus.** Every bus ride is a map. The bell rings before the stop, or sooner if the player presses it, and then the doors open.
@@ -370,6 +371,8 @@ quest, three dots for a step of one in progress, and `!` where it can be complet
 **Seats.** A scene marks each empty seat with `sit()`, and the player can sit there with the button, Enter or a click, and get
 up by moving. People already sitting are drawn with `sitter()` or `seated()`. A new seat needs a `sit()` unless someone is on it.
 
+**The things in 阿媽's flat** (`THINGS` in `game.js`) each open a card with a short story. Together they tell the story of her and her late husband, 阿公.
+
 **The lift and the neighbours** (the 阿媽's block section of `game.js`). `lift` holds the floor, the doors and the ride, which `runLift` moves
 along. When 阿媽 is on her way home from the clinic (`home`), it breaks down halfway up, once per visit to the clinic. In the
 minigame (`fightFear`) her fears (`FEARS`) fly at her in four waves (`WORRIES`), and the player shoots them down with a torch. She says
@@ -378,6 +381,7 @@ when the player comes near (`HAILS`), once each time the corridor is entered, wi
 
 **The clinic** (`clinic.js`, and the clinic section of `game.js`) is Jurong Polyclinic, at 190 Jurong East Avenue 1. It has three storeys
 ([OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3497/103.7306)), but its rooms are not described anywhere public, so the layout is made up. The chairs face the counters. It follows lunch: talk to 阿媽 again, wherever she is.
-Between quests she stays at the hawker centre or in the void deck (`amaAt`), so the lift is only needed at the start and to take her home. She gives money for lunch and groceries only.
+After lunch you return your tray (`returnTray`). She stays at her table (`amaAt`), and the clinic starts there. She is in a hurry, because she wants to cook, so the shopping starts
+as soon as she has her medicine (`goToMarket`). Then you take her home and cook the soup with her (`cookSoup`). The lift is needed once down and once up. She gives money for lunch and groceries only.
 The player pays at the clinic from their own, and there are cash machines in the clinic and at the hawker centre. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
 holds the step the visit has reached, and she walks behind the player until they are back in her flat.

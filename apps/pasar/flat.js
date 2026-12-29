@@ -2,7 +2,7 @@
 // to right: the front door, the altar, a bedroom, the TV with the sofa facing it and an armchair on each side, then a wall with a way through to the kitchen, where the dining table is.
 const PASAR_FLAT = (() => {
   "use strict";
-  const LEFT = 480, RIGHT = 2160, KITCHEN = 1660, FRONT = 980;
+  const LEFT = 480, RIGHT = 2160, KITCHEN = 1660, FRONT = 980, DINE = 1962;
   const start = { x: 600, y: 650 };
   const SCREEN = { x: 1127, y: 262, width: 306, height: 172 }; // the TV's, high enough that nobody walking past covers it
   const DARK = "#2b2136", TEAK = "#8a5530", TEAK_DARK = "#5f3820", OLIVE = "#8a7a45", OLIVE_DARK = "#5f5430", RED = "#8f2a22", GOLD = "#e3b04b";
@@ -72,7 +72,6 @@ const PASAR_FLAT = (() => {
     }
 
     // ---- The dining table in the kitchen, with rattan chairs and a cover over the food
-    const DINE = 1962;
     const chair = (cx, base, way) => { solid(cx, base, 46, 16); put(base, `<g transform="translate(${cx} ${base}) scale(${way} 1)">` + oval(0, 0, 30, 7, "#2b213633") + line("M-20 0v-40M18 0v-40M-20-40v-46", "#8a5a2e", 6) + `<path d="M-24-38h46v-9h-46z" fill="#c08a4a"/><path d="M-24-46q-9-48 5-52 12 2 9 52z" fill="#d3a05c" stroke="#8a5a2e" stroke-width="3"/>` + each(3, i => line(`M-23 ${-58 - i * 12}h13`, "#8a5a2e", 2)) + "</g>"); };
     chair(DINE - 104, 862, 1); chair(DINE + 108, 862, -1);
     t.sit(DINE - 104, 854, { base: 862, view: "side" }); t.sit(DINE + 108, 854, { base: 862, view: "side", way: -1 });
@@ -142,5 +141,5 @@ const PASAR_FLAT = (() => {
       return rect(0, 0, 2640, 1400, "#26242f") + rect(L, 60, R - L, 50, "#f7f3e8") + rect(L, 110, R - L, 430, "#dfe6d6") + rect(L, 110, R - L, 12, "#bccbb0") + rect(L, 526, R - L, 14, TEAK) + floor + rect(L, 540, R - L, 10, "#2b213622") + rect(L - 16, 60, 16, FRONT_WALL - 44, "#bccbb0") + rect(R, 60, 16, FRONT_WALL - 44, "#bccbb0") + rect(L - 16, FRONT_WALL, R - L + 32, 20, "#bccbb0") + door + window + photo;
     },
   };
-  return { start, SCREEN, paint, bedroom };
+  return { start, DINE, SCREEN, paint, bedroom };
 })();

@@ -67,7 +67,7 @@ class PasarEditorTests(unittest.TestCase):
         self.source = Path(folder.name)
         (self.source / "dialogue.txt").write_text(DIALOGUE, encoding="utf-8", newline="\n")
         story = (build_pasar.SOURCE / "story.json").read_text(encoding="utf-8")
-        # No order pieces in this small game, and 拍 is a dictionary word it doesn't use yet.
+        # No order pieces in this small game, and 唱 is a dictionary word it doesn't use yet.
         (self.source / "story.json").write_text(re.sub(r'"orders": \{.*\}\n\}', '"orders": {}\n}', story), encoding="utf-8", newline="\n")
         for name, value in (("SOURCE", self.source), ("OUTPUT", self.source / "none")):
             patcher = patch.object(build_pasar, name, value)
@@ -87,12 +87,12 @@ class PasarEditorTests(unittest.TestCase):
         self.assertEqual((shown[0]["about"], shown[0]["lines"][0]["who"]), ("He is brisk.", "頭家"))
 
     def test_saving_works_out_the_reading_and_adds_a_dictionary_word(self):
-        self.assertNotIn('"拍"', (self.source / "story.json").read_text(encoding="utf-8"))
-        result = self.save(("boss.never", {"Hokkien": "無要緊."}, {"Hokkien": "拍無要緊."}), ("me.ok", {"Note": ""}, {"Note": "Fine\nhere"}))
+        self.assertNotIn('"唱"', (self.source / "story.json").read_text(encoding="utf-8"))
+        result = self.save(("boss.never", {"Hokkien": "無要緊."}, {"Hokkien": "唱無要緊."}), ("me.ok", {"Note": ""}, {"Note": "Fine\nhere"}))
         self.assertEqual((result["saved"], result["problems"]), (["boss.never", "me.ok"], {}))
-        self.assertIn("Hokkien: 拍無要緊.\nReading: 拍[팧ˆ]無要緊[뽀ᄋᆤˋ긴ˋ].\n", self.text())
+        self.assertIn("Hokkien: 唱無要緊.\nReading: 唱[츌ˋ]無要緊[뽀ᄋᆤˋ긴ˋ].\n", self.text())
         self.assertIn("English: OK.\nNote: Fine here\n", self.text())
-        self.assertIn('"拍": ["拍", "팧"', (self.source / "story.json").read_text(encoding="utf-8"))
+        self.assertIn('"唱": ["唱", "츌"', (self.source / "story.json").read_text(encoding="utf-8"))
         build_pasar.Builder().build()
 
     def test_correcting_a_new_word_changes_every_line(self):

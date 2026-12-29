@@ -1512,8 +1512,8 @@ English: Excuse me, how do I worship?
 Note:
 
 [me.mayLook]  You
-Hokkien: 會當看’뽀ˊ?
-Reading: 會當[에당ˋ]看[콸]’뽀ˊ?
+Hokkien: 會使看’뽀ˊ?
+Reading: 會使[에새ˊ]看[콸]’뽀ˊ?
 English: May I look around?
 Note: For visitors who would rather not worship.
 
@@ -2367,8 +2367,8 @@ English: Yes, by the window.
 Note:
 
 [me.either]  You
-Hokkien: 攏會當.
-Reading: 攏[렁ˊ]會當[에당].
+Hokkien: 攏會使.
+Reading: 攏[렁ˊ]會使[에새ˋ].
 English: Either is fine.
 Note:
 
@@ -2396,8 +2396,8 @@ Note: At the left-hand gate.
 # She has been coughing for three days and will not admit anything is wrong. You talk her into going.
 
 [ama.cough]  阿媽
-Hokkien: 咳嗽, 咳嗽.
-Reading: 咳嗽[가ˉᄉᅷ], 咳嗽[가ˉᄉᅷ].
+Hokkien: 喀, 喀.
+Reading: 喀[켏ˆ], 喀[켏ˆ].
 English: Cough, cough.
 Note: Or just a coughing sound, with no words?
 
@@ -2432,9 +2432,9 @@ English: Come, let's go and see the doctor.
 Note:
 
 [ama.trouble]  阿媽
-Hokkien: 毋免! 真麻煩!
-Reading: 毋免[음뼨ˋ]! 真[진ˉ]麻煩[마환ˊ]!
-English: No need! So troublesome!
+Hokkien: 毋免! 暗時 꽈 愛煮魚湯!
+Reading: 毋免[음뼨ˋ]! 暗時[암ˋ시ˊ] 꽈[ˎ] 愛[애ˋ]煮[주ˊ]魚[희]湯[틍ˆ]!
+English: No need! I'm making fish soup tonight!
 Note: From the SingHealth clip, where the mother calls the check-up troublesome.
 
 [me.goWith]  You
@@ -2444,9 +2444,9 @@ English: I'll go with you.
 Note: Checked by Haru.
 
 [ama.okGo]  阿媽
-Hokkien: 好, 好. 來去.
-Reading: 好[호ˋ], 好[호ˋ]. 來去[래킈].
-English: All right, all right. Let's go.
+Hokkien: 好, 好. 緊去 緊轉.
+Reading: 好[호ˋ], 好[호ˋ]. 緊[긴ˊ]去[킈] 緊[긴ˊ]轉[등ˋ].
+English: All right, all right. Quickly there, and quickly back.
 Note:
 
 
@@ -2472,9 +2472,9 @@ English: I'm dizzy too.
 Note:
 
 [ama.dontTell]  阿媽
-Hokkien: 勿共醫生 講!
-Reading: 勿[매ˋ]共[가]醫生[이ˉ솅ˆ] 講[겅ˋ]!
-English: Don't tell the doctor!
+Hokkien: 勿共醫生 講! 꽈 愛緊轉厝.
+Reading: 勿[매ˋ]共[가]醫生[이ˉ솅ˆ] 講[겅ˋ]! 꽈[ˎ] 愛[애ˋ]緊[긴ˊ]轉厝[등ˊ추].
+English: Don't tell the doctor! I want to get home quickly.
 Note: 勿 (매) is in the dictionary for “don't”. Is it right here?
 
 [me.mustTell]  You
@@ -2558,9 +2558,9 @@ English: I'll take your blood pressure.
 Note:
 
 [ama.goHome]  阿媽
-Hokkien: 꽈 愛轉厝!
-Reading: 꽈[ˎ] 愛[애ˋ]轉厝[등ˊ추]!
-English: I want to go home!
+Hokkien: 꽈 愛轉厝 煮湯!
+Reading: 꽈[ˎ] 愛[애ˋ]轉厝[등ˊ추] 煮[주ˊ]湯[틍ˆ]!
+English: I want to go home and make my soup!
 Note:
 
 [nurse.still]  Nurse
@@ -2604,9 +2604,9 @@ English: Auntie, where does it hurt?
 Note:
 
 [ama.noPain]  阿媽
-Hokkien: 無疼! 꽈 真好!
-Reading: 無[뽀]疼[턀]! 꽈[ˎ] 真[진ˉ]好[호ˋ]!
-English: No pain! I'm very well!
+Hokkien: 無疼! 꽈 真好! 來去 轉厝!
+Reading: 無[뽀]疼[턀]! 꽈[ˎ] 真[진ˉ]好[호ˋ]! 來去[래킈] 轉厝[등ˊ추]!
+English: No pain! I'm very well! Let's go home!
 Note:
 
 [me.amaFine]  You
@@ -2694,9 +2694,9 @@ English: Can you eat?
 Note:
 
 [ama.eatLots]  阿媽
-Hokkien: 會! 食真㩼!
-Reading: 會[에ˉ]! 食[쟣]真[진ˉ]㩼[죄ˉ]!
-English: Yes! I eat a lot!
+Hokkien: 會! 暗時 愛食魚湯!
+Reading: 會[에ˉ]! 暗時[암ˋ시ˊ] 愛[애ˋ]食[쟣]魚[희]湯[틍ˆ]!
+English: Yes! I'm having fish soup tonight!
 Note:
 
 [doctor.sleep]  Doctor
@@ -3280,22 +3280,22 @@ English: It's delicious! Thanks.
 Note:
 
 [cashier.order]  Cashier
-Hokkien: 來, 今仔日 有雞卵.
-Reading: 來[래ˊ], 今仔日[긴ˉ아ˊ띧ˆ] 有[우]雞卵[괴ˉ능ˉ].
-English: Hi. We have eggs today.
-Note: New in 0.9.1, for the supermarket in Block 503.
+Hokkien: 今仔日 買餅, 有拍七折!
+Reading: 今仔日[긴ˉ아ˊ띧ˆ] 買[뾔ˊ]餅[뱔ˋ], 有[우]拍[팧ˆ]七[칟ˆ]折[졛]!
+English: Buy biscuits today and get 30% off!
+Note: New in 0.9.5.
 
 [cashier.whatIs]  Cashier
-Hokkien: 雞卵. 十粒.
-Reading: 雞卵[괴ˉ능ˉ]. 十[잡]粒[럅ˆ].
-English: Eggs. Ten of them.
-Note: New in 0.9.1.
+Hokkien: 餅. 十箍, 拍七折.
+Reading: 餅[뱔ˋ]. 十[잡]箍[커ˆ], 拍[팧ˆ]七[칟ˆ]折[졛].
+English: Biscuits. Ten dollars, with 30% off.
+Note: New in 0.9.5.
 
 [cashier.price]  Cashier
-Hokkien: 三箍.
-Reading: 三[살ˉ]箍[커ˆ].
-English: Three dollars.
-Note: New in 0.9.1.
+Hokkien: 七箍.
+Reading: 七[칟ˆ]箍[커ˆ].
+English: Seven dollars.
+Note: New in 0.9.5.
 
 [cashier.never]  Cashier
 Hokkien: 好, 慢慢行.
@@ -3897,22 +3897,10 @@ Note: 揤鈕 is Haru's word.
 # ==== 41. Groceries with 阿媽 at the wet market. New in 0.9.4: please check them. ====
 
 [ama.pasar]  阿媽
-Hokkien: 꽈 愛去買菜.
-Reading: 꽈[ˎ] 愛[애ˋ]去[킈ˋ]買[뾔ˊ]菜[채].
-English: I want to go and get some groceries.
+Hokkien: 好’ᄅᆤˋ! 緊來去買菜!
+Reading: 好[호ˋ]’ᄅᆤˋ! 緊[긴ˊ]來去[래킈ˋ]買[뾔ˊ]菜[채]!
+English: All done! Quick, let's go and get the groceries!
 Note:
-
-[me.later]  You
-Hokkien: 後擺 才去.
-Reading: 後擺[ᄋᅷ배ˋ] 才[쟣ˆ]去[킈].
-English: Next time.
-Note:
-
-[ama.soup]  阿媽
-Hokkien: 暗時 꽈 愛煮魚湯.
-Reading: 暗時[암ˋ시ˊ] 꽈[ˎ] 愛[애ˋ]煮[주ˊ]魚[희]湯[틍ˆ].
-English: I'm making fish soup tonight.
-Note: You need this at the tofu stall.
 
 [ama.list]  阿媽
 Hokkien: 魚, 豆腐, 菜, 攏愛買.
@@ -3999,9 +3987,9 @@ English: Four dollars.
 Note:
 
 [ama.allBought]  阿媽
-Hokkien: 攏買’ᄅᆤˋ.
-Reading: 攏[렁ˊ]買[뾔ˋ]’ᄅᆤˋ.
-English: That's everything.
+Hokkien: 攏買’ᄅᆤˋ. 轉厝.
+Reading: 攏[렁ˊ]買[뾔ˋ]’ᄅᆤˋ. 轉厝[등ˊ추].
+English: That's everything. Let's go home.
 Note:
 
 [ama.heavy]  阿媽
@@ -4133,12 +4121,6 @@ Reading: 去[킈ˋ]超市[ᄎᆤˉ치ˉ].
 English: The supermarket.
 Note:
 
-[ama.sitAwhile]  阿媽
-Hokkien: 꽈 先去坐.
-Reading: 꽈[ˎ] 先[솅ˉ]去[킈ˋ]坐[제ˉ].
-English: I'll go and sit down first.
-Note:
-
 [ama.bus99]  阿媽
 Hokkien: 愛坐 九十九號.
 Reading: 愛[애ˋ]坐[제ˉ] 九十[ᄀᅷˊ잡]九[ᄀᅷˊ]號[호ˉ].
@@ -4222,6 +4204,210 @@ Hokkien: 菜
 Reading: 菜[채]
 English: VEGETABLES
 Note:
+
+
+# ==== 45. Paying at the supermarket, or leaving without paying. New in 0.9.5: please check them. ====
+
+[martStaff.hello]  Shop staff
+Hokkien: 歡迎! 魚 佇後壁.
+Reading: 歡迎[환ˉ꼥ˊ]! 魚[희ˊ] 佇[듸]後壁[ᄋᅷ뱧].
+English: Welcome! The fish is at the back.
+Note:
+
+[martStaff.stop]  Shop staff
+Hokkien: 等’짇에! 릐 猶未算錢.
+Reading: 等[단ˋ]’짇에! 릐[ˎ] 猶未[얗ˆ쀄]算[승ˋ]錢[질ˊ].
+English: Wait! You haven't paid.
+Note:
+
+[me.goPay]  You
+Hokkien: 歹勢! 꽈 來去算錢.
+Reading: 歹勢[팰ˊ세]! 꽈[ˎ] 來去[래킈ˋ]算[승ˋ]錢[질ˊ].
+English: Sorry! I'll go and pay.
+Note:
+
+[me.notBuying]  You
+Hokkien: 歹勢, 꽈 無愛買.
+Reading: 歹勢[팰ˊ세], 꽈[ˎ] 無[뽀]愛[애ˋ]買[뾔ˋ].
+English: Sorry, I don't want to buy these.
+Note:
+
+[martStaff.never]  Shop staff
+Hokkien: 無要緊.
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+English: That's all right.
+Note:
+
+[cashier.howPay]  Cashier and the self-checkout
+Hokkien: 愛按怎 還鐳?
+Reading: 愛[애ˋ]按怎[않ˆ좔ˋ] 還[해]鐳[뤼ˆ]?
+English: How would you like to pay?
+Note:
+
+[selfPay.scan]  Self-checkout
+Hokkien: 請掃物件.
+Reading: 請[챨ˊ]掃[ᄉᅷˋ]物件[밓걀ˉ].
+English: Please scan your things.
+Note: Is 掃 right for scanning at a till?
+
+[selfPay.paid]  Self-checkout
+Hokkien: 感謝! 後擺 閣來.
+Reading: 感謝[감ˊ샤ˉ]! 後擺[ᄋᅷ배ˋ] 閣[곻ˆ]來[래ˊ].
+English: Thank you! Come again.
+Note:
+
+[label.tofu]
+Hokkien: 豆腐
+Reading: 豆腐[ᄃᅷ후ˉ]
+English: TOFU
+Note:
+
+
+# ==== 46. Cooking the soup. New in 0.9.5: please check them. ====
+
+[ama.letsCook]  阿媽
+Hokkien: 來, 煮魚湯.
+Reading: 來[래ˊ], 煮[주ˊ]魚[희]湯[틍ˆ].
+English: Come, let's make the fish soup.
+Note:
+
+[ama.addWater]  阿媽
+Hokkien: 先落水.
+Reading: 先[솅ˉ]落[롷]水[쥐ˋ].
+English: First, put in the water.
+Note:
+
+[ama.addGinger]  阿媽
+Hokkien: 落薑.
+Reading: 落[롷]薑[귤ˆ].
+English: Put in the ginger.
+Note:
+
+[ama.addFish]  阿媽
+Hokkien: 水燒’ᄅᆤˋ. 落魚.
+Reading: 水[쥐ˊ]燒[쇼ˆ]’ᄅᆤˋ. 落[롷]魚[희ˊ].
+English: The water's hot. Put in the fish.
+Note:
+
+[ama.addTofu]  阿媽
+Hokkien: 落豆腐.
+Reading: 落[롷]豆腐[ᄃᅷ후ˉ].
+English: Put in the tofu.
+Note:
+
+[ama.addGreens]  阿媽
+Hokkien: 落菜.
+Reading: 落[롷]菜[채].
+English: Put in the vegetables.
+Note:
+
+[ama.addSalt]  阿媽
+Hokkien: 落淡薄鹽.
+Reading: 落[롷]淡薄[담봏]鹽[얌ˊ].
+English: Put in a little salt.
+Note:
+
+[ama.notThatOne]  阿媽
+Hokkien: 毋是!
+Reading: 毋是[음시ˉ]!
+English: Not that!
+Note:
+
+[ama.soupDone]  阿媽
+Hokkien: 好’ᄅᆤˋ!
+Reading: 好[호ˋ]’ᄅᆤˋ!
+English: It's done!
+Note:
+
+
+# ==== 47. 阿媽 is in a hurry at the clinic, because she wants to cook. New in 0.9.5: please check them. ====
+
+[ama.noTime]  阿媽
+Hokkien: 愛等? 꽈 無時間!
+Reading: 愛[애ˋ]等[단ˋ]? 꽈[ˎ] 無[뽀]時間[시간ˆ]!
+English: We have to wait? I have no time!
+Note:
+
+[ama.hurry]  阿媽
+Hokkien: 緊! 緊去摕藥!
+Reading: 緊[긴ˋ]! 緊[긴ˊ]去[킈ˋ]摕[텧]藥[욯ˆ]!
+English: Quick! Quick, go and get the medicine!
+Note:
+
+[grocer.eggs]  Vegetable seller
+Hokkien: 雞卵 愛’매? 十粒 三箍.
+Reading: 雞卵[괴ˉ능ˉ] 愛[애]’매? 十[잡]粒[럅ˆ] 三[살ˉ]箍[커ˆ].
+English: Do you want eggs? Three dollars for ten.
+Note: New in 0.9.5. She offers them after you buy vegetables.
+
+
+# ==== 48. The things in 阿媽's flat: the word for each, shown above its story. The stories are in THINGS in game.js. ====
+
+[thing.shoes]
+Hokkien: 鞋
+Reading: 鞋[외ˊ]
+English: Shoes
+Note:
+
+[thing.photos]
+Hokkien: 相片
+Reading: 相片[셩ˋ필]
+English: Photographs
+Note:
+
+[thing.phone]
+Hokkien: 電話
+Reading: 電話[뎬웨ˉ]
+English: Telephone
+Note:
+
+[thing.clock]
+Hokkien: 時鐘
+Reading: 時鐘[시졩ˆ]
+English: Clock
+Note:
+
+[thing.homeWindow]
+Hokkien: 窗仔
+Reading: 窗仔[탕ˉ아ˋ]
+English: Window
+Note:
+
+[thing.homeTable]
+Hokkien: 桌
+Reading: 桌[돟]
+English: Table
+Note:
+
+[thing.wok]
+Hokkien: 鼎
+Reading: 鼎[댤ˋ]
+English: Wok
+Note:
+
+[thing.dresser]
+Hokkien: 鏡
+Reading: 鏡[걀]
+English: Mirror
+Note:
+
+[thing.wedding]
+Hokkien: 結婚 相片
+Reading: 結婚[곋ˆ훈ˆ] 相片[셩ˋ필]
+English: Wedding photo
+Note:
+
+[thing.bed]
+Hokkien: 眠床
+Reading: 眠床[삔층ˊ]
+English: Bed
+Note:
+
+[ama.tray]  阿媽
+Hokkien: 食飽 愛還盤.
+Reading: 食飽[쟣바ˋ] 愛[애ˋ]還[해]盤[봘ˊ].
+English: After you eat, you have to return the tray.
+Note: New in 0.9.5.
 
 # ==== DRAFTS ====
 # The game ignores everything below this line. Scenes to be checked go here before they are built.
