@@ -11,6 +11,7 @@
     "temple.js",
     "train.js",
     "shuanglian.js",
+    "escalator.js",
     "platform.js",
     "changi.js",
     "clinic.js",

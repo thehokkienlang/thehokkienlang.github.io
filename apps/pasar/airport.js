@@ -21,10 +21,8 @@ const PASAR_AIRPORT = {
     put(540, rect(1660, 176, 360, 150, "#243240", 'rx="8" stroke="#8b98a1" stroke-width="5"') + `<text x="1840" y="210" font-size="22" font-weight="800" fill="#ffd75e" text-anchor="middle" letter-spacing="3">ARRIVALS</text>` + ["SINGAPORE", "TOKYO", "BANGKOK"].map((city, i) => `<text x="1684" y="${244 + i * 32}" font-size="21" font-weight="700" fill="#e8f1f4">${city}</text>` + rect(1944, 228 + i * 32, 50, 16, i ? "#9fd0c0" : "#ffd75e", 'rx="4"')).join("")
       + ["#2f7f92", "#c8372b", "#4d8a5a"].map((colour, k) => rect(1664 + k * 120, 346, 112, 194, colour, 'rx="8"') + rect(1674 + k * 120, 358, 70, 120, "#e3f2f7", 'rx="4"') + each(9, i => rect(1680 + k * 120 + (i % 3) * 21, 366 + Math.floor(i / 3) * 38, 14, 28, ["#e0a22e", "#d9452f", "#3b78b5", "#7a9f4d"][(i + k) % 4], 'rx="3"')) + rect(1752 + k * 120, 392, 14, 40, "#f4f7f9") + rect(1674 + k * 120, 492, 70, 24, "#2b2136")).join(""));
     // The way down to the trains
-    solids.push([1330, 440, 1590, 540]);
-    put(540, `<g role="button" tabindex="0" data-person="down" aria-label="Go down to the MRT"><rect class="halo" x="1326" y="250" width="268" height="296" rx="12"/>` + rect(1336, 262, 248, 278, "#46525f")
-      + each(9, i => rect(1372 + i * 4, 312 + i * 25, 176 - i * 8, 13, i % 2 ? "#7f8b96" : "#98a4ae")) + `<path d="M1336 540V300l40-14v254zM1584 540V300l-40-14v254z" fill="#c9d2d8"/>` + line("M1356 540V300M1564 540V300", "#2b2136", 7)
-      + `<path d="M1460 350v64m-22-22l22 24 22-24" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>` + sign("mrt", 1460, 176, { colour: "#743691", rail: "down", width: 250, height: 74 }));
+    PASAR_ESCALATOR.draw(t, { who: "down", label: "Go down to the MRT", cx: 1440, up: false, way: 1, run: 200 });
+    put(540, sign("mrt", 1512, 176, { colour: "#743691", rail: "down", width: 250, height: 74 }));
     // Toilets
     solids.push([2005, 440, 2265, 540]);
     put(540, rect(2015, 250, 240, 290, "#dbe5ea") + [2075, 2195].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 2135, 176, { colour: "#3b5f8a", width: 220, height: 74 }));

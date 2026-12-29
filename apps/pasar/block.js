@@ -1,34 +1,81 @@
-// 阿媽's block, Block 503A: the void deck at its foot, the lift, and the corridor outside her flat (see docs/pasar-prototype.md).
+// 阿媽's block, Block 503, drawn from photographs of the real one: white brick, pink and green balconies, and Lift A in a grey and cream tower.
+// This has the void deck at its foot, the lift, and the corridor outside her flat (see docs/pasar-prototype.md).
 const PASAR_BLOCK = (() => {
   "use strict";
-  const FLOOR = 8, HOME = 1680, LIFT_DOOR = 520; // her floor, and where her door and the lift are along the corridor
-  const DARK = "#2b2136", STEEL = "#c3cbce", EDGE = "#8d989e", CREAM = "#f3e7cb", MINT = "#9dc9b6", RED = "#c9583f";
+  const FLOOR = 4, HOME = 1680, LIFT_DOOR = 520; // her floor, and where her door and the lift are along the corridor
+  const DARK = "#2b2136", STEEL = "#c3cbce", EDGE = "#8d989e", MINT = "#9ad3b5", PINK = "#f3c9c2", PANEL_CREAM = "#e6d08a", GREEN = "#63b48f";
 
-  // Shut lift doors in a tiled surround, as seen from outside.
-  const liftFront = ({ rect, line, each }, cx, floor) => rect(cx - 132, 212, 264, 328, RED) + each(11, r => line(`M${cx - 132} ${240 + r * 28}h264`, "#b14b34", 2)) + each(8, i => line(`M${cx - 112 + i * 32} 212v328`, "#b14b34", 2))
+  const brick = ({ rect, line, each }, x, y, w, h, colour = "#f7f6f2", joint = "#e4e1d9") => rect(x, y, w, h, colour) + line(each(Math.floor(h / 11), k => `M${x} ${y + 11 + k * 11}h${w}`), joint, 1.5) + line(each(Math.floor(h / 11), k => each(Math.floor(w / 30), i => `M${x + 12 + i * 30 + (k % 2) * 15} ${y + k * 11}v11`)), joint, 1.2);
+  // Shut lift doors at the foot of the tower or on a floor, as seen from outside: ribbed grey walls with a cream panel above.
+  const liftFront = ({ rect, line, each }, cx, floor) => rect(cx - 132, 116, 264, 424, "#e9ebea") + each(18, i => line(`M${cx - 126 + i * 15} 116v424`, "#d3d7d8", 2)) + rect(cx - 132, 146, 264, 60, PANEL_CREAM) + each(17, i => line(`M${cx - 120 + i * 15} 146v60`, "#d5bd74", 1.5)) + rect(cx - 132, 136, 264, 12, "#8f969a") + rect(cx - 132, 204, 264, 12, "#8f969a")
     + rect(cx - 88, 310, 176, 230, STEEL) + rect(cx - 2, 310, 4, 230, "#7f888e") + [-44, 44].map(dx => rect(cx + dx - 14, 336, 28, 120, "#9fc3d2", 'rx="6"')).join("")
     + rect(cx - 106, 300, 18, 240, EDGE) + rect(cx + 88, 300, 18, 240, EDGE) + rect(cx - 106, 292, 212, 14, EDGE)
     + rect(cx + 109, 400, 18, 44, "#eef1f2", 'rx="4"') + `<circle cx="${cx + 118}" cy="${floor === 1 ? 413 : 431}" r="5" fill="#f0c419"/>`;
 
-  // The foot of the block, in the market scene: flats above, and the open void deck with the lift, letterboxes and a stone table.
+  // The foot of the block, in the market scene: flats above, and the way in to the void deck at `cx`, seen between its pillars.
   function lobby(t, cx, width) {
     const { rect, oval, line, each, put, solid, solids } = t;
     solids.push([0, 440, width, 540]);
     const storey = (y, colour) => rect(0, y, width, 56, "#59636e") + each(3, i => rect(18 + i * 150, y + 8, 34, 48, "#a86a4a") + rect(64 + i * 150, y + 12, 58, 28, "#a9c4cf") + each(3, k => rect(64 + i * 150 + k * 20, y + 12, 3, 28, "#eef1f2")))
       + rect(0, y + 54, width, 34, colour) + rect(0, y + 50, width, 7, "#fbf7ec") + each(4, i => rect(i * 148 - 6, y - 6, 14, 96, "#fbf7ec"));
-    const boxes = each(4, r => each(5, i => rect(300 + i * 23, 322 + r * 26, 20, 22, "#dfe5e6", 'stroke="#7f888e"') + rect(304 + i * 23, 327 + r * 26, 12, 3, "#59636e")));
-    put(539, storey(4, "#efc3b9") + storey(98, MINT) + rect(0, 186, width + 8, 20, "#d9d3c6") + rect(0, 204, width + 8, 6, "#a89f8e")
-      + rect(0, 210, width, 330, "#ece2ca") + rect(0, 446, width, 94, MINT) + each(16, i => line(`M${i * 29} 446v94`, "#86b3a0", 2)) + line(`M0 477h${width}M0 508h${width}`, "#86b3a0", 2)
-      + rect(0, 210, width, 26, DARK, 'opacity=".16"') + rect(290, 222, 130, 10, "#fffdf0", 'rx="5"')
-      + liftFront(t, cx, 1) + rect(cx - 72, 232, 144, 48, "#1f5f92", 'rx="7"') + `<text x="${cx}" y="265" font-size="28" font-weight="800" fill="#fff" text-anchor="middle">503A ▲</text>`
-      + rect(292, 314, 126, 116, EDGE, 'rx="4"') + boxes + rect(300, 430, 8, 110, EDGE) + rect(402, 430, 8, 110, EDGE)
-      + rect(296, 256, 118, 46, "#fff", `stroke="${EDGE}" stroke-width="3"`) + rect(303, 263, 30, 32, "#5b9ac2") + rect(340, 263, 30, 32, "#f0c419") + each(4, i => rect(377, 265 + i * 8, 30 - (i % 2) * 8, 4, "#b9c2c4")));
-    for (const px of [266, width - 13]) { solid(px, 562, 28, 16); put(562, oval(px, 562, 24, 6, "#2b213633") + rect(px - 14, 206, 28, 356, "#f7efdc") + rect(px + 5, 206, 9, 356, "#dccfb2") + rect(px - 14, 520, 28, 42, "#c98c7b")); }
-    solid(354, 632, 96, 26);
-    put(632, oval(354, 632, 62, 10, "#2b213633") + rect(344, 592, 20, 38, "#b5b0a6") + oval(354, 590, 40, 13, "#8f8a80") + oval(354, 586, 40, 13, "#d9d5cb") + each(3, r => each(4, i => (i + r) % 2 ? rect(338 + i * 8, 580 + r * 4, 8, 4, "#7a7469") : "")) + [306, 402].map(sx => rect(sx - 8, 612, 16, 18, "#b5b0a6") + oval(sx, 611, 14, 6, "#d9d5cb")).join(""));
-    for (const sx of [306, 402]) t.sit(sx, 639, { base: 633, way: sx < 354 ? 1 : -1, view: "side", from: [sx, 676] });
+    const inside = rect(0, 210, width, 330, "#8f8a7c") + rect(0, 210, width, 40, "#4a4550") + [[40, 90], [180, 90], [320, 90]].map(([x, w]) => rect(x, 232, w, 9, "#fffdf0", 'rx="4"')).join("") + rect(0, 300, width, 150, "#c9d9c0") + rect(0, 380, width, 70, "#8fb27d") + rect(0, 450, width, 90, "#b9b09c") + each(6, i => line(`M${i * 84} 540L${70 + i * 62} 450`, "#a49b86", 2));
+    put(539, storey(4, PINK) + storey(98, MINT) + rect(0, 186, width + 8, 20, "#d9d3c6") + rect(0, 204, width + 8, 6, "#a89f8e") + inside
+      + [28, 194].map(x => rect(x - 9, 250, 18, 290, "#d8cfb6")).join("") + rect(cx - 82, 246, 164, 46, "#1f5f92", 'rx="7"') + `<text x="${cx}" y="278" font-size="27" font-weight="800" fill="#fff" text-anchor="middle">Blk 503</text>`
+      + brick(t, 228, 250, 196, 290) + rect(228, 462, 196, 78, PINK) + rect(246, 346, 160, 88, "#fff", `stroke="${EDGE}" stroke-width="4"`) + rect(256, 356, 42, 30, "#5b9ac2") + rect(256, 392, 42, 32, "#f0c419") + rect(306, 356, 42, 68, "#e8a79a") + each(7, i => rect(356, 358 + i * 9, 40 - (i % 3) * 8, 4, "#b9c2c4")));
+    for (const px of [212, width - 13]) { solid(px, 562, 28, 16); put(562, pillar(t, px, 562, 356)); }
     return rect(0, 540, width + 8, 64, "#d5ccb6") + each(8, i => line(`M${i * 60} 540v64`, "#c0b69e", 2)) + rect(0, 602, width + 8, 6, "#a89f8e");
   }
+  const pillar = ({ rect, oval }, x, base, height) => oval(x, base, 24, 6, "#2b213633") + rect(x - 14, base - height, 28, height, "#f7efdc") + rect(x + 5, base - height, 9, height, "#dccfb2") + rect(x - 14, base - 42, 28, 42, "#c98c7b");
+
+  // The void deck: open to the air at the back, with the lift at DECK_LIFT and the way to the hawker centre at DECK_OUT.
+  const DECK_LIFT = 640, DECK_OUT = 2070;
+  const deck = {
+    start: { x: DECK_OUT, y: 650 },
+    paint(t) {
+      const { rect, oval, line, each, put, solid, solids } = t, LEFT = 380, RIGHT = 2260, FRONT = 1040;
+      solids.push([0, 0, LEFT, 1400], [RIGHT, 0, 2640, 1400], [0, 440, 2640, 540], [0, FRONT, 2640, 1400]);
+      // What you see between the walls: the lawn, a footpath and the next block
+      const view = rect(LEFT, 116, RIGHT - LEFT, 424, "#cfe6f2") + each(3, b => { const x = 1130 + b * 330; return rect(x, 176, 270, 234, "#f7f6f2") + `<path d="M${x - 10} 180l18-26h254l18 26z" fill="#8f4a38"/>` + each(3, f => rect(x, 190 + f * 58, 270, 24, "#5b646d") + each(5, i => rect(x + 52 + i * 54, 190 + f * 58, 12, 48, "#f7f6f2")) + rect(x, 214 + f * 58, 270, 20, (f + b) % 2 ? PINK : MINT)) + rect(x, 364, 270, 46, "#4a4550") + each(5, i => rect(x + 4 + i * 54, 360, 48, 14, ["#c9452f", "#e8b92b", "#e5702b"][(i + b) % 3])); })
+        + rect(LEFT, 400, RIGHT - LEFT, 140, "#93bf76") + rect(LEFT, 470, RIGHT - LEFT, 26, "#d9cfb8") + [1190, 1290, 1440, 1835, 1930].map((x, i) => rect(x - 5, 350, 10, 74, "#8a5a34") + oval(x, 330 + (i % 2) * 14, 48, 44, "#4d8a4a") + oval(x - 14, 316 + (i % 2) * 14, 24, 20, "#6fae5c")).join("") + each(20, i => oval(1130 + i * 52, 530, 34, 18, i % 2 ? "#5d9a4f" : "#6fae5c"));
+      const wall = (x, w, band = PINK) => brick(t, x, 116, w, 340) + rect(x, 456, w, 84, band) + line(each(7, k => `M${x} ${467 + k * 11}h${w}`), "#2b213614", 1.5) + rect(x, 450, w, 8, "#fbf7ec") + rect(x, 116, w, 20, DARK, 'opacity=".12"');
+      const boxes = each(6, r => each(8, i => rect(918 + i * 23, 306 + r * 21, 21, 18, "#dfe5e6", 'stroke="#7f888e"') + rect(922 + i * 23, 310 + r * 21, 12, 3, "#59636e")));
+      const board = rect(396, 262, 96, 128, "#fff", `stroke="${EDGE}" stroke-width="4"`) + rect(406, 274, 34, 44, "#5b9ac2") + rect(448, 274, 34, 44, "#f0c419") + rect(406, 326, 34, 52, "#e8a79a") + each(6, i => rect(448, 328 + i * 9, 34 - (i % 3) * 7, 4, "#b9c2c4"));
+      // The block and lift, painted on the wall in green, as on the real one
+      const name = `<g fill="${GREEN}" font-weight="700"><text x="808" y="258" font-size="34" text-anchor="middle">503</text><text x="808" y="344" font-size="84" font-weight="800" text-anchor="middle">A</text><text x="809" y="376" font-size="20" letter-spacing="2" text-anchor="middle">LIFT</text></g>`;
+      // A shop with its shutter half down, under a sign and a striped awning. The name is invented.
+      const shop = rect(1512, 232, 260, 308, "#3f3a45") + each(4, r => rect(1530, 330 + r * 50, 224, 5, "#8d8078") + each(9, i => rect(1534 + i * 25, 306 + r * 50 + (i % 3) * 4, 18, 24 - (i % 3) * 4, ["#e9c46a", "#d9584a", "#8fc1d9", "#f3ecdd", "#6fae5c"][(i + r * 2) % 5]))) + rect(1512, 256, 260, 40, "#b9bfc1") + each(5, i => rect(1512, 262 + i * 8, 260, 2, "#979fa3"))
+        + rect(1500, 182, 284, 54, "#c9452f", 'rx="4"') + `<text x="1642" y="218" font-size="27" font-weight="800" fill="#fff" text-anchor="middle">PROVISION SHOP</text>` + each(14, i => `<path d="M${1500 + i * 20.300} 240h20.300v34q-10 9-20.300 0z" fill="${i % 2 ? "#fff" : "#3b6fb5"}"/>`);
+      const out = brick(t, 1960, 116, 300, 424) + rect(DECK_OUT - 92, 246, 184, 294, "#cfe6f2") + rect(DECK_OUT - 92, 300, 184, 80, "#f7d417") + rect(DECK_OUT - 92, 292, 184, 12, "#a9553f") + `<text x="${DECK_OUT}" y="352" font-size="40" font-weight="900" fill="#2a2a26" text-anchor="middle">505</text>` + rect(DECK_OUT - 92, 380, 184, 90, "#7f7a70") + each(4, i => rect(DECK_OUT - 84 + i * 46, 388, 34, 60, ["#e8792b", "#d9584a", "#3b78b5", "#5d9a4f"][i])) + rect(DECK_OUT - 92, 470, 184, 70, "#cbbca2")
+        + [-106, 92].map(dx => rect(DECK_OUT + dx, 236, 14, 304, EDGE)).join("") + rect(DECK_OUT - 106, 232, 212, 14, EDGE) + `<path d="M${DECK_OUT - 150} 164l26-40h248l26 40z" fill="#a9553f"/>` + each(14, i => line(`M${DECK_OUT - 118 + i * 18} 124l${(i - 6.500) * 2.600} 40`, "#8a4231", 2)) + rect(DECK_OUT - 150, 162, 300, 7, "#7d3b2b") + rect(DECK_OUT - 120, 180, 240, 46, "#1f5f92", 'rx="7"') + `<text x="${DECK_OUT}" y="212" font-size="25" font-weight="800" fill="#fff" text-anchor="middle">Blk 505 Market</text>`;
+      put(539, wall(LEFT, 740) + board + liftFront(t, DECK_LIFT, 1) + rect(DECK_LIFT - 30, 236, 60, 44, "#1b1a20", 'rx="6"') + `<text x="${DECK_LIFT}" y="268" font-size="30" font-weight="800" fill="#ff5f4a" text-anchor="middle">1</text>` + name
+        + rect(908, 296, 204, 144, EDGE, 'rx="4"') + boxes + rect(930, 236, 160, 40, "#fff", `stroke="${EDGE}" stroke-width="3"`) + `<text x="1010" y="263" font-size="18" font-weight="800" fill="${DARK}" text-anchor="middle">LETTERBOXES</text>` + wall(1496, 292, MINT) + shop + out);
+      for (const x of [860, 1140, 1476, 1808, 1944]) { solid(x, 562, 28, 16); put(562, pillar(t, x, 562, 446)); }
+
+      const table = (cx, base) => {
+        solid(cx, base, 96, 26);
+        put(base, oval(cx, base, 74, 12, "#2b213633") + rect(cx - 12, base - 42, 24, 40, "#b5b0a6") + oval(cx, base - 44, 48, 16, "#8f8a80") + oval(cx, base - 49, 48, 16, "#d9d5cb") + each(4, r => each(6, i => (i + r) % 2 ? rect(cx - 24 + i * 8, base - 58 + r * 4.500, 8, 4.500, "#7a7469") : "")) + [-60, 60].map(dx => rect(cx + dx - 9, base - 20, 18, 18, "#b5b0a6") + oval(cx + dx, base - 21, 17, 7, "#d9d5cb")).join(""));
+        for (const way of [1, -1]) t.sit(cx - way * 60, base + 7, { base: base + 1, way, view: "side", from: [cx - way * 60, base + 46] });
+      };
+      table(1010, 760); table(1610, 800);
+      const bench = cx => { solid(cx, 960, 230, 30); for (const dx of [-66, 0, 66]) t.sit(cx + dx, 951, { base: 960 }); put(960, oval(cx, 960, 124, 10, "#2b213633") + [-86, 86].map(dx => rect(cx + dx - 12, 926, 24, 34, "#a89f8e")).join("") + rect(cx - 114, 908, 228, 20, "#c98c7b", 'rx="5"') + rect(cx - 114, 908, 228, 7, "#dba596", 'rx="3"')); };
+      bench(1300); bench(1900);
+      // Red chairs and folded tables, left from a wedding or a wake
+      solid(470, 640, 120, 30);
+      put(640, oval(470, 640, 74, 10, "#2b213633") + [440, 500].map(x => each(6, i => `<path d="M${x - 22} ${606 - i * 9}h44l4 34h-7l-3-22h-32l-3 22h-7z" fill="${i % 2 ? "#d9352b" : "#c22b22"}"/>`) + rect(x - 20, 524, 40, 34, "#d9352b", 'rx="6"')).join(""));
+      solid(1230, 590, 150, 18);
+      put(590, oval(1230, 590, 84, 8, "#2b213633") + line("M1150 590v-34h160v34", EDGE, 5) + [[1190, "#2f6f9f"], [1262, "#3f8f6a"]].map(([x, colour]) => [-26, 26].map(dx => `<circle cx="${x + dx}" cy="566" r="21" fill="none" stroke="${DARK}" stroke-width="4"/>`).join("") + line(`M${x - 26} 566l18-32h30l12 32M${x - 8} 534l16 32h-34M${x + 8} 566l14-32M${x - 14} 526h14M${x + 18} 520h12`, colour, 4)).join(""));
+      solid(2196, 760, 62, 24);
+      put(760, oval(2196, 760, 40, 9, "#2b213633") + rect(2166, 676, 60, 82, "#2f7fc4", 'rx="6"') + rect(2162, 668, 68, 14, "#26659c", 'rx="5"') + rect(2180, 692, 32, 8, "#1b1a20", 'rx="4"') + `<text x="2196" y="738" font-size="30" fill="#fff" text-anchor="middle">♻</text>`);
+
+      // The kerb and the drain on the near side, with the lawn beyond
+      put(1100, rect(LEFT, FRONT, RIGHT - LEFT, 16, "#fbf7ec") + rect(LEFT, FRONT + 16, RIGHT - LEFT, 12, "#8f8a80") + each(47, i => rect(LEFT + 6 + i * 40, FRONT + 18, 28, 7, "#59636e")));
+      const lawn = rect(0, FRONT + 28, 2640, 360, "#86b96a") + rect(0, 1190, 2640, 74, "#d9cfb8") + each(22, i => line(`M${i * 120} 1190v74`, "#c4b99f", 2)) + each(30, i => oval(LEFT + 20 + i * 66, FRONT + 62, 42, 24, i % 2 ? "#5d9a4f" : "#6fae5c"));
+      const lamps = each(6, i => rect(LEFT + 120 + i * 310, 84, 150, 12, "#fffdf0", 'rx="6"'));
+      return rect(0, 0, 2640, 1400, "#26242f") + lawn + view + rect(LEFT, 60, RIGHT - LEFT, 56, "#e2d8c0") + rect(LEFT, 112, RIGHT - LEFT, 8, "#a89f8e") + lamps
+        + rect(LEFT, 540, RIGHT - LEFT, FRONT - 540, "#cfc8ba") + each(25, i => line(`M${LEFT + i * 78} 540v${FRONT - 540}`, "#bfb7a6", 2)) + each(7, i => line(`M${LEFT} ${612 + i * 72}h${RIGHT - LEFT}`, "#bfb7a6", 2)) + rect(LEFT, 540, RIGHT - LEFT, 12, "#2b213622") + rect(DECK_LIFT - 132, 540, 264, 70, "#a9adae", 'opacity=".5"')
+        + rect(0, 0, LEFT, 1040, "#26242f") + rect(RIGHT, 0, 380, 1040, "#26242f") + rect(LEFT - 16, 60, 16, 1008, "#cbbb92") + rect(RIGHT, 60, 16, 1008, "#cbbb92");
+    },
+  };
 
   const corridor = {
     start: { x: HOME, y: 650 },
@@ -43,7 +90,7 @@ const PASAR_BLOCK = (() => {
 
       // 阿媽's door stands open, with her gate pushed back and the light on
       const home = rect(HOME - 72, 246, 144, 294, "#5f3820") + rect(HOME - 62, 256, 124, 284, "#f3deb0") + rect(HOME - 62, 446, 124, 94, "#ddd2bb") + rect(HOME - 30, 300, 60, 78, "#8f2a22", 'stroke="#e3b04b" stroke-width="3"') + oval(HOME, 334, 17, 17, "#f6d27a") + rect(HOME - 38, 390, 76, 64, "#8f2a22") + [-26, 26].map(dx => oval(HOME + dx, 384, 7, 9, "#ff8a5a")).join("")
-        + `<path d="M${HOME + 72} 246l34 22v290l-34-18z" fill="#2f7a74" opacity=".25"/>` + line(`M${HOME + 72} 246l34 22v290l-34-18z`, "#2f7a74", 5) + each(6, i => line(`M${HOME + 72} ${288 + i * 42}l34 ${20 + i}`, "#2f7a74", 3)) + plate(HOME, `${FLOOR}-15`)
+        + `<path d="M${HOME + 72} 246l34 22v290l-34-18z" fill="#2f7a74" opacity=".25"/>` + line(`M${HOME + 72} 246l34 22v290l-34-18z`, "#2f7a74", 5) + each(6, i => line(`M${HOME + 72} ${288 + i * 42}l34 ${20 + i}`, "#2f7a74", 3)) + plate(HOME, "C")
         + `<path d="M${HOME - 134} 286l40 40-40 40-40-40z" fill="#d0342c" stroke="#e3b04b" stroke-width="3"/>` + ruby("sign.fortune", HOME - 134, 340, 26, { fill: "#ffe08a" });
 
       pot(820, 566, .9, "#6fa055"); pot(1036, 566, 1.1, "#5d8f47", "#33587a"); pot(1086, 572, .8, "#86b04c"); pot(1130, 566, 1, "#6fa055"); pot(1850, 566, 1, "#5d8f47", "#c99a35"); pot(1896, 570, .75, "#86b04c");
@@ -57,17 +104,17 @@ const PASAR_BLOCK = (() => {
       here().filter(who => !t.action(who)).forEach(who => { solid(t.where(who).x, t.where(who).y, 40, 14); stand(who); });
 
       // The parapet on the near side, with washing out on bamboo poles, and the floors below
-      put(1000, rect(LEFT, 792, RIGHT - LEFT, 14, "#fbf7ec") + rect(LEFT, 806, RIGHT - LEFT, 84, "#efc3b9") + each(13, i => rect(LEFT + i * 156.6 - 7, 792, 14, 100, "#fbf7ec")) + rect(LEFT, 890, RIGHT - LEFT, 18, "#d9d3c6")
+      put(1000, rect(LEFT, 792, RIGHT - LEFT, 14, "#fbf7ec") + rect(LEFT, 806, RIGHT - LEFT, 84, PINK) + each(13, i => rect(LEFT + i * 156.6 - 7, 792, 14, 100, "#fbf7ec")) + rect(LEFT, 890, RIGHT - LEFT, 18, "#d9d3c6")
         + [640, 1150, 1840].map((sx, k) => line(`M${sx} 822h210`, "#c9a86a", 6) + [["#fff", 14], ["#5b9ac2", 80], ["#d9833f", 146]].map(([colour, dx], i) => (i + k) % 3 === 2 ? `<path d="M${sx + dx} 822h40v62h-16l-4-40-4 40h-16z" fill="${colour}" stroke="#8d7f6a"/>`
           : `<path d="M${sx + dx + 8} 822h30l14 14-8 10-7-5v38h-28v-38l-7 5-8-10z" fill="${colour}" stroke="#8d7f6a"/>`).join("")).join(""));
-      const below = each(3, f => rect(LEFT, 908 + f * 170, RIGHT - LEFT, 88, "#4c5560") + each(12, i => rect(LEFT + 30 + i * 156, 922 + f * 170, 40, 74, "#8a5f48") + rect(LEFT + 86 + i * 156, 930 + f * 170, 60, 34, "#8fa9b5")) + rect(LEFT, 992 + f * 170, RIGHT - LEFT, 86, f % 2 ? "#e3b9af" : "#92bba9"));
+      const below = each(3, f => rect(LEFT, 908 + f * 170, RIGHT - LEFT, 88, "#4c5560") + each(12, i => rect(LEFT + 30 + i * 156, 922 + f * 170, 40, 74, "#8a5f48") + rect(LEFT + 86 + i * 156, 930 + f * 170, 60, 34, "#8fa9b5")) + rect(LEFT, 992 + f * 170, RIGHT - LEFT, 86, f % 2 ? PINK : MINT));
 
       const stairs = rect(2090 - 26, 220, 52, 34, "#2f7a3c", 'rx="4"') + `<text x="2090" y="243" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">EXIT</text>`;
-      return rect(0, 0, 2640, 1400, "#26242f") + rect(LEFT, 60, RIGHT - LEFT, 56, "#e2d8c0") + each(6, i => rect(LEFT + 130 + i * 320, 88, 120, 12, "#fffdf0", 'rx="6"')) + rect(LEFT, 116, RIGHT - LEFT, 424, CREAM) + rect(LEFT, 116, RIGHT - LEFT, 14, "#cfc3a4") + rect(LEFT, 470, RIGHT - LEFT, 70, MINT) + rect(LEFT, 466, RIGHT - LEFT, 5, "#86b3a0")
+      return rect(0, 0, 2640, 1400, "#26242f") + rect(LEFT, 60, RIGHT - LEFT, 56, "#e2d8c0") + each(6, i => rect(LEFT + 130 + i * 320, 88, 120, 12, "#fffdf0", 'rx="6"')) + brick(t, LEFT, 116, RIGHT - LEFT, 424) + rect(LEFT, 116, RIGHT - LEFT, 14, "#dcd8cd")
         + rect(LEFT, 540, RIGHT - LEFT, 260, "#cfc8ba") + each(13, i => line(`M${LEFT + i * 156} 540v260`, "#bcb4a4", 2)) + line(`M${LEFT} 660h${RIGHT - LEFT}`, "#bcb4a4", 2) + rect(LEFT, 540, RIGHT - LEFT, 12, "#2b213622") + each(6, i => `<path d="M${LEFT + 90 + i * 313} 800l46-120h150l-46 120z" fill="#fff6d8" opacity=".35"/>`) + rect(LEFT, 776, RIGHT - LEFT, 8, "#a79f90")
         + rect(LEFT - 16, 60, 16, 850, "#cbbb92") + rect(RIGHT, 60, 16, 850, "#cbbb92") + below
         + liftFront(t, LIFT_DOOR, FLOOR) + rect(LIFT_DOOR - 44, 232, 88, 44, "#1b1a20", 'rx="6"') + `<text x="${LIFT_DOOR}" y="264" font-size="30" font-weight="800" fill="#ff5f4a" text-anchor="middle">${FLOOR}</text>`
-        + flat(740, `${FLOOR}-11`, "#b98a5a", "#6b7f8c") + louvres(860) + flat(1230, `${FLOOR}-13`, "#8a4a3a", "#b98f3a") + louvres(1330) + home + louvres(1790) + flat(2010, `${FLOOR}-17`, "#5b7f8c", "#5f6b75") + stairs;
+        + flat(740, "A", "#b98a5a", "#6b7f8c") + louvres(860) + flat(1230, "B", "#8a4a3a", "#b98f3a") + louvres(1330) + home + louvres(1790) + flat(2010, "D", "#5b7f8c", "#5f6b75") + stairs;
     },
   };
 
@@ -80,10 +127,10 @@ const PASAR_BLOCK = (() => {
       solids.push([0, 0, LEFT, 1400], [RIGHT, 0, 2640, 1400], [0, 440, 2640, 540], [0, FRONT, 2640, 1400]);
       const leaf = way => { const x = way < 0 ? DOOR - 96 : DOOR; return `<g class="leaf" data-way="${way}">${rect(x, 262, 96, 278, "#b7c0c5", 'stroke="#7f888e" stroke-width="2"')}<svg x="${x + 32}" y="300" width="32" height="130"><rect width="32" height="130" fill="#2b2a33"/><g class="shaft">${each(5, i => rect(0, -190 + i * 95, 32, 26, "#8d989e") + rect(0, -160 + i * 95, 32, 40, "#f7e3a8"))}</g></svg></g>`; };
       const view = at === 1 ? rect(0, 0, 192, 278, "#cfe6f2") + rect(0, 60, 192, 90, "#f7d417") + rect(0, 90, 192, 60, "#9fa6a8") + rect(0, 150, 192, 128, "#cbbca2") + rect(24, 40, 20, 170, "#f7efdc") + rect(150, 40, 20, 170, "#f7efdc")
-        : rect(0, 0, 192, 278, "#bfe3f2") + rect(20, 50, 152, 130, "#f1e6d2") + each(3, r => each(5, i => rect(30 + i * 28, 62 + r * 36, 18, 18, "#8fb0bf"))) + rect(0, 160, 192, 60, "#efc3b9") + rect(0, 154, 192, 9, "#fbf7ec") + rect(0, 220, 192, 58, "#cfc8ba");
+        : rect(0, 0, 192, 278, "#bfe3f2") + rect(20, 50, 152, 130, "#f1e6d2") + each(3, r => each(5, i => rect(30 + i * 28, 62 + r * 36, 18, 18, "#8fb0bf"))) + rect(0, 160, 192, 60, PINK) + rect(0, 154, 192, 9, "#fbf7ec") + rect(0, 220, 192, 58, "#cfc8ba");
       put(540, `<svg x="${DOOR - 96}" y="262" width="192" height="278">${view}<g transform="translate(${96 - DOOR} -262)">${leaf(-1)}${leaf(1)}</g></svg>` + [-110, 96].map(dx => rect(DOOR + dx, 250, 14, 290, "#8d989e")).join("") + rect(DOOR - 110, 246, 220, 16, "#8d989e"));
       put(540, `<g role="button" tabindex="0" data-person="buttons" aria-label="Lift buttons"><rect class="halo" x="${PANEL - 46}" y="280" width="92" height="196" rx="10"/>` + rect(PANEL - 36, 290, 72, 176, "#8d989e", 'rx="8"') + rect(PANEL - 30, 296, 60, 164, "#dfe4e6", 'rx="6"')
-        + each(5, r => each(2, i => { const n = 9 - r * 2 + i; return `<circle cx="${PANEL - 13 + i * 26}" cy="${314 + r * 25}" r="10" fill="${n === 1 || n === FLOOR ? "#ffe9a0" : "#fff"}" stroke="#59636e" stroke-width="2"/><text x="${PANEL - 13 + i * 26}" y="${318 + r * 25}" font-size="11" font-weight="800" fill="${DARK}" text-anchor="middle">${n}</text>`; }))
+        + each(2, r => each(2, i => { const n = 3 - r * 2 + i; return `<circle cx="${PANEL - 13 + i * 26}" cy="${334 + r * 34}" r="12" fill="${n === 1 || n === FLOOR ? "#ffe9a0" : "#fff"}" stroke="#59636e" stroke-width="2"/><text x="${PANEL - 13 + i * 26}" y="${339 + r * 34}" font-size="14" font-weight="800" fill="${DARK}" text-anchor="middle">${n}</text>`; }))
         + `<circle cx="${PANEL}" cy="442" r="11" fill="#d9352b" stroke="#59636e" stroke-width="2"/><path d="M${PANEL - 5} 446q0-10 5-10t5 10z" fill="#fff"/></g>`);
       if (stuck) put(1399, rect(0, 0, 2640, 1400, "#0b0a1e", 'opacity=".66" pointer-events="none"') + oval(DOOR, 150, 300, 90, "#ff9a3c", 'opacity=".22" pointer-events="none"') + rect(DOOR - 40, 128, 80, 10, "#ffb45e", 'rx="5" pointer-events="none"'));
       const wall = rect(LEFT, 116, RIGHT - LEFT, 424, "#cdd4d7") + each(6, i => rect(LEFT + i * 88, 116, 3, 424, "#b2bbc0") + rect(LEFT + 14 + i * 88, 126, 12, 404, "#e3e8ea", 'opacity=".7"'));
@@ -101,5 +148,5 @@ const PASAR_BLOCK = (() => {
     const floor = document.getElementById("liftFloor"), text = `${arrow}${Math.round(risen) + 1}`;
     if (floor && floor.textContent !== text) floor.textContent = text;
   }
-  return { FLOOR, HOME, LIFT_DOOR, DOOR, PANEL, lobby, corridor, lift, moving };
+  return { FLOOR, HOME, LIFT_DOOR, DOOR, PANEL, DECK_LIFT, DECK_OUT, lobby, deck, corridor, lift, moving };
 })();

@@ -23,15 +23,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "apps" / "pasar"
 OUTPUT = ROOT / "_site" / "game"
-PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "train.js", "shuanglian.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
+PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "train.js", "shuanglian.js", "escalator.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
               # Clips of the real train announcements: CLIPS in game.js
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
-              "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3",
+              "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3", "say-escalator.mp3",
               "say-hsr-welcome.mp3", "say-hsr-taipei.mp3", "say-hsr-tainan.mp3", "say-hsr-reminder.mp3",
               "say-hsr-left.mp3", "say-hsr-right.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
-TAIPEI_SPEAKERS = {"factTw", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
+TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "busTainan", "busTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
 LOW_MARKS = {"1": "ꞈ", "2": "ˎ", "3": "", "4": "ˏ", "5": "ˍ"}
 CHECKED_FINALS = set("ᆨᆮᆸᇂᆭᆶ")
 SYLLABLE = re.compile(r"([가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*)([1-5]?)")

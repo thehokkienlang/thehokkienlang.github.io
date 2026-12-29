@@ -9,16 +9,16 @@ const PASAR_PLATFORM = (() => {
   // here, and `dir` is which way it leaves: 1 for right. `title` is the line. `name` and `to` are this
   // station and where the train goes: the line in dialogue.txt with the Hokkien, and the English.
   const PLACES = {
-    airportMrt: { station: "airport", at: [1460, 640], up: true, ride: "mrtTaipei", dir: 1, kind: "airport", band: "#7a3f98", name: ["place.taoyuan", "Taoyuan Airport"], to: ["place.taipeiStation", "Taipei Station"], title: "Airport MRT" },
-    taipeiAirportMrt: { station: "taipeiStation", at: [620, 680], up: false, ride: "mrtAirport", dir: 1, kind: "airport", band: "#2f5fa8", name: ["place.taipeiStation", "Taipei Station"], to: ["place.taoyuan", "Taoyuan Airport"], title: "Airport MRT" },
-    taipeiRed: { station: "taipeiStation", at: [920, 680], up: true, ride: "redShuanglian", dir: -1, kind: "red", name: ["place.taipeiStation", "Taipei Station"], to: ["place.shuanglian", "Shuanglian"], title: "Red Line" },
-    shuanglian: { station: "shuanglian", at: [420, 680], up: true, ride: "redTaipei", dir: -1, kind: "red", name: ["place.shuanglian", "Shuanglian"], to: ["place.taipeiStation", "Taipei Station"], title: "Red Line" },
-    taipeiHsr: { station: "taipeiStation", at: [2300, 680], up: true, ride: "hsrTainan", dir: -1, kind: "hsr", name: ["place.taipei", "Taipei"], to: ["place.tainan", "Tainan"], title: "High-speed rail" },
-    tainanHsr: { station: "tainanStation", at: [2300, 680], up: true, ride: "hsrTaipei", dir: 1, kind: "hsr", open: true, name: ["place.tainan", "Tainan"], to: ["place.taipei", "Taipei"], title: "High-speed rail" },
+    airportMrt: { station: "airport", at: [1440, 690], up: true, ride: "mrtTaipei", dir: 1, kind: "airport", band: "#7a3f98", name: ["place.taoyuan", "Taoyuan Airport"], to: ["place.taipeiStation", "Taipei Station"], title: "Airport MRT" },
+    taipeiAirportMrt: { station: "taipeiStation", at: [880, 690], up: true, ride: "mrtAirport", dir: 1, kind: "airport", band: "#2f5fa8", name: ["place.taipeiStation", "Taipei Station"], to: ["place.taoyuan", "Taoyuan Airport"], title: "Airport MRT" },
+    taipeiRed: { station: "taipeiStation", at: [2150, 690], up: true, ride: "redShuanglian", dir: -1, kind: "red", name: ["place.taipeiStation", "Taipei Station"], to: ["place.shuanglian", "Shuanglian"], title: "Red Line" },
+    shuanglian: { station: "shuanglian", at: [540, 690], up: true, ride: "redTaipei", dir: -1, kind: "red", name: ["place.shuanglian", "Shuanglian"], to: ["place.taipeiStation", "Taipei Station"], title: "Red Line" },
+    taipeiHsr: { station: "taipeiStation", at: [1010, 690], up: true, ride: "hsrTainan", dir: -1, kind: "hsr", name: ["place.taipei", "Taipei"], to: ["place.tainan", "Tainan"], title: "High-speed rail" },
+    tainanHsr: { station: "tainanStation", at: [2080, 690], up: false, ride: "hsrTaipei", dir: 1, kind: "hsr", open: true, name: ["place.tainan", "Tainan"], to: ["place.taipei", "Taipei"], title: "High-speed rail" },
   };
   // Where each train sets the player down
   const ARRIVE = { mrtTaipei: "taipeiAirportMrt", mrtAirport: "airportMrt", redShuanglian: "shuanglian", redTaipei: "taipeiRed", hsrTainan: "tainanHsr", hsrTaipei: "taipeiHsr" };
-  const DOORS = { airport: [760, 1320, 1880], red: [760, 1320, 1880], hsr: [900, 1740] }, UP = 200, SLIDE = 56;
+  const DOORS = { airport: [760, 1320, 1880], red: [760, 1320, 1880], hsr: [900, 1740] }, UP = 300, SLIDE = 56;
   const start = { x: UP, y: 660 };
 
   // A pair of doors that slide apart: game.js moves everything marked `sliding`, by its data-way.
@@ -67,9 +67,9 @@ const PASAR_PLATFORM = (() => {
     solids.push([0, 0, 2640, 540], [0, 1130, 2640, 1400], [0, 540, 20, 1130], [2620, 540, 2640, 1130]);
 
     // The escalator back to the station
-    put(541, rect(30, 150, 306, 390, open ? "#c9cfd2" : red ? "#7d848a" : "#d5dadd") + rect(30, 150, 306, 10, "#8d979d") + `<g role="button" tabindex="0" data-person="platUp" aria-label="Go ${plan.up ? "up" : "down"} to the station"><rect class="halo" x="66" y="250" width="268" height="296" rx="12"/>` + rect(76, 262, 248, 278, "#46525f")
-      + each(9, i => rect(112 + (plan.up ? 32 - i * 4 : i * 4), 312 + i * 25, 176 - (plan.up ? 64 - i * 8 : i * 8), 13, i % 2 ? "#7f8b96" : "#98a4ae")) + '<path d="M76 540V300l40-14v254zM324 540V300l-40-14v254z" fill="#d3d9dd"/>' + line("M96 540V300M304 540V300", DARK, 7)
-      + `<path d="${plan.up ? "M200 414v-64m-22 22l22-24 22 24" : "M200 350v64m-22-22l22 24 22-24"}" fill="none" stroke="#ffd75e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>` + rect(80, 184, 240, 56, "#24425a", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="200" y="221" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">${plan.up ? "▲" : "▼"} STATION</text>`);
+    const shell = open ? "#c9cfd2" : red ? "#7d848a" : "#d5dadd";
+    put(540, rect(0, 150, 336, 390, shell) + rect(0, 150, 336, 10, "#8d979d") + rect(186, 172, 144, 56, "#24425a", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="258" y="207" font-size="21" font-weight="800" fill="#fff" text-anchor="middle">${plan.up ? "▲" : "▼"} STATION</text>`);
+    PASAR_ESCALATOR.draw(t, { who: "platUp", label: `Go ${plan.up ? "up" : "down"} to the station`, cx: UP, up: plan.up, way: -1, run: 200, shell: "#8d979d" });
 
     // Benches, columns, and people waiting
     const bench = cx => { solid(cx, 960, 250, 40); for (const dx of [-80, 0, 80]) t.sit(cx + dx, 951, { base: 960 }); put(960, oval(cx, 960, 136, 11, "#2b213633") + rect(cx - 122, 912, 244, 16, red ? "#b98a5a" : "#7f8b96", 'rx="6"') + rect(cx - 122, 884, 244, 12, red ? "#c99b6b" : "#98a4ae", 'rx="5"') + [cx - 96, cx + 90].map(x => rect(x, 926, 8, 34, "#59636a")).join("")); };

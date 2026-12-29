@@ -6,9 +6,11 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
   from the hawker (頭家) and the drinks stall (安娣), and eats it with her at the table she has kept.
 - **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks each of five
   sellers what something is, how to cook it or what it costs, then buys or not.
-- **阿媽's flat, Block 503A, Singapore.** The story starts here. 阿媽 says what she wants for dinner, then goes down to keep a table.
+- **阿媽's flat, Block 503, Singapore.** The story starts here. 阿媽 says what she wants for dinner, then goes down to keep a table.
   There is a TV to watch, a cat to save with, and her bedroom to look round.
-- **The corridor and the lift of Block 503A.** Neighbours call out to the player as they pass. The lift is a small map of its own, and
+- **The void deck of Block 503.** Through a portal at the far left of the hawker centre: letterboxes, stone chess tables, benches, a cat
+  and the lift.
+- **The corridor and the lift of Block 503.** Neighbours call out to the player as they pass. The lift is a small map of its own, and
   breaks down on the way home from the clinic.
 - **Changi Airport, Singapore.** Take the bus from Block 505. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
@@ -19,9 +21,9 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 - **Shuanglian Station, Taipei.** The player asks which exit is for the night market.
 - **Ningxia Night Market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
   the 菜頭粿 from home, and asks for a seat. Walk there from Shuanglian Station.
-- **Tainan Station.** The player carries an old man's suitcase to the bus stop. The bus goes to the temple.
+- **Tainan HSR Station.** The player carries an old man's suitcase to the bus stop. The bus goes to the temple.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
-  things to where they are told. Take the bus from Tainan Station.
+  things to where they are told. Take the bus from Tainan HSR Station.
 - **A clinic, Singapore.** The player takes 阿媽 there after dinner. Take the bus from Block 505.
 
 The other places on the map are not built.
@@ -58,7 +60,7 @@ so don't add an ending card. Put a comment on how it went in `OUTCOME`, and phra
 shows large for a moment on arriving.
 
 Petting a cat opens the save files, and is the only way to save, load or delete a game. Cats live only where pets are allowed
-(`CATS` in `game.js`): the flat, its bedroom, the corridor, the hawker centre, the wet market, the night market and outside the temple. Every
+(`CATS` in `game.js`): the flat, its bedroom, the corridor, the void deck, the hawker centre, the wet market, the night market and outside the temple. Every
 visit opens on the title screen (`homePage`), with **New game**, **Load game** and **Settings**. A new game starts by choosing a character (`HEROES`):
 the Singaporean boy, or the Taiwanese girl, who can be picked but not played until her story is written (`later`). The background
 (`title.js`) shows both places on the title screen, and only the character's own place here. It has its own drawings and its own tune (`title` in
@@ -92,7 +94,8 @@ in both places in `apps/pasar/index.html`:
   directions.
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
   a right click: the areas, their places and the drawings. On the world map you pick the land: Singapore, or the outline of Taipei or
-  Tainan (`SHAPES`, simplified from OpenStreetMap, which **Settings** must keep crediting). On the closer maps you pick a scroll. You can
+  Tainan (`SHAPES`, simplified from OpenStreetMap, which **Settings** must keep crediting). On the closer maps you pick a scroll. Every map in the game has a dot there: a place can have several under one name (`more`), such as
+  the flat and the void deck, or a station and its platforms. The dot for where the player is blinks, with an arrow over it (`mapSpot`). You can
   start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the flat, the food centre, the wet market, the clinic, Taoyuan
   Airport, the stations, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
 - `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `hsr.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
@@ -101,6 +104,7 @@ in both places in `apps/pasar/index.html`:
 - `apps/pasar/shuanglian.js`: Shuanglian MRT station, for the night market.
 - `apps/pasar/platform.js`: the platforms, one for each train the player can take.
 - `apps/pasar/flat.js`: 阿媽's flat and bedroom.
+- `apps/pasar/escalator.js`: the escalators in the stations.
 - `apps/pasar/block.js`: her block: the void deck, the corridor and the inside of the lift.
 - `apps/pasar/train.js`: the MRT and high-speed rail carriages, one for each trip in `RIDES`. A return trip has a map of its
   own, never the same one again.
@@ -131,14 +135,15 @@ seen from the service road.
 - **Food centre:** the row of lit stall signs under silver ducts, the grey tiles, the lanterns, and the fixed tables with
   round stools (orange and blue).
 - **Wet market:** tiled counters under red lamps, baskets of goods, a wet floor and drain. It is all indoors (`wetHall`).
-- **Around it:** the void deck and lift of 阿媽's block, 503A, and a big tree on the left, the stop for Block 502, Block 506, the fruit seller and the steps on the right.
+- **Around it:** the foot of 阿媽's block, 503, with the way in to its void deck, and a big tree on the left, the stop for Block 502, Block 506, the fruit seller and the steps on the right.
 
 The stall names, stallholders and customers are invented. Do not put real stall names, unit numbers or shop
-brands in the game. Which stall stands where is not taken from the real floor plan.
+brands in the game. 阿媽's block is Block 503, which has four storeys (HDB's records), white brick, pink and green balconies and a
+grey and cream tower for Lift A. The ground floor of the real one is shops: its void deck is made up. Which stall stands where is not taken from the real floor plan.
 
 Photographs used: [entrance sign and food centre](https://sethlui.com/505-jurong-west-market-food-centre-guide-singapore/),
 [orange tables after the 2024 renovation](https://www.theonlinecitizen.com/2024/12/12/complaints-of-cramped-seating-and-poor-planning-arise-after-jurong-west-hawker-centre-renovation),
-[wet market aisle, tree and Block 503](https://visitjurong.com/shop/505-jurong-west-market-food-centre). The block layout
+[wet market aisle, tree, Block 503 and its Lift A](https://visitjurong.com/shop/505-jurong-west-market-food-centre). The block layout
 is from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.34985/103.71855).
 
 ## How people talk
@@ -149,7 +154,8 @@ chilli, eating here or packing, hot or cold), then says the price. Calling them 
 optional and earn hearts. 食飽’쀄 is kept for 阿媽.
 
 Nobody offers more than three replies at a time. Each wet market seller has one question to ask, a different one on each visit,
-and the night market stalls bring up their questions one after another.
+and the night market stalls bring up their questions one after another. People who do the same job greet, thank and
+turn away the player in words of their own (section 38b of `dialogue.txt`, `own` in `game.js`). Short facts, such as prices, may repeat.
 
 Sources: [ordering at a hawker centre](https://trevallog.com/how-to-order-food-in-hawker-centre-singapore/),
 [laws of hawker centres](https://www.huffpost.com/kf-seetoh/laws-of-singapore-hawker-centres_b_1837600.html),
@@ -184,7 +190,7 @@ Each quest is on one train only (`WANTS`), and can be skipped.
 - **Shuanglian to Taipei Station:** nothing, as it is a short ride back.
 
 Where there is a clip of the real Hokkien announcement (`CLIPS` in `game.js`, `say-*.mp3`), it is played instead of the
-game's own voice. Section 27d of `dialogue.txt` contains the clips with Hokkien text and English captions. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. The [Red Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
+game's own voice. Section 27d of `dialogue.txt` contains the clips with Hokkien text and English captions. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. The words of `clip.escalator` are from [a blog](https://blog.louie.lu/2019/07/24/taipei-mrt-handrail-voice/), checked by Haru. The [Red Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
 [@ShippoHsuVlog](https://hippoinwindow20.github.io/tymetro/), who asks for a link and an email before public use. The
 high-speed rail clips come from [EVERYTHING TAIWAN TRAIN](https://www.youtube.com/watch?v=n-Q35EAFEIo) and carry no
 permission. If anyone objects, empty `CLIPS` and delete the files and section 27d.
@@ -233,8 +239,16 @@ shelter and a pole with invented bus numbers (`shelter` and `pole` in `transport
 
 ## The stations
 
-Taipei Station and Tainan Station share one plan (`hsr.js`), so the same directions are true in both: the toilets and the MRT on
-the left, the tickets and the fast trains on the right. Both are invented and squeezed to fit. Taipei Station is the only
+Taipei Station and Tainan HSR Station (`hsr.js`) are laid out like the real ones. In Taipei everything is underground: from west to east, the
+Airport MRT (B3), the high-speed rail under the hall (B2) and the Red Line under Gongyuan Road (B4). Tainan's station is on a viaduct, with its
+platforms on the third floor, so the player goes up to them. It is drawn from photographs: a wide ribbed roof, a glass front and branching columns.
+Sources: [Taipei](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99), [its Airport MRT station](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99_(%E6%A1%83%E5%9C%92%E6%8D%B7%E9%81%8B)) and
+[Tainan](https://zh.wikipedia.org/zh-tw/%E9%AB%98%E9%90%B5%E5%8F%B0%E5%8D%97%E7%AB%99) on Wikipedia, and [OpenStreetMap](https://www.openstreetmap.org/#map=18/25.0478/121.5170).
+
+The escalators (`escalator.js`) are seen from the side. Stepping into the portal carries the player along (`carry` in `game.js`), and the ride waits for
+the announcement: a real clip in the metro (`clip.escalator`), and the same words in the game's own voice at the high-speed rail stations.
+
+Both are squeezed to fit. Taipei Station is the only
 place in Taiwan where the player changes trains. In real life most people go from the airport to Tainan through Taoyuan's
 high-speed rail station, which was taken out in 0.5 to keep the route simple. The NT$1,350 fare has not been confirmed, and
 the lines in section 27e are drafts from 0.5. `ROADS` in `game.js` lists what each place connects to, for the directions on the map.

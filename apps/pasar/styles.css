@@ -245,7 +245,7 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 @media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .maphead h2 { font-size:20px; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .cash { width:77px; } .cash.coin { width:42px; } #hud h1 .hok { font-size:20px; } #quest { font-size:14px; } }
-@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .scroll.here::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .scroll.here::before, .pin::before, .pin::after { animation:none; } }
 .lift svg { display:block; width:100%; max-height:38vh; border-radius:12px; }
 .meter { height:16px; margin:12px 0 0; border:2px solid var(--line); border-radius:99px; overflow:hidden; background:#fff; }
 .meter i { display:block; width:0; height:100%; background:#f0b429; }
@@ -277,6 +277,8 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 #homeBody.title h1 { color:#fff; font:800 clamp(46px, 11vw, 92px)/1 "Noto Sans", system-ui, sans-serif; letter-spacing:-.02em; text-shadow:0 3px 0 #a33b2e, 0 6px 22px #2b213699; }
 #homeBody.title p { margin:12px 0 clamp(18px, 5vh, 54px); color:#fff; font-size:clamp(16px, 2.2vw, 21px); font-weight:600; text-shadow:0 1px 3px #2b2136, 0 0 14px #2b2136cc; }
 .menu { display:grid; gap:12px; width:min(270px, 80vw); } .menu button { min-height:54px; border:0; border-radius:99px; background:#fffaf0f5; font-size:19px; font-weight:700; box-shadow:0 5px 16px #2b213655; } .menu button.main { background:var(--teal); } .menu button:disabled { opacity:1; color:#7a7076; background:#efe9dfd9; }
+.treads { animation:treads .7s linear infinite; } @keyframes treads { to { stroke-dashoffset:-22; } }
+@media (prefers-reduced-motion:reduce) { .treads { animation:none; } }
 .afloat { animation:afloat 7s ease-in-out infinite alternate; } @keyframes afloat { from { transform:translateY(14px) rotate(-2deg); } to { transform:translateY(-18px) rotate(2deg); } }
 .bobbing { animation:bobbing 4s ease-in-out infinite alternate; } @keyframes bobbing { from { transform:translateY(-3px) rotate(-1deg); } to { transform:translateY(4px) rotate(1deg); } }
 @media (prefers-reduced-motion:reduce) { #homeArt * { animation:none; } }
@@ -301,6 +303,11 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .scroll.small > .paper { padding:3px 11px 4px; font-size:10px; } .scroll.small .hok { font-size:14px; }
 .scroll.picked { z-index:1; } .scroll.picked > .paper { background:linear-gradient(90deg, #e0a72e, #ffe28a 14%, #fff0b3 50%, #ffe28a 86%, #e0a72e); }
 .scroll.later > .paper { background:linear-gradient(90deg, #b9b09a, #e3ddcc 14%, #ece7d9 50%, #e3ddcc 86%, #b9b09a); color:#5b5346; }
+/* The dot for where you are: it blinks, with an arrow over it. */
+.pin { position:absolute; z-index:2; width:0; height:0; pointer-events:none; }
+.pin::after { content:""; position:absolute; left:-12px; top:-12px; width:24px; height:24px; box-sizing:border-box; border:4px solid #fff; border-radius:50%; background:#ffb300; box-shadow:0 0 0 2.5px #1b1622, 0 0 16px 7px #ffcf3a; animation:blink .8s ease-in-out infinite alternate; }
+.pin::before { content:""; position:absolute; left:-13px; top:-46px; z-index:1; border:13px solid transparent; border-top:20px solid #ffcf3a; filter:drop-shadow(0 0 1px #1b1622) drop-shadow(0 0 1px #1b1622) drop-shadow(0 0 1px #1b1622); animation:hop .6s ease-in-out infinite alternate; }
+@keyframes blink { from { opacity:1; } to { opacity:.25; } }
 .scroll.here::before { content:""; position:absolute; left:calc(50% - 12px); top:-32px; z-index:1; border:12px solid transparent; border-top:18px solid #ffcf3a; filter:drop-shadow(0 0 1px #6d2a1c) drop-shadow(0 0 1px #6d2a1c); animation:hop .6s ease-in-out infinite alternate; }
 @media (max-width:760px) {
   .scroll > .paper { margin-inline:4px; padding:3px 8px 4px; font-size:10px; } .scroll > .paper::before, .scroll > .paper::after { top:-3px; bottom:-3px; width:7px; } .scroll > .paper::before { left:-4px; } .scroll > .paper::after { right:-4px; }
