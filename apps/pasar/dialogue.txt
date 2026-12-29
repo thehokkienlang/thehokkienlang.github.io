@@ -1714,21 +1714,15 @@ Note:
 
 
 # ==== 27. Buses and trains ====
-# To travel, the player walks to the bus or station and says where they are going. The driver (運將) in Singapore uses Singapore tones, and the staff in Taiwan use Taipei tones.
+# To travel, the player walks to the bus or station and says where they are going. The driver (司機) in Singapore uses Singapore tones, and the staff in Taiwan use Taipei tones.
 
-[driver.where]  運將
+[driver.where]  司機
 Hokkien: 去底落?
 Reading: 去[킈ˋ]底落[돟ˆ롷ˆ]?
 English: Where to?
 Note:
 
-[driver.notThere]  運將
-Hokkien: 去台北? 先去機場!
-Reading: 去[킈ˋ]台北[대박]? 先[솅ˉ]去[킈ˋ]機場[기ˉ듈ˊ]!
-English: To Taipei? Go to the airport first!
-Note:
-
-[driver.on]  運將
+[driver.on]  司機
 Hokkien: 好, 上車.
 Reading: 好[호ˋ], 上[쥴]車[챠ˆ].
 English: OK, get on.
@@ -2353,12 +2347,6 @@ Hokkien: 毋是! 佇正手!
 Reading: 毋是[음시ˉ]! 佇[듸]正手[쟐ˋ츄ˋ]!
 English: No! On the right!
 Note: At the left-hand gate.
-
-[driver.isAirport]  運將
-Hokkien: 쟈 是機場!
-Reading: 쟈[ꞈ] 是[시]機場[기ˉ듈ˊ]!
-English: This is the airport!
-Note: When the player asks for the airport at the airport.
 
 
 # ==== 30. Home: 阿媽 has a cough ====
@@ -3174,8 +3162,30 @@ English: A-liong
 Note: Read 령ˊ here. Or 롕ˊ?
 
 
+# ==== 39. The notebook ====
+# Heard on the fun fact pages, next to words the game already has. The facts themselves are FACTS in notebook.js.
+
+[factTw.coffee]
+Hokkien: 咖啡台
+Reading: 咖啡[가ˉ비ˆ]
+English: Coffee
+Note: 咖啡台 stands for 咖啡 as said in Taiwan, 가5비1 in the dictionary. The page shows 咖啡.
+
+[factTw.three]
+Hokkien: 三點鐘
+Reading: 三點鐘[살ˉ댬ˆ졩ˆ]
+English: Three o'clock
+Note: With Taipei tones, to compare with [me.three].
+
+[fact.driver]
+Hokkien: 司機
+Reading: 司機[수ˉ기ˆ]
+English: Driver
+Note:
+
+
 # ==== New words ====
-# The clinic uses these, but they are not in the dictionary yet, so the Hokkien and Reading are guesses. Correct a word here and it changes in every line.
+# The clinic and the notebook use these, but they are not in the dictionary yet, so the Hokkien and Reading are guesses. Correct a word here and it changes in every line.
 
 [word.doctor]  New word
 Hokkien: 醫生
@@ -3188,6 +3198,12 @@ Hokkien: 診所
 Reading: 진ˊ서ˋ
 English: clinic (here for a polyclinic)
 Note: Or 老君厝?
+
+[word.driver]  New word
+Hokkien: 司機
+Reading: 수ˉ기ˆ
+English: driver
+Note: Checked by Haru. The dictionary has 司 as 시1 only (公司).
 
 [word.dizzy]  New word
 Hokkien: 眩

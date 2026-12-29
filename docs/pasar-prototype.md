@@ -4,8 +4,8 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 
 - **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
   from the hawker (頭家) and the drinks stall (安娣), and eats it with her at the table she has kept.
-- **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks five sellers what
-  things are, how to cook them and what they cost, then buys or not.
+- **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks each of five
+  sellers what something is, how to cook it or what it costs, then buys or not.
 - **阿媽's flat, Block 503A, Singapore.** The story starts here. 阿媽 says what she wants for dinner, then goes down to keep a table.
   There is a TV to watch, a cat to save with, and her bedroom to look round.
 - **The corridor and the lift of Block 503A.** Neighbours call out to the player as they pass. The lift is a small map of its own, and
@@ -50,7 +50,7 @@ Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the f
 face right in Singapore and left in Taiwan.
 
 There is no header. The name of the map, the current task and the money are at the top left, over the game, and the map, the
-quests, the phrasebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in
+quests, the notebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in
 progress, available and completed, and a new quest needs an entry there. A finished quest isn't offered again until its giver has no
 others left (`GIVES`). Then they have a grey light bulb, and offer it again in grey when the player talks to them (`offerAgain`). Quests that start
 afresh on each ride or visit are in grey too once done. Finishing a quest shows “Quest complete” (`cheer`), which fades by itself,
@@ -59,9 +59,19 @@ shows large for a moment on arriving.
 
 Petting a cat opens the save files, and is the only way to save, load or delete a game. Cats live only where pets are allowed
 (`CATS` in `game.js`): the flat, its bedroom, the corridor, the hawker centre, the wet market, the night market and outside the temple. Every
-visit opens on the home page (`homePage`), where the player loads a file or starts a new game. Saving over a file, loading
+visit opens on the title screen (`homePage`), with **New game**, **Load game** and **Settings**. A new game starts by choosing a character (`HEROES`):
+the Singaporean boy, or the Taiwanese girl, who can be picked but not played until her story is written (`later`). The background
+(`title.js`) shows both places on the title screen, and only the character's own place here. It has its own drawings and its own tune (`title` in
+`music.js`). Leave out the Merlion: its use needs permission from the Singapore Tourism Board. `state.hero`, `state.name` and `state.home` keep the choice. Saving over a file, loading
 another and deleting one all ask first (`warn`). The files are
 in the browser's storage on that device.
+
+**The notebook** (`notebook.js`) is a book that fills the screen: two pages side by side, or one on a narrow screen. It has
+the words the player has met, the fun facts they have come across, and lined pages where they write their own notes. A fact (`FACTS`) is
+written in when the player comes across it, with a message that fades by itself, and shows as “?” with a place to look until then. Haru
+checks each fact before it is published. `say` names the words or lines to hear; lines only for this are in section 39 of `dialogue.txt`.
+Facts, notes and the player's name are in the browser's storage, apart from the save files, so neither a new game nor an older file
+changes them. **Start over** and **Lock game** are in the settings.
 
 ## Version number
 
@@ -97,6 +107,7 @@ in both places in `apps/pasar/index.html`:
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
   `game.js`). They are simplified game money, not copies of the real designs.
 - `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride. Singapore's bus is the green one.
+- `apps/pasar/notebook.js`: the notebook, its facts and their drawings.
 - `apps/pasar/music.js`: an original tune for each scene, written as notes and played by the browser. It drops in a
   conversation and lower still while someone speaks. **Settings** turns it off. A new scene needs a tune in `TUNES`.
   Taipei Station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
@@ -136,6 +147,9 @@ The stall conversations follow how ordering is described at Singapore hawker cen
 names and no small talk. The stallholder asks what you want, then only what the order left out (black or white,
 chilli, eating here or packing, hot or cold), then says the price. Calling them 頭家 or 安娣 and saying thanks are
 optional and earn hearts. 食飽’쀄 is kept for 阿媽.
+
+Nobody offers more than three replies at a time. Each wet market seller has one question to ask, a different one on each visit,
+and the night market stalls bring up their questions one after another.
 
 Sources: [ordering at a hawker centre](https://trevallog.com/how-to-order-food-in-hawker-centre-singapore/),
 [laws of hawker centres](https://www.huffpost.com/kf-seetoh/laws-of-singapore-hawker-centres_b_1837600.html),
@@ -258,8 +272,8 @@ the staff which exit to take. The lines in section 27f and the reading of 雙連
 
 The four dishes are sold there: 豆花, 蚵仔煎, 鹹酥雞 (on [a list of its stalls](https://lordcat.net/archives/124)) and the fried
 taro balls with salted egg yolk that people queue for. The stalls and stallholders are invented, so keep real stall names out.
-豆花, 蚵仔煎 and 鹹酥雞 share one conversation (`talkStall`), in which the player asks any of four questions before ordering or
-turning it down. The taro ball stall has its own (`talkTaro`): the player asks for 菜頭粿, which nobody there was found to sell,
+豆花, 蚵仔煎 and 鹹酥雞 share one conversation (`talkStall`), in which the player can ask up to four questions, one after another,
+before ordering or turning it down. The taro ball stall has its own (`talkTaro`): the player asks for 菜頭粿, which nobody there was found to sell,
 and explains what it's like at home. 芋丸 and the reading of 寧夏 are guesses for Haru to check.
 
 ## The temple

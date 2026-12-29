@@ -18,6 +18,8 @@
     "block.js",
     "transport.js",
     "music.js",
+    "title.js",
+    "notebook.js",
     "game.js",
   ];
   // tools/build_site.py replaces the next line with content hashes, so a deployed

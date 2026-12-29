@@ -17,6 +17,7 @@ NIGHT = (ROOT / "apps/pasar/night.js").read_text(encoding="utf-8")
 TEMPLE = (ROOT / "apps/pasar/temple.js").read_text(encoding="utf-8")
 CLINIC = (ROOT / "apps/pasar/clinic.js").read_text(encoding="utf-8")
 MUSIC = (ROOT / "apps/pasar/music.js").read_text(encoding="utf-8")
+NOTEBOOK = (ROOT / "apps/pasar/notebook.js").read_text(encoding="utf-8")
 MAP = (ROOT / "apps/pasar/map.js").read_text(encoding="utf-8")
 TEMPLATES = {"order", "huh", "short", "paid"}
 
@@ -103,7 +104,7 @@ class PasarTests(unittest.TestCase):
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
         scenes = re.search(r"  const SCENES = \{\n(.*?)\n  \};", GAME, re.S)[1]
-        self.assertEqual(set(tunes), set(re.findall(r"^    (\w+):", scenes, re.M)))
+        self.assertEqual(set(tunes), {"title", *re.findall(r"^    (\w+):", scenes, re.M)})
         for scene, tune in tunes.items():
             chords = re.search(r'chords: "([12456]+)"', tune)[1]
             drums = re.search(r'drums: "([khw.]*)"', tune)[1]
@@ -248,6 +249,39 @@ class PasarTests(unittest.TestCase):
         self.assertIn('"Go up to the Airport MRT", "airportMrt"', HSR)
         self.assertIn('"Go down to the Red Line", "redLine"', HSR)
         self.assertIn('"Go down to the HSR", "hsr"', HSR)
+
+    def test_a_new_game_starts_by_choosing_a_character(self):
+        self.assertIn('onclick: createCharacter }, "New game")', GAME)
+        heroes = re.search(r"const HEROES = \{\n(.*?)\n  \};", GAME, re.S)[1]
+        self.assertEqual(re.findall(r"^    (\w+): \{", heroes, re.M), ["boy", "girl"])
+        self.assertNotIn("later:", heroes.split("    girl:")[0])  # someone can always be chosen
+        self.assertIn("start.disabled = Boolean(later);", GAME)
+        self.assertIn("if (HEROES[hero].later) return;", GAME)
+        self.assertIn("HEROES[hero] || HEROES.boy", GAME)  # a save file shows its character, even one from before there was a choice
+        scenery = (ROOT / "apps/pasar/title.js").read_text(encoding="utf-8")
+        for place in {"both", *re.findall(r'home: "(\w+)"', heroes)}:  # each has a background of its own
+            self.assertRegex(scenery, rf"(?m)^    {place}: \[\(\) =>")
+
+    def test_every_notebook_fact_can_be_heard_and_found(self):
+        facts = re.search(r"const FACTS = \{\n(.*?)\n  \};", NOTEBOOK, re.S)[1]
+        self.assertEqual(facts.count("title:"), len(re.findall(r"^    \w+: \{", facts, re.M)))
+        self.assertEqual(len(re.findall(r"\b(?:when: state|who: who) =>", facts)), facts.count("title:"))
+        for say in re.findall(r"say: (\[\[.*?\]\])", facts):
+            for _label, key in json.loads(say):
+                self.assertTrue((self.data["words"].get(key) or self.data["lines"][key])["a"], key)
+
+    def test_notes_and_facts_stay_out_of_the_save_files(self):
+        self.assertNotIn("tli-game-notebook", GAME)
+        self.assertIn('const STORE = "tli-game-notebook"', NOTEBOOK)
+
+    def test_nobody_offers_more_than_three_replies(self):
+        for call, listed in re.findall(r"\b(reply|choose|until)\(([^;\n]*)", GAME):
+            for replies in re.findall(r'\[((?:"me\.\w+"(?:, )?)+)\]', listed):
+                most = {"reply": 3, "choose": 2, "until": 1}[call]  # the others add the right answer, or "say it again"
+                self.assertLessEqual(replies.count('"me.'), most, listed)
+        asked = re.search(r"const ASKED = \{(.*?)\n  \};", GAME, re.S)[1]
+        for line in asked.strip().splitlines():
+            self.assertLessEqual(line.count('"me.'), 3, line)
 
     def test_only_petting_the_cat_saves(self):
         pet = re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0]

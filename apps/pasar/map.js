@@ -94,8 +94,7 @@ const PASAR_MAP = (() => {
   const SHAPES = { singapore: SINGAPORE,
     taipei: "M475 122L485 125L491 134L491 142L484 148L486 156L495 153L500 158L499 164L506 165L509 173L527 172L521 168L521 155L543 150L529 147L527 137L530 126L521 121L524 114L518 102L514 101L516 91L510 91L509 86L496 100L490 99z",
     tainan: "M364 305L364 377L403 375L431 379L436 373L441 374L448 361L465 346L479 323L469 319L467 323L459 320L461 304L452 296L454 292L445 289L431 291L409 310L404 310L395 302z" };
-  const regions = () => picking ? `<clipPath id="mapTaiwan"><path d="${TAIWAN}"/></clipPath>` + Object.entries(SHAPES).map(([key, d]) => { const city = key !== "singapore"; return `<g data-spot="${key}" role="button" tabindex="0">${city ? `<path class="reach" d="${d}"/>` : ""}<path class="region${city ? " city" : ""}" d="${d}"${city ? ' clip-path="url(#mapTaiwan)"' : ""}/></g>`; }).join("") : "";
-  let picking = true;
+  const regions = () => `<clipPath id="mapTaiwan"><path d="${TAIWAN}"/></clipPath>` + Object.entries(SHAPES).map(([key, d]) => { const city = key !== "singapore"; return `<g data-spot="${key}" role="button" tabindex="0">${city ? `<path class="reach" d="${d}"/>` : ""}<path class="region${city ? " city" : ""}" d="${d}"${city ? ' clip-path="url(#mapTaiwan)"' : ""}/></g>`; }).join("");
   // Where each place meets the road
   const nodes = name => Object.values(AREAS[name].places).map(({ at: [x, y], go, small }) => `<circle cx="${x}" cy="${y}" r="${small ? 5 : 7}" fill="${go ? "#d9452f" : "#8a9aa3"}" stroke="#fff8e4" stroke-width="3.500"/>`).join("");
   const FLIGHT = "M290 384C226 340 206 214 300 204Q350 199 404 198", MRT = "M508 122Q470 170 424 200", FAST = "M508 122C500 210 462 290 438 374";
@@ -134,9 +133,8 @@ const PASAR_MAP = (() => {
       + all([[130, 280], [280, 350, .95], [420, 350], [270, 140, .9], [320, 440], [560, 340, .9], [396, 560], [600, 588, .9], [150, 110, .9]], tree) + all([[280, 480], [110, 230], [340, 490], [200, 572], [540, 580]], palm)
       + `<g class="drift">${all([[90, 80, 1.1], [356, 56, .9]], cloud)}</g><g class="drift late">${all([[40, 330, .9]], cloud)}</g>`,
   };
-  // `pickable` is false for the picture on the opening page. Only one map may be on the page at a time, as they share their ids.
-  function draw(name, pickable = true) {
-    picking = pickable;
+  // Only one map may be on the page at a time, as they share their ids.
+  function draw(name) {
     return `<svg viewBox="0 0 640 600">${SCENES[name]()}${name === "world" ? "" : nodes(name)}</svg>`;
   }
   return { HOMES, AREAS, draw };
