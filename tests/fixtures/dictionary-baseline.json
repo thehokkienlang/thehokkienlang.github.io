@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "0916b07031dfbffeba82b5bd5c56fa55b26aa0a139b607aa5fbe6d4a0ea67171",
+    "sourceSha256": "f928ee829fbf080846b7b40d4f881d843f599c55ee78b5cb892568b62d9318a1",
     "categorySourceSha256": "499cbe3fa3db9220bdd79449dda186e63dab43496a5a590e32a4e219368244a2",
-    "entryCount": 7782
+    "entryCount": 7784
   },
   "jsonSections": {
-    "entries": "b9b0f4d7c6206b4005bc0ac5d8f72490eccac244d4d82aec973486f1f34f1686",
-    "entryIdentity": "9832c8a2e6dc529954b82363283007d0d7b5c4a6347813bc2342fc4c9c89ac5f",
-    "indexes": "71a5ecc00863d171156379706fc1316ce2a1137e30d94f47e6bcc7c1b556d60d",
+    "entries": "c113e9d79318c5be24acc20252db68a8c90c0a678785483773b845632605870b",
+    "entryIdentity": "8f3e4a014d85878bedbf38d4b0a7e9460dbb2388a90b2c5ebcf0a0407dcbfbd3",
+    "indexes": "98563a40605c3f7d2c5a0558b8e270cd690d00597561ef27aa70a4d7b62464e7",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
     "runtime": "5bb5cd5b4bd1c1978391a7fba6550566f398a62fa222dbf2904d508b7df6af3d",
-    "counts": "f5aef253e68b18916bc349032747a13db61c5ff2db764dbb7093937d85c3545c",
+    "counts": "be4cd61fc9076ce9a7e9a03868e1837628e1b7a71695d005bf60f6b87d5002d8",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "826fbf72017216c36283eb4aa0f7efb07fdb376cec5c986edebbae2d0cb18a3b",
-    "staticRanking": "78afc1c0bc5e8e9d9e0bca45f309123345e1c5d7b141cd53c037c1429312eda9"
+    "lookupMetadata": "f37577fec291d06f34463144c7bb7453d112b1318553409cbdc243a30a49fef3",
+    "staticRanking": "6aaaa6b238a05c3139504f8535ce7918f551db00ce60d72302a7f0cf0e4b09e4"
   },
   "candidateOrder": [
     [
@@ -21288,8 +21288,8 @@
     [
       "휗",
       [
-        "U+8840_00",
-        "U+8840_00-sandhi"
+        "U+8840_01",
+        "U+8840_01-sandhi"
       ]
     ],
     [
@@ -21315,6 +21315,13 @@
       [
         "U+60E0_U+5B89_00",
         "U+60E0_U+5B89_00-sandhi"
+      ]
+    ],
+    [
+      "휳",
+      [
+        "U+8840_00",
+        "U+8840_00-sandhi"
       ]
     ],
     [
@@ -70018,7 +70025,7 @@
       "휗",
       [
         [
-          "U+8840_00",
+          "U+8840_01",
           "血",
           "휗"
         ],
@@ -70081,6 +70088,21 @@
           "fallback",
           "휘왈",
           "휘왈"
+        ]
+      ]
+    ],
+    [
+      "휳",
+      [
+        [
+          "U+8840_00",
+          "血",
+          "휳"
+        ],
+        [
+          "fallback",
+          "휳",
+          "휳"
         ]
       ]
     ],
