@@ -180,6 +180,7 @@ class SiteLanguageTests(unittest.TestCase):
         self.assertIn('>翻譯器 <span class="invite-only-note">僅限受邀</span></a>', nav)
         english_nav = navigation_links("/", language="en", variants=False)
         self.assertIn('href="/ime/">Type Hokkien (IME)</a>', english_nav)
+        self.assertIn('class="site-game-link" href="/game/?lang=zh-Hant" title="遊戲 · 僅限受邀"', nav)
         self.assertIn('data-language-choice="en"', nav)
         self.assertIn('href="/zh-hans/learn/spelling/"', nav)
         egg = navigation_links("/zh-hant/stories/the-egg/", variants=False)

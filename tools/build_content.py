@@ -63,7 +63,7 @@ NAV_GROUPS = (
     ("/stories/", "Stories"),
     ("Tools", (("/ime/", "Type Hokkien (IME)"), ("/dictionary/", "Dictionary"), ("/translate/", "Translator"))),
 )
-NAV = (("/about/", "About"), ("/search/", "Search"))
+NAV = (("/about/", "About"), ("/game/", "Game"), ("/search/", "Search"))
 # The shared label that names a Learn menu entry in Chinese, where it differs from the English one.
 NAV_LEARN_KEYS = {"Reading tone changes": "Tone sandhi"}
 IME_SCRIPTS = ('<script src="/shared/web-hangul-ime.js" defer></script>'
@@ -539,6 +539,9 @@ def navigation_links(route, language=None, variants=True):
             appendix = ' class="site-nav-appendix"' if number == "A" else ""
             return (f'<a href="{html.escape(destination, quote=True)}"{current}{appendix}>'
                     f'<span class="site-nav-number">{number}</span>{html.escape(name)}</a>')
+        if href == "/game/":  # a controller, named when you point at it
+            name = html.escape(f'{text(label, language)} · {text("Invite only", language)}', quote=True)
+            return f'<a class="site-game-link" href="{html.escape(destination, quote=True)}" title="{name}" aria-label="{name}"><span class="site-game-icon" aria-hidden="true"></span></a>'
         if href == "/search/":
             if base_route(route) == "/search/":
                 return ""
