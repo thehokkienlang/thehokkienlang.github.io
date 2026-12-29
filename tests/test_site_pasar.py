@@ -29,7 +29,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|cashier)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -60,7 +60,7 @@ class PasarTests(unittest.TestCase):
         def said(who, voice, name):
             return lines.get(f"{who}.{name}", lines.get(f"{voice}.{name}", {})).get("Hokkien")
         groups = [("boss", ("fishmonger", "butcher", "grocer", "tofu", "fruiter"), ("order", "never", "paid")), ("street", ("dou", "oyster", "chicken", "taro", "cart"), ("never", "paid")),
-            ("hsr", ("hsrTaipei", "hsrTainan"), ("order", "paid")), ("", ("busMarket", "busChangi", "busClinic", "busTainan", "busTemple"), ("where", "on"))]
+            ("hsr", ("hsrTaipei", "hsrTainan"), ("order", "paid")), ("", ("busMarket", "busChangi", "busClinic", "busTainan", "busTemple"), ("on",)), ("", ("busClinic", "busTainan", "busTemple"), ("where",))]
         for voice, people, names in groups:
             for name in names:
                 heard = [said(who, voice, name) for who in people]
@@ -117,7 +117,7 @@ class PasarTests(unittest.TestCase):
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
         scenes = re.search(r"  const SCENES = \{\n(.*?)\n  \};", GAME, re.S)[1]
-        self.assertEqual(set(tunes), {"title", *re.findall(r"^    (\w+):", scenes, re.M)})
+        self.assertEqual(set(tunes), {*re.findall(r'PASAR_MUSIC\.play\("(\w+)"\)', GAME), *re.findall(r"^    (\w+):", scenes, re.M)})
         for scene, tune in tunes.items():
             chords = re.search(r'chords: "([12456]+)"', tune)[1]
             drums = re.search(r'drums: "([khw.]*)"', tune)[1]
@@ -158,9 +158,7 @@ class PasarTests(unittest.TestCase):
 
     def test_the_story_starts_in_the_flat_and_home_means_only_the_flat(self):
         self.assertIn('scene: "flat", groceries', GAME)
-        self.assertIn('ama: { get scene() { return dining() ? "market" : "flat"; }', GAME)
-        self.assertRegex(GAME, r"flat: \{ kinds: .*enter\(\"flat\"\)")
-        self.assertIn('to === "me.goHome" ? "flat" : "block505"', GAME)
+        self.assertIn('state.atTable === true ? "market" : state.atTable === "deck" ? "deck" : "flat"', GAME)  # she waits downstairs between quests
         self.assertNotRegex(GAME + AIRPORT + MAP, r"(?i)\b(?:fly|flight|flights) home\b")
         self.assertNotIn("busWet", GAME)  # the wet market is indoors
 
@@ -169,6 +167,10 @@ class PasarTests(unittest.TestCase):
         for part in ("https://www.youtube-nocookie.com", "govsg on YouTube", "The TV is spoiled", "navigator.onLine"):
             self.assertIn(part, GAME)
 
+    def test_go_is_read_the_everyday_way_outside_the_announcement(self):
+        self.assertIn("行[걀ˊ]", self.builder.dialogue["cashier.never"]["Reading"])
+        self.assertEqual({key for key, line in self.builder.dialogue.items() if "行文" in line["Hokkien"]}, {"clip.hsrReminder"})
+
     def test_singapore_says_here_differently_from_taiwan(self):
         here = {key.split(".")[0] for key, line in self.builder.dialogue.items() if "쟈" in line["Hokkien"]}
         self.assertEqual(here, {"oyster", "seat", "chief"})  # people in Taiwan; everyone else says 這兜
@@ -176,7 +178,7 @@ class PasarTests(unittest.TestCase):
         self.assertLessEqual(there, build_pasar.TAIPEI_SPEAKERS)  # and 彼兜
 
     def test_singapore_says_where_differently_from_taiwan(self):
-        self.assertEqual({key for key, line in self.builder.dialogue.items() if "底落" in line["Hokkien"]}, {"ama.noFood", "ama.noTea", "busMarket.where", "busChangi.where", "checkin.where", "doctor.where", "neigh.where"})
+        self.assertEqual({key for key, line in self.builder.dialogue.items() if "底落" in line["Hokkien"]}, {"ama.noFood", "ama.noTea", "ama.whereYours", "checkin.where", "doctor.where", "neigh.where"})
         for key, line in self.builder.dialogue.items():
             if key.split(".")[0] in ("ama", "busMarket", "busChangi", "busClinic", "doctor", "nurse", "pharmacist", "clinic", "checkin", "gate", "boss", "auntie"):
                 self.assertNotIn("底位", line["Hokkien"], key)
@@ -211,11 +213,10 @@ class PasarTests(unittest.TestCase):
     def test_the_lift_breaks_down_once_with_ah_ma_and_can_always_be_won(self):
         self.assertIn('state.clinic?.stage === "home" && !state.calmed && lift.gone > .55', GAME)
         self.assertIn("gentle *= .6", GAME)
-        worries = json.loads(re.search(r"const WORRIES = (\[.*\]);", GAME)[1])
-        for worry, right, wrong in worries:
-            for line in (worry, right, *wrong):
-                self.assertIn(line, self.data["lines"])
-            self.assertNotIn(right, wrong)
+        kinds = set(re.findall(r"^    (\w+): \{ r: ", GAME, re.M))
+        for worry, answer, wave in json.loads(re.search(r"const WORRIES = (\[.*\]);", GAME)[1]):
+            self.assertLessEqual({worry, answer}, set(self.data["lines"]))
+            self.assertLessEqual(set(wave.split()), kinds)
 
     def test_each_train_quest_is_on_one_train(self):
         aboard = dict(re.findall(r'^    (\w+): \{ scene: "on(?:Mrt|Hsr)",.*?aboard: \(\) => riding\("(\w+)"\)', GAME, re.M))
@@ -227,7 +228,7 @@ class PasarTests(unittest.TestCase):
         clips = dict(re.findall(r'"(clip\.\w+)": "(say-[\w-]+\.mp3)"', GAME))
         self.assertTrue(all(self.data["lines"][key]["g"] for key in clips))
         self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")})
-        self.assertEqual({*clips.values(), "say-bus-bell.mp3"}, {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
+        self.assertEqual({*clips.values(), "say-bus-bell.mp3", "say-meow.mp3"}, {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
         for name in clips.values():
             self.assertTrue((ROOT / "apps/pasar" / name).is_file(), name)
         if clips:
@@ -321,10 +322,20 @@ class PasarTests(unittest.TestCase):
         self.assertNotIn("tli-game-notebook", GAME)
         self.assertIn('const STORE = "tli-game-notebook"', NOTEBOOK)
 
+    def test_the_spacebar_works_every_small_game_with_a_button(self):
+        self.assertEqual(GAME.count("spaceButton("), 3)  # the suitcase, the fears and bowing
+        self.assertNotIn("main heave\"", GAME)
+        self.assertIn('new Audio("say-meow.mp3")', re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0])
+
+    def test_a_wrong_answer_ends_the_conversation(self):
+        self.assertNotIn(" until(", GAME)
+        self.assertNotRegex(GAME, r"while \(await (?:reply|choose)\((?!\"doctor\", \"doctor\.know\"|\"ama\", \"ama\.list\")")
+        self.assertIn("async function goodbye(who, id) { await say(who, id); throw new Left(); }", GAME)
+
     def test_nobody_offers_more_than_three_replies(self):
-        for call, listed in re.findall(r"\b(reply|choose|until)\(([^;\n]*)", GAME):
+        for call, listed in re.findall(r"\b(reply|choose)\(([^;\n]*)", GAME):
             for replies in re.findall(r'\[((?:"me\.\w+"(?:, )?)+)\]', listed):
-                most = {"reply": 3, "choose": 2, "until": 1}[call]  # the others add the right answer, or "say it again"
+                most = {"reply": 3, "choose": 2}[call]  # choose adds "say it again"
                 self.assertLessEqual(replies.count('"me.'), most, listed)
         asked = re.search(r"const ASKED = \{(.*?)\n  \};", GAME, re.S)[1]
         for line in asked.strip().splitlines():
@@ -348,6 +359,12 @@ class PasarTests(unittest.TestCase):
         dots = {name for more in re.findall(r"more: \{ (.*?) \}", MAP) for name in re.findall(r"(\w+): \[", more)}
         platforms = (ROOT / "apps/pasar/platform.js").read_text(encoding="utf-8")
         self.assertEqual(dots, {"deck", "mart", *re.findall(r'^    (\w+): \{ station:', platforms, re.M)})
+
+    def test_buses_take_turns_and_nobody_asks_where_you_are_going(self):
+        street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
+        self.assertIn('to: bus.to === "clinic" ? "changi" : "clinic"', street)
+        self.assertNotIn('"busMarket.where"', GAME)
+        self.assertIn("bank: 800", GAME)
 
     def test_the_bus_stop_is_across_a_road_with_lights(self):
         street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")

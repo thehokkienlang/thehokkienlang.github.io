@@ -1,6 +1,6 @@
 # A Few Days Away: the storyline
 
-A draft for Haru to change. The market dinner in Singapore, the arrival at Taoyuan Airport, the
+A draft for Haru to change. The market lunch in Singapore, the arrival at Taoyuan Airport, the
 Taipei night market and the Tainan temple are built. People and events are invented, and the few
 Hokkien words here still need vetting.
 
@@ -35,7 +35,7 @@ words slip into the Hokkien, as they do in real life.
 ## Starting in Singapore
 
 **Home.** You are staying with your grandmother (阿媽) in Jurong West. You start in her flat. She is hungry, so you take the lift down to Block 505 and buy
-dinner from 頭家 and 安娣. *(This part is built.)* Over dinner you mention that you have a few days off. 阿媽 has old
+lunch from 頭家 and 安娣. *(This part is built.)* Over lunch you mention that you have a few days off. 阿媽 has old
 family friends in Taiwan, and an opinion about everything you should eat there. She gives you some snacks to take to
 them.
 

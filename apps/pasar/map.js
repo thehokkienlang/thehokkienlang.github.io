@@ -16,7 +16,7 @@ const PASAR_MAP = (() => {
       rides: { bus: [320, 243] },
       inside: ["M132 350V270H116M104 350H160", "M298 340H218", "M376 440V460", "M508 212H540"],
       places: {
-        market: { line: "place.hawker", at: [298, 340], scroll: [252, 370], go: "market", about: { singapore: "Block 505 in Jurong West. Buy dinner, and eat it with 阿媽.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
+        market: { line: "place.hawker", at: [298, 340], scroll: [252, 370], go: "market", about: { singapore: "Block 505 in Jurong West. Buy lunch, and eat it with 阿媽.", taipei: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." } },
         wet: { line: "place.market", at: [218, 340], scroll: [128, 370], go: "wet", about: { singapore: "The other half of Block 505. Ask what things are, how to cook them and what they cost.", taipei: "The other half of Block 505, with vegetables you have never seen." } },
         clinic: { line: "sign.clinic", at: [376, 440], scroll: [376, 470], go: "clinic", about: { singapore: "Jurong Polyclinic, a few stops away in Jurong East. 阿媽 has a cough, and says it's nothing.", taipei: "Jurong Polyclinic, in Jurong East. 阿媽 says she doesn't need it." } },
         busStop: { line: "place.busStop", at: [190, 190], scroll: [208, 150], label: "right", go: "busStop", about: { singapore: "Block 454, across Jurong West Avenue 1 from Block 502. Cross at the lights for the bus to the clinic and the airport.", taipei: "Block 454, across Jurong West Avenue 1. Traffic keeps left here, so look right first." } },

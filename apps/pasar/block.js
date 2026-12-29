@@ -63,6 +63,8 @@ const PASAR_BLOCK = (() => {
       table(1010, 760); table(1610, 800);
       const bench = cx => { solid(cx, 960, 230, 30); for (const dx of [-66, 0, 66]) t.sit(cx + dx, 951, { base: 960 }); put(960, oval(cx, 960, 124, 10, "#2b213633") + [-86, 86].map(dx => rect(cx + dx - 12, 926, 24, 34, "#a89f8e")).join("") + rect(cx - 114, 908, 228, 20, "#c98c7b", 'rx="5"') + rect(cx - 114, 908, 228, 7, "#dba596", 'rx="3"')); };
       bench(1300); bench(1900);
+      // 阿媽, resting after the shopping
+      if (t.here().includes("ama")) put(961, `<g role="button" tabindex="0" data-person="ama" aria-label="Talk to 阿媽"><rect class="halo" x="1326" y="830" width="80" height="130" rx="16"/>${t.sitter(1366, 951, t.person("ama"), "front")}</g>`);
       // Red chairs and folded tables, left from a wedding or a wake
       solid(470, 640, 120, 30);
       put(640, oval(470, 640, 74, 10, "#2b213633") + [440, 500].map(x => each(6, i => `<path d="M${x - 22} ${606 - i * 9}h44l4 34h-7l-3-22h-32l-3 22h-7z" fill="${i % 2 ? "#d9352b" : "#c22b22"}"/>`) + rect(x - 20, 524, 40, 34, "#d9352b", 'rx="6"')).join(""));

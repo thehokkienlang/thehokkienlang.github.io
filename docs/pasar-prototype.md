@@ -2,15 +2,17 @@
 
 A short RPG that teaches what to say in Hokkien in real situations. These scenes can be played:
 
-- **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) wants dinner; the player buys it
+- **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) keeps a table for lunch; the player buys it
   from the hawker (頭家) and the drinks stall (安娣), and eats it with her at the table she has kept.
 - **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks each of five
-  sellers what something is, how to cook it or what it costs, then buys or not.
-- **阿媽's flat, Block 503, Singapore.** The story starts here. 阿媽 says what she wants for dinner, then goes down to keep a table.
+  sellers what something is, how to cook it or what it costs, then buys or not. After lunch the player can also bring
+  阿媽, who is making fish soup: they bargain for the fish, say what they are cooking, and buy two portions of vegetables.
+- **阿媽's flat, Block 503, Singapore.** The story starts here. 阿媽 says what she wants for lunch, then goes down to keep a table.
   There is a TV to watch, a cat to save with, and her bedroom to look round.
 - **The void deck of Block 503.** Through a portal at the far left of the hawker centre: letterboxes, stone chess tables, benches, a cat
   and the lift.
-- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round and can buy eggs. Its name and inside are made up.
+- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round, can buy eggs, and can do 阿媽's shopping
+  here instead of at the wet market. Its name is made up. The inside is put together from [photographs of several](https://commons.wikimedia.org/wiki/Category:Interiors_of_supermarkets_in_Singapore).
 - **The bus stops on Jurong West Avenue 1.** Along the covered walkway behind the fruit seller. The bus leaves from Blk 454, across the road, so the
   player presses the button and waits for the green man. Buses home stop on the near side, at Blk 502.
 - **The bus.** Every bus ride is a map. The bell rings before the stop, or sooner if the player presses it, and then the doors open.
@@ -28,7 +30,7 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 - **Tainan HSR Station.** The player carries an old man's suitcase to the bus stop. The bus goes to the temple.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
   things to where they are told. Take the bus from Tainan HSR Station.
-- **Jurong Polyclinic, Singapore.** The player takes 阿媽 there after dinner. Take the bus from Blk 454.
+- **Jurong Polyclinic, Singapore.** The player takes 阿媽 there after lunch. Take the bus from Blk 454.
 
 The other places on the map are not built.
 
@@ -169,6 +171,7 @@ driver, two-leaf doors, yellow priority seats). You always look at the side with
 the front of the picture with only their tops showing. Do not
 name a bus company. The bell is `say-bus-bell.mp3`, from [Myinstants](https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/), and the escalator
 clip is from [KHC (Kaisoou 開首)](https://www.youtube.com/watch?v=_TFejXjkHjQ). Haru supplied both. Neither has a confirmed reuse licence.
+The cat is [Meow domestic cat](https://commons.wikimedia.org/wiki/File:Meow_domestic_cat.ogg) by Smser, under CC0.
 
 ## Signs and hints
 
@@ -369,10 +372,12 @@ up by moving. People already sitting are drawn with `sitter()` or `seated()`. A 
 
 **The lift and the neighbours** (the 阿媽's block section of `game.js`). `lift` holds the floor, the doors and the ride, which `runLift` moves
 along. When 阿媽 is on her way home from the clinic (`home`), it breaks down halfway up, once per visit to the clinic. In the
-minigame (`fightFear`) the player answers each of her worries (`WORRIES`) with the right words, then presses in time with her
-breathing. Reading is never a race, and each failed try makes the next one slower, so everyone can finish. Neighbours call out
+minigame (`fightFear`) her fears (`FEARS`) fly at her in four waves (`WORRIES`), and the player shoots them down with a torch. She says
+what worries her before each wave, and the player answers it after. Each failed try makes the next one slower, so everyone can finish. Neighbours call out
 when the player comes near (`HAILS`), once each time the corridor is entered, without stopping the player.
 
 **The clinic** (`clinic.js`, and the clinic section of `game.js`) is Jurong Polyclinic, at 190 Jurong East Avenue 1. It has three storeys
-([OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3497/103.7306)), but its rooms are not described anywhere public, so the layout is made up. The chairs face the counters. It follows dinner: talk to 阿媽 again. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
+([OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3497/103.7306)), but its rooms are not described anywhere public, so the layout is made up. The chairs face the counters. It follows lunch: talk to 阿媽 again, wherever she is.
+Between quests she stays at the hawker centre or in the void deck (`amaAt`), so the lift is only needed at the start and to take her home. She gives money for lunch and groceries only.
+The player pays at the clinic from their own, and there are cash machines in the clinic and at the hawker centre. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
 holds the step the visit has reached, and she walks behind the player until they are back in her flat.

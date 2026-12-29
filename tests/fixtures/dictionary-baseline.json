@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "f928ee829fbf080846b7b40d4f881d843f599c55ee78b5cb892568b62d9318a1",
+    "sourceSha256": "304c6e6700f900063a4d8af7f299b337d76be798002dbb5f5104661abca4d299",
     "categorySourceSha256": "499cbe3fa3db9220bdd79449dda186e63dab43496a5a590e32a4e219368244a2",
-    "entryCount": 7784
+    "entryCount": 7786
   },
   "jsonSections": {
-    "entries": "c113e9d79318c5be24acc20252db68a8c90c0a678785483773b845632605870b",
-    "entryIdentity": "8f3e4a014d85878bedbf38d4b0a7e9460dbb2388a90b2c5ebcf0a0407dcbfbd3",
-    "indexes": "98563a40605c3f7d2c5a0558b8e270cd690d00597561ef27aa70a4d7b62464e7",
+    "entries": "96c67d18c61c463cdf1503681eb729288a49eba55dff89943495bd8ceae09403",
+    "entryIdentity": "f9d8afadbf8468109839cd3068d1e40c5272f2551a5274c73098a3aed0dbb34b",
+    "indexes": "7a9288c80bafe3c418b2a561537f2620085f03b2d8fb8732c7db49d3141ed05f",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
     "runtime": "5bb5cd5b4bd1c1978391a7fba6550566f398a62fa222dbf2904d508b7df6af3d",
-    "counts": "be4cd61fc9076ce9a7e9a03868e1837628e1b7a71695d005bf60f6b87d5002d8",
+    "counts": "4c9d76c10ad97925361f4617a27b87d82ccb9a7bb0570ef059c95283ab9f5e56",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "f37577fec291d06f34463144c7bb7453d112b1318553409cbdc243a30a49fef3",
-    "staticRanking": "6aaaa6b238a05c3139504f8535ce7918f551db00ce60d72302a7f0cf0e4b09e4"
+    "lookupMetadata": "d1b222b7539bb17c3213f7e71ca124f4bfadb588ed46cb2ed413e6c804be37d7",
+    "staticRanking": "7416ea3e49ea9e9e6755039ff79c9dd9f3bd6dad82f483f650bf305f6bd5858a"
   },
   "candidateOrder": [
     [
@@ -14000,6 +14000,13 @@
       [
         "U+4E00_U+5207_00",
         "U+4E00_U+5207_00-sandhi"
+      ]
+    ],
+    [
+      "읻호",
+      [
+        "U+4E00_U+865F_00",
+        "U+4E00_U+865F_00-sandhi"
       ]
     ],
     [
@@ -53543,6 +53550,21 @@
           "fallback",
           "읻체",
           "읻체"
+        ]
+      ]
+    ],
+    [
+      "읻호",
+      [
+        [
+          "U+4E00_U+865F_00",
+          "一號",
+          "읻1호5"
+        ],
+        [
+          "fallback",
+          "읻호",
+          "읻호"
         ]
       ]
     ],

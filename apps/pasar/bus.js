@@ -14,7 +14,7 @@ const PASAR_BUS = (() => {
   const DRIVER = 170, ENTRANCE = 190, STAIRS = [360, 560];
   const stairs = () => at(1, (STAIRS[0] + STAIRS[1]) / 2), fellow = way => at(way, 1310); // the foot of the stairs, and the seat of the passenger you can talk to
   const bellAt = way => DOOR + way * 130;
-  const start = way => ({ x: at(way, 860), y: 740 });
+  const start = way => ({ x: at(way, ENTRANCE), y: 640 }); // just inside the front door, beside the driver
 
   // What goes past outside, repeating every 800, and the stop you get off at
   const VIEWS = {

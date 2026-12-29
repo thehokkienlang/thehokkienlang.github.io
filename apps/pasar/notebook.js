@@ -10,7 +10,7 @@ const PASAR_NOTEBOOK = (() => {
   // `say` lists what can be heard, as [label, a word of story.json or a line of dialogue.txt]. Haru checks every fact.
   const FACTS = {
     eaten: { title: "Have you eaten?", where: "阿媽's flat", when: state => state.met.includes("食飽’쀄"), say: [["", "食飽’쀄"]],
-      text: ["This asks whether you've eaten, but it's also a way of saying hello.", "So 阿媽 isn't only thinking about dinner."],
+      text: ["This asks whether you've eaten, but it's also a way of saying hello.", "So 阿媽 isn't only thinking about lunch."],
       art: ink('<path d="M38 50h84c0 26-18 38-42 38S38 76 38 50z" fill="#f2b8a0"/><path d="M44 50q12-20 24-8 12-16 24 0 14-10 24 8" fill="#fff"/><path d="M96 38L132 8M104 42L142 16M62 28q-6-8 0-16M80 26q-6-8 0-16"/>') },
     auntie: { title: "An English word in disguise", where: "Hawker Centre", when: state => state.met.includes("安娣"), say: [["Singapore", "安娣"]],
       text: ["Say it aloud: it's the English word “auntie”.", "In Singapore you can use it for a woman about your mother's age, even one you've only just met."],

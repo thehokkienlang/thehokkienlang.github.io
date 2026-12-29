@@ -10,8 +10,9 @@ const PASAR_STREET = (() => {
   // The buses that call at each stop, from OpenStreetMap
   const BUSES = { busMarket: { name: "Blk 454", code: "28409", numbers: ["99", "157", "185", "198", "198A", "335", "502", "657"] }, opposite: { name: "Blk 502", code: "28401", numbers: ["49", "99", "157", "185", "198", "334", "502", "657"] } };
 
-  // ---- The lights. Pressing the button brings the green man sooner. Cars wait for anyone still on the road.
-  const LENGTH = { cars: 22, amber: 2, red: 1, walk: 9, flash: 5, clear: 0 }, NEXT = { cars: "amber", amber: "red", red: "walk", walk: "flash", flash: "clear", clear: "cars" };
+  // ---- The lights. Pressing the button brings the green man sooner. Afterwards, the cars on a side where someone is
+  // still standing wait and honk, and the other side drives on.
+  const LENGTH = { cars: 22, amber: 2, red: 1, walk: 9, flash: 5, clear: 1 }, NEXT = { cars: "amber", amber: "red", red: "walk", walk: "flash", flash: "clear", clear: "cars" };
   const lights = { phase: "cars", left: LENGTH.cars, pressed: false };
   const green = () => lights.phase === "walk" || lights.phase === "flash";
   function press() { lights.pressed = true; if (lights.phase === "cars") lights.left = Math.min(lights.left, 4); }
@@ -27,6 +28,7 @@ const PASAR_STREET = (() => {
         const half = LONG[car.kind] / 2, front = car.x * way + half, ahead = mine[i - 1], stopAt = line * way;
         let room = ahead ? ahead.x * way - LONG[ahead.kind] / 2 - 34 - front : Infinity;
         if (lights.phase !== "cars" && front <= stopAt + 4 && !(lights.phase === "amber" && stopAt - front < 90 && car.speed > 150)) room = Math.min(room, stopAt - front);
+        if (held.has(way) && front <= held.get(way) - 20) room = Math.min(room, Math.max(0, (front <= stopAt + 4 ? stopAt : held.get(way) - 46) - front)); // someone is in the way
         const most = Math.min(lane.fastest, Math.sqrt(Math.max(0, room) * 520));
         car.speed = Math.min(most, car.speed + 190 * seconds);
         car.x += way * Math.min(car.speed * seconds, Math.max(0, room));
@@ -37,19 +39,53 @@ const PASAR_STREET = (() => {
       }
     }
   }
-  function run(seconds, crossing) {
+  // Buses at Blk 454 take turns: the 99 goes to the clinic and the 657 to the airport. They show only their numbers.
+  const STAND = 920, STAY = 13;
+  const NUMBERS = { clinic: "99", changi: "657" };
+  const bus = { to: "clinic", phase: "wait", left: STAY, x: STAND, speed: 0 };
+  function runBuses(seconds, busy) {
+    if (bus.phase === "wait") {
+      if (!busy) bus.left -= seconds; // it doesn't leave while you talk to the driver
+      if (bus.left > 0 || lights.phase !== "cars" || lights.left < 5 || held.has(1)) return;
+      Object.assign(bus, { phase: "out", speed: 0 });
+    } else if (bus.phase === "out") {
+      bus.speed = Math.min(300, bus.speed + 150 * seconds); bus.x += bus.speed * seconds;
+      if (bus.x > 2850) Object.assign(bus, { phase: "in", to: bus.to === "clinic" ? "changi" : "clinic", x: -260 });
+    } else {
+      const far = STAND - bus.x;
+      bus.x += Math.min(far, Math.max(16, Math.min(300, Math.sqrt(far * 260))) * seconds);
+      if (STAND - bus.x < .5) Object.assign(bus, { phase: "wait", left: STAY, x: STAND });
+    }
+  }
+  // Which sides someone is standing on when the cars may go (1 for the far side and -1 for the near one), where, and when each last honked
+  const held = new Map(), honked = { 1: 0, [-1]: 0 };
+  const sideOf = py => py > TOP - 8 && py < MIDDLE[0] + 6 ? 1 : py > MIDDLE[1] - 6 && py < FOOT + 8 ? -1 : 0;
+  function run(seconds, people, busy) {
+    held.clear();
+    if (lights.phase === "cars") for (const [px, py] of people) { const side = sideOf(py); if (side) held.set(side, Math.min(held.get(side) ?? Infinity, px * side)); }
     lights.left -= seconds;
-    if (lights.left <= 0 && !(lights.phase === "clear" && crossing)) {
+    if (lights.left <= 0) {
       if (lights.phase === "red") lights.pressed = false;
       lights.phase = NEXT[lights.phase]; lights.left = LENGTH[lights.phase];
       if (lights.phase === "cars" && lights.pressed) lights.left = 8;
     }
-    drive(seconds);
+    drive(seconds); runBuses(seconds, busy);
     show();
+    const now = performance.now(); // the first car in a queue honks, and again every few seconds
+    for (const side of [1, -1]) {
+      const waiting = held.has(side) && cars.some(car => car.lane.way === side && car.speed < 12 && Math.abs(car.x - CENTRE) < 420);
+      document.querySelectorAll(`#world .honk[data-side="${side}"]`).forEach(node => node.classList.toggle("on", waiting && now - honked[side] < 700));
+      if (waiting && now - honked[side] > 2600) { honked[side] = now; PASAR_MUSIC.signal("horn"); }
+    }
   }
   function show() {
     const world = document.getElementById("world");
     world.querySelectorAll("[data-car]").forEach(node => { const car = cars[node.dataset.car]; node.setAttribute("transform", `translate(${car.x.toFixed(1)} ${car.lane.base}) scale(${-car.lane.way} 1)`); });
+    const coach = world.querySelector("#waitingBus");
+    if (coach) {
+      coach.setAttribute("transform", `translate(${bus.x.toFixed(1)} 800)`);
+      if (coach.dataset.to !== bus.to) { coach.dataset.to = bus.to; coach.querySelector(".number").textContent = NUMBERS[bus.to]; coach.setAttribute("aria-label", `Bus ${NUMBERS[bus.to]}`); }
+    }
     const { phase, pressed } = lights, count = green() ? Math.ceil(lights.left + (phase === "walk" ? LENGTH.flash : 0)) : "", now = `${phase} ${pressed} ${count}`;
     for (const node of world.querySelectorAll("[data-lights]")) {
       if (node.dataset.now === now) continue;
@@ -86,11 +122,11 @@ const PASAR_STREET = (() => {
     const ground = back + paving(500, TOP - 500) + road + kerb(TOP - 12) + kerb(FOOT) + rect(left - 6, TOP - 34, wide + 12, 22, "url(#bumps)") + rect(left - 6, FOOT + 12, wide + 12, 22, "url(#bumps)") + rect(left, TOP - 12, wide, 12, "#c9c2ae") + rect(left, FOOT, wide, 12, "#c9c2ae") + paving(FOOT + 12, 1250 - FOOT - 12) + near;
 
     // ---- Blk 454's stop, with its bus waiting, and Blk 502's stop seen from behind
-    const stop = BUSES.busMarket, other = BUSES.opposite, bus = t.where("busMarket");
+    const stop = BUSES.busMarket, other = BUSES.opposite;
     solid(460, 582, 304, 34); for (let i = 0; i < 4; i++) sit(460 - 97 + i * 64, 573, { base: 582 });
     put(582, `<g transform="translate(460 582)">${shelter(stop.name, stop.numbers)}</g>`);
     solid(690, 590, 20, 12); put(590, `<g transform="translate(690 590)">${pole(stop)}</g>`);
-    put(800, `<g role="button" tabindex="0" data-person="busMarket" aria-label="Bus" transform="translate(${bus.x} 800)"><rect class="halo" x="-168" y="-206" width="336" height="214" rx="18"/><g transform="scale(-1 1)">${BODIES.singapore}</g></g>`);
+    put(800, `<g id="waitingBus" role="button" tabindex="0" data-person="busMarket" aria-label="Bus" transform="translate(${bus.x} 800)"><rect class="halo" x="-168" y="-206" width="336" height="214" rx="18"/><g transform="scale(-1 1)">${BODIES.singapore}</g>` + rect(-150, -138, 236, 30, "#15100e", 'rx="4" stroke="#2b2136" stroke-width="2"') + `<text class="number" x="-32" y="-114" font-size="27" font-weight="800" fill="#ffb02e" text-anchor="middle" letter-spacing="3"></text></g>`);
     solid(2200, 1180, 304, 30);
     put(1180, `<g transform="translate(2200 1180)">` + oval(0, 0, 158, 9, "#2b213630") + [-126, 40].map(x => rect(x, -176, 88, 140, "#aab4b9", 'rx="4" stroke="#66727a" stroke-width="4"')).join("") + rect(-34, -178, 72, 130, "#cfe4ea", 'opacity=".55"') + each(4, i => rect(-126 + i * 64, -46, 58, 9, "#c97a22", 'rx="4"')) + [-140, 134].map(x => rect(x, -206, 8, 206, "#66727a")).join("")
       + `<path d="M-172-214q172-20 344 0v14h-344z" fill="#8f9ba1"/><path d="M-172-214q172-20 344 0v4q-172-19-344 0z" fill="#d6dde0"/>` + rect(-172, -202, 344, 24, "#2f7a4a") + `<text y="-184" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">${other.name}</text></g>`, [2200, 170, 200]);
@@ -102,8 +138,10 @@ const PASAR_STREET = (() => {
     signal("crossNorth", TOP - 40); signal("crossSouth", FOOT + 50);
     const lamps = (x, y) => { solid(x, y, 14, 10); put(y, `<g class="lamps" data-lights transform="translate(${x} ${y})">` + rect(-4, -210, 8, 210, "#66727a") + rect(-17, -290, 34, 92, "#1b1a20", 'rx="8"') + ["stop", "slow", "go"].map((name, i) => `<circle class="${name}" cy="${-272 + i * 28}" r="10"/>`).join("") + "</g>"); };
     lamps(CROSSING[0] - 30, TOP - 18); lamps(CROSSING[1] + 100, FOOT + 30);
-    const post = (x, y, w, colour, texts) => { solid(x, y, w - 20, 12); put(y, oval(x, y, w / 2, 6, "#2b213630") + [-w / 2 + 18, w / 2 - 24].map(dx => rect(x + dx, y - 70, 6, 70, "#66727a")).join("") + rect(x - w / 2, y - 70 - texts.length * 26, w, texts.length * 26 + 10, colour, 'rx="6" stroke="#fff" stroke-width="3"') + texts.map((text, i) => `<text x="${x}" y="${y - 46 - (texts.length - i) * 26 + 6}" font-size="19" font-weight="800" fill="#fff" text-anchor="middle">${text}</text>`).join("")); };
-    post(1010, 540, 250, "#1f7a4a", ["Jurong West Ave 1"]);
+    // The road's name: a green plate with white letters on a tall pole of its own, never on the traffic light.
+    const nameX = CROSSING[0] - 104, nameY = TOP - 44;
+    solid(nameX, nameY, 14, 10);
+    put(nameY, oval(nameX, nameY, 12, 4, "#2b213630") + rect(nameX - 4, nameY - 288, 8, 288, "#c3cacd") + rect(nameX - 232, nameY - 316, 240, 34, "#0c7a4b", 'stroke="#e9eef0" stroke-width="2"') + `<text x="${nameX - 112}" y="${nameY - 291.5}" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">Jurong West Ave 1</text>`);
 
     // Waiting for a bus, and out for a walk
     const person = (x, y, shirt, hair, view) => { solid(x, y, 36, 14); put(y, oval(x, y, 26, 7, "#2b213633") + t.at(x, y, t.traveller(shirt, hair), view)); };
@@ -114,8 +152,9 @@ const PASAR_STREET = (() => {
     const body = { car: c => `<path d="M-84-18q0-20 18-22l24-3q18-24 44-24h18q22 0 36 25l20 4q10 3 10 20z" fill="${c}" stroke="#2b2136" stroke-width="3" stroke-linejoin="round"/><path d="M-34-43q13-16 32-16h2v16zM8-59h10q14 0 25 16H8z" fill="#bfe0ea"/>`,
       taxi: c => body.car(c) + rect(-12, -76, 34, 11, "#fff", 'rx="3" stroke="#2b2136" stroke-width="2"') + `<text x="5" y="-67" font-size="9" font-weight="800" fill="#2b2136" text-anchor="middle">TAXI</text>`,
       van: c => `<path d="M-96-18v-22q2-10 14-14l18-28q4-6 12-6H88q8 0 8 8v62z" fill="${c}" stroke="#2b2136" stroke-width="3" stroke-linejoin="round"/><path d="M-72-52l15-24h23v24z" fill="#bfe0ea"/>` + rect(-20, -60, 104, 8, "#2f7a9e") };
+    for (const [side, hx, hy] of [[1, CROSSING[0] - 20, 800], [-1, CROSSING[1] + 20, 990]]) put(1049, `<g class="honk" data-side="${side}" fill="none" stroke="#ffe08a" stroke-width="6" stroke-linecap="round" transform="translate(${hx} ${hy - 40}) scale(${side} 1)"><path d="M0-10q8 10 0 20M12-20q16 20 0 40M24-30q24 30 0 60"/></g>`);
     cars.forEach(({ kind, colour, lane }, i) => put(lane.base, `<g data-car="${i}">` + (kind === "bus" ? BODIES.singapore : `<g>${rect(-LONG[kind] / 2, -7, LONG[kind], 10, "#1b122638", 'rx="5"')}${body[kind](colour)}${rect(-LONG[kind] / 2, -34, 9, 9, "#fff2b8", 'rx="2"')}${rect(LONG[kind] / 2 - 9, -34, 9, 9, "#d9352b", 'rx="2"')}${wheel(-LONG[kind] * .29)}${wheel(LONG[kind] * .29)}</g>`) + "</g>"));
     return ground;
   }
-  return { start, arrive, WALK, POLE, TOP, FOOT, gate, lights, green, press, run, show, paint };
+  return { start, arrive, WALK, POLE, TOP, FOOT, gate, lights, bus, green, press, run, show, paint };
 })();

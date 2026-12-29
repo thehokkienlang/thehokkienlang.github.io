@@ -37,32 +37,62 @@ Reading: 食飽[쟣바ˋ]’ᄅᆤˋ.
 English: I've eaten.
 Note:
 
-[ama.hungry]  阿媽
-Hokkien: 꽈 枵.
-Reading: 꽈[ˎ] 枵[ᄋᆤˆ].
-English: I'm hungry.
-Note:
+[ama.comeWith]  阿媽
+Hokkien: 꽈 枵. 릐 陪꽈 去.
+Reading: 꽈[ˎ] 枵[ᄋᆤˆ]. 릐[ˎ] 陪[붸]꽈[ˎ] 去[킈].
+English: I'm hungry. Come with me.
+Note: New in 0.9.4, for lunch. Please check it.
+
+[ama.goEat]  阿媽
+Hokkien: 中晝’ᄅᆤˋ. 란 去小販中心 食.
+Reading: 中晝[뎡ˉᄃᅷ]’ᄅᆤˋ. 란[ˎ] 去[킈ˋ]小販中心[쇼ˊ환ˋ뎡ˉ심ˆ] 食[쟣ˆ].
+English: It's noon already. Let's go to the hawker centre and eat.
+Note: New in 0.9.4, for lunch. Please check it.
+
+[me.goEat]  You
+Hokkien: 好, 來去食.
+Reading: 好[호ˋ], 來去[래킈ˋ]食[쟣ˆ].
+English: OK, let's go and eat.
+Note: New in 0.9.4, for lunch. Please check it.
 
 
-# ==== 2. 阿媽: what she wants for dinner ====
+# ==== 2. 阿媽: what she wants for lunch ====
+
+[ama.goFirst]  阿媽
+Hokkien: 꽈 先去坐, 릐 去買.
+Reading: 꽈[ˎ] 先[솅ˉ]去[킈ˋ]坐[제ˉ], 릐[ˎ] 去[킈ˋ]買[뾔ˋ].
+English: I'll go down first and get us seats. You do the buying.
+Note: New in 0.9.4, for lunch. Please check it.
+
+[me.whatEat]  You
+Hokkien: 阿媽, 릐 愛食什物?
+Reading: 阿媽[아ˉ마ˋ], 릐[ˎ] 愛[애ˋ]食[쟣]什物[싷ˆ밓ˆ]?
+English: Grandma, what would you like to eat?
+Note: New in 0.9.4, for lunch. Please check it.
 
 [ama.dish]  阿媽
-Hokkien: 去買菜頭粿, 烏’에.
-Reading: 去[킈ˋ]買[뾔ˊ]菜頭粿[채ˋᄐᅷ궤ˋ], 烏[어ˆ]’에.
-English: Go and buy fried carrot cake, the black one.
+Hokkien: 菜頭粿, 烏’에.
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ], 烏[어ˆ]’에.
+English: Fried carrot cake, the black one.
 Note: Is 烏’에 right for black carrot cake?
 
 [ama.noChilli]  阿媽
-Hokkien: 毋免薟椒.
-Reading: 毋免[음뼨ˊ]薟椒[햠ˉ죠ˆ].
+Hokkien: 勿薟椒.
+Reading: 勿[매ˋ]薟椒[햠ˉ죠ˆ].
 English: No chilli.
 Note: Is 薟椒 what Singapore speakers say for chilli?
 
 [ama.tea]  阿媽
-Hokkien: 閣買一杯茶, 燒’에.
-Reading: 閣[곻ˆ]買[뾔ˊ]一[짇]杯[붸ˉ]茶[데ˊ], 燒[쇼ˆ]’에.
-English: Buy a cup of tea too, a hot one.
+Hokkien: 閣一杯茶, 燒’에.
+Reading: 閣[곻ˆ]一[짇]杯[붸ˉ]茶[데ˊ], 燒[쇼ˆ]’에.
+English: And a cup of tea, a hot one.
 Note: Kopi-O is in the dictionary (咖啡烏), but teh-O is not. Would you add 茶烏?
+
+[ama.yours]  阿媽
+Hokkien: 릐 嘛買一份.
+Reading: 릐[ˎ] 嘛[마]買[뾔ˊ]一[짇]份[훈ˉ].
+English: Buy a portion for yourself too.
+Note: New in 0.9.4, for lunch. Please check it. Only said if you told her you are hungry.
 
 [ama.where]  阿媽
 Hokkien: 菜頭粿 佇正手. 茶 佇倒手.
@@ -94,12 +124,6 @@ Reading: 什物[싷ˆ밓ˆ]?
 English: What?
 Note:
 
-
-[ama.goFirst]  阿媽
-Hokkien: 꽈 先去坐.
-Reading: 꽈[ˎ] 先[솅ˉ]去[킈ˋ]坐[제ˉ].
-English: I'll go and sit down first.
-Note: New in 0.7. She goes down to the hawker centre to keep a table. Please check it.
 
 
 # ==== 3. 頭家: ordering ====
@@ -142,8 +166,8 @@ English: Want chilli?
 Note: Singapore lines use 愛 … ’매? for “do you want … or not?”, and Taiwan lines use 欲 … ’뽀ˊ?
 
 [me.noChilli]  You
-Hokkien: 毋免薟椒.
-Reading: 毋免[음뼨ˊ]薟椒[햠ˉ죠ˆ].
+Hokkien: 勿薟椒.
+Reading: 勿[매ˋ]薟椒[햠ˉ죠ˆ].
 English: No chilli.
 Note:
 
@@ -315,13 +339,13 @@ English: Thanks, Auntie!
 Note:
 
 
-# ==== 7. 阿媽: bringing dinner back ====
+# ==== 7. 阿媽: bringing lunch to the table ====
 
-[ama.what]  阿媽
-Hokkien: 買什物?
-Reading: 買[뾔ˊ]什物[싷ˆ밓ˆ]?
-English: What did you buy?
-Note:
+[ama.gotIt]  阿媽
+Hokkien: 有買’뽀ˊ?
+Reading: 有[우]買[뾔ˋ]’뽀ˊ?
+English: Did you get it?
+Note: New in 0.9.4, for lunch. Please check it.
 
 [me.notYet]  You
 Hokkien: 猶未.
@@ -358,6 +382,24 @@ Hokkien: 茶 佇底落?
 Reading: 茶[데ˊ] 佇[듸]底落[돟ˆ롷ˆ]?
 English: Where is the tea?
 Note:
+
+[ama.whereYours]  阿媽
+Hokkien: 릐’에 佇底落?
+Reading: 릐[ˎ]’에 佇[듸]底落[돟ˆ롷ˆ]?
+English: Where's yours?
+Note: New in 0.9.4, for lunch. Please check it. Said if you were hungry but only bought hers.
+
+[me.buyMine]  You
+Hokkien: 꽈 去買.
+Reading: 꽈[ˎ] 去[킈ˋ]買[뾔ˋ].
+English: I'll go and buy it.
+Note: New in 0.9.4, for lunch. Please check it.
+
+[me.notHungry]  You
+Hokkien: 꽈 無枵.
+Reading: 꽈[ˎ] 無[뽀]枵[ᄋᆤˆ].
+English: I'm not hungry.
+Note: New in 0.9.4, for lunch. Please check it.
 
 [ama.wrongFood]  阿媽
 Hokkien: 毋著. 꽈 愛食菜頭粿.
@@ -747,12 +789,6 @@ Hokkien: 꽈 無護照.
 Reading: 꽈[ˎ] 無[뽀]護照[허죠].
 English: I have no passport.
 Note: A silly reply; the officer answers 什物?
-
-[officer.huh]  Officer
-Hokkien: 什物?
-Reading: 什物[싷ˆ밓ˆ]?
-English: What?
-Note:
 
 [officer.purpose]  Officer
 Hokkien: 來𨑨迌’뽀ˊ?
@@ -1352,12 +1388,6 @@ Reading: 꽈[ˎ] 是[시]新加坡人[신ˉ가ˉ보ˉ랑ˊ].
 English: I'm Singaporean.
 Note:
 
-[taro.huh]  芋丸 stall
-Hokkien: 什物?
-Reading: 什物[싷ˆ밓ˆ]?
-English: What?
-Note:
-
 [taro.different]  芋丸 stall
 Hokkien: 新加坡’에 菜頭粿 無仝!
 Reading: 新加坡[신ˉ가ˉ보ˆ]’에 菜頭粿[채ˋᄐᅷ궤ˋ] 無[뽀]仝[강ˉ]!
@@ -1616,7 +1646,7 @@ Note: A description, not the name of a real temple.
 
 
 # ==== 25. Wet market: asking and buying ====
-# Block 505 is now two areas: the food centre, where dinner is, and this one. The sellers are as brisk as the hawkers.
+# Block 505 is now two areas: the food centre, where lunch is, and this one. The sellers are as brisk as the hawkers.
 
 [me.howCook]  You
 Hokkien: 제 按怎 煮?
@@ -2103,10 +2133,10 @@ English: Next and final stop, Taipei Main Station. Change here for Taiwan Railwa
 Note:
 
 [clip.hsrReminder]  Announcement
-Hokkien: 佇本站 落車’에 旅客, 請行到行李區 摕릐’에 行李, 並且注意月台邊’에 空隙.
+Hokkien: 佇本站 落車’에 旅客, 請行文到行李區 摕릐’에 行李, 並且注意月台邊’에 空隙.
 Reading: 佇[듸]本站[분ˆ잠ˉ] 落車[롷챠ˆ]’에 旅客[루ˆ켛], 請[챨ˆ]行[혱]到[ᄀᅷˋ]行李[혱리ˆ]區[쿠ˆ] 摕[텧]릐[ˎ]’에 行李[혱리ˋ], 並且[볭챨ˆ]注意[주ˋ이ˋ]月台[꽏대]邊[빌ˆ]’에 空隙[캉ˉ컇].
 English: If you are getting off here, please collect your luggage from the luggage area and mind the platform gap.
-Note:
+Note: 行文 stands for 行 as read in the announcement, 혱4 in the dictionary. The page shows 行. Everywhere else 行 is 걀4.
 
 [clip.hsrLeft]  Announcement
 Hokkien: 停車了後, 倒手爿 開門.
@@ -2274,13 +2304,13 @@ Note:
 
 [shuang.exit]  Station staff
 Hokkien: 一號 出口, 佇倒手.
-Reading: 一[짇]號[호ˉ] 出口[춛ˆᄏᅷˋ], 佇[듸]倒手[도ˋ츄ˋ].
+Reading: 一號[읻ˆ호ˉ] 出口[춛ˆᄏᅷˋ], 佇[듸]倒手[도ˋ츄ˋ].
 English: Exit 1, on the left.
 Note:
 
 [shuang.wrong]  Station staff
 Hokkien: 毋著! 一號 出口!
-Reading: 毋著[음둏ˆ]! 一[짇]號[호ˉ] 出口[춛ˆᄏᅷˋ]!
+Reading: 毋著[음둏ˆ]! 一號[읻ˆ호ˉ] 出口[춛ˆᄏᅷˋ]!
 English: No! Exit 1!
 Note: Said when the player goes to Exit 2.
 
@@ -2408,10 +2438,10 @@ English: No need! So troublesome!
 Note: From the SingHealth clip, where the mother calls the check-up troublesome.
 
 [me.goWith]  You
-Hokkien: 꽈 陪릐去.
-Reading: 꽈[ˎ] 陪[붸]릐[ˏ]去[킈].
+Hokkien: 꽈 陪릐 去.
+Reading: 꽈[ˎ] 陪[붸]릐[ˎ] 去[킈].
 English: I'll go with you.
-Note: Is 陪 natural here, or would you say it another way?
+Note: Checked by Haru.
 
 [ama.okGo]  阿媽
 Hokkien: 好, 好. 來去.
@@ -2670,8 +2700,8 @@ English: Yes! I eat a lot!
 Note:
 
 [doctor.sleep]  Doctor
-Hokkien: 暗時 有好睏’뽀ˊ?
-Reading: 暗時[암ˋ시ˊ] 有[우]好[호ˊ]睏[쿤]’뽀ˊ?
+Hokkien: 暗時 有睏好’뽀ˊ?
+Reading: 暗時[암ˋ시ˊ] 有[우]睏[쿤ˋ]好[호ˋ]’뽀ˊ?
 English: Do you sleep well at night?
 Note:
 
@@ -3269,13 +3299,13 @@ Note: New in 0.9.1.
 
 [cashier.never]  Cashier
 Hokkien: 好, 慢慢行.
-Reading: 好[호ˋ], 慢慢[빤빤]行[혱ˊ].
+Reading: 好[호ˋ], 慢慢[빤빤]行[걀ˊ].
 English: OK, take care. (lit. walk slowly)
-Note: New in 0.9.1. Is this natural from a cashier?
+Note: 慢慢行 checked by Haru.
 
 [cashier.paid]  Cashier
 Hokkien: 感謝! 慢慢行!
-Reading: 感謝[감ˊ샤ˉ]! 慢慢[빤빤]行[혱ˊ]!
+Reading: 感謝[감ˊ샤ˉ]! 慢慢[빤빤]行[걀ˊ]!
 English: Thanks! Take care!
 Note: New in 0.9.1.
 
@@ -3345,22 +3375,10 @@ Reading: 多謝[도ˉ샤ˉ]! 便當[볜덩ˆ] 燒[쇼ˆ]’에.
 English: Thank you! The bento is hot.
 Note:
 
-[busMarket.where]  司機
-Hokkien: 去底落?
-Reading: 去[킈ˋ]底落[돟ˆ롷ˆ]?
-English: Where to?
-Note:
-
 [busMarket.on]  司機
 Hokkien: 好, 上車.
 Reading: 好[호ˋ], 上[쥴]車[챠ˆ].
 English: OK, get on.
-Note:
-
-[busChangi.where]  司機
-Hokkien: 愛去底落?
-Reading: 愛[애ˋ]去[킈ˋ]底落[돟ˆ롷ˆ]?
-English: Where do you want to go?
 Note:
 
 [busChangi.on]  司機
@@ -3844,6 +3862,12 @@ Reading: 坐[제]車[챠ˆ]’뽀ˊ?
 English: Are you taking the bus?
 Note:
 
+[ama.notThisBus]  阿媽
+Hokkien: 毋是 這台. 等後一台.
+Reading: 毋是[음시ˉ] 這[짇ˆ]台[대ˊ]. 等[단ˊ]後[ᄋᅷ]一[짇]台[대ˊ].
+English: Not this one. Wait for the next one.
+Note: New in 0.9.4, if you try to take her on the bus to the airport. Please check it.
+
 [waiting.side]  Passenger
 Hokkien: 車 佇對面.
 Reading: 車[챠ˆ] 佇[듸]對面[뒤ˋ삔ˉ].
@@ -3858,7 +3882,7 @@ Note: Is 青燈 what people say for the green man?
 
 [fellow.sit]  Passenger
 Hokkien: 坐好, 車 欲行.
-Reading: 坐[제]好[호ˋ], 車[챠ˆ] 欲[뼇ˆ]行[혱ˊ].
+Reading: 坐[제]好[호ˋ], 車[챠ˆ] 欲[뼇ˆ]行[걀ˊ].
 English: Sit properly. The bus is about to go.
 Note: Would 坐好勢 be better?
 
@@ -3868,6 +3892,336 @@ Reading: 欲[뼇ˆ]落車[롷챠ˆ], 先[솅ˉ]揤鈕[칳류ˋ].
 English: To get off, press the bell first.
 Note: 揤鈕 is Haru's word.
 
+
+
+# ==== 41. Groceries with 阿媽 at the wet market. New in 0.9.4: please check them. ====
+
+[ama.pasar]  阿媽
+Hokkien: 꽈 愛去買菜.
+Reading: 꽈[ˎ] 愛[애ˋ]去[킈ˋ]買[뾔ˊ]菜[채].
+English: I want to go and get some groceries.
+Note:
+
+[me.later]  You
+Hokkien: 後擺 才去.
+Reading: 後擺[ᄋᅷ배ˋ] 才[쟣ˆ]去[킈].
+English: Next time.
+Note:
+
+[ama.soup]  阿媽
+Hokkien: 暗時 꽈 愛煮魚湯.
+Reading: 暗時[암ˋ시ˊ] 꽈[ˎ] 愛[애ˋ]煮[주ˊ]魚[희]湯[틍ˆ].
+English: I'm making fish soup tonight.
+Note: You need this at the tofu stall.
+
+[ama.list]  阿媽
+Hokkien: 魚, 豆腐, 菜, 攏愛買.
+Reading: 魚[희ˊ], 豆腐[ᄃᅷ후ˉ], 菜[채], 攏[렁ˊ]愛[애ˋ]買[뾔ˋ].
+English: Fish, tofu and vegetables. We need all of them.
+Note:
+
+[ama.twenty]  阿媽
+Hokkien: 來, 二十箍.
+Reading: 來[래ˊ], 二十[띠잡]箍[커ˆ].
+English: Here, twenty dollars.
+Note:
+
+[ama.askPrice]  阿媽
+Hokkien: 問伊 偌㩼錢.
+Reading: 問[믕]伊[이ˆ] 偌㩼[똬죄]錢[질ˊ].
+English: Ask him how much.
+Note: At the fish stall.
+
+[ama.tooDear]  阿媽
+Hokkien: 傷貴! 七箍, 愛 來 勿 煞.
+Reading: 傷[슐ˉ]貴[귀]! 七[칟ˆ]箍[커ˆ], 愛[애] 來[래ˊ] 勿[매] 煞[쇃].
+English: Too expensive! Seven dollars, take it or leave it.
+Note: At the fish stall. Checked by Haru.
+
+[me.seven]  You
+Hokkien: 七箍, 好’뽀ˊ?
+Reading: 七[칟ˆ]箍[커ˆ], 好[호ˋ]’뽀ˊ?
+English: Seven dollars, OK?
+Note: Checked by Haru.
+
+[fishmonger.seven]  Fishmonger
+Hokkien: 好, 七箍.
+Reading: 好[호ˋ], 七[칟ˆ]箍[커ˆ].
+English: All right, seven dollars.
+Note:
+
+[me.fishSoup]  You
+Hokkien: 煮魚湯.
+Reading: 煮[주ˊ]魚[희]湯[틍ˆ].
+English: Making fish soup.
+Note: At the tofu stall. She asks 今仔日 愛煮什物?
+
+[me.cookPorridge]  You
+Hokkien: 煮糜.
+Reading: 煮[주ˊ]糜[뭬ˊ].
+English: Making porridge.
+Note: A wrong answer.
+
+[me.fryEggs]  You
+Hokkien: 煎雞卵.
+Reading: 煎[졘ˉ]雞卵[괴ˉ능ˉ].
+English: Frying eggs.
+Note: A wrong answer.
+
+[ama.notThat]  阿媽
+Hokkien: 毋是. 꽈 愛煮魚湯.
+Reading: 毋是[음시ˉ]. 꽈[ˎ] 愛[애ˋ]煮[주ˊ]魚[희]湯[틍ˆ].
+English: No, I'm making fish soup.
+Note: If you give a wrong answer.
+
+[ama.twoLots]  阿媽
+Hokkien: 菜 買兩份.
+Reading: 菜[채] 買[뾔ˊ]兩[능]份[훈ˉ].
+English: Get two portions of vegetables.
+Note: At the vegetable stall.
+
+[me.oneLot]  You
+Hokkien: 一份.
+Reading: 一[짇]份[훈ˉ].
+English: One portion.
+Note:
+
+[me.twoLots]  You
+Hokkien: 兩份.
+Reading: 兩[능]份[훈ˉ].
+English: Two portions.
+Note:
+
+[grocer.four]  Vegetable seller
+Hokkien: 四箍.
+Reading: 四[시ˋ]箍[커ˆ].
+English: Four dollars.
+Note:
+
+[ama.allBought]  阿媽
+Hokkien: 攏買’ᄅᆤˋ.
+Reading: 攏[렁ˊ]買[뾔ˋ]’ᄅᆤˋ.
+English: That's everything.
+Note:
+
+[ama.heavy]  阿媽
+Hokkien: 真重.
+Reading: 真[진ˉ]重[당ˉ].
+English: This is heavy.
+Note:
+
+[me.carryIt]  You
+Hokkien: 꽈 來攑.
+Reading: 꽈[ˎ] 來[래]攑[꺟ˆ].
+English: Let me carry it.
+Note: It earns a heart.
+
+[ama.goodChild]  阿媽
+Hokkien: 릐 真乖! 感謝.
+Reading: 릐[ˎ] 真[진ˉ]乖[괘ˆ]! 感謝[감ˊ샤ˉ].
+English: You're such a good child! Thank you.
+Note: Back in her flat.
+
+[ama.eatSoup]  阿媽
+Hokkien: 暗時 來食魚湯.
+Reading: 暗時[암ˋ시ˊ] 來[래]食[쟣]魚[희]湯[틍ˆ].
+English: Come and have fish soup tonight.
+Note:
+
+
+# ==== 42. The cash machine by the hawker centre. New in 0.9.4: please check them. ====
+
+[atm.ask]  Cash machine
+Hokkien: 欲摕偌㩼錢?
+Reading: 欲[뼇ˆ]摕[텧]偌㩼[똬죄]錢[질ˊ]?
+English: How much money do you want to take out?
+Note:
+
+[atm.take]  Cash machine
+Hokkien: 摕錢
+Reading: 摕[텧]錢[질ˊ]
+English: Take out money
+Note: On the button. Is there a better word for taking money out of the bank?
+
+[atm.done]  Cash machine
+Hokkien: 好, 請摕錢.
+Reading: 好[호ˋ], 請[챨ˊ]摕[텧]錢[질ˊ].
+English: OK, please take your money.
+Note:
+
+[label.atm]
+Hokkien: 摕錢機
+Reading: 摕[텧]錢[질]機[기ˆ]
+English: ATM
+Note: The words 摕, 錢 and 機, joined together.
+
+
+# ==== 43. Replies to a wrong answer, which end the conversation. New in 0.9.4: please check them. ====
+
+[officer.noEntry]  Passport officer
+Hokkien: 無護照 𣍐當入.
+Reading: 無[뽀]護照[허죠] 𣍐當[뾔당ˋ]入[띱ˆ].
+English: You can't come in without a passport.
+Note:
+
+[officer.dollars]  Passport officer
+Hokkien: 三箍? 꽈 問릐 幾日.
+Reading: 三[살ˉ]箍[커ˆ]? 꽈[ˎ] 問[믕]릐[ˎ] 幾[귀ˆ]日[띧ˆ].
+English: Three dollars? I asked how many days.
+Note:
+
+[clinic.isClinic]  Receptionist
+Hokkien: 這兜 是診所.
+Reading: 這兜[짇ˆᄃᅷˆ] 是[시]診所[진ˊ서ˋ].
+English: This is a clinic.
+Note:
+
+[clinic.dollars]  Receptionist
+Hokkien: 꽈 毋是問錢.
+Reading: 꽈[ˎ] 毋是[음시]問[믕]錢[질ˊ].
+English: I'm not asking about money.
+Note:
+
+[doctor.dollars]  Doctor
+Hokkien: 毋是錢. 問伊 幾日.
+Reading: 毋是[음시]錢[질ˊ]. 問[믕]伊[이ˆ] 幾[귀ˊ]日[띧ˆ].
+English: Not money. Ask her how many days.
+Note:
+
+[doctor.notHot]  Doctor
+Hokkien: 伊 無發燒. 閣問一擺.
+Reading: 伊[이ˆ] 無[뽀]發燒[홛ˆ쇼ˆ]. 閣[곻ˆ]問[믕]一[짇]擺[배ˋ].
+English: She doesn't have a fever. Ask again.
+Note:
+
+[doctor.really]  Doctor
+Hokkien: 真’에? 先問伊.
+Reading: 真[진ˆ]’에? 先[솅ˉ]問[믕]伊[이ˆ].
+English: Really? Ask her first.
+Note:
+
+[ama.oneShort]  阿媽
+Hokkien: 一份 無夠.
+Reading: 一[짇]份[훈ˉ] 無[뽀]夠[ᄀᅷ].
+English: One portion isn't enough.
+Note:
+
+[taro.askFrom]  菜頭粿 stall and a passenger
+Hokkien: 三日? 꽈 問릐 對底位 來.
+Reading: 三日[살ˉ띧ˆ]? 꽈[ˎ] 問[믕]릐[ˎ] 對[뒤ˋ]底位[돟ˆ위ˉ] 來[래ˊ].
+English: Three days? I asked where you come from.
+Note:
+
+
+# ==== 44. Groceries at the supermarket, and the bus. New in 0.9.4: please check them. ====
+
+[ama.whichShop]  阿媽
+Hokkien: 去巴剎, 抑是 去超市?
+Reading: 去[킈ˋ]巴剎[바ˉ삳], 抑是[앟시ˉ] 去[킈ˋ]超市[ᄎᆤˉ치ˉ]?
+English: The wet market, or the supermarket?
+Note:
+
+[me.goPasar]  You
+Hokkien: 去巴剎.
+Reading: 去[킈ˋ]巴剎[바ˉ삳].
+English: The wet market.
+Note:
+
+[me.goMart]  You
+Hokkien: 去超市.
+Reading: 去[킈ˋ]超市[ᄎᆤˉ치ˉ].
+English: The supermarket.
+Note:
+
+[ama.sitAwhile]  阿媽
+Hokkien: 꽈 先去坐.
+Reading: 꽈[ˎ] 先[솅ˉ]去[킈ˋ]坐[제ˉ].
+English: I'll go and sit down first.
+Note:
+
+[ama.bus99]  阿媽
+Hokkien: 愛坐 九十九號.
+Reading: 愛[애ˋ]坐[제ˉ] 九十[ᄀᅷˊ잡]九[ᄀᅷˊ]號[호ˉ].
+English: We need to take the 99.
+Note:
+
+[martFish.hello]  Fish counter staff
+Hokkien: 今仔日 有魚, 有蝦.
+Reading: 今仔日[긴ˉ아ˊ띧ˆ] 有[우]魚[희ˊ], 有[우]蝦[헤ˊ].
+English: We have fish and prawns today.
+Note:
+
+[martFish.howMany]  Fish counter staff
+Hokkien: 欲買 幾尾?
+Reading: 欲[뼇ˆ]買[뾔ˋ] 幾[귀ˊ]尾[쀄ˋ]?
+English: How many fish would you like?
+Note:
+
+[me.oneFish]  You
+Hokkien: 一尾.
+Reading: 一尾[짇쀄ˋ].
+English: One.
+Note:
+
+[me.threeFish]  You
+Hokkien: 三尾.
+Reading: 三[살ˉ]尾[쀄ˋ].
+English: Three.
+Note:
+
+[ama.oneFish]  阿媽
+Hokkien: 一尾 夠’ᄅᆤˋ.
+Reading: 一尾[짇쀄ˋ] 夠[ᄀᅷ]’ᄅᆤˋ.
+English: One is enough.
+Note:
+
+[martFish.price]  Fish counter staff
+Hokkien: 八箍.
+Reading: 八[뵣ˆ]箍[커ˆ].
+English: Eight dollars.
+Note:
+
+[martFish.fixed]  Fish counter staff
+Hokkien: 歹勢, 攏是八箍.
+Reading: 歹勢[팰ˊ세], 攏[렁ˊ]是[시]八[뵣ˆ]箍[커ˆ].
+English: Sorry, they're all eight dollars.
+Note:
+
+[martFish.here]  Fish counter staff
+Hokkien: 好, 魚 佇這兜.
+Reading: 好[호ˋ], 魚[희ˊ] 佇[듸]這兜[짇ˆᄃᅷˆ].
+English: OK, here's your fish.
+Note:
+
+[ama.takeTofu]  阿媽
+Hokkien: 摕豆腐.
+Reading: 摕[텧]豆腐[ᄃᅷ후ˉ].
+English: Take the tofu.
+Note:
+
+[ama.goPay]  阿媽
+Hokkien: 攏有’ᄅᆤˋ. 來去算錢.
+Reading: 攏[렁ˊ]有[우ˉ]’ᄅᆤˋ. 來去[래킈ˋ]算[승ˋ]錢[질ˊ].
+English: We have everything. Let's go and pay.
+Note:
+
+[cashier.total]  Cashier
+Hokkien: 攏總 十三箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]三[살ˉ]箍[커ˆ].
+English: Thirteen dollars in all.
+Note:
+
+[label.fish]
+Hokkien: 魚
+Reading: 魚[희ˊ]
+English: FISH
+Note:
+
+[label.vegetables]
+Hokkien: 菜
+Reading: 菜[채]
+English: VEGETABLES
+Note:
 
 # ==== DRAFTS ====
 # The game ignores everything below this line. Scenes to be checked go here before they are built.

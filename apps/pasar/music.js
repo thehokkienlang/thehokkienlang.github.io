@@ -27,6 +27,8 @@ const PASAR_MUSIC = (() => {
       tune: "3---5--- 4---1--- 3---5--- 6-----.. 5---3--- 4---3--- 1---4--- 3-----.. 2---4--- 3---5--- 4---2--- 1-----.. 3---5--- 4---1--- 6---4--- 0-----.." },
     lift: { bpm: 92, root: 60, voice: "keys", backing: "pad", drums: "k...h...", chords: "1625162514251451",
       tune: "2-3-5--- 5---3--- 1---4--- 4-----.. 2-3-5--- 3---5--- 4---1--- 1-----.. 0-2-3--- 5---4--- 1---4--- 4-----.. 3---2--- 4-5-4--- 4---1--- 0-----.." },
+    stuck: { bpm: 132, root: 57, voice: "string", backing: "low", drums: "k.h.k.hh", chords: "6626645666264556",
+      tune: "4.4.2.4. 5.4.2--- 6.6.5.4. 4-----.. 7.7.6.5. 5.6.5.4. 3.1.3.6. 4-----.. 4.2.4.5. 7.6.5--- 6.5.4.2. 4-----.. 7.6.5.4. 5.4.3.1. 2.3.4.3. 4-----.." },
     market: { bpm: 96, root: 60, voice: "guitar", backing: "offbeat", drums: "k...k.h.", chords: "1645165141254561",
       tune: "3-2-3-5- 4---2-4- 5-4-5-4- 3------. 3-2-3-5- 7-6-5-4- 3-1-3-1- 0------. 5---5-6- 7-5-3--- 4---4-5- 6-3-1--- 5-4-5-6- 6-5-3-1- 4-5-4-2- 0------." },
     wet: { bpm: 106, root: 62, voice: "guitar", backing: "offbeat", drums: "k...k..w", chords: "1145115166412551",
@@ -149,6 +151,13 @@ const PASAR_MUSIC = (() => {
       for (let i = 0; i < 4; i++) pulse(i * .28, 1060, 1060, .19, .075);
       return 1100;
     }
+    if (kind === "horn") { // two short honks from a car
+      for (const offset of [0, .24]) for (const [hz, level] of [[415, .07], [523, .06], [830, .025], [1046, .02]]) pulse(offset, hz, hz, .17, level);
+      return 600;
+    }
+    if (kind === "shot") return pulse(0, 900, 420, .09, .03), 0; // the small game in the lift
+    if (kind === "pop") return pulse(0, 320, 960, .14, .06), 0;
+    if (kind === "fright") return pulse(0, 190, 80, .35, .09), 0;
     if (kind === "bus") { // the bell on a bus: ding, dong
       for (const [offset, hz] of [[0, 1175], [.34, 932]]) for (const [ratio, duration, gain] of [[1, 1.1, .15], [2, .7, .05], [3.01, .35, .02]]) pulse(offset, hz * ratio, hz * ratio, duration, gain, true);
       return 1500;

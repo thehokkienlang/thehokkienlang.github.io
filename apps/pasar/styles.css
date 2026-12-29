@@ -343,12 +343,12 @@ button.again { border-color:#c4c0b8; color:#77736d; } .wants.again { color:#7773
 @keyframes complete { 0% { opacity:0; scale:.7; } 6% { opacity:1; scale:1.06; } 10%, 90% { opacity:1; scale:1; } 100% { opacity:0; scale:1; } }
 @media (prefers-reduced-motion:reduce) { #questDone { animation:none; } }
 .quests details { flex:1 0 100%; width:100%; } .quests summary { cursor:pointer; } .quests .book li { justify-content:flex-start; text-align:left; } .quests .book li span { margin-left:0; text-align:left; }
-#me.sitting .view, #me.sitting > ellipse { display:none; }
-#me[data-seat=front] .sit-front, #me[data-seat=side] .sit-side, #me[data-seat=back] .sit-back { display:inline !important; }
+#me.sitting .view, #me.sitting > ellipse, #gran.sitting .view, #gran.sitting > ellipse { display:none; }
+#me[data-seat=front] .sit-front, #me[data-seat=side] .sit-side, #me[data-seat=back] .sit-back, #gran[data-seat=front] .sit-front, #gran[data-seat=side] .sit-side, #gran[data-seat=back] .sit-back { display:inline !important; }
 /* Neighbours calling out, and the lift breaking down */
 .hail { opacity:0; pointer-events:none; transition:opacity .25s; } .hail.shown { opacity:1; }
 #things.jolt { animation:jolt .7s ease-out; } @keyframes jolt { 0%, 100% { transform:none; } 15% { transform:translateY(9px); } 30% { transform:translateY(-7px); } 50% { transform:translateY(5px); } 75% { transform:translateY(-3px); } }
-.fear svg { max-height:min(24vh, 210px); } .fear ~ p { margin:8px 0; } .fear ~ .says { margin-bottom:4px; } .fearmeter i { background:#7a3f98; } .fearplay { display:grid; gap:8px; margin-top:10px; } .fearplay .heave { width:100%; }
+.fear svg { max-height:min(46vh, 380px); touch-action:none; cursor:crosshair; } .fear ~ p { margin:8px 0; } .fear ~ .says { margin-bottom:4px; } .fearmeter i { background:#7a3f98; }
 .shaking > * { animation:shaking .12s linear infinite alternate; } @keyframes shaking { from { transform:translateX(-1.5px); } to { transform:translateX(1.5px); } }
 @media (prefers-reduced-motion:reduce) { #things.jolt, .shaking > * { animation:none; } }
 .hailed { display:grid; justify-items:center; gap:2px; color:#2b2136; } .hailed .hok { font-size:26px; flex-wrap:nowrap; white-space:nowrap; } .hailed .word { border-bottom:0; } .hailed small { color:#6b5a5f; font-size:13px; }
@@ -424,3 +424,7 @@ textarea.nb-lines { flex:1; min-height:80px; width:100%; margin:0; padding:0 4px
 /* Inside the bus */
 .stopping text { fill:#4a2a26; } .bellrung .stopping text { fill:#ff5a36; } .bellpush circle { transition:filter .2s; } .bellrung .bellpush circle { filter:brightness(1.5); }
 #world text { -webkit-user-select:none; user-select:none; } #world text.sign-word { cursor:pointer; }
+.honk { opacity:0; } .honk.on { opacity:1; }
+.cash { align-items:center; } .cash label { display:flex; align-items:center; gap:6px; font-size:22px; font-weight:700; } .cash input { width:130px; min-height:48px; padding:6px 12px; border:2px solid var(--line); border-radius:10px; font:inherit; }
+button kbd { margin-left:10px; padding:2px 8px; border:1.5px solid currentColor; border-radius:6px; font:600 13px/1.4 system-ui, sans-serif; opacity:.85; }
+.fridge button { width:104px; min-height:112px; padding:8px; } .fridge svg { display:block; width:100%; height:92px; }
