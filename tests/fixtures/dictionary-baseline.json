@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "bba3eac53ad073d24aed881c6c6a662034fe3f5ccdc4feae01e5b195f9dc6d6c",
+    "sourceSha256": "0916b07031dfbffeba82b5bd5c56fa55b26aa0a139b607aa5fbe6d4a0ea67171",
     "categorySourceSha256": "499cbe3fa3db9220bdd79449dda186e63dab43496a5a590e32a4e219368244a2",
-    "entryCount": 7780
+    "entryCount": 7782
   },
   "jsonSections": {
-    "entries": "d304a5f09e47840c8b99996af21dccc3628b5405a10b82064c93dfc33f4f8bd3",
-    "entryIdentity": "98af1fd25749a9baacb8743f9e21ece13f47f545d3eaa15b5b97fa5aa8051437",
-    "indexes": "2eb063dc9aed7f259b85e1acfb104e85920010182c4e11b9e86546f57fe9b585",
+    "entries": "b9b0f4d7c6206b4005bc0ac5d8f72490eccac244d4d82aec973486f1f34f1686",
+    "entryIdentity": "9832c8a2e6dc529954b82363283007d0d7b5c4a6347813bc2342fc4c9c89ac5f",
+    "indexes": "71a5ecc00863d171156379706fc1316ce2a1137e30d94f47e6bcc7c1b556d60d",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
     "runtime": "5bb5cd5b4bd1c1978391a7fba6550566f398a62fa222dbf2904d508b7df6af3d",
-    "counts": "6fb088d8dd44dea5e9dbfc344c2da7f4941769d53c55164d0de4dad9047a91fd",
+    "counts": "f5aef253e68b18916bc349032747a13db61c5ff2db764dbb7093937d85c3545c",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "f8c8cd5b93ac0153f931c731166b952902cad0c2dfd8c9656989e759ecce7ae7",
-    "staticRanking": "b95e8a36f585551baf30be15904329d1c5bb677a32db5fae10dd9cee876c5f20"
+    "lookupMetadata": "826fbf72017216c36283eb4aa0f7efb07fdb376cec5c986edebbae2d0cb18a3b",
+    "staticRanking": "78afc1c0bc5e8e9d9e0bca45f309123345e1c5d7b141cd53c037c1429312eda9"
   },
   "candidateOrder": [
     [
@@ -6721,6 +6721,8 @@
       [
         "U+6DDA_00",
         "U+6DDA_00-sandhi",
+        "U+9433_00",
+        "U+9433_00-sandhi",
         "U+854A_00",
         "U+854A_00-sandhi",
         "U+985E_00",
@@ -36899,6 +36901,11 @@
           "U+6DDA_00",
           "淚",
           "뤼5"
+        ],
+        [
+          "U+9433_00",
+          "鐳",
+          "뤼1"
         ],
         [
           "U+854A_00",
