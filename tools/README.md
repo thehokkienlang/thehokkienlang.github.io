@@ -54,3 +54,5 @@ Exhaustive recording coverage/duration audits, real-device mobile testing and
 linguistic review remain optional focused work. Baseline capture is an explicit
 maintenance action after approved changes, never a release-gate repair. Existing
 audio/parity and adaptive safeguards remain in the normal gate.
+
+`set_version.py` changes the version shared by the input methods (the `VERSION` file).

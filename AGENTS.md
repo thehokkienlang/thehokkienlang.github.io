@@ -24,6 +24,12 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **Every update to the game (`apps/pasar/`) raises its version number**, in both
   places in `apps/pasar/index.html`. `docs/pasar-prototype.md` says which number to
   raise.
+- **The input methods share one version number**, `MAJOR.MINOR.PATCH`, in
+  `VERSION`. Change it only with `python tools/set_version.py <version>`, and
+  release the Android keyboard with `python tools/set_version.py --release-android`.
+  PATCH is for fixes and dictionary updates, MINOR for new features, MAJOR for
+  big or breaking changes. The game and the writing system (v3.x) are numbered
+  separately, and the YouTube companion's number stays as it is.
 - **Never edit generated files:** `_site/` and `public/data/*.json`.
 
 ## Git workflow

@@ -42,8 +42,8 @@ android {
         applicationId "io.github.thehokkienlang.ime"
         minSdk 24
         targetSdk 34
-        versionCode 46
-        versionName "0.8.9"
+        versionCode 900
+        versionName "0.9.0"
     }
 
     // The release key is never in git. CI passes it through environment variables (from the

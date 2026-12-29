@@ -214,6 +214,7 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
 
     add("Release gate scope tests", *py, "-m", "unittest", "discover", "-s", "tests",
         "-p", "test_check_release_scope.py", stage=0)
+    add("One IME version number", *py, "tools/set_version.py", "--check", stage=0)
     add("Story sources match shared HTML", *py, "tools/story_source.py", stage=0)
     add("Story TLI visual fields", "node", "tests/check_story_tli_field.cjs", stage=0)
     add("Editor message close buttons", "node", "tests/check_editor_messages.cjs", stage=0)
