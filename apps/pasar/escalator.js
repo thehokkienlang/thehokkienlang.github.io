@@ -1,4 +1,4 @@
-// Escalators seen from the side. You step on at the portal and are carried along the back wall: up into the floor above,
+// What the stations share: ticket machines, and escalators seen from the side. You step on at the landing and are carried along the back wall: up into the floor above,
 // or down through an opening in the floor. game.js moves the player (`carry`) along `along`.
 const PASAR_ESCALATOR = (() => {
   "use strict";
@@ -27,10 +27,27 @@ const PASAR_ESCALATOR = (() => {
       put(608, `<g pointer-events="none">${box(FIRST + 4, end + 16, 558, 50, "#bfe0ea", 'opacity=".42"')}${box(FIRST, end + 20, 552, 8, "#1f2428", 'rx="4"')}${[FIRST + 2, FIRST + run / 2, end + 12].map(far => box(far, far + 6, 556, 52, shell)).join("")}</g>`);
     }
   }
+  // How far along the player is still in full view: just before the floor above, or while the head still shows over the edge of the floor.
+  const brink = who => spots[who].up ? FIRST + spots[who].run + 18 : FIRST + spots[who].run * .62;
   // Where the player is after `far` along it: x, how much higher than the floor, and whether that is the end.
   function along(who, far) {
     const { cx, up, way, run } = spots[who], climbed = Math.min(1, Math.max(0, (far - FIRST) / run)) * RISE, last = FIRST + run + (up ? 62 : 6);
     return { x: cx + way * Math.min(far, last), high: up ? climbed : -climbed, way, done: far >= last, fade: up ? Math.min(1, Math.max(0, (last - far) / 40)) : 1 };
   }
-  return { draw, along, EDGE, FOOT };
+  // A ticket machine: a map of the line over a blue screen, with slots for the money and the ticket
+  const machine = ({ rect, line }, cx, top, colour) => rect(cx - 48, top, 96, 540 - top, "#33363c", 'rx="5"') + rect(cx - 48, top, 96, 20, colour, 'rx="5"') + `<text x="${cx}" y="${top + 15}" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">TICKETS</text>` + rect(cx - 40, top + 26, 56, 46, "#3f9fd6", 'rx="4" stroke="#1d2733" stroke-width="3"') + rect(cx - 34, top + 33, 44, 9, "#eaf6ff", 'rx="2"') + rect(cx - 34, top + 47, 20, 17, "#cfeedd", 'rx="2"') + rect(cx - 10, top + 47, 20, 17, "#ffe08a", 'rx="2"')
+    + rect(cx + 23, top + 28, 18, 26, "#f3f6f7", 'rx="3"') + line(`M${cx + 26} ${top + 63}h12`, "#7fe08a", 4) + rect(cx - 26, top + 84, 52, 22, "#1d2024", 'rx="4" stroke="#8b959a" stroke-width="3"') + rect(cx - 48, 532, 96, 8, "#1d2024");
+  function machines(t, who, spots, top, colour) {
+    const { rect, put, solids } = t, left = Math.min(...spots) - 50, right = Math.max(...spots) + 50;
+    solids.push([left, 440, right, 548]);
+    put(540, `<g role="button" tabindex="0" data-person="${who}" aria-label="Ticket machine">${rect(left - 4, top - 6, right - left + 8, 550 - top, "none", 'class="halo" rx="10"')}${spots.map(cx => machine(t, cx, top, colour)).join("")}</g>`);
+  }
+  // The middle of the whole thing, plate and all, where its sign hangs.
+  const middle = who => { const { cx, up, way, run } = spots[who]; return cx + way * (run / 2 + (up ? 0 : 10)); };
+  // Where to step on: a metal plate in the floor, with faint arrows that light up one after another.
+  function landing(who) {
+    const { cx, way } = spots[who];
+    return `<g pointer-events="none"><path d="M${cx - 46} 549h92l8 26h-108z" fill="#aab3b8" stroke="#7f8a90" stroke-width="2"/><path d="M${cx - 44} 555h88M${cx - 47} 562h94M${cx - 50} 569h100" stroke="#8d989e" stroke-width="1.5"/>${[-22, 0, 22].map((dx, i) => `<path class="hint-arrow" style="animation-delay:${i * .25}s" d="M${cx + way * (dx - 5)} 554l${way * 10} 8l${way * -10} 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</g>`;
+  }
+  return { draw, along, brink, middle, machines, landing, spots, EDGE, FOOT };
 })();

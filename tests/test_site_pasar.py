@@ -29,7 +29,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -41,7 +41,7 @@ class PasarTests(unittest.TestCase):
         named |= {f"me.{name}" for name in questions} | {f"{stall}.price" for stall in stalls} | {f"sign.{stall}" for stall in stalls}
         named |= {"street.short", "street.never", "street.paid"}
         sellers = re.findall(r"(\w+): \{ name:", re.search(r"const GROCERIES = \{(.*?)\};", GAME, re.S)[1])
-        named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook"}
+        named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook", "cashier.howCook"}
         named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + HSR + TEMPLE + NIGHT + (ROOT / "apps/pasar/flat.js").read_text(encoding="utf-8"))}
         named |= {f"sign.{name}" for name in re.findall(r'escalator\(\d+, "?\w+"?, "[^"]+", "(\w+)"', HSR)}
         named |= {f"sign.{name}" for name in re.findall(r'\["(\w+)", \d+, "#', CLINIC)}
@@ -72,7 +72,7 @@ class PasarTests(unittest.TestCase):
             for key, line in self.data[section].items():
                 used = {word.get("k") for group in line["g"] for word in group["w"]}
                 if not line["a"] and not key.startswith("clip."):  # only a new word that has never been recorded may be silent
-                    self.assertTrue(used & {"眩", "紮", "航廈", "芋丸", "月台"}, key)
+                    self.assertTrue(used & {"月台"}, key)
 
     def test_a_low_syllable_is_not_played_as_the_word_this(self):
         heard = [(segment["unit"], str(segment["tone"])) for segment in self.data["lines"]["me.sitWell"]["a"]]
@@ -112,7 +112,7 @@ class PasarTests(unittest.TestCase):
 
     def test_cats_live_only_where_pets_are_allowed(self):
         keys = lambda name: set(re.findall(r"^    (\w+):", re.search(rf"  const {name} = \{{\n(.*?)\n  \}};", GAME, re.S)[1], re.M))
-        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "clinic", "changi", "airport", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr", "platform"})
+        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "mart", "onBus", "clinic", "changi", "airport", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr", "platform"})
 
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
@@ -168,6 +168,12 @@ class PasarTests(unittest.TestCase):
         self.assertIn('const DRAMA = "Zs3MizmQD6M"', GAME)
         for part in ("https://www.youtube-nocookie.com", "govsg on YouTube", "The TV is spoiled", "navigator.onLine"):
             self.assertIn(part, GAME)
+
+    def test_singapore_says_here_differently_from_taiwan(self):
+        here = {key.split(".")[0] for key, line in self.builder.dialogue.items() if "쟈" in line["Hokkien"]}
+        self.assertEqual(here, {"oyster", "seat", "chief"})  # people in Taiwan; everyone else says 這兜
+        there = {key.split(".")[0] for key, line in self.builder.dialogue.items() if "햐" in line["Hokkien"]}
+        self.assertLessEqual(there, build_pasar.TAIPEI_SPEAKERS)  # and 彼兜
 
     def test_singapore_says_where_differently_from_taiwan(self):
         self.assertEqual({key for key, line in self.builder.dialogue.items() if "底落" in line["Hokkien"]}, {"ama.noFood", "ama.noTea", "busMarket.where", "busChangi.where", "checkin.where", "doctor.where", "neigh.where"})
@@ -258,7 +264,7 @@ class PasarTests(unittest.TestCase):
                 self.assertNotRegex(text, r"[\u4e00-\u9fff]", path.name)
 
     def test_escalators_show_the_rail_system(self):
-        self.assertIn('sign("mrt", 1512', AIRPORT)
+        self.assertIn('sign("mrt", PASAR_ESCALATOR.middle("down")', AIRPORT)
         self.assertIn('"Go down to the Airport MRT", "airportMrt"', HSR)
         self.assertIn('"Go down to the Red Line", "redLine"', HSR)
         self.assertIn('"Go down to the HSR", "hsr"', HSR)
@@ -273,6 +279,23 @@ class PasarTests(unittest.TestCase):
             self.assertRegex(GAME, rf"\b{who}: \{{ scene: \"\w+\", x: {x}, y: 540, spot: \[{x}, 562\]")
             place = re.search(rf'\b{who}: \(\) => toPlatform\("(\w+)", false, "{who}"\)', GAME)[1]
             self.assertRegex(platforms, rf"\b{place}: \{{ station: \"\w+\", at: \[{x}, 690\], up: {'false' if up == 'true' else 'true'},")
+
+    def test_the_title_screen_shows_the_version_and_shift_goes_on(self):
+        self.assertIn('document.querySelector(".version").textContent', GAME)
+        self.assertNotIn("has not been reviewed", (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(GAME.count('class: "main next"'), 3)
+
+    def test_every_counter_that_sells_train_tickets_has_a_machine(self):
+        sold = re.search(r"const TICKETS = \{(.*)\};", GAME)[1]
+        machines = re.search(r"const MACHINES = \{(.*?)\};", GAME)[1]
+        self.assertEqual(set(re.findall(r'"(\w+)"', machines)), set(re.findall(r"(\w+): \{ \w+: \[", sold)))
+
+    def test_arriving_opens_no_card_and_each_place_has_someone_to_ask(self):
+        for name in ("arriveAtClinic", "changi", "backToAirport", "taipeiStation", "shuanglian", "tainanStation", "nightMarket", "temple", "fly", "boardTrain"):
+            body = re.search(rf"\n  function {name}\(.*?\n  \}}\n", GAME, re.S)[0]
+            self.assertNotRegex(body, r"(?<!\.)\bcard\(", name)
+        guides = re.findall(r"^    (\w+): \{ (?:when|text):", re.search(r"const INTROS = \{\n(.*?)\n  \};", GAME, re.S)[1], re.M)
+        self.assertEqual(guides, ["ama", "clinic", "checkin", "info", "guideTaipei", "gateStaff", "guideTainan", "dou", "waiting", "fellow", "fruiter", "uncle"])
 
     def test_a_new_game_starts_by_choosing_a_character(self):
         self.assertIn('onclick: createCharacter }, "New game")', GAME)
@@ -324,7 +347,17 @@ class PasarTests(unittest.TestCase):
         self.assertEqual(scenes - set(re.findall(r"(\w+): \[", spots)), set())
         dots = {name for more in re.findall(r"more: \{ (.*?) \}", MAP) for name in re.findall(r"(\w+): \[", more)}
         platforms = (ROOT / "apps/pasar/platform.js").read_text(encoding="utf-8")
-        self.assertEqual(dots, {"deck", *re.findall(r'^    (\w+): \{ station:', platforms, re.M)})
+        self.assertEqual(dots, {"deck", "mart", *re.findall(r'^    (\w+): \{ station:', platforms, re.M)})
+
+    def test_the_bus_stop_is_across_a_road_with_lights(self):
+        street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
+        self.assertIn('busMarket: { scene: "busStop"', GAME)
+        self.assertNotIn('busStop("busMarket"', GAME)  # the hawker centre has no bus stop
+        for name, code, numbers in (("Blk 454", "28409", ["99", "157", "185", "198", "198A", "335", "502", "657"]), ("Blk 502", "28401", ["49", "99", "157", "185", "198", "334", "502", "657"])):
+            self.assertIn(f'{{ name: "{name}", code: "{code}", numbers: {json.dumps(numbers)} }}', street)
+        self.assertIn("if (!green()) solids.push(gate);", street)
+        for step in ('toStop: () => enter("busStop")', 'toHawker: () => enter("market"', 'toMart: () => enter("mart")', 'fromMart: () => enter("deck"'):
+            self.assertIn(step, GAME)
 
     def test_the_void_deck_is_between_the_market_and_the_lift(self):
         for step in ('toDeck: () => enter("deck")', 'fromDeck: () => enter("market"', 'lift.at === 1 ? enter("deck"'):
@@ -335,6 +368,20 @@ class PasarTests(unittest.TestCase):
         self.assertIn('el(area ? "button" : "div", { class: `scroll', GAME)
         self.assertIn("OpenStreetMap contributors", GAME)
         self.assertIn('$("homeArt").replaceChildren()', GAME)  # two maps would share their ids
+
+    def test_white_paths_on_the_map_are_only_inside_buildings(self):
+        self.assertEqual(MAP.count(".map(passage)"), 1)
+        self.assertIn("AREAS[name].inside.map(passage)", MAP)
+        self.assertNotIn("M252", re.search(r'inside: \["M132.*', MAP)[0])  # the walkway from the market is outdoors
+
+    def test_every_english_sign_has_its_hokkien(self):
+        labels = {line["English"].upper() for key, line in self.builder.dialogue.items() if key.startswith("label.")}
+        self.assertIn('labels[words.replace(/ \\d+$/, "")]', GAME)
+        for path in (ROOT / "apps/pasar").glob("*.js"):
+            for text in re.findall(r">([^<>${}`]*[A-Za-z]{2}[^<>${}`]*)</text>", path.read_text(encoding="utf-8")):
+                text = re.sub("[←→↑↓▲▼]|· [A-Z]{3}$", "", text).strip().upper()
+                if path.name not in ("map.js", "title.js") and "&" not in text and text not in ("HSR", "MRT"):
+                    self.assertTrue({text, re.sub(r" \d+$", "", text)} & labels, (path.name, text))
 
     def test_the_map_is_drawn_the_same_for_every_home(self):
         self.assertNotIn("home", MAP.split("// ---- Drawing")[1])

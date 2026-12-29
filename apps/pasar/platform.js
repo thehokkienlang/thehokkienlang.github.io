@@ -9,7 +9,7 @@ const PASAR_PLATFORM = (() => {
   // here, and `dir` is which way it leaves: 1 for right. `title` is the line. `name` and `to` are this
   // station and where the train goes: the line in dialogue.txt with the Hokkien, and the English.
   const PLACES = {
-    airportMrt: { station: "airport", at: [1440, 690], up: true, ride: "mrtTaipei", dir: 1, kind: "airport", band: "#7a3f98", name: ["place.taoyuan", "Taoyuan Airport"], to: ["place.taipeiStation", "Taipei Station"], title: "Airport MRT" },
+    airportMrt: { station: "airport", at: [1408, 690], up: true, ride: "mrtTaipei", dir: 1, kind: "airport", band: "#7a3f98", name: ["place.taoyuan", "Taoyuan Airport"], to: ["place.taipeiStation", "Taipei Station"], title: "Airport MRT" },
     taipeiAirportMrt: { station: "taipeiStation", at: [880, 690], up: true, ride: "mrtAirport", dir: 1, kind: "airport", band: "#2f5fa8", name: ["place.taipeiStation", "Taipei Station"], to: ["place.taoyuan", "Taoyuan Airport"], title: "Airport MRT" },
     taipeiRed: { station: "taipeiStation", at: [2150, 690], up: true, ride: "redShuanglian", dir: -1, kind: "red", name: ["place.taipeiStation", "Taipei Station"], to: ["place.shuanglian", "Shuanglian"], title: "Red Line" },
     shuanglian: { station: "shuanglian", at: [540, 690], up: true, ride: "redTaipei", dir: -1, kind: "red", name: ["place.shuanglian", "Shuanglian"], to: ["place.taipeiStation", "Taipei Station"], title: "Red Line" },
@@ -31,9 +31,15 @@ const PASAR_PLATFORM = (() => {
     const doorway = (x, colour, glass) => rect(x - 60, 268, 120, 250, "#fff1cf") + rect(x - 60, 268, 120, 26, "#fffdf0") + rect(x - 52, 420, 30, 60, "#8fb4c9", 'rx="6"') + rect(x + 22, 420, 30, 60, "#8fb4c9", 'rx="6"')
       + pair(way => { const at = way < 0 ? x - 60 : x; return rect(at, 268, 60, 250, colour, `stroke="${DARK}" stroke-width="2.500"`) + rect(at + 13, 292, 34, 108, glass, 'rx="9" stroke="#59636a" stroke-width="3"'); });
     if (plan.kind === "hsr") {
-      const body = `<path d="M${left} 518V262q0-16 16-16H${right - 520}q230 6 400 150 90 78 90 122H${left}z" fill="#f7f6f1" stroke="${DARK}" stroke-width="3"/><path d="M${left} 430H${right - 210}q90 34 150 74v14H${left}z" fill="#e8601c"/><path d="M${left} 474H${right - 120}l40 20H${left}z" fill="#26242a"/><path d="M${right - 420} 290q150 24 250 104h-190q-60 0-60-60z" fill="#1d2733"/>`;
-      const windows = each(38, i => { const x = left + 60 + i * 76; return x < right - 620 && clear(x, 46) ? rect(x, 312, 46, 66, "#9cc6d6", 'rx="15" stroke="#59636a" stroke-width="3"') : ""; });
-      return (plan.dir < 0 ? `<g transform="translate(2640 0) scale(-1 1)">${body}</g>` : body) + windows + doors.map(x => doorway(x, "#eceae3", "#9cc6d6")).join("") + doors.map(x => rect(x + 72, 300, 34, 26, "#24425a", 'rx="4"') + `<text x="${x + 89}" y="319" font-size="17" font-weight="800" fill="#ffd75e" text-anchor="middle">3</text>`).join("");
+      // The same at both ends, as it leaves tail first. The windows blur into the streak at speed (`moveBerth`), or they would flicker.
+      const L = -700, R = 3340, flip = svg => svg + `<g transform="translate(${L + R} 0) scale(-1 1)">${svg}</g>`, joints = [-80, 480, 1320, 2160, 2720];
+      const shape = `M${L + 560} 246H${R - 560}C${R - 330} 246 ${R - 190} 300 ${R - 90} 392C${R - 30} 430 ${R} 460 ${R} 486Q${R} 518 ${R - 40} 518H${L + 40}Q${L} 518 ${L} 486C${L} 460 ${L + 30} 430 ${L + 90} 392C${L + 190} 300 ${L + 330} 246 ${L + 560} 246z`;
+      const lamp = (x, colour) => `<ellipse cx="${x}" cy="424" rx="20" ry="8" fill="${colour}" stroke="${DARK}" stroke-width="2"/>`, ahead = plan.dir > 0;
+      return `<clipPath id="hsrBody"><path d="${shape}"/></clipPath><path d="${shape}" fill="#f7f6f1"/><g clip-path="url(#hsrBody)">` + rect(L, 246, R - L, 12, "#fff") + rect(L, 432, R - L, 40, "#e8601c") + rect(L, 472, R - L, 16, "#26242a") + rect(L, 488, R - L, 30, "#d5d6d2") + "</g>"
+        + flip(`<path d="M${R - 372} 288Q${R - 262} 314 ${R - 178} 366H${R - 300}q-60 0-72-78z" fill="#1d2733"/>`) + joints.map(x => rect(x - 3, 248, 6, 268, "#8d959a")).join("")
+        + each(46, i => { const x = L + 610 + i * 62; return x < R - 650 && clear(x, 42) && joints.every(joint => x + 42 < joint - 10 || x > joint + 10) ? rect(x, 312, 42, 62, "#9cc6d6", 'rx="13" stroke="#59636a" stroke-width="3"') : ""; })
+        + `<rect class="streak" x="${L + 610}" y="308" width="${R - L - 1260}" height="70" rx="12" fill="#c5d8de" opacity="0"/>` + lamp(R - 74, ahead ? "#fff3b0" : "#e0301c") + lamp(L + 74, ahead ? "#e0301c" : "#fff3b0")
+        + `<path d="${shape}" fill="none" stroke="${DARK}" stroke-width="3"/>` + doors.map(x => doorway(x, "#eceae3", "#9cc6d6")).join("") + doors.map(x => rect(x + 72, 300, 34, 26, "#24425a", 'rx="4"') + `<text x="${x + 89}" y="319" font-size="17" font-weight="800" fill="#ffd75e" text-anchor="middle">3</text>`).join("");
     }
     const red = plan.kind === "red", shell = red ? "#c5cbcf" : "#eef0f1", band = red ? "#2456a8" : plan.band;
     return rect(left, 236, right - left, 284, shell, `rx="24" stroke="${DARK}" stroke-width="3"`) + rect(left, 246, right - left, 14, red ? "#aab2b7" : band) + rect(left, 432, right - left, red ? 26 : 34, band) + (red ? each(6, i => rect(left, 466 + i * 9, right - left, 2, "#a9b1b6")) : rect(left, 470, right - left, 6, "#2f3b4c"))
@@ -68,8 +74,10 @@ const PASAR_PLATFORM = (() => {
 
     // The escalator back to the station
     const shell = open ? "#c9cfd2" : red ? "#7d848a" : "#d5dadd";
-    put(540, rect(0, 150, 336, 390, shell) + rect(0, 150, 336, 10, "#8d979d") + rect(186, 172, 144, 56, "#24425a", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="258" y="207" font-size="21" font-weight="800" fill="#fff" text-anchor="middle">${plan.up ? "▲" : "▼"} STATION</text>`);
+    put(540, rect(0, 150, 336, 390, shell) + rect(0, 150, 336, 10, "#8d979d"));
     PASAR_ESCALATOR.draw(t, { who: "platUp", label: `Go ${plan.up ? "up" : "down"} to the station`, cx: UP, up: plan.up, way: -1, run: 200, shell: "#8d979d" });
+    const over = PASAR_ESCALATOR.middle("platUp");
+    put(540, rect(over - 72, 172, 144, 56, "#24425a", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="${over}" y="207" font-size="21" font-weight="800" fill="#fff" text-anchor="middle">${plan.up ? "▲" : "▼"} STATION</text>`);
 
     // Benches, columns, and people waiting
     const bench = cx => { solid(cx, 960, 250, 40); for (const dx of [-80, 0, 80]) t.sit(cx + dx, 951, { base: 960 }); put(960, oval(cx, 960, 136, 11, "#2b213633") + rect(cx - 122, 912, 244, 16, red ? "#b98a5a" : "#7f8b96", 'rx="6"') + rect(cx - 122, 884, 244, 12, red ? "#c99b6b" : "#98a4ae", 'rx="5"') + [cx - 96, cx + 90].map(x => rect(x, 926, 8, 34, "#59636a")).join("")); };

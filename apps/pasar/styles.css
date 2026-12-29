@@ -52,6 +52,11 @@ main { position:relative; flex:1; min-height:0; }
 .bubble.near { opacity:1; }
 .talking .bubble { opacity:0; }
 .bubble.covered { opacity:0; }
+.covered :is(.quest, .bubble).under { opacity:0; } /* under the market roof */
+.lights .red, .lights .green { fill:#33343d; } .lights .red { transform:translateY(-3px); } .lights .green { display:none; } .lights[data-man=stop] .red { fill:#ff4a36; }
+.lights:not([data-man=stop]) .red { display:none; } .lights:not([data-man=stop]) .green { display:inline; fill:#4dff7c; } .lights[data-man=flash] .green { animation:blink .35s steps(2) infinite alternate; }
+.lights .button { fill:#8d2a1f; } .lights[data-pressed=true] .button { fill:#ff4a36; }
+.lamps circle { fill:#3a3a42; } .lamps[data-cars=stop] .stop { fill:#ff4a36; } .lamps[data-cars=slow] .slow { fill:#ffb02e; } .lamps[data-cars=go] .go { fill:#4dff7c; }
 .quest { opacity:0; pointer-events:none; transition:opacity .2s; }
 .quest.wanted { opacity:1; }
 .talking .quest { opacity:0; }
@@ -192,6 +197,8 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 #announce p { margin:4px 0 0; font-size:15px; }
 #placeName { position:absolute; left:50%; top:34%; z-index:1; display:flex; flex-wrap:wrap; align-items:end; justify-content:center; gap:4px 14px; width:max-content; max-width:calc(100% - 32px); padding:14px 30px; border-radius:18px; background:#1b1226e0; color:#ffe08a; text-align:center; transform:translate(-50%, -50%); pointer-events:none; animation:arrive 3.4s ease-out both; }
 #placeName strong { flex:1 0 100%; color:#fff; font-size:20px; }
+#placeName em { flex:1 0 100%; color:#d8c9b8; font-size:14px; font-style:normal; }
+#actions .about { justify-self:start; min-height:38px; margin-top:4px; padding:5px 14px; border-style:dashed; font-size:14px; } .told p { margin:0 0 8px; } .told p:last-child { margin:0; }
 #placeName .hok { font-size:38px; }
 #placeName .word { border-bottom:0; }
 #placeName small { color:#fff; }
@@ -276,7 +283,13 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 #homeBody.title { display:grid; justify-items:center; align-content:start; width:100%; min-height:calc(100dvh - 40px); padding:clamp(20px, 15vh, 190px) 12px 0; background:none; box-shadow:none; text-align:center; }
 #homeBody.title h1 { color:#fff; font:800 clamp(46px, 11vw, 92px)/1 "Noto Sans", system-ui, sans-serif; letter-spacing:-.02em; text-shadow:0 3px 0 #a33b2e, 0 6px 22px #2b213699; }
 #homeBody.title p { margin:12px 0 clamp(18px, 5vh, 54px); color:#fff; font-size:clamp(16px, 2.2vw, 21px); font-weight:600; text-shadow:0 1px 3px #2b2136, 0 0 14px #2b2136cc; }
+.edition { align-self:end; justify-self:center; margin:26px 0 0; padding:3px 14px; border-radius:99px; background:#2b2136b8; color:#fff; font-size:14px; font-weight:600; }
+.screen { display:grid; gap:6px; justify-items:center; padding:14px; border-radius:12px; background:#163a5c; color:#eaf6ff; text-align:center; } .screen .hok { color:#fff; } .screen .hok small { color:#ffe08a; }
 .menu { display:grid; gap:12px; width:min(270px, 80vw); } .menu button { min-height:54px; border:0; border-radius:99px; background:#fffaf0f5; font-size:19px; font-weight:700; box-shadow:0 5px 16px #2b213655; } .menu button.main { background:var(--teal); } .menu button:disabled { opacity:1; color:#7a7076; background:#efe9dfd9; }
+/* While you watch TV, what lies over the picture steps back. */
+body.watching :is(#hud, #tools) { opacity:.18; transition:opacity .4s; } body.watching :is(#hud, #tools):is(:hover, :focus-within) { opacity:1; }
+.hint-arrow { opacity:.25; animation:hint 1.8s ease-in-out infinite; } @keyframes hint { 0%, 60%, 100% { opacity:.25; } 25% { opacity:.95; } }
+@media (prefers-reduced-motion:reduce) { .hint-arrow { animation:none; opacity:.7; } }
 .treads { animation:treads .7s linear infinite; } @keyframes treads { to { stroke-dashoffset:-22; } }
 @media (prefers-reduced-motion:reduce) { .treads { animation:none; } }
 .afloat { animation:afloat 7s ease-in-out infinite alternate; } @keyframes afloat { from { transform:translateY(14px) rotate(-2deg); } to { transform:translateY(-18px) rotate(2deg); } }
@@ -408,3 +421,6 @@ textarea.nb-lines { flex:1; min-height:80px; width:100%; margin:0; padding:0 4px
 @media (orientation:landscape) and (max-height:500px) { #noted { top:calc(66px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); } #noted button { min-height:0; padding:4px 14px; } }
 @keyframes slip { from { opacity:0; transform:translateX(24px); } }
 @media (prefers-reduced-motion:reduce) { .nb-book, .nb-board { transition:none; } #noted { animation:none; } }
+/* Inside the bus */
+.stopping text { fill:#4a2a26; } .bellrung .stopping text { fill:#ff5a36; } .bellpush circle { transition:filter .2s; } .bellrung .bellpush circle { filter:brightness(1.5); }
+#world text { -webkit-user-select:none; user-select:none; } #world text.sign-word { cursor:pointer; }

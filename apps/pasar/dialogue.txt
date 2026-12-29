@@ -160,14 +160,14 @@ English: Yes. (lit. want)
 Note: In Taiwan. Can 欲 stand alone?
 
 [boss.here]  頭家
-Hokkien: 佇쟈食? 包?
-Reading: 佇[듸]쟈[ˍ]食[쟣ˆ]? 包[ᄇᅷˆ]?
+Hokkien: 佇這兜食? 包?
+Reading: 佇[듸]這兜[짇ˆᄃᅷˉ]食[쟣ˆ]? 包[ᄇᅷˆ]?
 English: Eating here? Packing?
 Note: “Having here or takeaway?” Skipped if the player already said 一包. Is 佇쟈食 one tone group? 打包 (tah pau) is not in the dictionary.
 
 [me.here]  You
-Hokkien: 佇쟈食.
-Reading: 佇[듸]쟈[ˍ]食[쟣ˆ].
+Hokkien: 佇這兜食.
+Reading: 佇[듸]這兜[짇ˆᄃᅷˉ]食[쟣ˆ].
 English: Eating here.
 Note:
 
@@ -702,11 +702,29 @@ Reading: 厝[추ˋ]樓跤[ᄅᅷ카ˆ]
 English: Void deck
 Note: Haru's word for it.
 
+[place.busStop]
+Hokkien: 車站
+Reading: 車站[챠ˉ잠ˉ]
+English: Bus stop
+Note: New in 0.9.1. The dictionary has 車站 as “station”. What do people in Singapore call a bus stop?
+
+[place.onBus]
+Hokkien: 坐車
+Reading: 坐[제]車[챠ˆ]
+English: On the bus
+Note: New in 0.9.1, for the map inside the bus.
+
+[place.mart]
+Hokkien: 超市
+Reading: 超市[ᄎᆤˉ치ˉ]
+English: Supermarket
+Note: New in 0.9.1.
+
 [place.lift]
 Hokkien: 電梯
-Reading: 電梯[뎬ˉ튀ˆ]
+Reading: 電梯[뎬튀ˆ]
 English: Lift
-Note: New in 0.7. Please check it, with the new word below.
+Note: New in 0.7.
 
 
 # ==== 11. Taoyuan airport: the passport desk ====
@@ -719,8 +737,8 @@ English: Passport.
 Note:
 
 [me.passportHere]  You
-Hokkien: 來, 佇쟈.
-Reading: 來[래ˊ], 佇[듸]쟈[ꞈ].
+Hokkien: 來, 佇這兜.
+Reading: 來[래ˊ], 佇[듸]這兜[짇ˆᄃᅷˆ].
 English: Here it is.
 Note: Is 佇쟈 natural when handing something over?
 
@@ -1234,7 +1252,7 @@ Note:
 
 [taro.none]  芋丸 stall
 Hokkien: 無賣菜頭粿, 賣芋丸.
-Reading: 無[뽀]賣[뾔]菜頭粿[채ˋᄐᅷ궤ˋ], 賣[뾔]芋丸[어ˉ완ˊ].
+Reading: 無[뽀]賣[뾔]菜頭粿[채ˋᄐᅷ궤ˋ], 賣[뾔]芋丸[어완ˊ].
 English: We don't sell 菜頭粿. We sell taro balls.
 Note: New in 0.5. Ningxia is known for its fried taro balls. Is 無賣 natural?
 
@@ -1252,7 +1270,7 @@ Note:
 
 [taro.itIs]  芋丸 stall
 Hokkien: 芋丸. 內底 有卵仁, 有肉.
-Reading: 芋丸[어ˉ완ˊ]. 內底[래되ˋ] 有[우]卵仁[능띤ˊ], 有[우]肉[빻].
+Reading: 芋丸[어완ˊ]. 內底[래되ˋ] 有[우]卵仁[능띤ˊ], 有[우]肉[빻].
 English: Taro balls. There's egg yolk and meat inside.
 Note: New in 0.5. When the player asks what they are.
 
@@ -1362,8 +1380,8 @@ Note:
 # ==== 19. Taipei night market: finding a seat ====
 
 [me.seat]  You
-Hokkien: 請問, 쟈 有人’뽀ˊ?
-Reading: 請問[챨ˊ믕ˉ], 쟈[ꞈ] 有[우]人[랑ˊ]’뽀ˊ?
+Hokkien: 請問, 這兜 有人’뽀ˊ?
+Reading: 請問[챨ˊ믕ˉ], 這兜[짇ˆᄃᅷˆ] 有[우]人[랑ˊ]’뽀ˊ?
 English: Excuse me, is anyone sitting here?
 Note: Is this how you would ask for a free seat?
 
@@ -1415,7 +1433,7 @@ Note:
 
 [sign.taro]
 Hokkien: 芋丸
-Reading: 芋丸[어ˉ완ˊ]
+Reading: 芋丸[어완ˊ]
 English: Taro balls
 Note: New in 0.5, spelt from 芋 and a guess for 丸.
 
@@ -1863,8 +1881,8 @@ English: Number 10, by the window.
 Note:
 
 [me.mySeat]  You
-Hokkien: 歹勢, 쟈 是꽈’에 位.
-Reading: 歹勢[팰ˊ세], 쟈[ꞈ] 是[시]꽈[ˎ]’에 位[위ˉ].
+Hokkien: 歹勢, 這兜 是꽈’에 位.
+Reading: 歹勢[팰ˊ세], 這兜[짇ˆᄃᅷˆ] 是[시]꽈[ˎ]’에 位[위ˉ].
 English: Sorry, this is my seat.
 Note:
 
@@ -2165,6 +2183,12 @@ Note: Typed by Haru from the clip.
 
 # ==== 27e. Taipei Station and Tainan Station ====
 # New in 0.5, all of it a draft to check. The clerks and helpers also use the lines in 13b.
+
+[me.whatHere]  You
+Hokkien: 請問, 這兜 有什物?
+Reading: 請問[챨ˊ믕ˉ], 這兜[짇ˆᄃᅷˆ] 有[우]什物[싷ˆ밓ˆ]?
+English: Excuse me, what is there here?
+Note: New in 0.9.1. Asked to hear about a place. Please check it.
 
 [me.whereMrt]  You
 Hokkien: 請問, 機場捷運 佇底位?
@@ -2482,8 +2506,8 @@ English: Not yet! Go and sit down.
 Note: When you get up for the wrong number.
 
 [me.weAreEight]  You
-Hokkien: 佇쟈! 八號.
-Reading: 佇[듸]쟈[ꞈ]! 八[뵣ˆ]號[호ˉ].
+Hokkien: 佇這兜! 八號.
+Reading: 佇[듸]這兜[짇ˆᄃᅷˆ]! 八[뵣ˆ]號[호ˉ].
 English: Here! Number 8.
 Note:
 
@@ -3225,6 +3249,36 @@ Reading: 真[진ˉ]好食[호ˊ쟣ˆ]! 感謝[감ˊ샤ˉ].
 English: It's delicious! Thanks.
 Note:
 
+[cashier.order]  Cashier
+Hokkien: 來, 今仔日 有雞卵.
+Reading: 來[래ˊ], 今仔日[긴ˉ아ˊ띧ˆ] 有[우]雞卵[괴ˉ능ˉ].
+English: Hi. We have eggs today.
+Note: New in 0.9.1, for the supermarket in Block 503.
+
+[cashier.whatIs]  Cashier
+Hokkien: 雞卵. 十粒.
+Reading: 雞卵[괴ˉ능ˉ]. 十[잡]粒[럅ˆ].
+English: Eggs. Ten of them.
+Note: New in 0.9.1.
+
+[cashier.price]  Cashier
+Hokkien: 三箍.
+Reading: 三[살ˉ]箍[커ˆ].
+English: Three dollars.
+Note: New in 0.9.1.
+
+[cashier.never]  Cashier
+Hokkien: 好, 慢慢行.
+Reading: 好[호ˋ], 慢慢[빤빤]行[혱ˊ].
+English: OK, take care. (lit. walk slowly)
+Note: New in 0.9.1. Is this natural from a cashier?
+
+[cashier.paid]  Cashier
+Hokkien: 感謝! 慢慢行!
+Reading: 感謝[감ˊ샤ˉ]! 慢慢[빤빤]行[혱ˊ]!
+English: Thanks! Take care!
+Note: New in 0.9.1.
+
 [fruiter.order]  Fruit seller
 Hokkien: 來, 試看覓!
 Reading: 來[래ˊ], 試[치ˋ]看覓[콸ˋ매ˉ]!
@@ -3411,86 +3465,408 @@ Note:
 
 
 # ==== New words ====
-# The clinic and the notebook use these, but they are not in the dictionary yet, so the Hokkien and Reading are guesses. Correct a word here and it changes in every line.
+# A word the game needs before it is in the dictionary goes here, as [word.name], with a guessed Reading. There are none now.
 
-[word.doctor]  New word
-Hokkien: 醫生
-Reading: 이ˉ솅ˆ
-English: doctor
-Note: Or 老君?
+# ==== 39. Words on the signs that are only in English, shown when you tap them. New in 0.9.1: please check them. ====
 
-[word.clinic]  New word
-Hokkien: 診所
-Reading: 진ˊ서ˋ
-English: clinic (here for a polyclinic)
-Note: Or 老君厝?
+[label.exit]
+Hokkien: 出口
+Reading: 出口[춛ˆᄏᅷˋ]
+English: EXIT
+Note:
 
-[word.driver]  New word
-Hokkien: 司機
-Reading: 수ˉ기ˆ
-English: driver
-Note: Checked by Haru. The dictionary has 司 as 시1 only (公司).
-
-[word.hold]  New word
-Hokkien: 扞
-Reading: 활ˉ
-English: hold; keep a hand on
-Note: From huānn. The dictionary has the reading 활5 only for 捍 and 岸.
-
-[word.dizzy]  New word
-Hokkien: 眩
-Reading: 힌ˊ
-English: dizzy
-Note: As in 頭 嘛眩. Or 暈? There is no recording for this reading yet.
-
-[word.pressure]  New word
-Hokkien: 壓
-Reading: 압
-English: pressure
-Note: As in 血壓.
-
-[word.measure]  New word
-Hokkien: 量
-Reading: 뉴ˊ
-English: measure
-Note: As in 量血壓. Or 度?
-
-[word.troublesome]  New word
-Hokkien: 麻煩
-Reading: 마환ˊ
-English: troublesome
-Note: Or 費氣?
-
-[word.terminal]  New word
-Hokkien: 航廈
-Reading: 항하ˉ
-English: airport terminal
-Note: Haru's reading, from the real announcement.
-
-[word.carry]  New word
-Hokkien: 紮
-Reading: 잫
-English: carry with you
-Note: Haru's reading, from the real announcement.
-
-
-[word.lift]  New word
+[label.lift]
 Hokkien: 電梯
-Reading: 뎬ˉ튀ˆ
-English: lift
-Note: New in 0.7. 電 is from the dictionary, and 梯 is a guess. Please check it.
+Reading: 電梯[뎬튀ˆ]
+English: LIFT
+Note:
 
-[word.taroBall]  New word
-Hokkien: 芋丸
-Reading: 어ˉ완ˊ
-English: taro ball
-Note: A guess from 芋 (어5). Please check 丸.
+[label.letterboxes]
+Hokkien: 批箱
+Reading: 批箱[풰ˉ슐ˆ]
+English: LETTERBOXES
+Note:
 
-[word.bannan]  New word
-Hokkien: 板南
-Reading: 반ˊ람ˊ
-English: Bannan (a metro line in Taipei)
-Note: New in 0.5, for the real announcement at Taipei Station. 板 is not in the dictionary, and this reading is a guess. Please check it.
+[label.2For5]
+Hokkien: 兩包 五箍
+Reading: 兩[능]包[ᄇᅷˆ] 五[꺼]箍[커ˆ]
+English: 2 FOR $5
+Note:
+
+[label.happyBasket]
+Hokkien: 快樂籃仔
+Reading: 快樂[쾌ˋ럭]籃仔[나아ˋ]
+English: HAPPY BASKET
+Note: The supermarket's made-up name.
+
+[label.supermarket]
+Hokkien: 超市
+Reading: 超市[ᄎᆤˉ치ˉ]
+English: SUPERMARKET
+Note:
+
+[label.blk503]
+Hokkien: 厝樓跤
+Reading: 厝[추ˋ]樓跤[ᄅᅷ카ˆ]
+English: Blk 503
+Note:
+
+[label.13Persons]
+Hokkien: 十三人
+Reading: 十[잡]三[살ˉ]人[랑ˊ]
+English: 13 PERSONS
+Note:
+
+[label.885Kg]
+Hokkien: 公斤
+Reading: 公斤[겅ˉ긴ˆ]
+English: 885 KG
+Note:
+
+[label.busStop]
+Hokkien: 車站
+Reading: 車站[챠ˉ잠ˉ]
+English: BUS STOP
+Note:
+
+[label.blk454]
+Hokkien: 車站
+Reading: 車站[챠ˉ잠ˉ]
+English: Blk 454
+Note: The bus stop's name.
+
+[label.blk502]
+Hokkien: 車站
+Reading: 車站[챠ˉ잠ˉ]
+English: Blk 502
+Note: The bus stop's name.
+
+[label.trayReturn]
+Hokkien: 還盤
+Reading: 還[해]盤[봘ˊ]
+English: Tray Return
+Note:
+
+[label.lookRight]
+Hokkien: 看正手爿
+Reading: 看[콸ˋ]正手爿[쟐ˋ츄ˊ볭ˊ]
+English: LOOK RIGHT
+Note:
+
+[label.jurongWestAve1]
+Hokkien: 裕廊西 路
+Reading: 裕廊[뚜렁]西[새ˆ] 路[러ˉ]
+English: Jurong West Ave 1
+Note:
+
+[label.taxi]
+Hokkien: 德士
+Reading: 德士[뎩ˆ시ˉ]
+English: TAXI
+Note:
+
+[label.milk]
+Hokkien: 牛奶
+Reading: 牛奶[꾸니ˆ]
+English: MILK
+Note:
+
+[label.drinks]
+Hokkien: 飲料
+Reading: 飲料[임ˊᄅᆤˉ]
+English: DRINKS
+Note:
+
+[label.eggs]
+Hokkien: 雞卵
+Reading: 雞卵[괴ˉ능ˉ]
+English: EGGS
+Note:
+
+[label.rice]
+Hokkien: 米
+Reading: 米[삐ˋ]
+English: RICE
+Note:
+
+[label.frozen]
+Hokkien: 冷
+Reading: 冷[롕ˋ]
+English: FROZEN
+Note:
+
+[label.biscuits]
+Hokkien: 餅
+Reading: 餅[뱔ˋ]
+English: BISCUITS
+Note:
+
+[label.noodles]
+Hokkien: 麵
+Reading: 麵[미ˉ]
+English: NOODLES
+Note:
+
+[label.till]
+Hokkien: 算錢
+Reading: 算[승ˋ]錢[질ˊ]
+English: TILL
+Note:
+
+[label.jurongPolyclinic]
+Hokkien: 裕廊 診所
+Reading: 裕廊[뚜렁ˊ] 診所[진ˊ서ˋ]
+English: JURONG POLYCLINIC
+Note: What do people call a polyclinic?
+
+[label.190JurongEastAvenue1]
+Hokkien: 裕廊東 路
+Reading: 裕廊[뚜렁]東[당ˆ] 路[러ˉ]
+English: 190 Jurong East Avenue 1
+Note:
+
+[label.registerHere]
+Hokkien: 佇這兜 登記
+Reading: 佇[듸]這兜[짇ˆᄃᅷˆ] 登記[뎽ˉ기]
+English: REGISTER HERE
+Note:
+
+[label.queueNumber]
+Hokkien: 號
+Reading: 號[호ˉ]
+English: QUEUE NUMBER
+Note:
+
+[label.pleaseWaitForYourNumber]
+Hokkien: 請等叫號
+Reading: 請[챨ˊ]等[단ˊ]叫[교ˋ]號[호ˉ]
+English: Please wait for your number
+Note:
+
+[label.changiAirport]
+Hokkien: 樟宜機場
+Reading: 樟宜[쟝ˉ끼]機場[기ˉ듈ˊ]
+English: CHANGI AIRPORT
+Note:
+
+[label.checkIn]
+Hokkien: 登記
+Reading: 登記[뎽ˉ기]
+English: CHECK-IN
+Note:
+
+[label.gateA]
+Hokkien: 門
+Reading: 門[믕ˊ]
+English: GATE A
+Note:
+
+[label.gateB]
+Hokkien: 門
+Reading: 門[믕ˊ]
+English: GATE B
+Note:
+
+[label.taoyuanAirport]
+Hokkien: 桃園機場
+Reading: 桃園[토흥]機場[기ˉ듈ˊ]
+English: TAOYUAN AIRPORT
+Note:
+
+[label.arrivals]
+Hokkien: 到
+Reading: 到[ᄀᅷ]
+English: ARRIVALS
+Note:
+
+[label.departures]
+Hokkien: 出發
+Reading: 出[춛ˆ]發[홛]
+English: DEPARTURES
+Note:
+
+[label.singapore]
+Hokkien: 新加坡
+Reading: 新加坡[신ˉ가ˉ보ˆ]
+English: SINGAPORE
+Note:
+
+[label.tokyo]
+Hokkien: 東京
+Reading: 東京[당ˉ걀ˆ]
+English: TOKYO
+Note:
+
+[label.bangkok]
+Hokkien: 曼谷
+Reading: 曼谷[빤걱]
+English: BANGKOK
+Note:
+
+[label.tickets]
+Hokkien: 買票
+Reading: 買[뾔ˊ]票[표]
+English: TICKETS
+Note:
+
+[label.southbound]
+Hokkien: 往南
+Reading: 往[엉ˊ]南[람ˊ]
+English: SOUTHBOUND
+Note:
+
+[label.northbound]
+Hokkien: 往北
+Reading: 往[엉ˊ]北[박]
+English: NORTHBOUND
+Note:
+
+[label.tainan]
+Hokkien: 台南
+Reading: 台南[대람ˊ]
+English: TAINAN
+Note:
+
+[label.taichung]
+Hokkien: 台中
+Reading: 台中[대뎡ˆ]
+English: TAICHUNG
+Note:
+
+[label.kaohsiung]
+Hokkien: 高雄
+Reading: 高雄[고ˉ형ˊ]
+English: KAOHSIUNG
+Note:
+
+[label.chiayi]
+Hokkien: 嘉義
+Reading: 嘉義[가ˉ끼ˉ]
+English: CHIAYI
+Note:
+
+[label.nangang]
+Hokkien: 南港
+Reading: 南港[람강ˋ]
+English: NANGANG
+Note:
+
+[label.keelung]
+Hokkien: 基隆
+Reading: 基隆[게ˉ랑ˊ]
+English: KEELUNG
+Note:
+
+[label.hualien]
+Hokkien: 花蓮
+Reading: 花蓮[화ˉ롄ˊ]
+English: HUALIEN
+Note:
+
+[label.taipei]
+Hokkien: 台北
+Reading: 台北[대박]
+English: TAIPEI
+Note:
+
+[label.shuanglian]
+Hokkien: 雙連
+Reading: 雙[샹ˉ]連[롄ˊ]
+English: SHUANGLIAN
+Note:
+
+[label.platform1]
+Hokkien: 第一月台
+Reading: 第一[데읻ˆ]月台[꽏대ˊ]
+English: Platform 1
+Note:
+
+[label.platform2]
+Hokkien: 第二月台
+Reading: 第二[데띠]月台[꽏대ˊ]
+English: Platform 2
+Note:
+
+[label.onTime]
+Hokkien: 準時
+Reading: 準[준ˊ]時[시ˊ]
+English: On time
+Note:
+
+[label.tainanStationHighSpeedRail]
+Hokkien: 台南 高鐵站
+Reading: 台南[대람ˊ] 高鐵[고ˉ팋ˆ]站[잠ˉ]
+English: TAINAN STATION · HIGH-SPEED RAIL
+Note:
+
+[label.taipeiStation]
+Hokkien: 台北車頭
+Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]
+English: Taipei Station
+Note:
+
+[label.station]
+Hokkien: 車頭
+Reading: 車頭[챠ˉᄐᅷˊ]
+English: STATION
+Note:
+
+[label.bus]
+Hokkien: 車
+Reading: 車[챠ˆ]
+English: BUS
+Note:
+
+[label.car]
+Hokkien: 車
+Reading: 車[챠ˆ]
+English: Car
+Note:
+
+[label.stop]
+Hokkien: 停
+Reading: 停[톙ˊ]
+English: STOP
+Note:
+
+[label.stopping]
+Hokkien: 欲停
+Reading: 欲[뼇ˆ]停[톙ˊ]
+English: STOPPING
+Note:
+
+
+# ==== 40. Strangers who explain things: at the bus stop, and on the bus. New in 0.9.1: please check them. ====
+
+[waiting.bus]  Passenger
+Hokkien: 坐車’뽀ˊ?
+Reading: 坐[제]車[챠ˆ]’뽀ˊ?
+English: Are you taking the bus?
+Note:
+
+[waiting.side]  Passenger
+Hokkien: 車 佇對面.
+Reading: 車[챠ˆ] 佇[듸]對面[뒤ˋ삔ˉ].
+English: The bus is on the other side of the road.
+Note:
+
+[waiting.light]  Passenger
+Hokkien: 等青燈 才過路.
+Reading: 等[단ˊ]青[첼ˉ]燈[뎽ˆ] 才[쟣ˆ]過[궤ˋ]路[러ˉ].
+English: Wait for the green light before you cross.
+Note: Is 青燈 what people say for the green man?
+
+[fellow.sit]  Passenger
+Hokkien: 坐好, 車 欲行.
+Reading: 坐[제]好[호ˋ], 車[챠ˆ] 欲[뼇ˆ]行[혱ˊ].
+English: Sit properly. The bus is about to go.
+Note: Would 坐好勢 be better?
+
+[fellow.bell]  Passenger
+Hokkien: 欲落車, 先揤鈕.
+Reading: 欲[뼇ˆ]落車[롷챠ˆ], 先[솅ˉ]揤鈕[칳류ˋ].
+English: To get off, press the bell first.
+Note: 揤鈕 is Haru's word.
 
 
 # ==== DRAFTS ====

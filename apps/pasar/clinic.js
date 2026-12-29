@@ -1,5 +1,6 @@
-// A polyclinic in Singapore: the bus stop in front, then the counter, the doctor's room, the nurse and the pharmacy along
-// the back wall, with the waiting area in the middle. The doctor is to the left of the nurse and the pharmacy to the right.
+// Jurong Polyclinic, in Jurong East: the bus stop in front, then the counter, the doctor's room, the nurse and the pharmacy along the
+// back wall. Rows of chairs face them, each in line with a counter. The doctor is to the left of the nurse and the pharmacy to the right. The
+// real one has three storeys, but its rooms are not described anywhere public, so this layout is made up.
 const PASAR_CLINIC = (() => {
   "use strict";
   const start = { x: 900, y: 1180 };
@@ -26,25 +27,35 @@ const PASAR_CLINIC = (() => {
       each(2, i => rect(1908 + i * 44, 418, 36, 28, "#fff", 'stroke="#9fb3ae" stroke-width="2"') + rect(1914 + i * 44, 424, 24, 5, i ? "#3b78b5" : "#d9452f")));
     for (const [id, cx, colour] of [["clinic", 440, "#1f8a7a"], ["doctor", 960, "#3f6ea5"], ["pharmacy", 1860, "#2f8f5b"]]) put(541, sign(id, cx, 172, { colour, width: 300, height: 70 }));
 
-    // Toilets are not needed here: a weighing scale, a water dispenser and plants fill the right-hand end
-    solids.push([2230, 440, 2330, 540]);
-    put(540, rect(2240, 380, 80, 160, "#f4f7f8", 'rx="8" stroke="#a9bdb8" stroke-width="3"') + rect(2252, 330, 56, 56, "#9fd3ea", 'rx="12"') + rect(2256, 420, 48, 40, "#33475b", 'rx="4"') + rect(2264, 426, 8, 12, "#d9452f") + rect(2288, 426, 8, 12, "#3b78b5"));
-    for (const [x, y] of [[700, 560], [1160, 560], [2130, 560], [2480, 560], [60, 1090], [2580, 1090]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e8f0ed", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
+    // Over the nurse: the board for the queue numbers
+    put(541, [1290, 1504].map(x => rect(x, 150, 6, 24, "#7f8b90")).join("") + rect(1238, 172, 324, 70, "#15191f", 'rx="6" stroke="#8d9aa3" stroke-width="3"') + `<text x="1400" y="200" font-size="19" font-weight="800" fill="#ffd75e" text-anchor="middle" letter-spacing="2">QUEUE NUMBER</text><text x="1400" y="228" font-size="17" font-weight="700" fill="#7fe0a0" text-anchor="middle">Please wait for your number</text>`);
+    // Machines to register at on the left, and a water cooler and vending machines on the right
+    solids.push([80, 440, 236, 540], [2200, 440, 2560, 540]);
+    put(540, [116, 200].map(x => rect(x - 9, 440, 18, 96, "#8d9aa3") + rect(x - 28, 530, 56, 10, "#6f7b82", 'rx="4"') + rect(x - 34, 352, 68, 96, "#f4f7f8", 'rx="8" stroke="#8d9aa3" stroke-width="3"') + rect(x - 26, 362, 52, 54, "#2f6fb0", 'rx="4"') + rect(x - 18, 372, 36, 7, "#fff") + rect(x - 18, 386, 24, 7, "#bfe0f5") + rect(x - 18, 400, 30, 7, "#bfe0f5") + rect(x - 16, 426, 32, 8, "#26242a", 'rx="2"')).join("") + `<text x="158" y="336" font-size="16" font-weight="800" fill="#2f6f8f" text-anchor="middle">REGISTER HERE</text>`);
+    put(540, rect(2214, 380, 80, 160, "#f4f7f8", 'rx="8" stroke="#a9bdb8" stroke-width="3"') + rect(2226, 330, 56, 56, "#9fd3ea", 'rx="12"') + rect(2230, 420, 48, 40, "#33475b", 'rx="4"') + rect(2238, 426, 8, 12, "#d9452f") + rect(2262, 426, 8, 12, "#3b78b5")
+      + ["#2f7f92", "#c8372b"].map((colour, k) => { const x = 2318 + k * 122; return rect(x, 330, 114, 210, colour, 'rx="8"') + rect(x + 10, 342, 72, 130, "#e3f2f7", 'rx="4"') + each(9, i => rect(x + 16 + (i % 3) * 21, 350 + Math.floor(i / 3) * 40, 14, 30, ["#e0a22e", "#d9452f", "#3b78b5", "#7a9f4d"][(i + k) % 4], 'rx="3"')) + rect(x + 89, 380, 15, 42, "#f4f7f9") + rect(x + 10, 488, 72, 26, "#2b2136"); }).join(""));
+    for (const [x, y] of [[700, 560], [1160, 560], [2130, 560], [60, 1090], [2580, 1090]]) { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#1d2a3a33") + rect(x - 22, y - 38, 44, 38, "#e8f0ed", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); }
 
-    // The waiting area: rows of chairs, some of them taken. You sit in the middle of the front row.
+    // The waiting area: rows of chairs facing the counters, so you see their backs, and some are taken. You sit in the middle, behind the nurse's row.
     const row = (cx, base, people = []) => {
       solid(cx, base, 330, 40);
-      put(base, oval(cx, base, 176, 12, "#1d2a3a2e") + rect(cx - 160, base - 12, 320, 6, "#7d8890") + each(5, i => rect(cx - 158 + i * 64, base - 78, 58, 46, "#2f9e8f", 'rx="9"')) + each(5, i => rect(cx - 158 + i * 64, base - 38, 58, 22, "#55bcae", 'rx="7"')) + people.map(([seat, shirt, hair]) => t.sitter(cx - 129 + seat * 64, base + 2, traveller(shirt, hair))).join(""));
-      for (let i = 0; i < 5; i++) if (!people.some(([seat]) => seat === i)) t.sit(cx - 129 + i * 64, base + 2, { base });
+      put(base - 2, oval(cx, base, 176, 12, "#1d2a3a2e") + each(5, i => rect(cx - 158 + i * 64, base - 40, 58, 20, "#55bcae", 'rx="7"')) + [-140, 0, 140].map(dx => rect(cx + dx - 4, base - 24, 8, 24, "#7d8890")).join(""));
+      put(base, people.map(([seat, shirt, hair]) => t.sitter(cx - 129 + seat * 64, base + 2, traveller(shirt, hair), "back")).join(""));
+      put(base + 3, each(5, i => rect(cx - 158 + i * 64, base - 62, 58, 42, "#2f9e8f", 'rx="9"') + rect(cx - 150 + i * 64, base - 55, 42, 6, "#4db3a4", 'rx="3"')) + rect(cx - 160, base - 20, 320, 7, "#7d8890", 'rx="3"')); // over whoever sits there
+      for (let i = 0; i < 5; i++) if (!people.some(([seat]) => seat === i)) t.sit(cx - 129 + i * 64, base + 2, { base, view: "back" });
     };
-    row(900, 780, [[0, "#c65d7b", "#b9b9c3"], [3, "#5b7fb0", "#2b2136"]]); row(1400, 780, [[4, "#e0a22e", "#b9b9c3"]]); row(1900, 780, [[1, "#4d8a5a", "#5b3a29"], [2, "#8a5a94", "#b9b9c3"]]);
-    row(900, 930, [[2, "#d9707a", "#2b2136"]]); row(1400, 930); row(1900, 930, [[4, "#33475b", "#b9b9c3"]]);
+    row(960, 780, [[0, "#c65d7b", "#b9b9c3"], [3, "#5b7fb0", "#2b2136"]]); row(1400, 780, [[4, "#e0a22e", "#b9b9c3"]]); row(1860, 780, [[1, "#4d8a5a", "#5b3a29"], [2, "#8a5a94", "#b9b9c3"]]);
+    row(960, 930, [[2, "#d9707a", "#2b2136"]]); row(1400, 930); row(1860, 930, [[4, "#33475b", "#b9b9c3"]]);
     for (const x of [640, 2160]) { solid(x, 1010, 54, 30); put(1010, oval(x, 1010, 44, 11, "#1d2a3a33") + rect(x - 24, 560, 48, 450, "#eef4f2") + rect(x - 24, 560, 14, 450, "#fbfdfc") + rect(x - 24, 940, 48, 8, "#2f9e8f") + rect(x - 28, 988, 56, 22, "#a9bdb8"), [x, 40, 430]); }
     solid(420, 800, 60, 18); put(800, at(420, 800, traveller("#7a8fb0", "#b9b9c3"), "front") + line("M448 800V738h-10", "#6d4a2f", 5));
     solid(2360, 860, 40, 14); put(860, at(2360, 860, traveller("#e8a0b4", "#2b2136"), "side"));
     busStop("busClinic", "singapore");
+    // Its name, by the way in
+    solid(1720, 1180, 260, 20);
+    put(1180, oval(1720, 1180, 140, 8, "#1d2a3a2e") + [1620, 1820].map(x => rect(x - 5, 1140, 10, 40, "#7d8890")).join("") + rect(1580, 1070, 280, 76, "#1f5f92", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="1720" y="1104" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">Jurong Polyclinic</text><text x="1720" y="1130" font-size="15" font-weight="600" fill="#cfe6f5" text-anchor="middle">190 Jurong East Avenue 1</text>`);
 
     return rect(0, 0, 2640, 446, "#e3efec") + rect(0, 0, 2640, 60, "#c5dcd6") + each(11, i => rect(80 + i * 240, 76, 150, 14, "#fff", 'rx="6"') + rect(80 + i * 240, 90, 150, 6, "#fff6cf")) + rect(0, 150, 2640, 8, "#2f9e8f") + rect(0, 446, 2640, 30, "#a9bdb8") + rect(0, 476, 2640, 640, "url(#terrazzo)") + rect(0, 476, 2640, 640, "#8fd0c2", 'opacity=".12"')
+      + [700, 1630].map(x => `<text x="${x}" y="137" font-size="30" font-weight="800" fill="#2f7f74" text-anchor="middle" letter-spacing="3">JURONG POLYCLINIC</text>`).join("")
       + rect(180, 640, 2280, 14, "#2f9e8f", 'opacity=".5"') + each(4, i => `<path d="M${440 + [0, 520, 960, 1420][i]} 640l-14-22h28z" fill="#2f9e8f" opacity=".7"/>`)
       + rect(0, 1108, 2640, 10, "#8d9aa3") + each(23, i => rect(i * 116, 1060, 8, 56, "#aab6bd")) + rect(0, 1118, 2640, 146, "url(#paving)") + each(38, i => rect(i * 70, 1262, 70, 20, i % 2 ? "#fff" : "#2e2c30")) + rect(0, 1282, 2640, 118, "#74767b") + rect(0, 1290, 2640, 4, "#fff");
   }

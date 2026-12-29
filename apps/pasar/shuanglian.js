@@ -9,7 +9,7 @@ const PASAR_SHUANGLIAN = {
     const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, ruby } = t, red = "#c9303a";
     // The escalator down to the platform
     PASAR_ESCALATOR.draw(t, { who: "toMrt", label: "Go down to the MRT", cx: 540, up: false, way: -1 });
-    put(540, sign("mrt", 360, 176, { colour: red, rail: "down", width: 250, height: 74 }));
+    put(540, sign("mrt", PASAR_ESCALATOR.middle("toMrt"), 176, { colour: red, rail: "down", width: 250, height: 74 }));
 
     // Ticket machines: black steel, a line map on top and a bright blue panel
     solids.push([690, 440, 1070, 540]);

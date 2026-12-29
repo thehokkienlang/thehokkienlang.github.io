@@ -10,9 +10,13 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
   There is a TV to watch, a cat to save with, and her bedroom to look round.
 - **The void deck of Block 503.** Through a portal at the far left of the hawker centre: letterboxes, stone chess tables, benches, a cat
   and the lift.
+- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round and can buy eggs. Its name and inside are made up.
+- **The bus stops on Jurong West Avenue 1.** Along the covered walkway behind the fruit seller. The bus leaves from Blk 454, across the road, so the
+  player presses the button and waits for the green man. Buses home stop on the near side, at Blk 502.
+- **The bus.** Every bus ride is a map. The bell rings before the stop, or sooner if the player presses it, and then the doors open.
 - **The corridor and the lift of Block 503.** Neighbours call out to the player as they pass. The lift is a small map of its own, and
   breaks down on the way home from the clinic.
-- **Changi Airport, Singapore.** Take the bus from Block 505. The player checks in, then finds the right gate from what
+- **Changi Airport, Singapore.** Take the bus from Blk 454. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
 - **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei.
   Fly there from Changi.
@@ -24,7 +28,7 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 - **Tainan HSR Station.** The player carries an old man's suitcase to the bus stop. The bus goes to the temple.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
   things to where they are told. Take the bus from Tainan HSR Station.
-- **A clinic, Singapore.** The player takes 阿媽 there after dinner. Take the bus from Block 505.
+- **Jurong Polyclinic, Singapore.** The player takes 阿媽 there after dinner. Take the bus from Blk 454.
 
 The other places on the map are not built.
 
@@ -40,7 +44,7 @@ real security: the game's files can still be fetched directly, and its source is
 After changing the game, run `python -X utf8 tools/build_pasar.py` to refresh it without building the whole site.
 
 Walk in any direction with the arrow keys, WASD or the on-screen joystick, or tap a spot to walk there.
-Press Enter beside someone, or tap them, to talk.
+Press Enter or Shift beside someone, or tap them, to talk. Shift also goes on to the next line.
 The joystick is at the bottom centre on phones and tablets. On a phone held sideways it is at the right, because the
 centre would cover the player. On touch screens, **Settings** can put the joystick on the left.
 
@@ -50,6 +54,9 @@ building, joined by a doorway. Every way into another area has a portal (`portal
 conversation at a station or gate. Any new location needs its own bus or station, and a cat if pets are allowed there.
 Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the far side of the road, so vehicles beside it
 face right in Singapore and left in Taiwan.
+
+No card opens on arriving somewhere. One person in each place tells the player about it, only if asked (`INTROS` in `game.js`), and the name of the place
+says who. The controls are in **Settings**, under **How to play**.
 
 There is no header. The name of the map, the current task and the money are at the top left, over the game, and the map, the
 quests, the notebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in
@@ -104,7 +111,7 @@ in both places in `apps/pasar/index.html`:
 - `apps/pasar/shuanglian.js`: Shuanglian MRT station, for the night market.
 - `apps/pasar/platform.js`: the platforms, one for each train the player can take.
 - `apps/pasar/flat.js`: 阿媽's flat and bedroom.
-- `apps/pasar/escalator.js`: the escalators in the stations.
+- `apps/pasar/escalator.js`: the escalators and ticket machines in the stations.
 - `apps/pasar/block.js`: her block: the void deck, the corridor and the inside of the lift.
 - `apps/pasar/train.js`: the MRT and high-speed rail carriages, one for each trip in `RIDES`. A return trip has a map of its
   own, never the same one again.
@@ -124,6 +131,8 @@ people in Taiwan (`TAIPEI_SPEAKERS` in the build script) are shown and heard wit
 player included, with Singapore sandhi.
 
 “Where” is 底落 in the Singapore scenes and 底位 in the Taiwan ones, including the player's own lines there.
+“Here” is 這兜 for people in Singapore and for the player everywhere, and 쟈 for people in Taiwan.
+In the same way, “there” is 彼兜 in Singapore and 햐 in Taiwan.
 
 ## The place
 
@@ -135,7 +144,7 @@ seen from the service road.
 - **Food centre:** the row of lit stall signs under silver ducts, the grey tiles, the lanterns, and the fixed tables with
   round stools (orange and blue).
 - **Wet market:** tiled counters under red lamps, baskets of goods, a wet floor and drain. It is all indoors (`wetHall`).
-- **Around it:** the foot of 阿媽's block, 503, with the way in to its void deck, and a big tree on the left, the stop for Block 502, Block 506, the fruit seller and the steps on the right.
+- **Around it:** the foot of 阿媽's block, 503, with the way in to its void deck, and a big tree on the left, the covered walkway to the bus stops, Block 506, the fruit seller and the steps on the right.
 
 The stall names, stallholders and customers are invented. Do not put real stall names, unit numbers or shop
 brands in the game. 阿媽's block is Block 503, which has four storeys (HDB's records), white brick, pink and green balconies and a
@@ -145,6 +154,26 @@ Photographs used: [entrance sign and food centre](https://sethlui.com/505-jurong
 [orange tables after the 2024 renovation](https://www.theonlinecitizen.com/2024/12/12/complaints-of-cramped-seating-and-poor-planning-arise-after-jurong-west-hawker-centre-renovation),
 [wet market aisle, tree, Block 503 and its Lift A](https://visitjurong.com/shop/505-jurong-west-market-food-centre). The block layout
 is from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.34985/103.71855).
+
+## The bus stops and the bus
+
+The road is drawn looking north, from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.35075/103.71830): the stop for Blk 454 (28409) is on the far side
+and the one for Blk 502 (28401) on the near side, with a signal crossing between them and a covered walkway to the market beside Blk 502. Traffic keeps
+left, so buses at Blk 454 go east, to Jurong East. The numbers on each pole, and on those at Jurong Polyclinic (28499) and Changi Airport Terminal 2 (95129), are
+the services listed there. The local map puts Block 505, Block 503 and the bus stop where they are to each other. The lights change on their own, and sooner
+once the button is pressed. Cars wait for anyone still on the road.
+
+The bus in Singapore is a double-decker drawn from [a photograph of the upper deck of one](https://commons.wikimedia.org/wiki/File:SBS3317T_Go-Ahead_Singapore_2_upper_deck_16-05-2024.jpg)
+(red seats with black handles, magenta poles with yellow bell boxes, a dark floor) and [a description of its layout](https://landtransportguru.net/volvo-b9tl-wright/) (stairs behind the
+driver, two-leaf doors, yellow priority seats). You always look at the side with the doors. The driver and the stairs are on the other side of a real bus, so they are at
+the front of the picture with only their tops showing. Do not
+name a bus company. The bell is made in `music.js` (`signal("bus")`), and is not a recording.
+
+## Signs and hints
+
+The player is meant to explore. Do not add arrows, signs or labels only to steer them: a sign belongs in a scene if the real place has one. The hint in the
+corner says what to do, not how. People explain how (`INTROS` and strangers such as `waiting` and `fellow` in `game.js`).
+Every sign that is only in English can be tapped to see its Hokkien (section 39 of `dialogue.txt`).
 
 ## How people talk
 
@@ -245,7 +274,7 @@ platforms on the third floor, so the player goes up to them. It is drawn from ph
 Sources: [Taipei](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99), [its Airport MRT station](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99_(%E6%A1%83%E5%9C%92%E6%8D%B7%E9%81%8B)) and
 [Tainan](https://zh.wikipedia.org/zh-tw/%E9%AB%98%E9%90%B5%E5%8F%B0%E5%8D%97%E7%AB%99) on Wikipedia, and [OpenStreetMap](https://www.openstreetmap.org/#map=18/25.0478/121.5170).
 
-The escalators (`escalator.js`) are seen from the side. Stepping into the portal carries the player along (`carry` in `game.js`), and the ride waits for
+The escalators (`escalator.js`) are seen from the side. They have a plate with faint arrows in place of a portal. Stepping onto it carries the player along (`carry` in `game.js`), and the ride waits for
 the announcement: a real clip in the metro (`clip.escalator`), and the same words in the game's own voice at the high-speed rail stations.
 
 Both are squeezed to fit. Taipei Station is the only
@@ -288,7 +317,7 @@ The four dishes are sold there: 豆花, 蚵仔煎, 鹹酥雞 (on [a list of its 
 taro balls with salted egg yolk that people queue for. The stalls and stallholders are invented, so keep real stall names out.
 豆花, 蚵仔煎 and 鹹酥雞 share one conversation (`talkStall`), in which the player can ask up to four questions, one after another,
 before ordering or turning it down. The taro ball stall has its own (`talkTaro`): the player asks for 菜頭粿, which nobody there was found to sell,
-and explains what it's like at home. 芋丸 and the reading of 寧夏 are guesses for Haru to check.
+and explains what it's like at home. The reading of 寧夏 is a guess for Haru to check.
 
 ## The temple
 
@@ -343,5 +372,6 @@ minigame (`fightFear`) the player answers each of her worries (`WORRIES`) with t
 breathing. Reading is never a race, and each failed try makes the next one slower, so everyone can finish. Neighbours call out
 when the player comes near (`HAILS`), once each time the corridor is entered, without stopping the player.
 
-**The clinic** (`clinic.js`, and the clinic section of `game.js`) follows dinner: talk to 阿媽 again. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
+**The clinic** (`clinic.js`, and the clinic section of `game.js`) is Jurong Polyclinic, at 190 Jurong East Avenue 1. It has three storeys
+([OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3497/103.7306)), but its rooms are not described anywhere public, so the layout is made up. The chairs face the counters. It follows dinner: talk to 阿媽 again. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
 holds the step the visit has reached, and she walks behind the player until they are back in her flat.

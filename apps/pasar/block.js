@@ -12,23 +12,29 @@ const PASAR_BLOCK = (() => {
     + rect(cx - 106, 300, 18, 240, EDGE) + rect(cx + 88, 300, 18, 240, EDGE) + rect(cx - 106, 292, 212, 14, EDGE)
     + rect(cx + 109, 400, 18, 44, "#eef1f2", 'rx="4"') + `<circle cx="${cx + 118}" cy="${floor === 1 ? 413 : 431}" r="5" fill="#f0c419"/>`;
 
-  // The foot of the block, in the market scene: flats above, and the way in to the void deck at `cx`, seen between its pillars.
+  // The left end of the block, in the market scene: four storeys under a tiled roof, with the way in to the void deck at `cx`, and the tower
+  // of Lift A joined to it on the right, from `width` to TOWER. The rest of the block goes on behind the market.
+  const TOWER = 560;
   function lobby(t, cx, width) {
-    const { rect, oval, line, each, put, solid, solids } = t;
-    solids.push([0, 440, width, 540]);
-    const storey = (y, colour) => rect(0, y, width, 56, "#59636e") + each(3, i => rect(18 + i * 150, y + 8, 34, 48, "#a86a4a") + rect(64 + i * 150, y + 12, 58, 28, "#a9c4cf") + each(3, k => rect(64 + i * 150 + k * 20, y + 12, 3, 28, "#eef1f2")))
-      + rect(0, y + 54, width, 34, colour) + rect(0, y + 50, width, 7, "#fbf7ec") + each(4, i => rect(i * 148 - 6, y - 6, 14, 96, "#fbf7ec"));
-    const inside = rect(0, 210, width, 330, "#8f8a7c") + rect(0, 210, width, 40, "#4a4550") + [[40, 90], [180, 90], [320, 90]].map(([x, w]) => rect(x, 232, w, 9, "#fffdf0", 'rx="4"')).join("") + rect(0, 300, width, 150, "#c9d9c0") + rect(0, 380, width, 70, "#8fb27d") + rect(0, 450, width, 90, "#b9b09c") + each(6, i => line(`M${i * 84} 540L${70 + i * 62} 450`, "#a49b86", 2));
-    put(539, storey(4, PINK) + storey(98, MINT) + rect(0, 186, width + 8, 20, "#d9d3c6") + rect(0, 204, width + 8, 6, "#a89f8e") + inside
-      + [28, 194].map(x => rect(x - 9, 250, 18, 290, "#d8cfb6")).join("") + rect(cx - 82, 246, 164, 46, "#1f5f92", 'rx="7"') + `<text x="${cx}" y="278" font-size="27" font-weight="800" fill="#fff" text-anchor="middle">Blk 503</text>`
-      + brick(t, 228, 250, 196, 290) + rect(228, 462, 196, 78, PINK) + rect(246, 346, 160, 88, "#fff", `stroke="${EDGE}" stroke-width="4"`) + rect(256, 356, 42, 30, "#5b9ac2") + rect(256, 392, 42, 32, "#f0c419") + rect(306, 356, 42, 68, "#e8a79a") + each(7, i => rect(356, 358 + i * 9, 40 - (i % 3) * 8, 4, "#b9c2c4")));
-    for (const px of [212, width - 13]) { solid(px, 562, 28, 16); put(562, pillar(t, px, 562, 356)); }
-    return rect(0, 540, width + 8, 64, "#d5ccb6") + each(8, i => line(`M${i * 60} 540v64`, "#c0b69e", 2)) + rect(0, 602, width + 8, 6, "#a89f8e");
+    const { rect, line, each, put, solid, solids } = t, HIGH = 77, FIRST = 34, CEILING = FIRST + HIGH * 3;
+    solids.push([0, 440, TOWER, 540]);
+    const storey = f => { const y = FIRST + f * HIGH; return rect(0, y, width, 46, "#59636e") + each(4, i => rect(16 + i * 112, y + 6, 28, 40, ["#a86a4a", "#6f7f8c", "#8a4a3a", "#a86a4a"][i]) + rect(54 + i * 112, y + 10, 44, 24, "#a9c4cf") + each(3, k => rect(54 + i * 112 + k * 15, y + 10, 2.5, 24, "#eef1f2")))
+      + rect(0, y + 44, width, 28, f % 2 ? MINT : PINK) + line(each(2, k => `M0 ${y + 54 + k * 9}h${width}`), "#2b213614", 1.5) + rect(0, y + 41, width, 5, "#fbf7ec") + rect(0, y + 72, width, 6, "#e7e2d6") + each(5, i => brick(t, i * 110 - 7, y, 14, HIGH)); };
+    const roof = `<path d="M0 36V8H${width + 6}L${width + 6} 36z" fill="#a9553f"/>` + each(24, i => line(`M${i * 19} 8v27`, "#8a4231", 2)) + rect(0, 32, width, 5, "#7d3b2b");
+    const inside = rect(0, CEILING, width, 540 - CEILING, "#8f8a7c") + rect(0, CEILING, width, 34, "#4a4550") + [[40, 90], [180, 90], [320, 90]].map(([x, w]) => rect(x, CEILING + 20, w, 9, "#fffdf0", 'rx="4"')).join("") + rect(0, 330, width, 120, "#c9d9c0") + rect(0, 390, width, 60, "#8fb27d") + rect(0, 450, width, 90, "#b9b09c") + each(6, i => line(`M${i * 84} 540L${70 + i * 62} 450`, "#a49b86", 2));
+    // Lift A: ribbed grey with cream panels, white at the foot, and its name in green
+    const left = width - 4, wide = TOWER - left, mid = left + wide / 2;
+    const tower = rect(left, 0, wide, 540, "#eceeed") + each(9, i => line(`M${left + 8 + i * 13} 0v300`, "#d3d7d8", 2)) + [28, 118, 208].map(y => rect(left + 8, y, wide - 16, 52, PANEL_CREAM) + each(7, i => line(`M${left + 20 + i * 13} ${y}v52`, "#d5bd74", 1.5)) + rect(left, y + 60, wide, 11, "#8f969a")).join("") + rect(left, 0, wide, 10, "#8f969a") + rect(left, 292, wide, 12, "#8f969a") + brick(t, left, 304, wide, 236, "#f4f4f1", "#e8e6e0") + rect(left, 0, 5, 540, "#2b21361c") + rect(left, 528, wide, 12, "#b9b2a4")
+      + `<g fill="${GREEN}" text-anchor="middle"><text x="${mid}" y="352" font-size="38" font-weight="700">503</text><text x="${mid + 16}" y="430" font-size="80" font-weight="800">A</text><text x="${mid - 34}" y="428" font-size="16" font-weight="700">LIFT</text></g>`;
+    put(539, inside + each(3, storey) + roof + [28, 194].map(x => rect(x - 9, 300, 18, 240, "#d8cfb6")).join("") + rect(cx - 82, 296, 164, 42, "#1f5f92", 'rx="7"') + `<text x="${cx}" y="326" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">Blk 503</text>`
+      + brick(t, 228, CEILING, 212, 540 - CEILING) + rect(228, 462, 212, 78, PINK) + rect(246, 346, 160, 88, "#fff", `stroke="${EDGE}" stroke-width="4"`) + rect(256, 356, 42, 30, "#5b9ac2") + rect(256, 392, 42, 32, "#f0c419") + rect(306, 356, 42, 68, "#e8a79a") + each(7, i => rect(356, 358 + i * 9, 40 - (i % 3) * 8, 4, "#b9c2c4")) + tower);
+    for (const px of [212, width - 13]) { solid(px, 562, 28, 16); put(562, pillar(t, px, 562, 562 - CEILING)); }
+    return rect(0, 540, TOWER, 64, "#d5ccb6") + each(10, i => line(`M${i * 60} 540v64`, "#c0b69e", 2)) + rect(0, 602, TOWER, 6, "#a89f8e");
   }
   const pillar = ({ rect, oval }, x, base, height) => oval(x, base, 24, 6, "#2b213633") + rect(x - 14, base - height, 28, height, "#f7efdc") + rect(x + 5, base - height, 9, height, "#dccfb2") + rect(x - 14, base - 42, 28, 42, "#c98c7b");
 
-  // The void deck: open to the air at the back, with the lift at DECK_LIFT and the way to the hawker centre at DECK_OUT.
-  const DECK_LIFT = 640, DECK_OUT = 2070;
+  // The void deck: open to the air at the back, with the lift at DECK_LIFT, the supermarket at DECK_MART and the way to the hawker centre at DECK_OUT.
+  const DECK_LIFT = 640, DECK_OUT = 2070, DECK_MART = 1642;
   const deck = {
     start: { x: DECK_OUT, y: 650 },
     paint(t) {
@@ -42,11 +48,9 @@ const PASAR_BLOCK = (() => {
       const board = rect(396, 262, 96, 128, "#fff", `stroke="${EDGE}" stroke-width="4"`) + rect(406, 274, 34, 44, "#5b9ac2") + rect(448, 274, 34, 44, "#f0c419") + rect(406, 326, 34, 52, "#e8a79a") + each(6, i => rect(448, 328 + i * 9, 34 - (i % 3) * 7, 4, "#b9c2c4"));
       // The block and lift, painted on the wall in green, as on the real one
       const name = `<g fill="${GREEN}" font-weight="700"><text x="808" y="258" font-size="34" text-anchor="middle">503</text><text x="808" y="344" font-size="84" font-weight="800" text-anchor="middle">A</text><text x="809" y="376" font-size="20" letter-spacing="2" text-anchor="middle">LIFT</text></g>`;
-      // A shop with its shutter half down, under a sign and a striped awning. The name is invented.
-      const shop = rect(1512, 232, 260, 308, "#3f3a45") + each(4, r => rect(1530, 330 + r * 50, 224, 5, "#8d8078") + each(9, i => rect(1534 + i * 25, 306 + r * 50 + (i % 3) * 4, 18, 24 - (i % 3) * 4, ["#e9c46a", "#d9584a", "#8fc1d9", "#f3ecdd", "#6fae5c"][(i + r * 2) % 5]))) + rect(1512, 256, 260, 40, "#b9bfc1") + each(5, i => rect(1512, 262 + i * 8, 260, 2, "#979fa3"))
-        + rect(1500, 182, 284, 54, "#c9452f", 'rx="4"') + `<text x="1642" y="218" font-size="27" font-weight="800" fill="#fff" text-anchor="middle">PROVISION SHOP</text>` + each(14, i => `<path d="M${1500 + i * 20.300} 240h20.300v34q-10 9-20.300 0z" fill="${i % 2 ? "#fff" : "#3b6fb5"}"/>`);
+      const shop = PASAR_MART.front(t, DECK_MART);
       const out = brick(t, 1960, 116, 300, 424) + rect(DECK_OUT - 92, 246, 184, 294, "#cfe6f2") + rect(DECK_OUT - 92, 300, 184, 80, "#f7d417") + rect(DECK_OUT - 92, 292, 184, 12, "#a9553f") + `<text x="${DECK_OUT}" y="352" font-size="40" font-weight="900" fill="#2a2a26" text-anchor="middle">505</text>` + rect(DECK_OUT - 92, 380, 184, 90, "#7f7a70") + each(4, i => rect(DECK_OUT - 84 + i * 46, 388, 34, 60, ["#e8792b", "#d9584a", "#3b78b5", "#5d9a4f"][i])) + rect(DECK_OUT - 92, 470, 184, 70, "#cbbca2")
-        + [-106, 92].map(dx => rect(DECK_OUT + dx, 236, 14, 304, EDGE)).join("") + rect(DECK_OUT - 106, 232, 212, 14, EDGE) + `<path d="M${DECK_OUT - 150} 164l26-40h248l26 40z" fill="#a9553f"/>` + each(14, i => line(`M${DECK_OUT - 118 + i * 18} 124l${(i - 6.500) * 2.600} 40`, "#8a4231", 2)) + rect(DECK_OUT - 150, 162, 300, 7, "#7d3b2b") + rect(DECK_OUT - 120, 180, 240, 46, "#1f5f92", 'rx="7"') + `<text x="${DECK_OUT}" y="212" font-size="25" font-weight="800" fill="#fff" text-anchor="middle">Blk 505 Market</text>`;
+        + [-106, 92].map(dx => rect(DECK_OUT + dx, 236, 14, 304, EDGE)).join("") + rect(DECK_OUT - 106, 232, 212, 14, EDGE) + `<path d="M${DECK_OUT - 150} 164l26-40h248l26 40z" fill="#a9553f"/>` + each(14, i => line(`M${DECK_OUT - 118 + i * 18} 124l${(i - 6.500) * 2.600} 40`, "#8a4231", 2)) + rect(DECK_OUT - 150, 162, 300, 7, "#7d3b2b");
       put(539, wall(LEFT, 740) + board + liftFront(t, DECK_LIFT, 1) + rect(DECK_LIFT - 30, 236, 60, 44, "#1b1a20", 'rx="6"') + `<text x="${DECK_LIFT}" y="268" font-size="30" font-weight="800" fill="#ff5f4a" text-anchor="middle">1</text>` + name
         + rect(908, 296, 204, 144, EDGE, 'rx="4"') + boxes + rect(930, 236, 160, 40, "#fff", `stroke="${EDGE}" stroke-width="3"`) + `<text x="1010" y="263" font-size="18" font-weight="800" fill="${DARK}" text-anchor="middle">LETTERBOXES</text>` + wall(1496, 292, MINT) + shop + out);
       for (const x of [860, 1140, 1476, 1808, 1944]) { solid(x, 562, 28, 16); put(562, pillar(t, x, 562, 446)); }
@@ -130,7 +134,7 @@ const PASAR_BLOCK = (() => {
         : rect(0, 0, 192, 278, "#bfe3f2") + rect(20, 50, 152, 130, "#f1e6d2") + each(3, r => each(5, i => rect(30 + i * 28, 62 + r * 36, 18, 18, "#8fb0bf"))) + rect(0, 160, 192, 60, PINK) + rect(0, 154, 192, 9, "#fbf7ec") + rect(0, 220, 192, 58, "#cfc8ba");
       put(540, `<svg x="${DOOR - 96}" y="262" width="192" height="278">${view}<g transform="translate(${96 - DOOR} -262)">${leaf(-1)}${leaf(1)}</g></svg>` + [-110, 96].map(dx => rect(DOOR + dx, 250, 14, 290, "#8d989e")).join("") + rect(DOOR - 110, 246, 220, 16, "#8d989e"));
       put(540, `<g role="button" tabindex="0" data-person="buttons" aria-label="Lift buttons"><rect class="halo" x="${PANEL - 46}" y="280" width="92" height="196" rx="10"/>` + rect(PANEL - 36, 290, 72, 176, "#8d989e", 'rx="8"') + rect(PANEL - 30, 296, 60, 164, "#dfe4e6", 'rx="6"')
-        + each(2, r => each(2, i => { const n = 3 - r * 2 + i; return `<circle cx="${PANEL - 13 + i * 26}" cy="${334 + r * 34}" r="12" fill="${n === 1 || n === FLOOR ? "#ffe9a0" : "#fff"}" stroke="#59636e" stroke-width="2"/><text x="${PANEL - 13 + i * 26}" y="${339 + r * 34}" font-size="14" font-weight="800" fill="${DARK}" text-anchor="middle">${n}</text>`; }))
+        + each(2, r => each(2, i => { const n = 3 - r * 2 + i; return `<circle cx="${PANEL - 13 + i * 26}" cy="${334 + r * 34}" r="12" fill="#fff" stroke="#59636e" stroke-width="2"/><text x="${PANEL - 13 + i * 26}" y="${339 + r * 34}" font-size="14" font-weight="800" fill="${DARK}" text-anchor="middle">${n}</text>`; }))
         + `<circle cx="${PANEL}" cy="442" r="11" fill="#d9352b" stroke="#59636e" stroke-width="2"/><path d="M${PANEL - 5} 446q0-10 5-10t5 10z" fill="#fff"/></g>`);
       if (stuck) put(1399, rect(0, 0, 2640, 1400, "#0b0a1e", 'opacity=".66" pointer-events="none"') + oval(DOOR, 150, 300, 90, "#ff9a3c", 'opacity=".22" pointer-events="none"') + rect(DOOR - 40, 128, 80, 10, "#ffb45e", 'rx="5" pointer-events="none"'));
       const wall = rect(LEFT, 116, RIGHT - LEFT, 424, "#cdd4d7") + each(6, i => rect(LEFT + i * 88, 116, 3, 424, "#b2bbc0") + rect(LEFT + 14 + i * 88, 126, 12, 404, "#e3e8ea", 'opacity=".7"'));
@@ -148,5 +152,5 @@ const PASAR_BLOCK = (() => {
     const floor = document.getElementById("liftFloor"), text = `${arrow}${Math.round(risen) + 1}`;
     if (floor && floor.textContent !== text) floor.textContent = text;
   }
-  return { FLOOR, HOME, LIFT_DOOR, DOOR, PANEL, DECK_LIFT, DECK_OUT, lobby, deck, corridor, lift, moving };
+  return { FLOOR, HOME, LIFT_DOOR, DOOR, PANEL, DECK_LIFT, DECK_OUT, DECK_MART, lobby, deck, corridor, lift, moving };
 })();

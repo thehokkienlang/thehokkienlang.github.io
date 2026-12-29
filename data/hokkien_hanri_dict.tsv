@@ -193,6 +193,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 廣	广	겅2	寬廣	宽广	broad; extensive		lexical	U+5EE3_00
 講	讲	겅2	說	说	say		lexical	U+8B1B_01
 狂	〃	겅4	瘋狂; 狂熱	疯狂; 狂热	mad; frenzied		lexical	U+72C2_00
+公斤	〃	겅5긴1	〃	〃	kilogram		lexical	U+516C_U+65A4_00
 功德	〃	겅5뎩	〃	〃	pious deeds		lexical	U+529F_U+5FB7_00
 公里	〃	겅5리2	〃	〃	kilometre		lexical	U+516C_U+91CC_00
 公媽	公妈	겅5마2	祖父母	〃	grandparents		lexical	U+516C_U+5ABD_00
@@ -217,6 +218,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 枷	〃	게4	枷鎖	枷锁	wooden collar; restraints		lexical	U+67B7_00
 低	〃	게5	〃	〃	low		lexical	U+4F4E_00
 計較	计较	게2ᄀᅷ	〃	计较	argue; haggle; fuss over		lexical	U+8A08_U+8F03_00
+基隆	〃	게5랑4	〃	〃	Keelung		lexical	U+57FA_U+9686_00
 家婆	〃	게5보4	多管閒事	多管闲事	to be busybody		lexical	U+5BB6_U+5A46_00
 假痟	假痟	게1ᄉᆤ2	裝瘋賣傻	装疯卖傻	play the fool		lexical	U+5047_U+75DF_00
 繼續	继续	게2셕1	〃	继续	continue; inherit		lexical	U+7E7C_U+7E8C_00
@@ -542,6 +544,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 哪裡	哪里	나1리2	〃	哪里	where		lexical	U+54EA_U+88E1_00
 南無	南无	나머4	〃	南无	namo; homage to		lexical	U+5357_U+7121_00
 若是	若是	나시5	若是	若是	if		lexical	U+82E5_U+662F_00
+籃仔	篮仔	나아2	籃子	篮子	basket		lexical	U+7C43_U+4ED4_00
 嚨喉	咙喉	나ᄋᅷ4	喉嚨	喉咙	throat		lexical	U+56A8_U+5589_00
 若準	若准	나준2	如果; 假如	〃	if; suppose		lexical	U+82E5_U+6E96_00
 逽像	逽像	나1츌5	宛若; 好像	宛若; 好像	as if; like		lexical	U+903D_U+50CF_00
@@ -563,6 +566,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 瀾	澜	놔5	涎; 口水	涎; 口水	saliva		lexical	U+703E_00
 爛	烂	놔5	〃	烂	rotten; overcooked		lexical	U+721B_00
 娘	〃	뉴4	〃	〃	mother; woman		lexical	U+5A18_01
+量	〃	뉴4	測量	测量	measure		lexical	U+91CF_01
 讓	让	뉴5	〃	让	let; allow; yield		lexical	U+8B93_00
 娘娘	〃	뉴뉴4	〃	〃	goddess; empress		lexical	U+5A18_U+5A18_00
 軟	软	능2	〃	软	soft		lexical	U+8EDF_00
@@ -781,6 +785,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 竹	〃	뎩	竹子	〃	bamboo		lexical	U+7AF9_00
 德國	德国	뎩1걱	〃	德国	Germany		lexical	U+5FB7_U+570B_00
 特別	特别	뎩볟1	特別	特别	special; especially		lexical	U+7279_U+5225_00
+德士	〃	뎩1시5	計程車	计程车	taxi		lexical	U+5FB7_U+58EB_00
 展	展	뎬2	〃	展	to unfold; to display		lexical	U+5C55_00
 田	〃	뎬4	〃	〃	field		lexical	U+7530_00
 電	电	뎬5	〃	电	electricity		lexical	U+96FB_00
@@ -791,6 +796,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 電視機	电视机	뎬시기1	〃	电视机	television set		lexical	U+96FB_U+8996_U+6A5F_00
 電影	电影	뎬얄2	〃	电影	movie; film		lexical	U+96FB_U+5F71_00
 電話	电话	뎬웨5	〃	电话	telephone		lexical	U+96FB_U+8A71_00
+電梯	电梯	뎬튀1	〃	电梯	lift; elevator		lexical	U+96FB_U+68AF_00
 電風	电风	뎬헝1	電風扇	电风扇	electric fan		lexical	U+96FB_U+98A8_00
 電火	电火	뎬훼2	電燈	电灯	electric light		lexical	U+96FB_U+706B_00
 叮	〃	뎽1	叮囑	叮嘱	remind; urge		lexical	U+53EE_00
@@ -802,6 +808,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 定	〃	뎽5	〃	〃	fixed; certain; decide		lexical	U+5B9A_01
 頂懸	顶悬	뎽1괠4	高	〃	very high; up high		lexical	U+9802_U+61F8_00
 燈光	灯光	뎽5긍1	〃	灯光	lamplight; lighting		lexical	U+71C8_U+5149_00
+登記	登记	뎽5기	〃	登记	register		lexical	U+767B_U+8A18_00
 頂禮拜	顶礼拜	뎽1레1배	上星期	〃	last week		lexical	U+9802_U+79AE_U+62DC_00
 叮嚀	叮咛	뎽5롕4	叮嚀	叮咛	to advise; to urge		lexical	U+53EE_U+5680_00
 頂世	顶世	뎽1시	上一代	〃	previous life		lexical	U+9802_U+4E16_00
@@ -962,6 +969,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 如	〃	뚜4	〃	〃	as; like		lexical	U+5982_00
 如今	〃	뚜김1	〃	〃	now; nowadays		lexical	U+5982_U+4ECA_00
 愈來愈	愈来愈	뚜1래뚜2	越來越	越来越	more and more; increasingly		lexical	U+6108_U+4F86_U+6108_00
+裕廊	〃	뚜렁4	〃	〃	Jurong		lexical	U+88D5_U+5ECA_00
 如此	〃	뚜추2	〃	〃	like this; thus		lexical	U+5982_U+6B64_00
 如何	〃	뚜호4	〃	〃	how is it		lexical	U+5982_U+4F55_00
 柔	〃	뜌4	柔軟; 溫柔	柔软; 温柔	soft; gentle		lexical	U+67D4_00
@@ -1026,6 +1034,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 南	〃	람4	〃	〃	south		lexical	U+5357_00
 淋	〃	람4	〃	〃	drench; pour		lexical	U+6DCB_00
 男	〃	람4	〃	〃	male; man		lexical	U+7537_00
+南港	〃	람강2	〃	〃	Nangang		lexical	U+5357_U+6E2F_00
 男兒	男儿	람띠4	〃	男儿	man; son		lexical	U+7537_U+5152_00
 男人	〃	람띤4	〃	〃	man; male		lexical	U+7537_U+4EBA_00
 南安	〃	람왈1	〃	〃	Nan-an		lexical	U+5357_U+5B89_00
@@ -1255,6 +1264,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 馬來西亞人	马来西亚人	마1래세5아5랑4	〃	马来西亚人	Malaysian person		lexical	U+99AC_U+4F86_U+897F_U+4E9E_U+4EBA_00
 嘛是	嘛是	마시5	也是	也是	also		lexical	U+561B_U+662F_00
 媽祖	妈祖	마1저2	〃	妈祖	Mazu		lexical	U+5ABD_U+7956_00
+麻煩	麻烦	마환4	〃	麻烦	troublesome		lexical	U+9EBB_U+7169_00
 貌	〃	ᄆᅷ5	外貌; 儀態	外貌; 仪态	appearance; bearing		lexical	U+8C8C_00
 勿	〃	매	不要; 不應該	不要; 不应该	don't; shouldn't; don't want		lexical	U+52FF_00
 覓	觅	매5	試試; 看看	试试; 看看	try; see (as a complement)		lexical	U+8993_00
@@ -1317,6 +1327,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 辦	办	반5	辦理; 處理	办理; 处理	handle; carry out		lexical	U+8FA6_00
 辦公伙	办公伙	반겅5훼2	扮家家酒	〃	playing house		lexical	U+8FA6_U+516C_U+4F19_00
 班機	班机	반5기1	〃	班机	flight		lexical	U+73ED_U+6A5F_00
+板南	〃	반1람4	〃	〃	Bannan (Taipei Metro line)		lexical	U+677F_U+5357_00
 辦法	办法	반홛	〃	办法	means; solution		lexical	U+8FA6_U+6CD5_00
 別	别	받1	別的	别的	other; another		lexical	U+5225_00
 菝	〃	받1	番石榴; 芭樂	番石榴; 芭乐	guava		lexical	U+83DD_00
@@ -1534,6 +1545,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 漫	〃	빤5	遍布; 無拘束	遍布; 无拘束	spread over; unrestrained		lexical	U+6F2B_00
 萬	万	빤5	〃	万	ten thousand		lexical	U+842C_00
 顢	颟	빤5	遲鈍（見頇顢）	迟钝（见顸颟）	part of 頇顢 (clumsy; slow-witted)		lexical	U+9862_00
+曼谷	〃	빤걱	〃	〃	Bangkok		lexical	U+66FC_U+8C37_00
 閩語	闽语	빤꾸2	〃	闽语	Min language		lexical	U+95A9_U+8A9E_00
 閩東	闽东	빤당1	〃	闽东	Mindong		lexical	U+95A9_U+6771_00
 閩東語	闽东语	빤당5꾸2	〃	闽东语	Mindong language; Eastern Min		lexical	U+95A9_U+6771_U+8A9E_00
@@ -1984,6 +1996,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 嶼	屿	수5	嶼	屿	island		lexical	U+5DBC_00
 舒佮	〃	수5갛	舒服	〃	comfortable; stretch; and; with		lexical	U+8212_U+4F6E_00
 事到如今	〃	수ᄀᅷ2뚜김1	〃	〃	matter; affair; arrive; reach; as		lexical	U+4E8B_U+5230_U+5982_U+4ECA_00
+司機	司机	수5기1	〃	司机	driver		lexical	U+53F8_U+6A5F_00
 使然	〃	수1뗸4	〃	〃	caused by; result of		lexical	U+4F7F_U+7136_00
 輸入法	输入法	수5띱홛	〃	输入法	enter		lexical	U+8F38_U+5165_U+6CD5_00
 輸人	输人	수5랑4	不如人	〃	lose to others; be inferior		lexical	U+8F38_U+4EBA_00
@@ -2186,6 +2199,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 暗時	暗时	암2시4	晚上	〃	nighttime		lexical	U+6697_U+6642_00
 暗安	〃	암2안1	晚安	〃	good night		lexical	U+6697_U+5B89_00
 暗崁	〃	암2캄	藏; 隱藏	藏; 隐藏	conceal; hide away		lexical	U+6697_U+5D01_00
+壓	压	압	〃	压	press; pressure		lexical	U+58D3_00
 翁	〃	앙1	〃	〃	old man; father-in-law		lexical	U+7FC1_00
 紅	红	앙4	〃	红	red		lexical	U+7D05_00
 紅龜粿	红龟粿	앙구5궤2	〃	红龟粿	Ang ku kueh; red tortoise cake		lexical	U+7D05_U+9F9C_U+7CBF_00
@@ -2270,6 +2284,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 烏鴉	乌鸦	어5아1	〃	乌鸦	black		lexical	U+70CF_U+9D09_00
 烏暗	乌暗	어5암	黑暗	〃	dark		lexical	U+70CF_U+6697_00
 烏烏	乌乌	어5어1	黑	〃	black		lexical	U+70CF_U+70CF_00
+芋丸	〃	어완4	芋頭丸子	芋头丸子	taro ball		lexical	U+828B_U+4E38_00
 烏陰	乌阴	어5임1	陰暗	阴暗	dark; gloomy		lexical	U+70CF_U+9670_00
 湖水	〃	어쥐2	〃	〃	water		lexical	U+6E56_U+6C34_00
 湖水面	〃	어쥐1삔5	〃	〃	water; face; surface		lexical	U+6E56_U+6C34_U+9762_00
@@ -2500,6 +2515,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 意義	意义	이2끼5	〃	意义	meaning; significance		lexical	U+610F_U+7FA9_00
 椅條	椅条	이1ᄅᆤ4	長椅	长椅	chair		lexical	U+6905_U+689D_00
 意識	意识	이2셱	〃	意识	consciousness; awareness		lexical	U+610F_U+8B58_00
+醫生	医生	이5솅1	〃	医生	doctor		lexical	U+91AB_U+751F_00
 意思	〃	이2수	〃	〃	meaning; idea		lexical	U+610F_U+601D_00
 以後	以后	이1ᄋᅷ5	〃	以后	after; behind		lexical	U+4EE5_U+5F8C_00
 意愛	意爱	이2애	愛意	爱意	romantic intention		lexical	U+610F_U+611B_00
@@ -2529,6 +2545,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 陰	阴	임1	〃	阴	yin; cloudy; hidden		lexical	U+9670_00
 音	〃	임1	〃	〃	sound		lexical	U+97F3_00
 音樂	音乐	임5깍1	〃	音乐	music		lexical	U+97F3_U+6A02_00
+飲料	饮料	임1ᄅᆤ5	〃	饮料	drinks; beverage		lexical	U+98F2_U+6599_00
 陰風	阴风	임5헝1	〃	阴风	sinister wind; cold wind		lexical	U+9670_U+98A8_00
 㜁	〃	자1	女性（見㜁𡚸）	女性（见㜁𡚸）	female (in 㜁𡚸, woman)		lexical	U+3701_00
 早	〃	자2	〃	〃	early		lexical	U+65E9_00
@@ -2553,6 +2570,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 鬃	〃	장1	鬃毛; 頭髮	鬃毛; 头发	mane; hair		lexical	U+9B03_00
 粽	〃	장	〃	〃	rice dumpling		lexical	U+7CBD_00
 欉	〃	장4	樹叢; 植物的量詞	树丛; 植物的量词	clump; measure word for plants		lexical	U+6B09_00
+紮	扎	잫	攜帶	携带	carry with you		lexical	U+7D2E_00
 糟	〃	ᄌᅷ1	糟糕; 糟蹋	〃	terrible; waste		lexical	U+7CDF_00
 走	〃	ᄌᅷ2	〃	〃	run; go		lexical	U+8D70_00
 灶	〃	ᄌᅷ	爐灶	炉灶	cooking stove		lexical	U+7076_00
@@ -2596,6 +2614,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 接	〃	쟙	〃	〃	receive; connect		lexical	U+63A5_00
 接受	〃	쟙1슈5	〃	〃	accept; receive		lexical	U+63A5_U+53D7_00
 漳	〃	쟝1	漳州的簡稱	漳州的简称	Zhangzhou (short form)		lexical	U+6F33_00
+樟宜	〃	쟝5끼4	〃	〃	Changi		lexical	U+6A1F_U+5B9C_00
 掌上明珠	掌上明珠	쟝1셩뼹주1	掌上明珠	掌上明珠	the beloved, usually referring to someone's daughter		lexical	U+638C_U+4E0A_U+660E_U+73E0_00
 漳州	〃	쟝5쥬1	〃	〃	Zhangzhou		lexical	U+6F33_U+5DDE_00
 食	〃	쟣1	吃	〃	eat		lexical	U+98DF_00
@@ -2863,6 +2882,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 晉江	晋江	진2강1	〃	晋江	Jinjiang		lexical	U+6649_U+6C5F_00
 震東	震东	진2덩1	〃	震东	Zhen Dong (creator of Tangliengim)		lexical	U+9707_U+6771_00
 盡力	尽力	진롁1	〃	尽力	do one's best; make every effort		lexical	U+76E1_U+529B_00
+診所	诊所	진1서2	〃	诊所	clinic		lexical	U+8A3A_U+6240_00
 真心	〃	진5심1	〃	〃	sincere; wholehearted		lexical	U+771F_U+5FC3_00
 真正	〃	진5쟐	〃	〃	really		lexical	U+771F_U+6B63_00
 進前	进前	진2졩4	之前; 以前	〃	before; previously		lexical	U+9032_U+524D_00
@@ -2879,6 +2899,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 一句	〃	짇구	〃	〃	one		lexical	U+4E00_U+53E5_00
 一支	〃	짇기1	〃	〃	one stick; one item		lexical	U+4E00_U+652F_00
 一枝	〃	짇기1	〃	〃	one branch		lexical	U+4E00_U+679D_00
+這兜	这兜	짇1ᄃᅷ1	這裡	这里	here		lexical	U+9019_U+515C_00
 一點	一点	짇댬2	〃	一点	a little; one point		lexical	U+4E00_U+9EDE_00
 一點仔	一点仔	짇댬1아2	一點兒	一点儿	a little		lexical	U+4E00_U+9EDE_U+4ED4_00
 一條	一条	짇ᄃᆤ4	〃	一条	one strip; one long item		lexical	U+4E00_U+689D_00
@@ -2989,6 +3010,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 悄	〃	ᄎᆤ1	安靜; 偷偷地	安静; 偷偷地	quiet; stealthily		lexical	U+6084_00
 撨	〃	ᄎᆤ4	調整; 安排	调整; 安排	adjust; arrange		lexical	U+64A8_00
 悄悄	〃	ᄎᆤ5ᄎᆤ1	〃	〃	quietly		lexical	U+6084_U+6084_00
+超市	〃	ᄎᆤ5치5	〃	〃	supermarket		lexical	U+8D85_U+5E02_00
 初	〃	처1	〃	〃	beginning; first		lexical	U+521D_00
 粗	〃	처1	〃	〃	coarse; rough		lexical	U+7C97_00
 楚	〃	처2	苦痛	〃	pain; suffering		lexical	U+695A_01
@@ -3011,6 +3033,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 醒	〃	첼2	醒來; 清醒	醒来; 清醒	wake up; be alert		lexical	U+9192_01
 生疏	生疏	첼5서1	不熟	不熟	unfamiliar		lexical	U+751F_U+758F_00
 青色	〃	첼5셱	〃	〃	green colour		lexical	U+9752_U+8272_00
+青紅燈	青红灯	첼5앙5뎽1	紅綠燈	红绿灯	traffic light		lexical	U+9752_U+7D05_U+71C8_00
 生生	〃	첼5첼1	〃	〃	alive; raw		lexical	U+751F_U+751F_00
 青袍	〃	첼5ᄑᅷ	〃	〃	a green/blue Chinese long shirt		lexical	U+9752_U+888D_00
 生份	〃	첼5훈5	疏遠	疏远	estranged		lexical	U+751F_U+4EFD_00
@@ -3169,6 +3192,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 深	〃	침1	〃	〃	deep		lexical	U+6DF1_00
 深深	〃	침5침1	〃	〃	deep		lexical	U+6DF1_U+6DF1_00
 深坑	〃	침5킬1	〃	〃	deep; pit; hole		lexical	U+6DF1_U+5751_00
+揤鈕	揤钮	칳류2	按鈕	按钮	press a button		lexical	U+63E4_U+9215_00
 尻	〃	카1	臀部; 背部	〃	rump; back		lexical	U+5C3B_00
 腳	脚	카1	腳; 腿	脚; 腿	foot; leg		lexical	U+8173_00
 跤	〃	카1	腳	脚	foot		lexical	U+8DE4_00
@@ -3533,6 +3557,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 皮	〃	풰4	〃	〃	skin; leather		lexical	U+76AE_00
 被	〃	풰5	被子	〃	quilt; blanket		lexical	U+88AB_00
 被單	被单	풰돨1	〃	被单	single; alone		lexical	U+88AB_U+55AE_00
+批箱	〃	풰5슐1	信箱	〃	letterbox		lexical	U+6279_U+7BB1_00
 皮膚	皮肤	풰후1	〃	皮肤	skin; leather		lexical	U+76AE_U+819A_00
 屁	〃	퓌	〃	〃	fart; nonsense		lexical	U+5C41_00
 脾	〃	피4	脾臟; 脾氣	脾脏; 脾气	spleen; temper		lexical	U+813E_00
@@ -3569,6 +3594,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 降	〃	항4	投降; 降服	〃	surrender; submit		lexical	U+964D_00
 項	项	항5	〃	项	item; neck		lexical	U+9805_00
 肨奶	〃	항2롕1	胖乎乎	〃	plump (of a baby)		lexical	U+80A8_U+5976_00
+航廈	航厦	항하5	〃	航厦	airport terminal		lexical	U+822A_U+5EC8_00
 降伏	〃	항헉1	〃	〃	descend; subdue; submit; hide		lexical	U+964D_U+4F0F_00
 哈	〃	핳	渴望	〃	crave; long for		lexical	U+54C8_00
 吼	〃	ᄒᅷ2	〃	〃	roar; shout		lexical	U+543C_00
@@ -3705,6 +3731,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 化	〃	화	變化; 轉變	变化; 转变	change; transform		lexical	U+5316_00
 華	华	화4	〃	华	splendid; Chinese		lexical	U+83EF_00
 華語	华语	화꾸2	〃	华语	Mandarin; Mandarin Chinese		lexical	U+83EF_U+8A9E_00
+花蓮	花莲	화5롄4	〃	花莲	Hualien		lexical	U+82B1_U+84EE_00
 花容月貌	〃	화5영꽏ᄆᅷ5	〃	〃	moon; month		lexical	U+82B1_U+5BB9_U+6708_U+8C8C_00
 翻	翻	환1	〃	翻	to turn; to flip		lexical	U+7FFB_00
 反	〃	환2	〃	〃	opposite; turn against		lexical	U+53CD_00
@@ -3738,6 +3765,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 發現	发现	홛1혠5	〃	发现	discover; notice		lexical	U+767C_U+73FE_00
 歡	欢	활1	〃	欢	happy; welcome		lexical	U+6B61_00
 岸	〃	활5	〃	〃	shore; bank		lexical	U+5CB8_00
+扞	〃	활5	握; 扶	〃	hold; keep a hand on		lexical	U+625E_00
 捍	〃	활5	〃	〃	defend; guard		lexical	U+634D_00
 捍車	捍车	활챠1	攔車	拦车	vehicle		lexical	U+634D_U+8ECA_00
 歡歡喜喜	欢欢喜喜	활5활5히1히2	〃	欢欢喜喜	happily; cheerfully		lexical	U+6B61_U+6B61_U+559C_U+559C_00
@@ -3841,7 +3869,9 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 希望	〃	히5빵5	〃	〃	hope; rare; look		lexical	U+5E0C_U+671B_00
 稀微	〃	히5삐4	孤寂	〃	lonely; desolate		lexical	U+7A00_U+5FAE_00
 犧牲	牺牲	히5솅1	〃	牺牲	sacrifice; livestock		lexical	U+72A7_U+7272_00
+眩	〃	힌4	暈	晕	dizzy		lexical	U+7729_00
 彼	〃	힏	〃	〃	that		lexical	U+5F7C_00
+彼兜	〃	힏1ᄃᅷ1	那裡	那里	there		lexical	U+5F7C_U+515C_00
 彼个	〃	힏1에4	那個	那个	that		lexical	U+5F7C_U+4E2A_00
 彼陣	彼阵	힏1준5	那時	那时	at that time; then		lexical	U+5F7C_U+9663_00
 耳	〃	힐5	〃	〃	ear		lexical	U+8033_00

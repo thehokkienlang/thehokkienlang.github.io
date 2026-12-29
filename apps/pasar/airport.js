@@ -21,8 +21,9 @@ const PASAR_AIRPORT = {
     put(540, rect(1660, 176, 360, 150, "#243240", 'rx="8" stroke="#8b98a1" stroke-width="5"') + `<text x="1840" y="210" font-size="22" font-weight="800" fill="#ffd75e" text-anchor="middle" letter-spacing="3">ARRIVALS</text>` + ["SINGAPORE", "TOKYO", "BANGKOK"].map((city, i) => `<text x="1684" y="${244 + i * 32}" font-size="21" font-weight="700" fill="#e8f1f4">${city}</text>` + rect(1944, 228 + i * 32, 50, 16, i ? "#9fd0c0" : "#ffd75e", 'rx="4"')).join("")
       + ["#2f7f92", "#c8372b", "#4d8a5a"].map((colour, k) => rect(1664 + k * 120, 346, 112, 194, colour, 'rx="8"') + rect(1674 + k * 120, 358, 70, 120, "#e3f2f7", 'rx="4"') + each(9, i => rect(1680 + k * 120 + (i % 3) * 21, 366 + Math.floor(i / 3) * 38, 14, 28, ["#e0a22e", "#d9452f", "#3b78b5", "#7a9f4d"][(i + k) % 4], 'rx="3"')) + rect(1752 + k * 120, 392, 14, 40, "#f4f7f9") + rect(1674 + k * 120, 492, 70, 24, "#2b2136")).join(""));
     // The way down to the trains
-    PASAR_ESCALATOR.draw(t, { who: "down", label: "Go down to the MRT", cx: 1440, up: false, way: 1, run: 200 });
-    put(540, sign("mrt", 1512, 176, { colour: "#743691", rail: "down", width: 250, height: 74 }));
+    PASAR_ESCALATOR.machines(t, "machineAirport", [1310], 392, "#743691");
+    PASAR_ESCALATOR.draw(t, { who: "down", label: "Go down to the MRT", cx: 1408, up: false, way: 1, run: 200 });
+    put(540, sign("mrt", PASAR_ESCALATOR.middle("down"), 176, { colour: "#743691", rail: "down", width: 250, height: 74 }));
     // Toilets
     solids.push([2005, 440, 2265, 540]);
     put(540, rect(2015, 250, 240, 290, "#dbe5ea") + [2075, 2195].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 2135, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
@@ -68,7 +69,7 @@ const PASAR_AIRPORT = {
       + rect(30, 150, 650, 290, "#a9d8ee") + `<path d="M30 372q110-70 210-24 90-60 190-6 120-56 250 10v88H30z" fill="#7fb58a"/>` + rect(30, 400, 650, 40, "#9aa3a8") + plane(330, 352, .95) + each(4, i => rect(26 + i * 217, 146, 10, 298, "#7d8f9b")) + rect(26, 146, 662, 8, "#7d8f9b") + rect(26, 438, 662, 8, "#7d8f9b")
       + rect(0, 446, 2640, 30, "#c3ced5")
       + `<text x="1460" y="100" font-size="40" font-weight="800" fill="${ink}" text-anchor="middle" letter-spacing="6">TAOYUAN AIRPORT · TPE</text>`;
-    const floor = rect(0, 476, 2640, 924, "url(#terrazzo)") + rect(0, 476, 2640, 30, "#1d2a3a14") + rect(760, 870, 1840, 16, "#f0c419", 'opacity=".8"') + each(24, i => rect(790 + i * 76, 874, 26, 8, "#fff6cf")) + rect(1452, 560, 16, 310, "#f0c419", 'opacity=".8"') + rect(0, 1290, 2640, 110, "#c3ced5") + rect(0, 1290, 2640, 8, "#94a3ad");
+    const floor = rect(0, 476, 2640, 924, "url(#terrazzo)") + rect(0, 476, 2640, 30, "#1d2a3a14") + rect(760, 870, 1840, 16, "#f0c419", 'opacity=".8"') + each(24, i => rect(790 + i * 76, 874, 26, 8, "#fff6cf")) + rect(1400, 580, 16, 290, "#f0c419", 'opacity=".8"') + rect(0, 1290, 2640, 110, "#c3ced5") + rect(0, 1290, 2640, 8, "#94a3ad");
     return hall + floor;
   },
 };

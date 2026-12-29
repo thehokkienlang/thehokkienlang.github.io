@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "apps" / "pasar"
 OUTPUT = ROOT / "_site" / "game"
-PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "train.js", "shuanglian.js", "escalator.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
+PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "train.js", "shuanglian.js", "escalator.js", "street.js", "mart.js", "bus.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
               # Clips of the real train announcements: CLIPS in game.js
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
               "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3", "say-escalator.mp3",
@@ -235,7 +235,7 @@ class Builder:
         lines, tiles, problems = {}, {}, []
         for key, value in self.dialogue.items():
             try:
-                line = self.line(value["Hokkien"], value["English"], key.split(".")[0] in TAIPEI_SPEAKERS, silent=key.startswith("clip."))  # a clip has its own recording
+                line = self.line(value["Hokkien"], value["English"], key.split(".")[0] in TAIPEI_SPEAKERS, silent=key.startswith(("clip.", "label.")))  # a clip has its own recording, and 月台 on a sign has none
             except ValueError as error:
                 problems.append(f"[{key}] {error}")
                 continue
