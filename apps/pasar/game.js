@@ -972,7 +972,7 @@
     "clip.hsrWelcome": "say-hsr-welcome.mp3", "clip.hsrTaipei": "say-hsr-taipei.mp3", "clip.hsrTainan": "say-hsr-tainan.mp3",
     "clip.hsrReminder": "say-hsr-reminder.mp3", "clip.hsrLeft": "say-hsr-left.mp3", "clip.hsrRight": "say-hsr-right.mp3",
   };
-  const CLIP_CREDITS = [["Airport MRT", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/tymetro/"], ["Taipei Metro", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/trtc/"], ["high-speed rail", "EVERYTHING TAIWAN TRAIN", "https://www.youtube.com/watch?v=n-Q35EAFEIo"]];
+  const CLIP_CREDITS = [["Airport MRT", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/tymetro/"], ["Taipei Metro", "@ShippoHsuVlog", "https://hippoinwindow20.github.io/trtc/"], ["Taipei Metro escalator", "KHC (Kaisoou 開首)", "https://www.youtube.com/watch?v=_TFejXjkHjQ"], ["high-speed rail", "EVERYTHING TAIWAN TRAIN", "https://www.youtube.com/watch?v=n-Q35EAFEIo"]];
   // What a clip of arriving somewhere is called, and the first clip there is, or else the game's own line.
   const arriving = (train, place) => `clip.${train}${place[0].toUpperCase()}${place.slice(1)}`;
   const announced = (line, ...clips) => clips.find(id => CLIPS[id]) || line;
@@ -1014,7 +1014,8 @@
     const { bus } = state;
     if (!bus || bus.rung) return;
     bus.rung = true; bus.left = Math.min(bus.left, BUS.slowing + 1.2);
-    announce("cue:bus"); refresh();
+    if (PASAR_MUSIC.isOn()) new Audio("say-bus-bell.mp3").play().catch(() => announce("cue:bus")); // the made-up bell if it cannot play
+    refresh();
   }
   function climb(deck) { state.bus.deck = deck; enter("onBus", [PASAR_BUS.stairs(), 690]); arrivedAt = 1; if (!deck && state.bus.phase === "arrived") openBus(); }
   function openBus() { const shut = solids.indexOf(PASAR_BUS.gate); if (shut >= 0) solids.splice(shut, 1); open = null; }
@@ -1946,7 +1947,7 @@
         ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. Both MRT systems use the Airport MRT closing announcement."),
       el("p", { class: "credit" }, "The TV in the flat plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), "."),
       el("p", { class: "credit" }, "The outlines of Taipei and Tainan on the world map are from ", link("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"), "."),
-      Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train and escalator announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". This game is not connected with the train companies.") : null, closeCross(),
+      Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train and escalator announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". The bus bell is from ", link("Myinstants", "https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/"), ". This game is not connected with the train or bus companies.") : null, closeCross(),
       el("div", { class: "row" }, el("button", { type: "button", onclick: howToPlay }, "How to play"), state.begun ? el("button", { type: "button", onclick: restart }, "Start over") : null, el("button", { type: "button", onclick: () => TliAccessGate.lock() }, "Lock game")));
   }
   // Every quest: its name, where it is, whether it has been started and finished, and its steps or a hint. A finished quest is
@@ -2157,7 +2158,7 @@
   // Riding an escalator, from the landing at its foot to the end, while its announcement plays. The metro has a clip of the real
   // one. There is none for the high-speed rail, so the game says the same words there.
   // `SPOKEN` is how many seconds each takes, so that the player goes out of sight as it ends, and never before.
-  const RIDING = 125, SPOKEN = { clip: 3.6, voice: 5.2 };
+  const RIDING = 125, SPOKEN = { clip: 3.86, voice: 5.2 };
   let carried = null;
   function carry(who, then, kind = platform().kind) {
     stop(); getUp();

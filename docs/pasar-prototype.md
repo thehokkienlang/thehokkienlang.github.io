@@ -167,7 +167,8 @@ The bus in Singapore is a double-decker drawn from [a photograph of the upper de
 (red seats with black handles, magenta poles with yellow bell boxes, a dark floor) and [a description of its layout](https://landtransportguru.net/volvo-b9tl-wright/) (stairs behind the
 driver, two-leaf doors, yellow priority seats). You always look at the side with the doors. The driver and the stairs are on the other side of a real bus, so they are at
 the front of the picture with only their tops showing. Do not
-name a bus company. The bell is made in `music.js` (`signal("bus")`), and is not a recording.
+name a bus company. The bell is `say-bus-bell.mp3`, from [Myinstants](https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/), and the escalator
+clip is from [KHC (Kaisoou 開首)](https://www.youtube.com/watch?v=_TFejXjkHjQ). Haru supplied both. Neither has a confirmed reuse licence.
 
 ## Signs and hints
 

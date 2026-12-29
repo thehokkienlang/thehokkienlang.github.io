@@ -28,7 +28,7 @@ PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
               "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3", "say-escalator.mp3",
               "say-hsr-welcome.mp3", "say-hsr-taipei.mp3", "say-hsr-tainan.mp3", "say-hsr-reminder.mp3",
-              "say-hsr-left.mp3", "say-hsr-right.mp3")
+              "say-hsr-left.mp3", "say-hsr-right.mp3", "say-bus-bell.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
 TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "busTainan", "busTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}

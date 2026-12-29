@@ -227,7 +227,7 @@ class PasarTests(unittest.TestCase):
         clips = dict(re.findall(r'"(clip\.\w+)": "(say-[\w-]+\.mp3)"', GAME))
         self.assertTrue(all(self.data["lines"][key]["g"] for key in clips))
         self.assertEqual(set(clips), {key for key in self.data["lines"] if key.startswith("clip.")})
-        self.assertEqual(set(clips.values()), {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
+        self.assertEqual({*clips.values(), "say-bus-bell.mp3"}, {name for name in build_pasar.PAGE_FILES if name.startswith("say-")})
         for name in clips.values():
             self.assertTrue((ROOT / "apps/pasar" / name).is_file(), name)
         if clips:
