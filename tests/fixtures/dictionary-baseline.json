@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "787de75d50976cc8ed64a41ac7c9eb72ce8dcf17659ca3ff99e5f257f0dbb348",
+    "sourceSha256": "fe1a20f414eece7356a2b864a02dab207b75457cf82e9dc898d30054afdd962c",
     "categorySourceSha256": "499cbe3fa3db9220bdd79449dda186e63dab43496a5a590e32a4e219368244a2",
-    "entryCount": 7790
+    "entryCount": 7794
   },
   "jsonSections": {
-    "entries": "cecac2f23e10118e25a9bc9cb02719dfb4ce78b54e7e938b2b44af52a8d5816b",
-    "entryIdentity": "b87b39868cafa08f9a30e8f9dd356433604df3c1a92663903c973082377ae110",
-    "indexes": "1716be7a7163b22c3e76ab8201d1119280c3a62efe82ba9282bbdbe8914edd64",
+    "entries": "6b9100772ebe2601a29a3af2704b4b6d0cf94b46d04b5d5693df5f4f9f7ae6a0",
+    "entryIdentity": "b1f65136b68a1cc875c8fafe36fabc87cd7ab2b6e23fe73dc14cfc0f6efedaeb",
+    "indexes": "bb26c150184f73d2a1daa19640c9d70a44dcd3e03c142e2acc6710493b67db7a",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
     "runtime": "4244d898b682322694a945355dd84a10e851e7bfa758d691c5ac9fb122d7aab1",
-    "counts": "f9235e28d6059878a453f77be50b3189ea8ded827476c4246bbeb57d42e89414",
+    "counts": "d280773794e2371f674f9f5bca7bf940c0c2c0714aee10a3f3e8f90fcf391310",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "344c917e5efc6920ea5f7036e0e3bd8c0b7ac17ee34a9cc1f10202dc740a3d5f",
-    "staticRanking": "bb4c6ed41497e231431c1042d8633fa60a51cc599c3e2b8b6de84e79316f2d52"
+    "lookupMetadata": "c2191f46e82c138f0052c1a16f4253ae6d21cc83a1c40ea7c3299990927595cd",
+    "staticRanking": "8e2efcc7307f334487ac4d45a5817c9bf50465dbb9bbd31397d6db7ba9c7791f"
   },
   "candidateOrder": [
     [
@@ -1330,6 +1330,13 @@
       [
         "U+5BB6_U+5F8C_00",
         "U+5BB6_U+5F8C_00-sandhi"
+      ]
+    ],
+    [
+      "게컁",
+      [
+        "U+5047_U+52E5_00",
+        "U+5047_U+52E5_00-sandhi"
       ]
     ],
     [
@@ -17903,6 +17910,13 @@
       ]
     ],
     [
+      "컁",
+      [
+        "U+52E5_00",
+        "U+52E5_00-sandhi"
+      ]
+    ],
+    [
       "ᄏᆤ",
       [
         "U+5DE7_00",
@@ -24672,6 +24686,21 @@
           "fallback",
           "게ᄋᅷ",
           "게ᄋᅷ"
+        ]
+      ]
+    ],
+    [
+      "게컁",
+      [
+        [
+          "U+5047_U+52E5_00",
+          "假勥",
+          "게1컁"
+        ],
+        [
+          "fallback",
+          "게컁",
+          "게컁"
         ]
       ]
     ],
@@ -62454,6 +62483,21 @@
           "fallback",
           "캼제",
           "캼제"
+        ]
+      ]
+    ],
+    [
+      "컁",
+      [
+        [
+          "U+52E5_00",
+          "勥",
+          "컁"
+        ],
+        [
+          "fallback",
+          "컁",
+          "컁"
         ]
       ]
     ],

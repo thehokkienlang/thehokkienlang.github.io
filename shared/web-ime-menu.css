@@ -6,6 +6,36 @@
   font-display: block;
   unicode-range: U+3400-3A7B, U+3A7D-4DBF, U+4E00-9FFF, U+20000-2EBEF;
 }
+/* Noto Sans TC lacks this one; the JP shape matches Taiwan's MOE dictionary.
+   Declared after the main face, so it wins. */
+@font-face {
+  font-family: "TLI Menu Hanri";
+  src: url("/assets/fonts/tli-hanri-jp-v1.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+52E5;
+}
+@font-face {
+  font-family: "TLI Menu Hanri";
+  src: url("/assets/fonts/tli-hanri-jp-v1-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+52E5;
+}
+@font-face {
+  font-family: "Tangliengim Hanri Fallback";
+  src: url("/assets/fonts/tli-hanri-jp-v1.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+52E5;
+}
+@font-face {
+  font-family: "Tangliengim Hanri Fallback";
+  src: url("/assets/fonts/tli-hanri-jp-v1-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+52E5;
+}
 /* Rare-Hanri fallbacks are scoped to the explicitly listed glyphs. */
 /* A one-family, one-weight face so the browser can embolden it in bold menus. */
 @font-face {

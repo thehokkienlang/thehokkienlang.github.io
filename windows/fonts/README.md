@@ -10,6 +10,7 @@ committed text in their own fonts.
 | Every Hanri of Noto Sans TC, in Taiwanese shapes, and Chinese punctuation | Noto Sans TC |
 | 𠢕 𣍐 𤺪 𦤾 𫝛 𬦰 | Plangothic P1 glyphs, through `assets/fonts/tli-menu-hanri-v1.ttf` |
 | 㩼 䀐 䆀 䭕 捒 摕 撨 肨 | Noto Sans SC |
+| 勥, in the shape Taiwan’s MOE dictionary draws | Noto Sans JP, by `tools/subset_jp_hanri.py` |
 | Latin, digits, the tone marks and ’ | Noto Sans Bold |
 | Hangul syllables, conjoining and compatibility jamo, with `ljmo`, `vjmo`, `tjmo` | Noto Sans KR, with yesieung redrawn |
 
@@ -51,6 +52,7 @@ Inputs of version 2, built 2026-12-01, and so of version 3 (SHA-256):
 |---|---|
 | `NotoSansTC-VF.ttf` 2.04 | `c6481c5d93420aeac11087367dae56ae7492eb1989ce42f4ca5d5aa5e2db3116` |
 | `NotoSansSC-VF.ttf` 2.04 | `763146584cf0710223441356b4395e279021b0806c196614377a7a0174ae074a` |
+| `NotoSansJP[wght].ttf` (the 勥 glyph only) | `c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f` |
 | `NotoSansKR-VF.ttf` 2.04 | `018174e8cdd366aff67c8d366c7dc806a7babbe7f2819fc23b00d59f7b8353d0` |
 | `NotoSans-Bold.ttf` | `e34be52df70ee791393df83d5196bd29ce4b79e535c681a41270d6981e248cdf` |
 | `tli-menu-hanri-v1.ttf` | `dce30b5a99d341a0d6694d20cf2188ec464142567fbc3820072e6923811cc759` |
