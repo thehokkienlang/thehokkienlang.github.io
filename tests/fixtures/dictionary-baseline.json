@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "15e480cf4e3aef6178af04e512c2ea6543dec8feb9b2d3beb8ef0cc13ff50fdc",
+    "sourceSha256": "df9bfe8ccec735dad48c7d8faa1a0d38a5a9f1b988285d3f6905ab65349f4039",
     "categorySourceSha256": "b23f6f8a14e32b19dafe67e19a19fcd20f852abeb9871ee02c2757ef2a4a0faa",
-    "entryCount": 7818
+    "entryCount": 7822
   },
   "jsonSections": {
-    "entries": "7c577941b6a292e263cdf86d7e704d2e0d19149abe809ff69eed5682d91b2faa",
-    "entryIdentity": "1ef2d0048c5d18990d78cd39660833d7264289874668851f2c848aa19b7bd4a4",
-    "indexes": "100f181e2d8076b17507674635ea2e9713d8cd9acbf5015b5892a45f47c181c0",
+    "entries": "6f20ee91c11cc26ffe934ed5933d97512175ac083b80c97090c02a651a7d1381",
+    "entryIdentity": "c7d4a8615dd1707d05a2539eb04ee79be3881fffd8576077d103b7f4b2145173",
+    "indexes": "e240c023e50fe2ec2bad22f836895a87910388a2d70506f7d5dc05e7ac91f24b",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
-    "runtime": "57c784f6a59df080cc9b0add3f4e629b2d72c928abad05b67b552b489ee3701e",
-    "counts": "fc04182e907e1fec0b702fad9786ca8381f94c1b27e95b59de70dc7018fe5c40",
+    "runtime": "9b8d94020d6b75a875a347d3a56eb45bc75bb4bbf97b8f3ec30ecd929b67b9b7",
+    "counts": "8aa21e021f11916364e2920e7997edf8441dba06a726285535c6573430b68b2c",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "e2ccb0c9ca8a55aac3f5cbb109a75e8477f00748a567c35a34ebddf15d563dd8",
-    "staticRanking": "d7add6af3f2bdcfd39ec877cf4726b03350efdb9454e78796ecfcb1dd1012938"
+    "lookupMetadata": "be7a1249fa76a7d315ae260a23c149a594fccf825d4464f4f70086bd4299d9da",
+    "staticRanking": "c2aad1c191574385f885ccaec9b709c469e8346e53cf2dd78267a29a171bad3d"
   },
   "candidateOrder": [
     [
@@ -3829,6 +3829,13 @@
       [
         "U+4EE3_U+8A8C_00",
         "U+4EE3_U+8A8C_00-sandhi"
+      ]
+    ],
+    [
+      "대톈효경",
+      [
+        "U+5927_U+5929_U+540E_U+5BAE_00",
+        "U+5927_U+5929_U+540E_U+5BAE_00-sandhi"
       ]
     ],
     [
@@ -20111,6 +20118,13 @@
       ]
     ],
     [
+      "해관",
+      [
+        "U+6D77_U+95DC_00",
+        "U+6D77_U+95DC_00-sandhi"
+      ]
+    ],
+    [
       "해삔",
       [
         "U+6D77_U+9762_00",
@@ -30470,6 +30484,21 @@
           "fallback",
           "대지",
           "대지"
+        ]
+      ]
+    ],
+    [
+      "대톈효경",
+      [
+        [
+          "U+5927_U+5929_U+540E_U+5BAE_00",
+          "大天后宮",
+          "대톈5효경1"
+        ],
+        [
+          "fallback",
+          "대톈효경",
+          "대톈효경"
         ]
       ]
     ],
@@ -67457,6 +67486,21 @@
           "fallback",
           "해각",
           "해각"
+        ]
+      ]
+    ],
+    [
+      "해관",
+      [
+        [
+          "U+6D77_U+95DC_00",
+          "海關",
+          "해1관1"
+        ],
+        [
+          "fallback",
+          "해관",
+          "해관"
         ]
       ]
     ],

@@ -310,7 +310,7 @@ body.watching :is(#hud, #tools) { opacity:.18; transition:opacity .4s; } body.wa
 @media (max-height:500px) { #homeBody.title { padding-top:4vh; } #homeBody.title h1 { font-size:44px; } #homeBody.title p { margin:6px 0 12px; } .menu { gap:8px; } .menu button { min-height:46px; font-size:17px; } }
 #homeBody h1 { margin:0; font-size:30px; } #homeBody > button { width:100%; }
 #homeBody .files { margin:14px 0; } #homeBody .files li { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:2px 12px; }
-#homeBody .files button { grid-column:2; grid-row:1 / span 2; } #homeBody .files em { color:var(--teal); font-size:13px; font-style:normal; font-weight:700; } #homeBody .last { border-color:var(--teal); }
+#homeBody .files .choice { grid-column:2; grid-row:1 / span 2; display:grid; gap:6px; } #homeBody .files em { color:var(--teal); font-size:13px; font-style:normal; font-weight:700; } #homeBody .last { border-color:var(--teal); }
 @media (max-width:480px) { #homeBody:not(.title) { padding:18px 14px; } .files li { padding:10px; } .files li > div.played { grid-template-columns:44px minmax(0, 1fr); column-gap:10px; } .files .played .face { width:44px; height:44px; } .files strong { font-size:15px; line-height:1.35; } .files .played span { font-size:13px; } #homeBody .files li { column-gap:8px; } #homeBody .files button { padding-inline:12px; } }
 /* The land that can be picked on the world map, and the scrolls that name places, which are what is picked on the closer maps. */
 .sheet svg * { pointer-events:none; }
@@ -447,3 +447,12 @@ button.main .hok small { color:#ffe08a; }
 .legs-up, .feet-up .legs-down { display:none; } .feet-up .legs-up { display:inline; }
 #feet { position:absolute; left:50%; bottom:80px; z-index:1; transform:translateX(-50%); } #feet[hidden], .talking #feet { display:none; }
 @media (pointer:coarse) { #feet { left:auto; right:10px; bottom:150px; max-width:190px; transform:none; } } @media (pointer:coarse) and (max-height:500px) { #feet { bottom:215px; } }
+/* The wardrobe: the player in the mirror, and a row of things to wear */
+.fitting { display:grid; grid-template-columns:minmax(0, 205px) minmax(0, 1fr); gap:16px; align-items:start; margin:12px 0; }
+.mirror { padding:8px; border:6px solid #8a5a33; border-radius:12px; background:linear-gradient(#dfeef2, #f4f8f6); } .mirror svg { display:block; width:100%; max-height:210px; }
+.clothes { display:grid; gap:8px; } .clothes fieldset { display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0; border:0; } .clothes legend { padding:0; margin-bottom:4px; font-weight:700; }
+.clothes label { position:relative; cursor:pointer; } .clothes input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.swatch { display:block; width:42px; height:42px; box-sizing:border-box; border:2px solid #6b5a5f66; border-radius:10px; background:linear-gradient(to top right, #fff 47%, #c8372b 47% 53%, #fff 53%); } .swatch:has(svg) { background:#fff; } .swatch svg { display:block; width:100%; height:100%; }
+.clothes :checked + .swatch { border-color:var(--teal); box-shadow:0 0 0 3px var(--teal); } .clothes :focus-visible + .swatch { outline:3px solid #f0a202; outline-offset:4px; }
+.hatLock .row { flex-wrap:nowrap; } .hatLock label { font-weight:600; } .hatLock input { flex:1; min-width:0; min-height:44px; padding:0 12px; border:2px solid var(--line); border-radius:10px; font:inherit; } .hatLock .wrong { margin:6px 0 0; color:#b3261e; font-weight:600; }
+@media (max-width:560px) { .fitting { grid-template-columns:1fr; } .mirror svg { max-height:150px; } }

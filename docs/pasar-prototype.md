@@ -71,7 +71,7 @@ afresh on each ride or visit are in grey too once done. Finishing a quest shows 
 so don't add an ending card. Put a comment on how it went in `OUTCOME`, and phrases to hear again in `LEARNT`. Every map has a name (`line` and `place` in `SCENES`), which also
 shows large for a moment on arriving.
 
-Petting a cat opens the save files, and is the only way to save, load or delete a game. Cats live only where pets are allowed
+Petting a cat opens the save files, and is the only way to save. Games can be loaded and deleted there and from **Load game** on the title screen. Cats live only where pets are allowed
 (`CATS` in `game.js`): the flat, its bedroom, the corridor, the void deck, the hawker centre, the wet market, the night market and outside the temple. Every
 visit opens on the title screen (`homePage`), with **New game**, **Load game** and **Settings**. A new game starts by choosing a character (`HEROES`):
 the Singaporean boy, or the Taiwanese girl, who can be picked but not played until her story is written (`later`). The background
@@ -85,7 +85,7 @@ the words the player has met, the fun facts they have come across, and lined pag
 written in when the player comes across it, with a message that fades by itself, and shows as “?” with a place to look until then. Haru
 checks each fact before it is published. `say` names the words or lines to hear; lines only for this are in section 39 of `dialogue.txt`.
 Facts, notes and the player's name are in the browser's storage, apart from the save files, so neither a new game nor an older file
-changes them. **Start over** and **Lock game** are in the settings.
+changes them. **Start over** and **Title screen** (`toTitle`) are in the settings during a game, and **Lock game** is in the title screen's settings.
 
 ## Version number
 
@@ -220,8 +220,7 @@ Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160) and the 35-mi
 0.3 with an airport-bought ticket to Tainan gets the money back, and one saved before 0.10 at the passport desk opens in `airportEntry`.
 
 The luggage hall is drawn from [photographs taken there in March 2024](https://commons.wikimedia.org/wiki/Category:Baggage_carousels_in_Taiwan). No photograph of the
-passport desks was found, so their layout is the usual one, with the ceiling and floor of the corridor that leads to them. 海關 is not in the dictionary yet, so
-customs shows its crest and no word.
+passport desks was found, so their layout is the usual one, with the ceiling and floor of the corridor that leads to them.
 
 ## On the trains
 
@@ -392,6 +391,11 @@ quest, three dots for a step of one in progress, and `!` where it can be complet
 up by moving. People already sitting are drawn with `sitter()` or `seated()`. A new seat needs a `sit()` unless someone is on it.
 
 **The things in 阿媽's flat** (`THINGS` in `game.js`) each open a card with a short story. Together they tell the story of her and her late husband, 阿公.
+
+**The wardrobe** in the bedroom (`openWardrobe`) also changes the player's shirt, trousers, backpack and hat (`CLOTHES`). `state.wear` keeps the choice, and
+`dress()` puts it on every drawing of the player. The **admin hat** opens everything that asks for a ticket, a boarding pass or a passport
+(`admin()`). It doesn't skip the story: while 阿媽 is waiting for something, the same ways stay closed. It asks for its password once per visit, held as a SHA-256 digest
+(`ADMIN`), which is only a courtesy lock.
 
 **The lift and the neighbours** (the 阿媽's block section of `game.js`). `lift` holds the floor, the doors and the ride, which `runLift` moves
 along. When 阿媽 is on her way home from the clinic (`home`), it breaks down halfway up, once per visit to the clinic. In the

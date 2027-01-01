@@ -1030,6 +1030,12 @@ Reading: 護照[허죠]
 English: Passports
 Note:
 
+[sign.customs]
+Hokkien: 海關
+Reading: 海關[해ˊ관ˆ]
+English: Customs
+Note:
+
 [sign.luggage]
 Hokkien: 行李
 Reading: 行李[혱리ˋ]
@@ -1639,10 +1645,10 @@ Note: Is 阿兄 right for a young man you have just met?
 # ==== 24. Temple sign ====
 
 [sign.temple]
-Hokkien: 媽祖廟
-Reading: 媽祖[마ˊ저ˊ]廟[뾰ˉ]
-English: Mazu Temple
-Note: A description, not the name of a real temple.
+Hokkien: 大天后宮
+Reading: 大天后宮[대톈ˉ효경ˆ]
+English: Grand Mazu Temple
+Note: The real name of the temple in Tainan. The reading is from Haru.
 
 
 # ==== 25. Wet market: asking and buying ====
@@ -3400,8 +3406,8 @@ English: OK, take your time getting on.
 Note:
 
 [busTainan.where]  Bus driver, Tainan
-Hokkien: 歡迎來台南! 去底位?
-Reading: 歡迎[환ˉ꼥]來[래]台南[대람ˊ]! 去[킈ˋ]底位[돟ˆ위ˉ]?
+Hokkien: 歡迎 릐 來台南! 去底位?
+Reading: 歡迎[환ˉ꼥ˊ] 릐[ˎ] 來[래]台南[대람ˊ]! 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Welcome to Tainan! Where to?
 Note:
 

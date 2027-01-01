@@ -344,7 +344,8 @@ class PasarTests(unittest.TestCase):
     def test_only_petting_the_cat_saves(self):
         pet = re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0]
         self.assertEqual((pet.count("saveFiles()"), GAME.count("saveFiles()")), (1, 1))  # nothing else opens the files
-        self.assertEqual(GAME.count("writeFile("), 3)  # the function, saving and deleting
+        self.assertEqual(GAME.count("writeFile("), 4)  # the function, saving, and deleting here or on the title screen
+        self.assertEqual(GAME.count("writeFile(i, { at:"), 1)  # only one of them saves
         self.assertNotIn("pagehide", GAME)
         self.assertNotIn("cuddle", GAME)  # its words used to get stuck on the screen
 
@@ -372,6 +373,15 @@ class PasarTests(unittest.TestCase):
         self.assertFalse(things & {"sofa", "bed", "chair"})  # you sit on these
         self.assertEqual({key[6:] for key in self.data["lines"] if key.startswith("thing.")}, things)  # every one has its word
         self.assertNotIn("EXIT", (ROOT / "apps/pasar/block.js").read_text(encoding="utf-8"))  # nobody has one at home
+
+    def test_the_admin_hat_is_locked_and_opens_every_ticketed_way(self):
+        self.assertRegex(GAME, r'const ADMIN = "[0-9a-f]{64}";')  # the digest, never the password
+        self.assertIn('if (key === "admin" && !trusted)', GAME)
+        self.assertIn("state.ticket || admin()", GAME)
+        for way in ("toTpeGate", "changiIn"):
+            self.assertIn(f"{way}: () => checked() ?", GAME)
+        self.assertIn("cleared() ? openBarrier()", GAME)
+        self.assertNotIn("figure(LOOKS.me)", GAME)  # every drawing of the player wears the clothes
 
     def test_lunch_ends_with_returning_the_tray(self):
         self.assertIn("state.atTable = state.tray = true", GAME)
@@ -430,6 +440,15 @@ class PasarTests(unittest.TestCase):
     def test_the_void_deck_is_between_the_market_and_the_lift(self):
         for step in ('toDeck: () => enter("deck")', 'fromDeck: () => enter("market"', 'lift.at === 1 ? enter("deck"'):
             self.assertIn(step, GAME)
+
+    def test_leaving_for_the_title_screen_and_deleting_a_file_ask_first(self):
+        title = GAME.split("  function toTitle() {")[1].split("\n  }\n")[0]
+        self.assertTrue(title.strip().startswith("warn("))
+        self.assertNotIn("TliAccessGate", title)  # the game stays unlocked
+        self.assertIn('state.begun ? el("button", { type: "button", onclick: toTitle }, "Title screen")', GAME)
+        self.assertIn('onclick: () => deletePage(i) }, "Delete")', GAME)
+        self.assertNotIn("onclick: loadPage", GAME)  # the click itself would be shown as the message
+        self.assertEqual(GAME.count("writeFile(i, null)"), 2)  # beside a cat, and on the title screen
 
     def test_the_world_map_picks_land_and_the_closer_maps_pick_scrolls(self):
         self.assertEqual(set(re.findall(r'^    (\w+): "M|SHAPES = \{ (\w+):', MAP, re.M)), {("", "singapore"), ("taipei", ""), ("tainan", "")})

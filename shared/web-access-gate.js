@@ -110,5 +110,5 @@ window.TliAccessGate = (() => {
     if (isUnlocked(expected, keys)) openTool();
   };
 
-  return { start, lock };
+  return { start, lock, digestOf };
 })();
