@@ -58,8 +58,8 @@ const PASAR_TRAIN = (() => {
     put(541, `<g role="button" tabindex="0" data-person="${who}" aria-label="Wait at the doors">${leaf(x, "left")}${leaf(x + half, "right")}<rect class="halo" x="${x - 8}" y="${y - 6}" width="${w + 16}" height="${h + 12}" rx="10"/></g>`);
   }
   // Someone on a seat, with their feet on the floor: from the front, or from the side facing right (turn it round for left).
-  const facing = (t, x, look) => t.seated(x, 578, look, "front") + t.rect(x - 13, 556, 10, 26, "#46506b", 'rx="4"') + t.rect(x + 3, 556, 10, 26, "#46506b", 'rx="4"');
-  const sideways = (t, look) => t.seated(0, -6, look, "side") + t.rect(-6, -42, 34, 12, "#46506b", 'rx="5"') + t.rect(18, -40, 11, 32, "#46506b", 'rx="4"');
+  const facing = (t, x, look) => t.sitter(x, 578, look, "front");
+  const sideways = (t, look) => t.sitter(0, -6, look, "side");
   const turned = (x, y, way, drawing, size = 1) => `<g transform="translate(${x} ${y}) scale(${way * size} ${size})">${drawing}</g>`;
   const person = (who, label, drawing) => `<g role="button" tabindex="0" data-person="${who}" aria-label="${label}">${drawing}</g>`;
   const suitcase = ({ rect }, x, base, h, colour) => rect(x - 16, base - h, 32, h - 5, colour, `rx="5" stroke="${DARK}" stroke-width="2"`) + rect(x - 9, base - h + 9, 3, h - 22, "#ffffff55") + rect(x + 6, base - h + 9, 3, h - 22, "#ffffff55") + rect(x - 8, base - h - 12, 3, 12, "#59636a") + rect(x + 5, base - h - 12, 3, 12, "#59636a") + rect(x - 8, base - h - 14, 16, 4, "#59636a") + rect(x - 13, base - 5, 7, 5, DARK) + rect(x + 6, base - 5, 7, 5, DARK);

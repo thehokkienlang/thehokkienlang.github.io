@@ -1,11 +1,11 @@
-// Jurong Polyclinic, in Jurong East: the bus stop in front, then the counter, the doctor's room, the nurse and the pharmacy along the
+// The inside of Jurong Polyclinic, in Jurong East. The street outside is in street.js. The counter, the doctor's room, the nurse and the pharmacy along the
 // back wall. Rows of chairs face them, each in line with a counter. The doctor is to the left of the nurse and the pharmacy to the right. The
 // real one has three storeys, but its rooms are not described anywhere public, so this layout is made up.
 const PASAR_CLINIC = (() => {
   "use strict";
   const start = { x: 900, y: 1180 };
   function paint(t) {
-    const { rect, oval, line, each, put, solid, solids, at, traveller, person, busStop, sign } = t;
+    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign } = t;
     // A bay in the back wall with someone behind a desk
     const bay = (cx, who, colour, back, front = "", half = 190) => {
       solids.push([cx - half, 440, cx + half, 540]);
@@ -51,15 +51,15 @@ const PASAR_CLINIC = (() => {
     for (const x of [640, 2160]) { solid(x, 1010, 54, 30); put(1010, oval(x, 1010, 44, 11, "#1d2a3a33") + rect(x - 24, 560, 48, 450, "#eef4f2") + rect(x - 24, 560, 14, 450, "#fbfdfc") + rect(x - 24, 940, 48, 8, "#2f9e8f") + rect(x - 28, 988, 56, 22, "#a9bdb8"), [x, 40, 430]); }
     solid(420, 800, 60, 18); put(800, at(420, 800, traveller("#7a8fb0", "#b9b9c3"), "front") + line("M448 800V738h-10", "#6d4a2f", 5));
     solid(2360, 860, 40, 14); put(860, at(2360, 860, traveller("#e8a0b4", "#2b2136"), "side"));
-    busStop("busClinic", "singapore");
-    // Its name, by the way in
-    solid(1720, 1180, 260, 20);
-    put(1180, oval(1720, 1180, 140, 8, "#1d2a3a2e") + [1620, 1820].map(x => rect(x - 5, 1140, 10, 40, "#7d8890")).join("") + rect(1580, 1070, 280, 76, "#1f5f92", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="1720" y="1104" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">Jurong Polyclinic</text><text x="1720" y="1130" font-size="15" font-weight="600" fill="#cfe6f5" text-anchor="middle">190 Jurong East Avenue 1</text>`);
+    // The front doors: glass on both sides, and a mat
+    solids.push([0, 1250, 2640, 1400]);
+    put(1262, [[0, 790], [1010, 1630]].map(([x, w]) => rect(x, 1176, w, 78, "#bfe0ea", 'opacity=".45"') + rect(x, 1172, w, 6, "#8d9aa3") + each(Math.floor(w / 158) + 1, i => rect(x + i * 158, 1172, 7, 84, "#8d9aa3")) + rect(x, 1250, w, 10, "#66727a")).join(""));
+    solids.push([0, 1190, 790, 1250], [1010, 1190, 2640, 1250]);
 
     return rect(0, 0, 2640, 446, "#e3efec") + rect(0, 0, 2640, 60, "#c5dcd6") + each(11, i => rect(80 + i * 240, 76, 150, 14, "#fff", 'rx="6"') + rect(80 + i * 240, 90, 150, 6, "#fff6cf")) + rect(0, 150, 2640, 8, "#2f9e8f") + rect(0, 446, 2640, 30, "#a9bdb8") + rect(0, 476, 2640, 640, "url(#terrazzo)") + rect(0, 476, 2640, 640, "#8fd0c2", 'opacity=".12"')
       + [700, 1630].map(x => `<text x="${x}" y="137" font-size="30" font-weight="800" fill="#2f7f74" text-anchor="middle" letter-spacing="3">JURONG POLYCLINIC</text>`).join("")
       + rect(180, 640, 2280, 14, "#2f9e8f", 'opacity=".5"') + each(4, i => `<path d="M${440 + [0, 520, 960, 1420][i]} 640l-14-22h28z" fill="#2f9e8f" opacity=".7"/>`)
-      + rect(0, 1108, 2640, 10, "#8d9aa3") + each(23, i => rect(i * 116, 1060, 8, 56, "#aab6bd")) + rect(0, 1118, 2640, 146, "url(#paving)") + each(38, i => rect(i * 70, 1262, 70, 20, i % 2 ? "#fff" : "#2e2c30")) + rect(0, 1282, 2640, 118, "#74767b") + rect(0, 1290, 2640, 4, "#fff");
+      + rect(0, 1116, 2640, 140, "url(#terrazzo)") + rect(0, 1116, 2640, 140, "#8fd0c2", 'opacity=".12"') + rect(806, 1196, 188, 56, "#4a5a5f", 'rx="4"') + each(9, i => rect(814 + i * 20, 1202, 10, 44, "#5d6f74")) + rect(0, 1256, 2640, 144, "url(#paving)");
   }
 
   // The nurse's reading, and the body the doctor points at.

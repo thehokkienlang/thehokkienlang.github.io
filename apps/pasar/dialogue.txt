@@ -2152,7 +2152,7 @@ Note:
 
 [clip.mrtTaipei]  Announcement
 Hokkien: 終點站: 台北車站. 落車’에 時 請會記會隨身紮’에 物件, 感謝.
-Reading: 終點[졍ˉ댬ˆ]站[잠ˉ]: 台北[대박ˆ]車站[챠ˉ잠ˉ]. 落車[롷챠ˆ]’에 時[시ˊ] 請[챨ˆ]會[에]記[기ˋ]會[에]隨[쉬]身[신ˉ]紮[잫]’에 物件[밓걀ˉ], 感謝[감ˆ샤ˉ].
+Reading: 終點[졍ˉ댬ˆ]站[잠ˉ]: 台北[대박ˆ]車站[챠ˉ잠ˉ]. 落車[롷챠ˆ]’에 時[시ˊ] 請[챨ˆ]會記[에기ˋ]會[에]隨[쉬]身[신ˉ]紮[잫]’에 物件[밓걀ˉ], 感謝[감ˆ샤ˉ].
 English: Last stop: Taipei Main Station. When you get off, please remember the things you brought with you. Thank you.
 Note: Typed by Haru from the clip. Is 會記會 right here, or 會記得?
 
@@ -2813,13 +2813,13 @@ Note:
 
 [pharmacist.remember]  Pharmacist
 Hokkien: 會記得’뽀ˊ?
-Reading: 會[에]記得[기ˋ딛]’뽀ˊ?
+Reading: 會記[에기ˋ]得[딛]’뽀ˊ?
 English: Will you remember?
 Note:
 
 [me.remember]  You
 Hokkien: 會記得.
-Reading: 會[에]記得[기ˋ딛].
+Reading: 會記[에기ˋ]得[딛].
 English: I'll remember.
 Note:
 
@@ -3560,8 +3560,8 @@ English: Blk 502
 Note: The bus stop's name.
 
 [label.trayReturn]
-Hokkien: 還盤
-Reading: 還[해]盤[봘ˊ]
+Hokkien: 托盤 歸還
+Reading: 托盤[턱ˆ봘ˊ] 歸還[귀ˉ환ˊ]
 English: Tray Return
 Note:
 
@@ -4240,7 +4240,7 @@ Note:
 
 [cashier.howPay]  Cashier and the self-checkout
 Hokkien: 愛按怎 還鐳?
-Reading: 愛[애ˋ]按怎[않ˆ좔ˋ] 還[해]鐳[뤼ˆ]?
+Reading: 愛[애ˋ]按怎[않ˆ좔ˋ] 還鐳[혱뤼ˆ]?
 English: How would you like to pay?
 Note:
 
@@ -4397,17 +4397,62 @@ Reading: 結婚[곋ˆ훈ˆ] 相片[셩ˋ필]
 English: Wedding photo
 Note:
 
-[thing.bed]
-Hokkien: 眠床
-Reading: 眠床[삔층ˊ]
-English: Bed
+[ama.tray]  阿媽
+Hokkien: 食飽’ᄅᆤˋ 會記去還托盤.
+Reading: 食飽[쟣바ˋ]’ᄅᆤˋ 會記[에기ˋ]去[킈ˋ]還[혱]托盤[턱ˆ봘ˊ].
+English: When you've finished eating, remember to return the tray.
+Note: New in 0.9.5.
+
+[thing.homeAltar]
+Hokkien: 神桌
+Reading: 神桌[신돟]
+English: Altar
+Note: New in 0.9.6.
+
+[thing.fridge]
+Hokkien: 霜櫥
+Reading: 霜櫥[승ˉ두ˊ]
+English: Fridge
+Note: New in 0.9.6.
+
+[thing.riceCooker]
+Hokkien: 電鍋
+Reading: 電鍋[뎬고ˆ]
+English: Rice cooker
+Note: New in 0.9.6.
+
+[thing.wardrobe]
+Hokkien: 衫櫥
+Reading: 衫櫥[살ˉ두ˊ]
+English: Wardrobe
+Note: New in 0.9.6.
+
+[thing.sewing]
+Hokkien: 針車
+Reading: 針車[쟘ˉ챠ˆ]
+English: Sewing machine
+Note: New in 0.9.6.
+
+[label.voucher]
+Hokkien: 固本
+Reading: 固本[거ˋ분ˋ]
+English: Voucher
+Note: New in 0.9.6. On the buttons for CDC vouchers.
+
+
+# ==== 49. Outside the polyclinic. New in 0.9.6: please check them. ====
+
+[ama.across]  阿媽
+Hokkien: 愛去對面 坐車.
+Reading: 愛[애ˋ]去[킈ˋ]對面[뒤ˋ삔ˉ] 坐[제]車[챠ˆ].
+English: We have to take the bus from across the road.
 Note:
 
-[ama.tray]  阿媽
-Hokkien: 食飽 愛還盤.
-Reading: 食飽[쟣바ˋ] 愛[애ˋ]還[해]盤[봘ˊ].
-English: After you eat, you have to return the tray.
-Note: New in 0.9.5.
+[label.jurongEastAve1]
+Hokkien: 裕廊東 路
+Reading: 裕廊[뚜렁]東[당ˆ] 路[러ˉ]
+English: Jurong East Ave 1
+Note:
 
 # ==== DRAFTS ====
 # The game ignores everything below this line. Scenes to be checked go here before they are built.

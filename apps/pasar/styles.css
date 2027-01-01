@@ -61,6 +61,13 @@ main { position:relative; flex:1; min-height:0; }
 .quest.wanted { opacity:1; }
 .talking .quest { opacity:0; }
 .bob { animation:bob .7s ease-in-out infinite alternate; }
+.belt { animation:belt 7s linear infinite; }
+@keyframes belt { to { transform:translateX(260px); } }
+.raindrop { animation:raindrop 5s ease-in-out infinite; }
+@keyframes raindrop { 0%, 100% { transform:translateY(-16px); } 50% { transform:translateY(16px); } }
+.falls { animation:falls 1.1s linear infinite; }
+@keyframes falls { to { stroke-dashoffset:-35; } }
+@media (prefers-reduced-motion:reduce) { .belt, .raindrop, .falls { animation:none; } }
 @keyframes bob { to { transform:translateY(-7px); } }
 @keyframes breathe { from { transform:scaleY(1) } to { transform:scaleY(1.018) } }
 .steam { animation:steam 2.4s linear infinite; }
@@ -431,3 +438,7 @@ button kbd { margin-left:10px; padding:2px 8px; border:1.5px solid currentColor;
 .voucher { display:grid; justify-items:center; gap:2px; min-width:118px; padding:10px 14px; border:2px dashed #c22b22; border-radius:10px; background:#fff4d6; color:#2b2136; } .voucher strong { font-size:26px; line-height:1.1; color:#c22b22; }
 .scan { width:88px; min-height:80px; font-size:38px; } .scanned p { display:flex; justify-content:space-between; gap:28px; min-width:180px; margin:4px 0; align-items:center; }
 .cook svg { max-height:min(38vh, 300px); } .cook ~ p { margin:8px 0; } .foods button:not(.heave) { width:84px; min-height:84px; padding:6px; } .foods button svg { display:block; width:100%; } .foods .no { animation:shaking .1s linear infinite alternate; border-color:#c22b22; }
+button.main .hok small { color:#ffe08a; }
+.legs-up, .feet-up .legs-down { display:none; } .feet-up .legs-up { display:inline; }
+#feet { position:absolute; left:50%; bottom:80px; z-index:1; transform:translateX(-50%); } #feet[hidden], .talking #feet { display:none; }
+@media (pointer:coarse) { #feet { left:auto; right:10px; bottom:150px; max-width:190px; transform:none; } } @media (pointer:coarse) and (max-height:500px) { #feet { bottom:215px; } }

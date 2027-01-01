@@ -34,12 +34,17 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 
 ## Git workflow
 
-- **Offer to push when the work is done.** Once a task's changes are finished and
-  their checks pass, briefly list them and ask Haru whether to push. Don't wait
-  for Haru to bring it up.
-- Commit and push only after Haru says yes. A yes, or a direct request to push,
-  covers the listed or requested changes without further confirmation. Pushing
-  site changes to `main` deploys them.
+- **Ask first, then run the release check.** Once a task's changes are finished,
+  briefly list them and ask Haru whether to commit and push. Don't wait for Haru
+  to bring it up, and don't run the release check yet: it is slow, and running it
+  after every change wastes resources.
+- After Haru says yes, run the release check once, then commit and push if it
+  passes. A yes, or a direct request to push, covers the listed or requested
+  changes without further confirmation. If the check fails, fix it and run it
+  again, and ask again only if the fix changes what Haru agreed to. Pushing site
+  changes to `main` deploys them.
+- Until then, check your work with quick, targeted tests, and say that the release
+  check hasn't been run yet.
 - Review Git status, diffs and outgoing commits. Preserve unrelated work and
   exclude it from the push, including unrelated housekeeping changes.
 - Never commit `.claude/`, caches or scratch files.
@@ -64,12 +69,15 @@ The browser and Python engines implement the same IME rules and must agree. Read
 
 ## Release checks
 
+Run these only after Haru has said yes to committing and pushing (see Git
+workflow).
+
 - For documentation alone (root `AGENTS.md`, `CLAUDE.md`, `README.md` or Markdown
   under `docs/`), review the diff and run `git diff --check`.
 - For dictionary TSV edits and their snapshots alone, use the SOP below.
-- Otherwise, run `python -X utf8 tools/check_release.py --changed --quiet` once
-  the changes are ready. It selects website or full checks. For mixed changes
-  that include dictionary TSVs, also follow the SOP below.
+- Otherwise, run `python -X utf8 tools/check_release.py --changed --quiet`. It
+  selects website or full checks. For mixed changes that include dictionary TSVs,
+  also follow the SOP below.
 - After a fix, resume with `--from "<section label>"` only if all skipped checks
   passed and remain valid. Dictionary edits require the complete run below.
 
@@ -98,7 +106,8 @@ NFC and **CRLF**; `docs/dictionary-tsv-schema.md` defines the columns.
 
    Then read `git diff tests/fixtures/dictionary-baseline.json`. Only reading keys
    and menus that involve the edited entries should have changed.
-7. Run `python -X utf8 tools/check_release.py --source-only --quiet`. After any
+7. After Haru says yes to pushing, run
+   `python -X utf8 tools/check_release.py --source-only --quiet`. After any
    fix, rerun it until one complete run passes.
 8. Run `git diff --check` and `git status --short`, and confirm that no
    unintended rows, IDs or files changed. Keep the TSVs and snapshots in the same

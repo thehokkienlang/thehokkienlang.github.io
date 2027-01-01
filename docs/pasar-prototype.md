@@ -32,6 +32,8 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
   things to where they are told. Take the bus from Tainan HSR Station.
 - **Jurong Polyclinic, Singapore.** The player takes 阿媽 there after lunch. Take the bus from Blk 454.
+  The bus back stops across Jurong East Avenue 1. The lights are between the two stops, as on [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3494/103.7307).
+  The front of the building is made up, apart from its three storeys and address: no free photograph could be found.
 
 The other places on the map are not built.
 
@@ -92,7 +94,7 @@ in both places in `apps/pasar/index.html`:
 
 - **First number:** a big update. The others start again from 0, so 0.3.2 becomes 1.0.
 - **Second number:** a minor update. 0.1.1 becomes 0.2.
-- **Third number:** a bug fix, left out when there is none. 0.1 becomes 0.1.1.
+- **Third number:** a bug fix, 0 when there is none. 0.10.0 becomes 0.10.1.
 
 ## How it is made
 
@@ -162,7 +164,7 @@ is from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.34985/103.71855)
 
 The road is drawn looking north, from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.35075/103.71830): the stop for Blk 454 (28409) is on the far side
 and the one for Blk 502 (28401) on the near side, with a signal crossing between them and a covered walkway to the market beside Blk 502. Traffic keeps
-left, so buses at Blk 454 go east, to Jurong East. The numbers on each pole, and on those at Jurong Polyclinic (28499) and Changi Airport Terminal 2 (95129), are
+left, so buses at Blk 454 go east, to Jurong East. The numbers on each pole, and on those at Jurong Polyclinic (28499) and Changi Airport Terminal 1 (95029), are
 the services listed there. The local map puts Block 505, Block 503 and the bus stop where they are to each other. The lights change on their own, and sooner
 once the button is pressed. Cars wait for anyone still on the road.
 
@@ -170,7 +172,8 @@ The bus in Singapore is a double-decker drawn from [a photograph of the upper de
 (red seats with black handles, magenta poles with yellow bell boxes, a dark floor) and [a description of its layout](https://landtransportguru.net/volvo-b9tl-wright/) (stairs behind the
 driver, two-leaf doors, yellow priority seats). You always look at the side with the doors. The driver and the stairs are on the other side of a real bus, so they are at
 the front of the picture with only their tops showing. Do not
-name a bus company. The bell is `say-bus-bell.mp3`, from [Myinstants](https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/), and the escalator
+name a bus company. Downstairs, from the back: five seats across, four facing them, four back to back with those, three along each side facing the aisle, and four lower ones
+before the door, and four more sideways ones between the doors, on the left only (laid out as Haru described, and as close together as in the photo Haru sent). The box over the front wheel and the card readers, two at each door, are from [photographs of a Volvo B9TL](https://landtransportguru.net/volvo-b9tl-wright/). The engine is behind the back row, so this deck is shorter than the upper one. Where seats face each other, the player can put their feet on the seat opposite (`putFeetUp`). The bell is `say-bus-bell.mp3`, from [Myinstants](https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/), and the escalator
 clip is from [KHC (Kaisoou 開首)](https://www.youtube.com/watch?v=_TFejXjkHjQ). Haru supplied both. Neither has a confirmed reuse licence.
 The cat is [Meow domestic cat](https://commons.wikimedia.org/wiki/File:Meow_domestic_cat.ogg) by Smser, under CC0.
 
@@ -198,11 +201,23 @@ Sources: [ordering at a hawker centre](https://trevallog.com/how-to-order-food-i
 [Singaporean Hokkien](https://en.wikipedia.org/wiki/Singaporean_Hokkien). None is a recording of a real
 exchange, so Haru's ear decides.
 
-## The airport
+## The airports
 
-The hall is invented and squeezed to fit. As in real life, only the MRT stops at the airport. The [MRT fare to
+Each airport is three rooms, and each room has its own job. All of them are squeezed to fit.
+
+- **Changi, Terminal 1** (`changi.js`): the basement bus stop (`changiStop`), the departure hall with check-in (`changi`) and the gates (`changiGates`). Terminal 1 is used
+  because it faces Jewel: on [OpenStreetMap](https://www.openstreetmap.org/#map=18/1.36060/103.98975) the waterfall is about 140 m from its public hall, straight across
+  the road, and the other terminals are farther away and to one side. No photograph of the waterfall seen from inside the hall was found, so that view is worked out from the
+  map. [Kinetic Rain](https://en.wikipedia.org/wiki/Kinetic_Rain) hangs in the real hall, and the Water Lily Garden is past the real gates. The rest is from
+  [photographs](https://commons.wikimedia.org/wiki/Category:Singapore_Changi_Airport_Terminal_1).
+- **Taoyuan, Terminal 1** (`airport.js`): passport control and luggage (`airportEntry`), the arrivals hall with the MRT (`airport`) and the departure hall
+  (`airportDepart`). Scoot flies between the two Terminal 1s. The slatted roof, marble pillars and timber desks are from
+  [the architects' photographs](https://www.archdaily.com/771071/regeneration-of-taoyuan-international-airport-terminal-1-norihiko-dan-and-associates) and
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Interior_of_Taiwan_Taoyuan_International_Airport_Terminal_1).
+
+As in real life, only the MRT stops at the airport. The [MRT fare to
 Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160) and the 35-minute journey are real. A game saved before
-0.3 with an airport-bought ticket to Tainan gets the money back.
+0.3 with an airport-bought ticket to Tainan gets the money back, and one saved before 0.10 at the passport desk opens in `airportEntry`.
 
 ## On the trains
 
@@ -269,7 +284,7 @@ and if a clip can't be played the TV is spoiled: static, and a note.
 Anywhere else, the player names the place: 去小販中心, 去新加坡.
 
 The wet market is all indoors (`wetHall`), so its nearest bus stop is by the hawker centre. Singapore's bus stops have a
-shelter and a pole with invented bus numbers (`shelter` and `pole` in `transport.js`).
+shelter and a pole with the real bus numbers (`shelter` and `pole` in `transport.js`). The one under Changi Airport has only a bench.
 
 ## The stations
 
@@ -326,7 +341,8 @@ and explains what it's like at home. The reading of 寧夏 is a guess for Haru t
 
 ## The temple
 
-It is invented, not a real temple. Its doors go one way (`templeDoors`): in by the right-hand one and out by the left. Going in on the right and out on the left, and keeping the middle door for the gods,
+It is drawn from photographs of the [Grand Mazu Temple](https://commons.wikimedia.org/wiki/Category:Tainan_Grand_Matsu_Temple) (祀典大天后宮) in Tainan and squeezed to fit. Its doors have
+[rows of studs instead of painted door gods](https://www.taiwan.net.tw/m1.aspx?sNo=0001016&id=R16). The people are invented. Its doors go one way (`templeDoors`): in by the right-hand one and out by the left. Going in on the right and out on the left, and keeping the middle door for the gods,
 is [usual in Taiwan](https://taiwanese-gods.pages.dev/en/culture/rituals/temple-etiquette). The order of worship (one
 stick of incense, say where you are from, ask for safety, bow three times) is simplified and needs Haru's check, because
 customs differ between temples. `TASKS` in `game.js` lists what to set out and where each thing goes.

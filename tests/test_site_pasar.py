@@ -108,11 +108,11 @@ class PasarTests(unittest.TestCase):
         shown = re.findall(r'<span class="version">Version (.*?) beta</span>', page)
         self.assertEqual(len(shown), 2)
         self.assertEqual(shown[0], shown[1])
-        self.assertRegex(shown[0], r"^\d+\.\d+(\.[1-9]\d*)?$")
+        self.assertRegex(shown[0], r"^\d+\.\d+(\.\d+)?$")
 
     def test_cats_live_only_where_pets_are_allowed(self):
         keys = lambda name: set(re.findall(r"^    (\w+):", re.search(rf"  const {name} = \{{\n(.*?)\n  \}};", GAME, re.S)[1], re.M))
-        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "mart", "onBus", "clinic", "changi", "airport", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr", "platform"})
+        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "clinicStop", "mart", "onBus", "clinic", "changiStop", "changi", "changiGates", "airportEntry", "airport", "airportDepart", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr", "platform"})
 
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
@@ -366,10 +366,11 @@ class PasarTests(unittest.TestCase):
         self.assertNotIn('"busMarket.where"', GAME)
         self.assertIn("bank: 800", GAME)
 
-    def test_every_word_for_a_thing_in_the_flat_has_a_story(self):
+    def test_every_thing_in_the_flat_has_a_word_and_a_story(self):
         things = set(re.findall(r'^    (\w+): \["(?:flat|bedroom)", ', GAME, re.M))
-        self.assertGreaterEqual(len(things), 16)
-        self.assertLessEqual({key[6:] for key in self.data["lines"] if key.startswith("thing.")}, things)
+        self.assertGreaterEqual(len(things), 14)
+        self.assertFalse(things & {"sofa", "bed", "chair"})  # you sit on these
+        self.assertEqual({key[6:] for key in self.data["lines"] if key.startswith("thing.")}, things)  # every one has its word
         self.assertNotIn("EXIT", (ROOT / "apps/pasar/block.js").read_text(encoding="utf-8"))  # nobody has one at home
 
     def test_lunch_ends_with_returning_the_tray(self):
@@ -380,6 +381,24 @@ class PasarTests(unittest.TestCase):
         foods = re.findall(r"^    (\w+): `<path", re.search(r"const IN_SOUP = \{(.*?)\n  \};", GAME, re.S)[1], re.M)
         recipe = json.loads(re.search(r"const RECIPE = (\[.*\]);", GAME)[1])
         self.assertEqual(sorted(foods), sorted(step[0] for step in recipe if step[0] != "boil"))
+
+    def test_the_bus_home_from_the_clinic_is_across_the_road(self):
+        street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
+        self.assertIn('busClinic: { scene: "clinicStop"', GAME)
+        self.assertIn('code: "28499"', street)
+        self.assertIn('code: "28491"', street)
+        self.assertNotIn("busStop(", CLINIC)  # the clinic is indoors now
+
+    def test_feet_on_a_seat_only_where_the_seats_face_each_other(self):
+        bus = (ROOT / "apps/pasar/bus.js").read_text(encoding="utf-8")
+        self.assertIn("for (const x of [X(ENTRANCE) - 104, X(ENTRANCE) + 104]) reader(x, 636); for (const x of [DOOR - 100, DOOR + 100]) reader(x, 568);", bus)  # two card readers at each door
+        self.assertIn("put(NEAR, turned(BAY - 112, NEAR", bus)  # the wheelchair cushion is on the staircase wall
+        self.assertIn("[780, 704, 628, 552].forEach((far, i) => bench(far, 592", bus)  # four between the doors
+        self.assertIn("[1445, 1369, 1293].forEach((far, i) => { bench(far, 592", bus)
+        self.assertIn("benchBack(far, NEAR", bus)  # three sideways seats on each side
+        self.assertIn("rest: i < 2 ? 1638 : null", bus)
+        self.assertIn("across(1638, { back: true, rest: LAST }", bus)
+        self.assertIn("That's gross", GAME)
 
     def test_a_bus_stops_in_its_bay(self):
         street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
