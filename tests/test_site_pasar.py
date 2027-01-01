@@ -112,7 +112,7 @@ class PasarTests(unittest.TestCase):
 
     def test_cats_live_only_where_pets_are_allowed(self):
         keys = lambda name: set(re.findall(r"^    (\w+):", re.search(rf"  const {name} = \{{\n(.*?)\n  \}};", GAME, re.S)[1], re.M))
-        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "clinicStop", "mart", "onBus", "clinic", "changiStop", "changi", "changiGates", "airportEntry", "airport", "airportDepart", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr", "platform"})
+        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "clinicStop", "mart", "onBus", "clinic", "changiStop", "changi", "changiGates", "airportEntry", "airportBags", "airport", "airportDepart", "airportGate", "taipeiStation", "shuanglian", "tainanStation", "onMrt", "onHsr", "platform"})
 
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
@@ -391,7 +391,8 @@ class PasarTests(unittest.TestCase):
 
     def test_feet_on_a_seat_only_where_the_seats_face_each_other(self):
         bus = (ROOT / "apps/pasar/bus.js").read_text(encoding="utf-8")
-        self.assertIn("for (const x of [X(ENTRANCE) - 104, X(ENTRANCE) + 104]) reader(x, 636); for (const x of [DOOR - 100, DOOR + 100]) reader(x, 568);", bus)  # two card readers at each door
+        self.assertIn('pole(X(ENTRANCE) - 112, false, "", 1, 636); pole(X(ENTRANCE) + 112, false, "", -1, 636);', bus)
+        self.assertIn('pole(x, true, who, look.stairs ? Math.sign(DOOR - x) : 0);', bus)  # two card readers at each door
         self.assertIn("put(NEAR, turned(BAY - 112, NEAR", bus)  # the wheelchair cushion is on the staircase wall
         self.assertIn("[780, 704, 628, 552].forEach((far, i) => bench(far, 592", bus)  # four between the doors
         self.assertIn("[1445, 1369, 1293].forEach((far, i) => { bench(far, 592", bus)

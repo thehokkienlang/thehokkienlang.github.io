@@ -48,7 +48,7 @@ tell you the plane is on the right, so you have to catch that to find your gate.
 
 ### Landing at Taoyuan Airport (TPE)
 
-*(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 來𨑨迌’뽀ˊ? 幾日? Then you are
+*(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 噉是來𨑨迌? 幾日? Then you are
 on your own in the arrivals hall, with NT$2,000 and a choice to make.
 
 - **Take the MRT to Taipei.** Ask the way, find the counter, and buy one ticket.

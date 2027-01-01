@@ -47,7 +47,7 @@ const PASAR_CHANGI = (() => {
     put(541, rain(t, 1200, 0) + rain(t, 1950, Math.PI));
 
     // Machines to check in at, seats, flowers, columns and travellers
-    for (const x of [1360, 1480, 1600, 1720]) { solid(x, 700, 62, 26); put(700, oval(x, 700, 40, 9, "#1d2a3a33") + rect(x - 9, 636, 18, 60, "#8d9aa3") + rect(x - 28, 690, 56, 10, "#6f7b82", 'rx="4"') + rect(x - 32, 560, 64, 88, "#f4f7f8", 'rx="8" stroke="#8d9aa3" stroke-width="3"') + rect(x - 24, 570, 48, 44, "#6b4a9c", 'rx="4"') + rect(x - 16, 579, 32, 6, "#fff") + rect(x - 16, 592, 22, 6, "#d9c9f0") + rect(x - 15, 626, 30, 7, "#26242a", 'rx="2"')); }
+    for (const x of [1290, 1400, 1510, 1620]) { solid(x, 700, 62, 26); put(700, oval(x, 700, 40, 9, "#1d2a3a33") + rect(x - 9, 636, 18, 60, "#8d9aa3") + rect(x - 28, 690, 56, 10, "#6f7b82", 'rx="4"') + rect(x - 32, 560, 64, 88, "#f4f7f8", 'rx="8" stroke="#8d9aa3" stroke-width="3"') + rect(x - 24, 570, 48, 44, "#6b4a9c", 'rx="4"') + rect(x - 16, 579, 32, 6, "#fff") + rect(x - 16, 592, 22, 6, "#d9c9f0") + rect(x - 15, 626, 30, 7, "#26242a", 'rx="2"')); }
     seats(t, 1960, 860); seats(t, 2340, 860); seats(t, 420, 860); seats(t, 1540, 940);
     for (const x of [640, 1180, 1760, 2160]) column(t, x);
     orchids(t, 910, 980, 200); orchids(t, 1300, 1120, 170); orchids(t, 1900, 1120, 170); orchids(t, 2480, 640, 110);

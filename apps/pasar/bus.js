@@ -27,7 +27,11 @@ const PASAR_BUS = (() => {
     const { rect, oval, line, each, put, solid, solids, sit, seated, traveller } = t, look = LOOKS[kind], { way } = look, X = far => at(way, far), top = Boolean(deck);
     // The lower deck of a double-decker ends before the upper one, because the engine is behind it. LAST is the back row, against the wall.
     const short = look.stairs && !top, LAST = short ? 1738 : 1927, WALL = short ? X(LAST) - 54 : LEFT;
-    solids.push([0, 0, WALL + 40, 1400], [RIGHT - 40, 0, 2640, 1400], [0, AISLE, 2640, 1400]);
+    solids.push([0, 0, WALL + 40, 1400], [RIGHT - 40, 0, 2640, 1400], [0, FRONT - 6, 2640, 1400]);
+    // On the near side you can walk in between the seats, but not through the driver's cab, the stairs, or whatever else stands there
+    const block = (from, to) => { const [a, b] = [X(from), X(to)].sort((p, q) => p - q); solids.push([a, AISLE, b, 1400]); };
+    if (!top) block(0, 262);
+    if (look.stairs) block(284, 642); else if (!top) block(616, 646);
     if (top) solids.push([0, 440, 2640, 540]); else solids.push([0, 440, DOOR - 80, 540], [DOOR + 80, 440, 2640, 540], gate);
     const BAY = 742; // where a wheelchair goes: just behind the staircase wall
     const turned = (far, y, svg) => `<g transform="translate(${X(far)} ${y}) scale(${way} 1)">${svg}</g>`; // drawn for a bus going right
@@ -52,7 +56,9 @@ const PASAR_BUS = (() => {
     const turnedHandle = (top, x) => `<path d="M${x - 7} ${top + 12}v-19q0-4 4-6l10-5q4-2 4 3v18" fill="none" stroke="#26242a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
     const seat = (far, base, { first = false, who = null, back = false, rest = null, deep = 56, from = null } = {}) => { // `back` faces the back of the bus, and `rest` is an empty seat opposite, near enough for your feet. `deep` is how far the seat reaches back towards the one beside it
       const x = X(far), [main, edge, shine] = first ? look.first : look.seat, talks = who === "fellow";
-      solid(x, base, 80, 26);
+      // What blocks the way is the back and half of the cushion. The legroom is free, so you can walk in between any two rows.
+      const front = back ? -way : way;
+      solids.push([Math.min(x - front * 42, x), base - deep, Math.max(x - front * 42, x), base]);
       // In two layers, so that whoever sits there is in the middle of the seat: its far part behind them, and its near side in front.
       const SHELL = "M-52-114q0-14 13-14 13 0 15 13l10 70h29q11 0 11 11t-11 11h-47q-11 0-12-10z", PAD = "M-46-110q0-12 11-12 10 0 12 11l9 68h27q8 0 8 8t-8 8h-39q-10 0-11-9z", y = base - 6 - deep / 2, facing = back ? -way : way;
       const layer = svg => `<g transform="translate(${x} ${base}) scale(${back ? -way : way} 1)">${svg}</g>`;
@@ -72,6 +78,7 @@ const PASAR_BUS = (() => {
     // The same seat on the near side, seen from behind. It hides all but the head and shoulders of whoever sits there.
     const benchBack = (far, base, who) => {
       const x = X(far);
+      block(far - 33, far + 33);
       if (who) put(base - 1, t.sitter(x, base - 12, traveller(...who), "back"));
       else sit(x, base - 12, { base: base - 1.5, view: "back", from: [x, AISLE - 14] });
       put(base, `<g transform="translate(${x} ${base})">` + oval(0, 0, 42, 7, "#1b122640") + [-26, 18].map(dx => rect(dx, -24, 8, 24, "#8d989e")).join("") + `<path d="M-20-88v-9q0-6 6-6h28q6 0 6 6v9" fill="none" stroke="#26242a" stroke-width="6" stroke-linejoin="round"/>` + rect(-38, -90, 76, 70, look.shell, 'rx="13" stroke="#77736a" stroke-width="2"') + rect(-28, -80, 56, 48, "#8b867c", 'rx="8"') + "</g>");
@@ -80,13 +87,15 @@ const PASAR_BUS = (() => {
 
     // ---- Poles, with bell boxes on some, and straps from the rail
     const box = `<g class="bellpush"><rect x="-15" y="-196" width="30" height="58" rx="9" fill="${look.box}" stroke="#9a8420" stroke-width="1.500"/><circle cy="-176" r="9" fill="#c8241c"/><text y="-148" font-size="9" font-weight="800" fill="#2b2136" text-anchor="middle">STOP</text></g>`;
-    const pole = (x, bell, who = "") => { solid(x, 668, 14, 12); put(668, `<g transform="translate(${x} 668)"${who ? ` data-person="${who}" role="button" tabindex="0" aria-label="Bell"` : ""}>${who ? '<rect class="halo" x="-34" y="-214" width="68" height="220" rx="14"/>' : ""}` + oval(0, 0, 14, 5, "#1b122640") + rect(-6, -532, 12, 532, look.pole) + rect(-3, -532, 3, 532, look.shine) + (bell ? box : "") + "</g>"); };
+    // A card reader, bolted to the side of a pole: dark, with a screen and a teal part to tap. `side` is which side of the pole it is on.
+    const reader = side => `<g transform="translate(${side * 29} 30)">` + rect(side > 0 ? -25 : 11, -150, 14, 7, "#4a4e55") + rect(side > 0 ? -25 : 11, -128, 14, 7, "#4a4e55") + rect(-17, -172, 34, 58, "#23262c", 'rx="7"') + rect(-12, -166, 24, 24, "#8fd0f0", 'rx="2"') + rect(-9, -162, 18, 4, "#fff") + rect(-9, -155, 12, 3, "#fff") + rect(-17, -138, 34, 24, "#23a3b5", 'rx="6"') + `<path d="M-5-121q5-9 10 0M-8-124q8-13 16 0" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+    const pole = (x, bell, who = "", tap = 0, base = 668) => { solid(x, base, 14, 12); put(base, `<g transform="translate(${x} ${base})"${who ? ` data-person="${who}" role="button" tabindex="0" aria-label="Bell"` : ""}>${who ? '<rect class="halo" x="-34" y="-214" width="68" height="220" rx="14"/>' : ""}` + oval(0, 0, 14, 5, "#1b122640") + rect(-6, 136 - base, 12, base - 136, look.pole) + rect(-3, 136 - base, 3, base - 136, look.shine) + (bell ? box : "") + "</g>"); if (tap) put(base + .5, `<g transform="translate(${x} ${base})">${reader(tap)}</g>`); };
     const strap = x => line(`M${x} 240v26`, "#4a4e55", 6) + `<path d="M${x - 15} 292h30l-9-26h-12z" fill="none" stroke="#4a4e55" stroke-width="6" stroke-linejoin="round"/>`;
     const rail = (from, to) => { const [a, b] = [X(from), X(to)].sort((p, q) => p - q); return rect(a, 236, b - a, 8, look.pole) + rect(a, 237, b - a, 2, look.shine) + each(Math.floor((b - a) / 90), i => strap(a + 50 + i * 90)); };
 
     // ---- The stairs, on the near side behind the driver: you see the gap in the panel, the yellow edge of the first step, and the handrails
     if (look.stairs) {
-      const [from, to] = STAIRS.map(X).sort((p, q) => p - q), post = x => rect(x - 5, NEAR - 134, 10, 162, look.pole, 'rx="4"') + rect(x - 2, NEAR - 134, 3, 162, look.shine);
+      const [from, to] = STAIRS.map(X).sort((p, q) => p - q), post = x => rect(x - 5, 136, 10, NEAR - 108, look.pole) + rect(x - 2, 136, 3, NEAR - 108, look.shine);
       put(NEAR, rect(from + 8, AISLE + 4, to - from - 16, FRONT - AISLE - 4, "#26272d") + each(3, i => rect(from + 8, AISLE + 6 + i * 22, to - from - 16, 6, "#f0c419", `opacity="${1 - i * .3}"`))
         + [[from - 70, 78], [to - 8, 78]].map(([x, w]) => rect(x, NEAR - 62, w, FRONT - NEAR + 62, look.low, 'rx="8" stroke="#7d776c" stroke-width="3"')).join("") + post(from) + post(to) + [[from - 66, from], [to, to + 66]].map(([p, q]) => rect(p, NEAR - 82, q - p, 9, look.pole, 'rx="4"')).join(""));
     }
@@ -104,10 +113,8 @@ const PASAR_BUS = (() => {
     } else {
       // ---- Downstairs: the driver, the card reader by the entrance, seats at the back, and room for a wheelchair
       put(NEAR + 1, turned(DRIVER, NEAR, rect(-46, -128, 70, 150, "#33363d", 'rx="9"')) + turned(DRIVER, 0, seated(0, NEAR - 14, traveller("#5b4a8a", "#2b2136"), "side")) + turned(DRIVER, NEAR, `<ellipse cx="48" cy="-84" rx="10" ry="32" fill="none" stroke="#1b1a20" stroke-width="8" transform="rotate(18 48 -84)"/>` + rect(-74, -52, 180, 80, look.low, 'rx="6" stroke="#7d776c" stroke-width="3"') + rect(-74, -190, 8, 150, "#55524d")));
-// Card readers: dark, with a screen and a teal foot. The double-decker has one on each side of both doors.
-      const reader = (x, base) => { solid(x, base, 14, 12); put(base, `<g transform="translate(${x} ${base})">` + oval(0, 0, 13, 4, "#1b122640") + rect(-4, -118, 8, 118, look.pole, 'rx="3"') + rect(-2, -118, 2, 118, look.shine) + rect(-17, -172, 34, 58, "#23262c", 'rx="7"') + rect(-12, -166, 24, 24, "#8fd0f0", 'rx="2"') + rect(-9, -162, 18, 4, "#fff") + rect(-9, -155, 12, 3, "#fff") + rect(-17, -138, 34, 24, "#23a3b5", 'rx="6"') + `<path d="M-5-121q5-9 10 0M-8-124q8-13 16 0" fill="none" stroke="#fff" stroke-width="2"/>` + "</g>"); };
-      if (look.stairs) { for (const x of [X(ENTRANCE) - 104, X(ENTRANCE) + 104]) reader(x, 636); for (const x of [DOOR - 100, DOOR + 100]) reader(x, 568); }
-      else reader(X(300), 640);
+      // A pole on each side of the front door, with a card reader on it. The overhead rail runs to the first of them.
+      if (look.stairs) { pole(X(ENTRANCE) - 112, false, "", 1, 636); pole(X(ENTRANCE) + 112, false, "", -1, 636); }
       // The box over the front wheel, between the priority seats and the front door, with a shallow tray on top
       if (look.stairs) {
         const from = 1808, to = 1994, base = 604;
@@ -118,7 +125,7 @@ const PASAR_BUS = (() => {
         // From the back: five seats across, four facing them with the aisle between, four more back to back with those, three
         // along each side, and four lower ones just before the door. Two seats beside each other are two bases, and you get to each from its own side.
         // Every seat is as wide as the others, and so is the aisle, so the five at the back line up with the rest.
-        const ROWS = [599, 658, 776, 834], across = (far, options = {}, who = {}) => ROWS.forEach((base, i) => seat(far, base, { from: [X(far) + (i === 0 || i === 3 ? -28 : 28), i < 2 ? 680 : 740], ...options, ...(i > 1 ? { rest: null } : {}), who: who[i] || null })); // on the near side, a passenger sits opposite
+        const ROWS = [599, 658, 776, 834], across = (far, options = {}, who = {}) => ROWS.forEach((base, i) => seat(far, base, { from: [X(far) + (i === 0 || i === 3 ? -28 : 28), i < 2 ? 680 : 700], ...options, ...(i > 1 ? { rest: null } : {}), who: who[i] || null })); // on the near side, a passenger sits opposite
         [599, 658, 717, 776, 834].forEach((base, i) => seat(LAST, base, { rest: i < 2 ? 1638 : null, who: i === 4 ? people[0] : null, from: [X(LAST) + 58, [668, 685, 704, 722, 740][i]] }));
         across(1638, { back: true, rest: LAST }, { 2: people[2] });
         across(1532, {}, { 0: people[1] });
@@ -134,9 +141,11 @@ const PASAR_BUS = (() => {
       if (!look.stairs) for (const far of [540, 432]) seat(far, NEAR);
 // The cushion for a wheelchair: a tall pad on the back of the staircase wall, so that whoever leans on it faces the back of the bus. In Taiwan it is on the panel behind the seats.
       put(NEAR, turned(BAY - 112, NEAR, rect(0, -136, 14, FRONT - NEAR + 136, look.low, 'rx="4" stroke="#7d776c" stroke-width="3"') + rect(-7, -126, 8, 106, "#26242a", 'rx="3"') + `<path d="M-6-122q-15 2-16 18v62q1 16 16 18z" fill="${look.first[0]}" stroke="${look.first[1]}" stroke-width="2.5" stroke-linejoin="round"/>` + line("M-12-106v68", look.first[2], 3, 'stroke-linecap="round" opacity=".8"')));
-      pole(bellAt(way), true, "busBell"); pole(DOOR - way * 130, true); pole(X(look.stairs ? 1480 : 1333), false); if (!look.stairs) pole(X(400), false);
+      // The back door has a pole on each side too, with a bell and, in Singapore, a reader
+      for (const [x, who] of [[bellAt(way), "busBell"], [DOOR - way * 130, ""]]) pole(x, true, who, look.stairs ? Math.sign(DOOR - x) : 0);
+       pole(X(look.stairs ? 1480 : 1333), false); if (!look.stairs) pole(X(400), false, "", way);
     }
-    put(720, rail(short ? 1750 : 1960, 780) + (top ? "" : rail(780, 380)));
+    put(720, rail(short ? 1750 : 1960, 780) + (top ? "" : rail(780, look.stairs ? ENTRANCE + 112 : 400)));
 
     const bay = top ? "" : rect(X(BAY) - 90, 730, 180, 100, "#2f5fa8", 'rx="8" opacity=".75"') + `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" transform="translate(${X(BAY)} 782)"><circle cx="0" cy="-32" r="4" fill="#fff"/><path d="M0-22V4H20L28 24M2-10H16"/><path d="M-6-4a20 20 0 1 0 24 24"/></g>`;
     return rect(0, 0, 2640, 1400, "#26242f") + `<svg x="${LEFT}" y="130" width="${RIGHT - LEFT}" height="410" viewBox="${LEFT} 130 ${RIGHT - LEFT} 410">${outside}</svg>` + wall + ceiling

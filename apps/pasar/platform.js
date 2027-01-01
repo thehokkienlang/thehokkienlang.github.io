@@ -39,7 +39,7 @@ const PASAR_PLATFORM = (() => {
         + flip(`<path d="M${R - 372} 288Q${R - 262} 314 ${R - 178} 366H${R - 300}q-60 0-72-78z" fill="#1d2733"/>`) + joints.map(x => rect(x - 3, 248, 6, 268, "#8d959a")).join("")
         + each(46, i => { const x = L + 610 + i * 62; return x < R - 650 && clear(x, 42) && joints.every(joint => x + 42 < joint - 10 || x > joint + 10) ? rect(x, 312, 42, 62, "#9cc6d6", 'rx="13" stroke="#59636a" stroke-width="3"') : ""; })
         + `<rect class="streak" x="${L + 610}" y="308" width="${R - L - 1260}" height="70" rx="12" fill="#c5d8de" opacity="0"/>` + lamp(R - 74, ahead ? "#fff3b0" : "#e0301c") + lamp(L + 74, ahead ? "#e0301c" : "#fff3b0")
-        + `<path d="${shape}" fill="none" stroke="${DARK}" stroke-width="3"/>` + doors.map(x => doorway(x, "#eceae3", "#9cc6d6")).join("") + doors.map(x => rect(x + 72, 300, 34, 26, "#24425a", 'rx="4"') + `<text x="${x + 89}" y="319" font-size="17" font-weight="800" fill="#ffd75e" text-anchor="middle">3</text>`).join("");
+        + `<path d="${shape}" fill="none" stroke="${DARK}" stroke-width="3"/>` + doors.map(x => rect(x + 72, 300, 34, 26, "#24425a", 'rx="4"') + `<text x="${x + 89}" y="319" font-size="17" font-weight="800" fill="#ffd75e" text-anchor="middle">3</text>`).join("") + doors.map(x => doorway(x, "#eceae3", "#9cc6d6")).join(""); // the doors slide open over the car numbers
     }
     const red = plan.kind === "red", shell = red ? "#c5cbcf" : "#eef0f1", band = red ? "#2456a8" : plan.band;
     return rect(left, 236, right - left, 284, shell, `rx="24" stroke="${DARK}" stroke-width="3"`) + rect(left, 246, right - left, 14, red ? "#aab2b7" : band) + rect(left, 432, right - left, red ? 26 : 34, band) + (red ? each(6, i => rect(left, 466 + i * 9, right - left, 2, "#a9b1b6")) : rect(left, 470, right - left, 6, "#2f3b4c"))
@@ -61,7 +61,7 @@ const PASAR_PLATFORM = (() => {
       for (let post = from; post < to; post += 150) out += rect(post, top, 8, 540 - top, frame);
       out += rect(to - 8, top, 8, 540 - top, frame);
       if (x === null) break;
-      out += rect(x + 66, top, 8, 540 - top, frame) + (full ? rect(x - 74, 196, 148, 40, "#59636a", 'rx="4"') + rect(x - 64, 204, 128, 24, "#1d2733") + rect(x - 54, 213, 70, 6, "#ffb27a") + `<circle cx="${x + 46}" cy="216" r="6" fill="#7fe08a"/>` : rect(x + 78, top + 14, 62, 22, "#f0c419") + rect(x + 86, top + 22, 44, 5, DARK))
+      out += rect(x + 66, top, 8, 540 - top, frame) + (full ? rect(x - 74, 196, 148, 40, "#59636a", 'rx="4"') + rect(x - 64, 204, 128, 24, "#1d2733") + rect(x - 54, 213, 70, 6, "#ffb27a") + `<circle cx="${x + 46}" cy="216" r="6" fill="#7fe08a"/>` : rect(x + 142, top + 14, 62, 22, "#f0c419") + rect(x + 151, top + 22, 44, 5, DARK))
         + pair(way => { const at = way < 0 ? x - 66 : x; return rect(at, top, 66, 540 - top, full ? "#bfe0ea" : "#dbe5e8", 'opacity=".55"') + rect(at, top, 66, 540 - top, "none", `stroke="${frame}" stroke-width="6"`) + (full ? rect(at + 3, 420, 60, 10, plan.band) : ""); });
       from = x + 74;
     }
@@ -74,14 +74,35 @@ const PASAR_PLATFORM = (() => {
 
     // The escalator back to the station
     const shell = open ? "#c9cfd2" : red ? "#7d848a" : "#d5dadd";
-    put(540, rect(0, 150, 336, 390, shell) + rect(0, 150, 336, 10, "#8d979d"));
-    PASAR_ESCALATOR.draw(t, { who: "platUp", label: `Go ${plan.up ? "up" : "down"} to the station`, cx: UP, up: plan.up, way: -1, run: 200, shell: "#8d979d" });
+    const TOP = PASAR_ESCALATOR.FOOT - PASAR_ESCALATOR.RISE, stripe = red ? "#c9303a" : hsr ? "#e8601c" : plan.band;
+    // Going up, the ceiling is open round the escalator, so you see the station hall it comes out in: its far wall, lights and pillars, and the railing round the gap.
+    const hallAbove = rect(0, 132, 336, TOP - 132, "#f3eee3") + rect(0, 132, 336, 26, "#dfe3e5") + each(3, i => rect(18 + i * 112, 142, 78, 8, "#fffdf0", 'rx="4"')) + rect(0, 262, 336, 9, stripe) + [16, 150, 284].map(x => rect(x, 158, 22, TOP - 176, "#d5dadd") + rect(x, 158, 7, TOP - 176, "#eef1f2")).join("")
+      + rect(0, TOP - 20, 336, 20, "#cfc8ba") + rect(0, TOP - 52, 336, 40, "#bfe0ea", 'opacity=".55"') + each(5, i => rect(i * 82, TOP - 54, 5, 44, "#8d979d")) + rect(0, TOP - 58, 336, 7, "#1f2428");
+    put(540, plan.up ? rect(0, TOP, 336, 540 - TOP, shell) + hallAbove + rect(0, TOP, 336, 18, "#8d979d") + rect(0, TOP + 18, 336, 9, "#00000024") + rect(330, 132, 6, TOP - 132, "#8d979d") : rect(0, 150, 336, 390, shell) + rect(0, 150, 336, 10, "#8d979d"));
+    PASAR_ESCALATOR.draw(t, { who: "platUp", label: `Go ${plan.up ? "up" : "down"} to the station`, cx: UP, up: plan.up, way: -1, run: 200, shell: "#8d979d", tall: 0 }); // the hall above is drawn already
     const over = PASAR_ESCALATOR.middle("platUp");
     put(540, rect(over - 72, 172, 144, 56, "#24425a", 'rx="7" stroke="#fff" stroke-width="3"') + `<text x="${over}" y="207" font-size="21" font-weight="800" fill="#fff" text-anchor="middle">${plan.up ? "▲" : "▼"} STATION</text>`);
 
     // Benches, columns, and people waiting
-    const bench = cx => { solid(cx, 960, 250, 40); for (const dx of [-80, 0, 80]) t.sit(cx + dx, 951, { base: 960 }); put(960, oval(cx, 960, 136, 11, "#2b213633") + rect(cx - 122, 912, 244, 16, red ? "#b98a5a" : "#7f8b96", 'rx="6"') + rect(cx - 122, 884, 244, 12, red ? "#c99b6b" : "#98a4ae", 'rx="5"') + [cx - 96, cx + 90].map(x => rect(x, 926, 8, 34, "#59636a")).join("")); };
-    bench(1040); bench(2200);
+    // People on the benches face the train, so you see their backs, over the backrest. Between two benches there is one turned sideways, with seats on both sides.
+    const wood = red ? ["#b98a5a", "#c99b6b", "#8f6a43"] : ["#7f8b96", "#98a4ae", "#626d77"], rider = ([x, y, base, shirt, hair, view, way = 1]) => put(base, way < 0 ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${t.sitter(x, y, traveller(shirt, hair), view)}</g>` : t.sitter(x, y, traveller(shirt, hair), view));
+    // Three seats with an armrest between each, and nobody on an armrest
+    const bench = (cx, taken, shirt, hair) => {
+      solid(cx, 960, 284, 40);
+      put(957, oval(cx, 960, 152, 11, "#2b213633") + rect(cx - 138, 914, 276, 18, wood[0], 'rx="5"') + [-138, -50, 42, 130].map(dx => rect(cx + dx, 930, 8, 30, "#59636a")).join(""));
+      for (const dx of [-92, 0, 92]) dx === taken ? rider([cx + dx, 960, 960, shirt, hair, "back"]) : t.sit(cx + dx, 960, { base: 960, view: "back" });
+      put(963, [0, 1, 2].map(i => rect(cx - 138, 893 + i * 14, 276, 11, wood[1], 'rx="4"')).join("") + [-142, -50, 42, 134].map(dx => rect(cx + dx, 888, 8, 50, "#59636a", 'rx="3"')).join(""));
+    };
+    // Seen from its end: a tall back down the middle, with two seats on each side of it, far enough out that people sitting back to back never touch
+    const sideways = (cx, taken, shirt, hair) => {
+      solid(cx, 966, 184, 130);
+      const BASES = [886, 956], steel = "#59636a";
+      put(840, `<ellipse cx="${cx}" cy="916" rx="112" ry="56" fill="#2b213626"/>` + [-66, 58].map(dx => rect(cx + dx, 838, 8, 30, steel)).join("")
+        + BASES.map(base => [-1, 1].map(way => { const x = way > 0 ? cx + 7 : cx - 85; return rect(x, base - 60, 78, 44, wood[1], 'rx="8"') + rect(x, base - 26, 78, 11, wood[2], 'rx="5"'); }).join("")).join("") + `<path d="M${cx - 8} 786q0-8 8-8t8 8V942H${cx - 8}z" fill="${wood[0]}"/><path d="M${cx - 8} 786q0-8 8-8t8 8v8H${cx - 8}z" fill="${wood[1]}"/>` + rect(cx - 8, 866, 16, 3, wood[2]));
+      for (const way of [-1, 1]) for (const base of BASES) way * base === taken ? rider([cx + way * 50, base + 2, base, shirt, hair, "side", way]) : t.sit(cx + way * 50, base + 2, { base, view: "side", way, from: [cx + way * 124, base] });
+      put(959, [-66, 58].map(dx => rect(cx + dx, 941, 8, 27, steel)).join("") + rect(cx - 74, 941, 148, 6, steel, 'rx="3"'));
+    };
+    bench(1040, 92, "#8b5a7a", "#2b2136"); bench(2220, -92, "#33587a", "#b9b9c3"); sideways(1830, 956, "#4d8a5a", "#5b3a29");
     for (const x of [600, 1610]) { solid(x, 1010, 76, 34); put(1010, oval(x, 1010, 60, 13, "#2b213633") + rect(x - 38, 540, 76, 470, open ? "#dfe3e5" : "#c9cfd2") + rect(x - 38, 540, 20, 470, "#eef1f2") + rect(x + 22, 540, 16, 470, "#aab2b7") + rect(x - 38, 700, 76, 40, red ? "#c9303a" : hsr ? "#d9641e" : "#7a3f98") + rect(x - 42, 988, 84, 22, "#8d979d"), [x, 50, 440]); }
     const people = { airport: [[1010, 700, "#e0a22e", "#5b3a29", "back"], [1470, 690, "#5b7fb0", "#2b2136", "back"], [2330, 760, "#c65d7b", "#2b2136", "side"]], red: [[960, 690, "#33587a", "#2b2136", "back"], [1520, 700, "#c65d7b", "#5b3a29", "back"], [2110, 700, "#6f9b46", "#b9b9c3", "back"], [2430, 820, "#46506b", "#2b2136", "side"]], hsr: [[1110, 700, "#7c9a4d", "#b9b9c3", "back"], [1960, 690, "#8b5a7a", "#2b2136", "back"], [2400, 780, "#5b7fb0", "#5b3a29", "side"]] }[kind];
     for (const [x, y, shirt, hair, view] of people) { solid(x, y, 40, 14); put(y, oval(x, y, 28, 8, "#2b213633") + at(x, y, traveller(shirt, hair), view) + (red ? "" : rect(x + 26, y - 50, 30, 46, "#c8372b", 'rx="5"') + line(`M${x + 34} ${y - 50}v-20h14v20`, "#4c5660", 4))); }

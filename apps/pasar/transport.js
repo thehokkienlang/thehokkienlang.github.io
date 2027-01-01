@@ -27,7 +27,7 @@ const PASAR_TRANSPORT = (() => {
   const shelter = name => oval(0, 0, 158, 9, "#2b213630") + [-140, 132].map(x => rect(x, -200, 10, 200, "#7d868b") + rect(x + 1, -200, 3, 200, "#a9b2b6")).join("")
     + rect(-128, -176, 92, 140, "#eef3f4", 'rx="4" stroke="#66727a" stroke-width="4"') + rect(-120, -168, 76, 22, "#0f5ea8") + each(5, i => rect(-118, -138 + i * 18, 16, 11, "#c4dc3a", 'rx="1"') + rect(-98, -135 + i * 18, 50 - (i % 3) * 9, 5, "#a3afb4"))
     + rect(40, -180, 84, 146, "#26343c", 'rx="4" stroke="#66727a" stroke-width="4"') + rect(46, -174, 72, 134, "#f7d36b") + `<circle cx="82" cy="-122" r="25" fill="#e0651f"/><path d="M60-84h44l-6 30h-32z" fill="#fff" stroke="#c8372b" stroke-width="3"/>` + rect(56, -50, 52, 5, "#8a3a22")
-    + rect(-34, -178, 72, 130, "#cfe4ea", 'opacity=".55"') + rect(-128, -44, 252, 9, "#8d969b", 'rx="2"') + each(4, i => rect(-102 + i * 64, -35, 8, 35, "#7d868b"))
+    + rect(-34, -178, 72, 130, "#cfe4ea", 'opacity=".55"') + rect(-133, -44, 264, 9, "#8d969b", 'rx="2"') + each(5, i => rect(-133 + i * 64, -35, 8, 35, "#7d868b"))
     + roof(name);
   // The slim grey roof of a Singapore shelter, tipped up towards the road, with the stop's name on a blue bar.
   const roof = name => `<path d="M-176-212L176-222V-206L-176-198z" fill="#7d868b"/><path d="M-176-212L176-222V-218L-176-208z" fill="#a9b2b6"/>` + rect(-104, -240, 208, 22, "#0f5ea8", 'rx="2"') + `<text y="-224" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${name}</text>`;
@@ -47,7 +47,7 @@ const PASAR_TRANSPORT = (() => {
   };
 
   // A bench with no shelter over it, for a stop that is indoors
-  const bench = oval(0, 0, 148, 9, "#2b213630") + rect(-128, -44, 252, 9, "#8d969b", 'rx="2"') + rect(-128, -84, 252, 26, "#8d969b", 'rx="3"') + each(4, i => rect(-102 + i * 64, -84, 8, 84, "#7d868b"));
+  const bench = oval(0, 0, 148, 9, "#2b213630") + rect(-133, -44, 264, 9, "#8d969b", 'rx="2"') + rect(-133, -84, 264, 26, "#8d969b", 'rx="3"') + each(5, i => rect(-133 + i * 64, -84, 8, 84, "#7d868b"));
   // The belt behind an airport counter, which carries the suitcases away
   const belt = (x, y, w) => `<svg x="${x}" y="${y - 74}" width="${w}" height="96"><g class="belt">${each(Math.ceil(w / 130) + 2, i => { const at = i * 130 - 110, tall = 40 + (i * 2 % 3) * 7, colour = ["#2f6f9f", "#c8372b"][i % 2]; return rect(at, 74 - tall, 54, tall, colour, 'rx="6"') + rect(at + 17, 66 - tall, 20, 9, "none", 'stroke="#2b2136" stroke-width="4"') + rect(at + 10, 74 - tall, 4, tall, "#00000026") + rect(at + 40, 74 - tall, 4, tall, "#00000026"); })}</g>${rect(0, 74, w, 12, "#33393e")}${rect(0, 74, w, 3, "#5d666c")}<g class="belt">${each(Math.ceil(w / 26) + 12, i => rect(i * 26 - 260, 77, 3, 9, "#1d2024"))}</g>${rect(0, 86, w, 10, "#9aa3a8")}</svg>`;
 

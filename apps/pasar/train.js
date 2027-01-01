@@ -120,9 +120,9 @@ const PASAR_TRAIN = (() => {
         // The luggage shelf with its coloured rail, bags, and a number under each window
         const shelf = rect(from, 196, to - from, 24, "#f7f8f7") + rect(from, 214, to - from, 10, plan.rail) + each(6, i => { const x = from + 90 + i * (to - from - 180) / 5.4; return rect(x, 166, 66, 32, ["#4d5560", "#a5473c", "#33587a", "#c9a45c", "#5f7a55", "#6b4c7a"][i], 'rx="6"') + rect(x + 24, 159, 18, 9, "none", 'stroke="#3b4148" stroke-width="3" rx="4"'); });
         const plates = numbers.map(number => rect(plan.seats[number] - 24, 399, 48, 36, "#4a5459", 'rx="8"') + `<text x="${plan.seats[number]}" y="426" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">${number}</text>`).join("");
-        // The carriage's number by its doors, and the way on to the next one
-        const far = plan.way > 0 ? plan.ends[1] : plan.ends[0], sign = (x, text, colour) => rect(x - 44, 262, 88, 42, colour, 'rx="8"') + `<text x="${x}" y="292" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">${text}</text>`;
-        const signs = sign(plan.door + plan.way * 124, `Car ${plan.car}`, "#4a5459") + (trip.dispute === "fetch" && plan.car < 6 ? rect(plan.way > 0 ? far - 96 : far, 742, 96, 60, "#3f9e6b", 'opacity=".35"') + line(`M${far - plan.way * 92} 772h${plan.way * 56}m${-plan.way * 22}-18l${plan.way * 22} 18l${-plan.way * 22} 18`, "#d9f5e4", 8, 'stroke-linecap="round" stroke-linejoin="round"') : "");
+        // The carriage's number by its doors, clear of them when they slide open, and the way on to the next one
+        const far = plan.way > 0 ? plan.ends[1] : plan.ends[0], sign = (x, text, colour) => rect(x - 37, 264, 74, 38, colour, 'rx="8"') + `<text x="${x}" y="291" font-size="21" font-weight="800" fill="#fff" text-anchor="middle">${text}</text>`;
+        const signs = sign(plan.door + plan.way * 180, `Car ${plan.car}`, "#4a5459") + (trip.dispute === "fetch" && plan.car < 6 ? rect(plan.way > 0 ? far - 96 : far, 742, 96, 60, "#3f9e6b", 'opacity=".35"') + line(`M${far - plan.way * 92} 772h${plan.way * 56}m${-plan.way * 22}-18l${plan.way * 22} 18l${-plan.way * 22} 18`, "#d9f5e4", 8, 'stroke-linecap="round" stroke-linejoin="round"') : "");
         return shell(t, { ...plan, windows: numbers.map(number => [plan.seats[number] - 58, 250, 116, 138]) }, { wall: "#efede6", frame: "#cfd2cf", radius: 30, floor: plan.floor, speck: plan.speck, skirting: "#c9c8c0", stops: ["#e6e8e6", "#cfd4d3", "#e07a2c"] }) + shelf + plates + signs;
       },
     };

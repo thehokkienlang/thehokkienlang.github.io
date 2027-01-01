@@ -203,15 +203,15 @@ exchange, so Haru's ear decides.
 
 ## The airports
 
-Each airport is three rooms, and each room has its own job. All of them are squeezed to fit.
+Each airport is split into rooms, and each room has its own job: three at Changi and five at Taoyuan. All of them are squeezed to fit.
 
 - **Changi, Terminal 1** (`changi.js`): the basement bus stop (`changiStop`), the departure hall with check-in (`changi`) and the gates (`changiGates`). Terminal 1 is used
   because it faces Jewel: on [OpenStreetMap](https://www.openstreetmap.org/#map=18/1.36060/103.98975) the waterfall is about 140 m from its public hall, straight across
   the road, and the other terminals are farther away and to one side. No photograph of the waterfall seen from inside the hall was found, so that view is worked out from the
   map. [Kinetic Rain](https://en.wikipedia.org/wiki/Kinetic_Rain) hangs in the real hall, and the Water Lily Garden is past the real gates. The rest is from
   [photographs](https://commons.wikimedia.org/wiki/Category:Singapore_Changi_Airport_Terminal_1).
-- **Taoyuan, Terminal 1** (`airport.js`): passport control and luggage (`airportEntry`), the arrivals hall with the MRT (`airport`) and the departure hall
-  (`airportDepart`). Scoot flies between the two Terminal 1s. The slatted roof, marble pillars and timber desks are from
+- **Taoyuan, Terminal 1** (`airport.js`): passport control (`airportEntry`), an escalator down to the luggage hall (`airportBags`), the arrivals hall with the MRT (`airport`), the departure hall with check-in
+  (`airportDepart`) and the gate for Singapore (`airportGate`). The snack machine at the gate (`buySnack`) sells a famous snack whose name is partly covered on purpose. It is drawn as strokes, not text, so it has no reading. Scoot flies between the two Terminal 1s. The slatted roof, marble pillars and timber desks are from
   [the architects' photographs](https://www.archdaily.com/771071/regeneration-of-taoyuan-international-airport-terminal-1-norihiko-dan-and-associates) and
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Interior_of_Taiwan_Taoyuan_International_Airport_Terminal_1).
 
@@ -219,11 +219,15 @@ As in real life, only the MRT stops at the airport. The [MRT fare to
 Taipei](https://travel.tycg.gov.tw/en/traffic/airportmrt) (NT$160) and the 35-minute journey are real. A game saved before
 0.3 with an airport-bought ticket to Tainan gets the money back, and one saved before 0.10 at the passport desk opens in `airportEntry`.
 
+The luggage hall is drawn from [photographs taken there in March 2024](https://commons.wikimedia.org/wiki/Category:Baggage_carousels_in_Taiwan). No photograph of the
+passport desks was found, so their layout is the usual one, with the ceiling and floor of the corridor that leads to them. 海關 is not in the dictionary yet, so
+customs shows its crest and no word.
+
 ## On the trains
 
 Each ride is a train of its own, named after where it goes, such as “High-speed rail to Tainan” (`boardTrain` in `game.js`).
 It goes straight there: it leaves, runs for a while, slows into the station and opens its doors, and stepping out puts the
-player at the destination (`runTrain`). At the doors the player can skip ahead to the station. `state.trip` holds the ride.
+player at the destination (`runTrain`). At the doors the player can skip ahead to the station, once they have been shut for three seconds (`SKIP_AFTER`). `state.trip` holds the ride.
 Each quest is on one train only (`WANTS`), and can be skipped.
 
 - **Airport to Taipei Station:** get your own suitcase up onto the top shelf of the luggage rack. It is heavy, so press the
@@ -294,8 +298,8 @@ platforms on the third floor, so the player goes up to them. It is drawn from ph
 Sources: [Taipei](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99), [its Airport MRT station](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99_(%E6%A1%83%E5%9C%92%E6%8D%B7%E9%81%8B)) and
 [Tainan](https://zh.wikipedia.org/zh-tw/%E9%AB%98%E9%90%B5%E5%8F%B0%E5%8D%97%E7%AB%99) on Wikipedia, and [OpenStreetMap](https://www.openstreetmap.org/#map=18/25.0478/121.5170).
 
-The escalators (`escalator.js`) are seen from the side. They have a plate with faint arrows in place of a portal. Stepping onto it carries the player along (`carry` in `game.js`), and the ride waits for
-the announcement: a real clip in the metro (`clip.escalator`), and the same words in the game's own voice at the high-speed rail stations.
+The escalators (`escalator.js`) are seen from the side. They have a plate with faint arrows in place of a portal. Stepping onto it carries the player along (`carry` in `game.js`). Meanwhile you hear
+the announcement, a recording from the metro (`clip.escalator`). It is longer than the ride (`RIDE`), so it goes on in the next room. The high-speed rail stations play it too, because no recording of theirs was found.
 
 Both are squeezed to fit. Taipei Station is the only
 place in Taiwan where the player changes trains. In real life most people go from the airport to Tainan through Taoyuan's

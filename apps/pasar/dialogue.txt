@@ -791,8 +791,8 @@ English: I have no passport.
 Note: A silly reply; the officer answers 什物?
 
 [officer.purpose]  Officer
-Hokkien: 來𨑨迌’뽀ˊ?
-Reading: 來[래]𨑨迌[칟ˆ토ˊ]’뽀ˊ?
+Hokkien: 噉是來𨑨迌?
+Reading: 噉[감ˆ]是[시]來[래]𨑨迌[칟ˆ토ˊ]?
 English: Here on holiday?
 Note:
 
@@ -827,8 +827,8 @@ English: Three dollars.
 Note: A wrong reply; the officer answers 什物?
 
 [officer.go]  Officer
-Hokkien: 好. 歡迎來台灣.
-Reading: 好[호ˋ]. 歡迎[환ˉ꼥]來[래]台灣[대완ˊ].
+Hokkien: 好. 歡迎來到台灣!
+Reading: 好[호ˋ]. 歡迎[환ˉ꼥]來到[래ᄀᅷˋ]台灣[대완ˊ]!
 English: OK. Welcome to Taiwan.
 Note:
 
@@ -2124,7 +2124,7 @@ Note: Recorded on the Red Line. The words are from https://blog.louie.lu/2019/07
 Hokkien: 請手 扞好勢, 跤 徛好在.
 Reading: 請[챨ˆ]手[츄ˋ] 扞[활]好勢[호ˆ세], 跤[카ˆ] 徛[캬]好[호ˆ]在[재ˉ].
 English: Please hold the handrail firmly, and stand steadily.
-Note: The same words in the game's own voice, for the high-speed rail stations.
+Note: The same words in the game's own voice, used only if the recording is taken out.
 
 [clip.mrtTransfer]  Announcement
 Hokkien: 後一站, 終點站 台北車站. 欲去台鐵, 高鐵, 台北捷運’에 旅客 請佇咧本站 盤車.

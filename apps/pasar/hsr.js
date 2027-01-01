@@ -14,13 +14,16 @@ const PASAR_HSR = (() => {
     const { rect, oval, line, each, put, solid, solids, at, traveller, person, stand, sign, seated, busStop, helped } = t;
     const { main } = look, front = bus ? 1108 : 1290; // where the hall ends
     // Toilets
-    solids.push([155, 440, 415, 540]);
-    put(540, rect(165, 250, 240, 290, "#e6e0d6") + [225, 345].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 285, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
+    solids.push([75, 440, 335, 540]);
+    put(540, rect(85, 250, 240, 290, "#e6e0d6") + [145, 265].map((x, i) => rect(x - 44, 300, 88, 240, i ? "#c65d7b" : "#3b78b5") + `<circle cx="${x}" cy="356" r="13" fill="#fff"/><path d="${i ? `M${x} 374l24 52h-48z` : `M${x - 17} 374h34v52h-34z`}" fill="#fff"/>`).join("") + sign("toilet", 205, 176, { colour: "#3b5f8a", width: 220, height: 74 }));
 
     // The escalators to the trains
     const escalator = (cx, who, label, id, colour, up, way) => {
-      PASAR_ESCALATOR.draw(t, { who, label, cx, up, way, shell: look.edge });
-      put(540, sign(id, PASAR_ESCALATOR.middle(who), 176, { colour, rail: up ? "up" : "down", width: 250, height: 74 }));
+      PASAR_ESCALATOR.draw(t, { who, label, cx, up, way, shell: look.edge, tall: 272,
+        // Tainan's platform is upstairs, in the open air, with a train standing at it
+        upstairs: (x, top, wide) => rect(x, top - 272, wide, 272, "#bfe0f0") + oval(x + 90, top - 196, 54, 13, "#fff", 'opacity=".85"') + rect(x, top - 272, wide, 34, "#59636a") + rect(x, top - 240, wide, 8, "#8d979d") + rect(x, top - 78, wide, 78, "#9cc3a4")
+          + rect(x, top - 132, wide, 104, "#f7f6f1") + rect(x, top - 132, wide, 5, "#fff") + rect(x, top - 62, wide, 18, "#e8601c") + rect(x, top - 44, wide, 7, "#26242a") + each(6, i => rect(x + 14 + i * 40, top - 110, 27, 34, "#9cc6d6", 'rx="8" stroke="#59636a" stroke-width="2"')) + rect(x, top - 28, wide, 28, "#c9cfd2") + rect(x, top - 20, wide, 7, "#f0c419") });
+      put(540, sign(id, PASAR_ESCALATOR.middle(who), metros ? 306 : 176, { colour, rail: up ? "up" : "down", width: 250, height: 74 }));
     };
     if (metros) { // each line has its own way in
       escalator(880, "toAirportMrt", "Go down to the Airport MRT", "airportMrt", "#743691", false, -1);
@@ -47,11 +50,12 @@ const PASAR_HSR = (() => {
     seats(380, 830); seats(2340, 840);
     if (bus) { seats(380, 1010); seats(800, 1010); }
     const pot = (x, y) => { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#3a2a1e33") + rect(x - 22, y - 38, 44, 38, "#f1ebe2", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); };
-    for (const x of metros ? [452, 2050] : [480, 1540]) pot(x, 560);
-    for (const x of [80, 2560]) pot(x, bus ? 1040 : 1180);
+    for (const x of metros ? [400, 2050] : [480]) pot(x, 560);
+    for (const x of bus ? [80, 2490] : [80, 2560]) pot(x, bus ? 1040 : 1180);
     const foot = bus ? 1080 : 1190;
     const branched = x => [[-118, 9], [-46, 11], [46, 11], [118, 9]].map(([dx, w]) => line(`M${x} 318L${x + dx} 126`, "#f7f9f9", w + 3) + line(`M${x + 3} 318L${x + dx + 4} 126`, "#b3bcc0", 3)).join("") + rect(x - 15, 312, 30, 132, "#f7f9f9") + rect(x + 5, 312, 10, 132, "#cdd4d6") + rect(x - 20, 306, 40, 13, "#7f8a90");
-    for (const x of [580, 1440, 2130]) { solid(x, foot, 54, 30); put(foot, oval(x, foot, 44, 11, "#3a2a1e33") + rect(x - 25, foot - 430, 50, 430, look.band) + rect(x - 25, foot - 430, 14, 430, look.wall) + rect(x - 29, foot - 22, 58, 22, look.edge), [x, 42, 400]); }
+    // The pillars. Tainan's go right up to the roof, and stand clear of the board, the machines and the counter.
+    for (const x of bus ? [590, 1490, 2600] : [580, 1440, 2130]) { const tall = bus ? foot : 430; solid(x, foot, 54, 30); put(foot, oval(x, foot, 44, 11, "#3a2a1e33") + rect(x - 25, foot - tall, 50, tall, look.band) + rect(x - 25, foot - tall, 14, tall, look.wall) + (bus ? `<path d="M${x - 78} 0h156l-50 64h-56z" fill="${look.edge}"/>` + rect(x - 30, 60, 60, 10, look.ink, 'opacity=".55"') : "") + rect(x - 29, foot - 22, 58, 22, look.edge), [x, 42, bus ? foot - 60 : 400]); }
     const bag = (x, y, colour) => rect(x - 14, y - 46, 28, 42, colour, 'rx="5"') + line(`M${x - 7} ${y - 46}v-20h14v20`, "#4c5660", 4) + oval(x - 8, y - 3, 4, 4, "#2b2136") + oval(x + 8, y - 3, 4, 4, "#2b2136");
     for (const [x, y, shirt, hair, view, colour] of travellers) { solid(x + 14, y, 84, 16); put(y, at(x, y, traveller(shirt, hair), view) + bag(x + 42, y, colour)); }
 
@@ -80,25 +84,24 @@ const PASAR_HSR = (() => {
     }
 
     // Taipei's great hall, from photographs: a glass roof, walls of tan granite with balconies set into them, a band of brown metal, and the
-    // long blue timetable with a round clock in the middle and a red one above.
+    // long blue timetable with a round clock in the middle, high on the wall, and a red one between the signs below it.
     const hall = !metros ? "" : rect(0, 0, 2640, 52, "#cfe6f0") + each(45, i => rect(i * 60, 0, 4, 52, "#8fa3ad")) + rect(0, 24, 2640, 4, "#8fa3ad") + rect(0, 50, 2640, 10, "#6f5a48")
       + rect(0, 60, 2640, 104, "#bd9062") + each(4, row => each(34, i => (i * 7 + row * 5) % 4 ? "" : rect(i * 80 - (row % 2) * 40, 60 + row * 26, 80, 26, (i + row) % 3 ? "#ad7f53" : "#c99d70"))) + each(34, i => rect(i * 80, 60, 1.5, 104, "#8a6443")) + each(4, row => rect(0, 60 + row * 26, 2640, 1.5, "#8a6443"))
-      + [230, 930, 1400, 2070].map(x => rect(x - 110, 60, 220, 104, "#2f241d") + [-74, 0, 74].map(dx => rect(x + dx - 28, 68, 56, 58, "#1b1a20") + rect(x + dx - 20, 76, 18, 30, "#e8c98a", 'opacity=".55"') + rect(x + dx + 4, 76, 18, 30, "#9fb8c4", 'opacity=".4"')).join("") + rect(x - 118, 126, 236, 38, "#e9e6e0")).join("")
+      + [230, 1560, 1830, 2280].map(x => rect(x - 110, 60, 220, 104, "#2f241d") + [-74, 0, 74].map(dx => rect(x + dx - 28, 68, 56, 58, "#1b1a20") + rect(x + dx - 20, 76, 18, 30, "#e8c98a", 'opacity=".55"') + rect(x + dx + 4, 76, 18, 30, "#9fb8c4", 'opacity=".4"')).join("") + rect(x - 118, 126, 236, 38, "#e9e6e0")).join("")
       + rect(0, 164, 2640, 282, "#5a3422") + each(38, i => rect(i * 70, 164, 2, 282, "#442617")) + rect(0, 164, 2640, 6, "#3a2015") + rect(0, 410, 2640, 36, "#46281a");
     const row = (x, w, y, colour, texts) => rect(x, y, w, 19, colour) + texts.map(([dx, text, ink]) => `<text x="${x + dx}" y="${y + 14.500}" font-size="13" font-weight="700" fill="${ink}">${text}</text>`).join("");
     const half = (x, title, cities) => rect(x, 278, 352, 118, "#101a66") + `<text x="${x + 176}" y="293" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${title}</text>` + cities.map((city, i) => row(x + 4, 344, 299 + i * 19, i % 2 ? "#2a39b8" : "#17237f", [[10, ["15:00", "15:20", "16:00", "16:20", "16:40"][i], "#fff"], [86, city, "#ffe27a"], [214, ["Platform 1", "Platform 1", "Platform 2", "Platform 1", "Platform 2"][i], "#fff"], [296, "On time", "#7fe0a0"]])).join("");
-    const timetable = !metros ? "" : rect(552, 268, 816, 138, "#0c0f1c", 'rx="4"') + half(560, "SOUTHBOUND", ["TAINAN", "TAICHUNG", "TAINAN", "KAOHSIUNG", "CHIAYI"]) + half(1008, "NORTHBOUND", ["NANGANG", "NANGANG", "KEELUNG", "HUALIEN", "NANGANG"]) + rect(914, 278, 92, 118, "#101a66") + `<circle cx="960" cy="336" r="38" fill="#fff" stroke="#c8cfe8" stroke-width="3"/>` + each(12, i => `<rect x="959" y="302" width="2" height="7" fill="#26242a" transform="rotate(${i * 30} 960 336)"/>`) + line("M960 336l-18-16M960 336l16-1", "#26242a", 4)
-      + rect(890, 184, 110, 50, "#15100e", 'rx="4" stroke="#8a6a50" stroke-width="3"') + `<text x="945" y="220" font-size="32" font-weight="800" fill="#ff5a36" text-anchor="middle">14:52</text>`;
+    const timetable = !metros ? "" : [620, 960, 1300].map(x => rect(x - 3, 52, 6, 100, "#26242a")).join("") + `<g transform="translate(0 -122)">` + rect(552, 268, 816, 138, "#0c0f1c", 'rx="4"') + half(560, "SOUTHBOUND", ["TAINAN", "TAICHUNG", "TAINAN", "KAOHSIUNG", "CHIAYI"]) + half(1008, "NORTHBOUND", ["NANGANG", "NANGANG", "KEELUNG", "HUALIEN", "NANGANG"]) + rect(914, 278, 92, 118, "#101a66") + `<circle cx="960" cy="336" r="38" fill="#fff" stroke="#c8cfe8" stroke-width="3"/>` + each(12, i => `<rect x="959" y="302" width="2" height="7" fill="#26242a" transform="rotate(${i * 30} 960 336)"/>`) + line("M960 336l-18-16M960 336l16-1", "#26242a", 4)
+      + `</g><g transform="translate(0 132)">` + rect(890, 184, 110, 50, "#15100e", 'rx="4" stroke="#8a6a50" stroke-width="3"') + `<text x="945" y="220" font-size="32" font-weight="800" fill="#ff5a36" text-anchor="middle">14:52</text></g>`;
 
     // The departures board, the walls and the floor
     const board = metros ? "" : "<g>" + rect(1000, 176, 460, 230, "#1d2733", 'rx="10" stroke="#8d8178" stroke-width="6"') + `<text x="1230" y="216" font-size="26" font-weight="800" fill="#ffd75e" text-anchor="middle" letter-spacing="3">DEPARTURES</text>`
       + look.board.map((city, i) => `<text x="1040" y="${258 + i * 38}" font-size="25" font-weight="700" fill="#ffb27a">${["15:00", "15:20", "16:00", "16:20"][i]}</text><text x="1160" y="${258 + i * 38}" font-size="25" font-weight="700" fill="#e8f1f4">${city}</text><circle cx="1410" cy="${250 + i * 38}" r="8" fill="${i ? "#9fd0c0" : "#ffd75e"}"/>`).join("") + "</g>";
     const roof = metros ? ""
       : `<path d="M0 0H2640V60L0 132z" fill="${look.top}"/>` + each(45, i => line(`M${i * 60} 0V${132 - i * 60 * 72 / 2640}`, look.arch, 3)) + each(9, i => rect(90 + i * 290, 70 - i * 5, 130, 10, "#fffdf0", 'rx="5"'));
-    const glass = metros ? "" : rect(430, 128, 570, 312, "#bfe0f0") + rect(430, 300, 570, 60, "#9cc3a4") + rect(430, 352, 570, 30, "#6fa9bd") + rect(430, 380, 570, 60, "#b9c4bd") + [500, 640, 790, 930].map(x => oval(x, 296, 34, 26, "#5d9a5c") + rect(x - 3, 300, 6, 40, "#7a5638")).join("") + each(8, i => rect(428 + i * 81, 128, 8, 312, "#3f484e")) + [128, 196, 264, 332, 434].map(y => rect(430, y, 574, 6, "#3f484e")).join("")
-      + rect(2380, 342, 260, 14, look.edge) + rect(2520, 292, 120, 52, "#cfe3ea", 'opacity=".8"') + rect(2516, 286, 124, 7, "#1f2428");
-    return rect(0, 0, 2640, 476, look.wall) + (metros ? hall + timetable : rect(0, 400, 2640, 46, look.band) + rect(0, 420, 2640, 8, main)) + glass + (metros ? "" : [580, 850, 1530].map(branched).join("")) + roof + board
-      + (metros ? "" : `<text x="1320" y="66" font-size="40" font-weight="800" fill="${look.ink}" text-anchor="middle" letter-spacing="6" stroke="${look.top}" stroke-width="10" paint-order="stroke">${look.name}</text>`)
+    const glass = metros ? "" : rect(430, 128, 570, 312, "#bfe0f0") + rect(430, 300, 570, 60, "#9cc3a4") + rect(430, 352, 570, 30, "#6fa9bd") + rect(430, 380, 570, 60, "#b9c4bd") + [500, 640, 790, 930].map(x => oval(x, 296, 34, 26, "#5d9a5c") + rect(x - 3, 300, 6, 40, "#7a5638")).join("") + each(8, i => rect(428 + i * 81, 128, 8, 312, "#3f484e")) + [128, 196, 264, 332, 434].map(y => rect(430, y, 574, 6, "#3f484e")).join("");
+    return rect(0, 0, 2640, 476, look.wall) + (metros ? hall + timetable : rect(0, 400, 2640, 46, look.band) + rect(0, 420, 2640, 8, main)) + glass + (metros ? "" : [800].map(branched).join("")) + roof + board
+      + (metros ? "" : `<text x="1045" y="60" font-size="32" font-weight="800" fill="${look.ink}" text-anchor="middle" letter-spacing="6" stroke="${look.top}" stroke-width="10" paint-order="stroke">${look.name}</text>`)
       + rect(0, 446, 2640, 30, look.edge) + rect(0, 476, 2640, front - 476, "url(#terrazzo)") + rect(0, 476, 2640, front - 476, look.tint, 'opacity=".14"') + rect(0, 476, 2640, 30, "#3a2a1e14") + rect(metros ? 872 : 1160, 870, metros ? 1286 : 928, 16, "#f0c419", 'opacity=".8"') + each(metros ? 17 : 12, i => rect((metros ? 890 : 1190) + i * 76, 874, 26, 8, "#fff6cf")) + (metros ? [872, 1002, 2142] : [2072]).map(x => rect(x, 580, 16, 290, "#f0c419", 'opacity=".8"')).join("")
       + (bus ? "" : rect(0, 1290, 2640, 110, look.band) + rect(0, 1290, 2640, 8, look.edge)) + ground;
   }
