@@ -11,6 +11,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from dictionary_schema import DICTIONARY_COLUMNS
 from dictionary_data import load_dictionary_data, sidecar_path
 from dictionary_pages import entry_page_routes, entry_redirect_routes
+from dictionary_references import IME_ONLY_CATEGORY
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
@@ -247,6 +248,10 @@ def main():
     categories = {item["id"]: item for item in data["categories"]}
     assert set(categories) == {"food", "place-names"}
     assert all(item["entryCount"] > 0 for item in categories.values())
+    listed = entry_page_routes(data["entries"])
+    ime_only = [entry for entry in data["entries"] if IME_ONLY_CATEGORY in entry["categories"]]
+    assert all(entry["active"] and entry["id"] not in listed for entry in ime_only), \
+        "IME-only entries must stay typeable and have no Dictionary page"
     assert any("food" in entry["categories"] for entry in data["entries"])
     assert any("place-names" in entry["categories"] for entry in data["entries"])
     digest = hashlib.sha256((ROOT / "data/hokkien_hanri_dict.tsv").read_bytes()).hexdigest()

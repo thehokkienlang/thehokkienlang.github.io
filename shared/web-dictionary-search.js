@@ -28,8 +28,16 @@
     return `${headword}\u0000${reading}`;
   }
 
+  // Words the input methods and the translator know but the Dictionary never lists
+  // (IME_ONLY_CATEGORY in tools/dictionary_references.py).
+  const IME_ONLY_CATEGORY = "ime-only";
+
+  function imeOnlyEntry(entry) {
+    return Boolean(entry.categories?.includes(IME_ONLY_CATEGORY));
+  }
+
   function visibleDictionaryEntry(entry) {
-    return searchableEntry(entry) && !entry.correctedFrom && !entry.autoSandhi;
+    return searchableEntry(entry) && !entry.correctedFrom && !entry.autoSandhi && !imeOnlyEntry(entry);
   }
 
   function groupEntries(entries) {
@@ -294,5 +302,5 @@
     return queries.includes(folded) ? [] : merged;
   }
 
-  root.TliDictionarySearch = { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, groupWords, matchRanges, rankGroups, scoreGroup };
+  root.TliDictionarySearch = { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, groupWords, imeOnlyEntry, matchRanges, rankGroups, scoreGroup };
 })(window);

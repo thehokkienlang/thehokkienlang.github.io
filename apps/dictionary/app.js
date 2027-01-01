@@ -30,7 +30,7 @@ const {
   renderToneMarkedReading,
 } = ImeCore;
 // Grouping, ranking and entry addresses are shared with the site search.
-const { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, groupWords, matchRanges, rankGroups, scoreGroup } = window.TliDictionarySearch;
+const { entryIdParts, entryHeadword, entryPath, exactMatches, groupEntries, groupWords, imeOnlyEntry, matchRanges, rankGroups, scoreGroup } = window.TliDictionarySearch;
 
 const state = {
   entries: [],
@@ -1091,7 +1091,8 @@ async function loadDictionary() {
     state.groups = groupEntries(state.entries);
     resolveDictionary({ entries: state.entries, index: state.dictionaryIndex });
     state.loaded = true;
-    dataStatus.textContent = siteText(`${(data.counts?.active_entries || state.entries.length).toLocaleString("en")} entries, still growing`);
+    const listedCount = (data.counts?.active_entries || state.entries.length) - state.entries.filter(imeOnlyEntry).length;
+    dataStatus.textContent = siteText(`${listedCount.toLocaleString("en")} entries, still growing`);
     renderCategoryFilters();
     renderResults();
   } catch (error) {
