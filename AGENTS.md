@@ -75,20 +75,16 @@ The browser and Python engines implement the same IME rules and must agree. Read
 
 ## Release checks
 
-Run these only after Haru has said yes to committing and pushing (see Git
-workflow).
+After Haru says yes, run this **once** for any change, dictionary included:
 
-- For documentation alone (root `AGENTS.md`, `CLAUDE.md`, `README.md` or Markdown
-  under `docs/`), review the diff and run `git diff --check`.
-- For dictionary TSV edits and their snapshots alone, use the SOP below.
-- Otherwise, run `python -X utf8 tools/check_release.py --changed --quiet`. It
-  selects website or full checks. For mixed changes that include dictionary TSVs,
-  also follow the SOP below.
-- After a fix, resume with `--from "<section label>"` only if all skipped checks
-  passed and remain valid. Dictionary edits require the complete run below.
+`python -X utf8 tools/check_release.py --changed --quiet`
 
-Checks need Node.js and `python -m pip install -r requirements-dev.txt`.
-Desktop IME checks also need Tkinter.
+- It picks the checks that the change needs. Don't add `--source-only`: it
+  repeats the same checks.
+- For Markdown alone, `git diff --check` is enough.
+- If it fails, fix the cause and resume with `--from "<section label>"`. Start
+  again only if the fix affects a check that has already passed.
+- It needs Node.js, Tkinter and `python -m pip install -r requirements-dev.txt`.
 
 ## Dictionary Update SOP
 
@@ -99,25 +95,21 @@ NFC and **CRLF**; `docs/dictionary-tsv-schema.md` defines the columns.
 
 1. Wait for any Dictionary Editor save or refresh to finish.
 2. Edit only the intended rows and stable IDs.
-3. Sort, then validate:
+3. Sort, validate and rebuild:
    - `python -X utf8 tools/sort_dictionary_tsv.py`
    - `python -X utf8 tools/validate_dictionary_tsv.py`
-4. Rebuild the data: `python -X utf8 tools/build_dictionary_json.py`
-5. Review the effect on entry counts, IDs, candidate order, lookup metadata and
+   - `python -X utf8 tools/build_dictionary_json.py`
+4. Review the effect on entry counts, IDs, candidate order, lookup metadata and
    audio.
-6. If every difference is intended, recapture **all three** snapshots:
+5. If every difference is intended, recapture **all three** snapshots:
    - `node tools/check_dictionary_baseline.cjs --capture`
    - `node tools/check_adaptive_ranking.cjs --capture-static`
    - `python -X utf8 tools/check_adaptive_desktop.py --capture-static`
 
    Then read `git diff tests/fixtures/dictionary-baseline.json`. Only reading keys
    and menus that involve the edited entries should have changed.
-7. After Haru says yes to pushing, run
-   `python -X utf8 tools/check_release.py --source-only --quiet`. After any
-   fix, rerun it until one complete run passes.
-8. Run `git diff --check` and `git status --short`, and confirm that no
-   unintended rows, IDs or files changed. Keep the TSVs and snapshots in the same
-   commit.
+6. Keep the TSVs and snapshots in the same commit, with no unintended rows, IDs
+   or files.
 
 Never recapture a snapshot just to silence a failure, and never remove or weaken
 a check.
