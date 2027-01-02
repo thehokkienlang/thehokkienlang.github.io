@@ -20,14 +20,14 @@ English: Have you eaten?
 Note: Only 阿媽 asks this now. The stallholders go straight to the order.
 
 [me.hungry]  You
-Hokkien: 猶未. 꽈 枵.
-Reading: 猶未[얗ˆ쀄ˉ]. 꽈[ˎ] 枵[ᄋᆤˆ].
+Hokkien: 猶未. 꽈 腹肚 枵.
+Reading: 猶未[얗ˆ쀄ˉ]. 꽈[ˎ] 腹肚[박ˆ더ˋ] 枵[ᄋᆤˆ].
 English: Not yet. I'm hungry.
 Note:
 
 [ama.hungryToo]  阿媽
-Hokkien: 꽈 嘛枵.
-Reading: 꽈[ˎ] 嘛[마]枵[ᄋᆤˆ].
+Hokkien: 꽈 腹肚 嘛枵.
+Reading: 꽈[ˎ] 腹肚[박ˆ더ˋ] 嘛[마]枵[ᄋᆤˆ].
 English: I'm hungry too.
 Note:
 
@@ -38,8 +38,8 @@ English: I've eaten.
 Note:
 
 [ama.comeWith]  阿媽
-Hokkien: 꽈 枵. 릐 陪꽈 去.
-Reading: 꽈[ˎ] 枵[ᄋᆤˆ]. 릐[ˎ] 陪[붸]꽈[ˎ] 去[킈].
+Hokkien: 꽈 腹肚 枵. 릐 陪꽈 去.
+Reading: 꽈[ˎ] 腹肚[박ˆ더ˋ] 枵[ᄋᆤˆ]. 릐[ˎ] 陪[붸]꽈[ˎ] 去[킈].
 English: I'm hungry. Come with me.
 Note: New in 0.9.4, for lunch. Please check it.
 
@@ -242,8 +242,8 @@ English: Sorry, no money.
 Note:
 
 [boss.never]  頭家
-Hokkien: 無要緊.
-Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+Hokkien: 𣍐要緊.
+Reading: 𣍐要緊[뾔ᄋᆤˋ긴ˋ].
 English: Never mind.
 Note:
 
@@ -321,8 +321,8 @@ English: Not enough.
 Note:
 
 [auntie.never]  安娣
-Hokkien: 無要緊.
-Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+Hokkien: 𣍐要緊.
+Reading: 𣍐要緊[뾔ᄋᆤˋ긴ˋ].
 English: Never mind.
 Note:
 
@@ -396,8 +396,8 @@ English: I'll go and buy it.
 Note: New in 0.9.4, for lunch. Please check it.
 
 [me.notHungry]  You
-Hokkien: 꽈 無枵.
-Reading: 꽈[ˎ] 無[뽀]枵[ᄋᆤˆ].
+Hokkien: 꽈 腹肚 𣍐枵.
+Reading: 꽈[ˎ] 腹肚[박ˆ더ˋ] 𣍐[뾔]枵[ᄋᆤˆ].
 English: I'm not hungry.
 Note: New in 0.9.4, for lunch. Please check it.
 
@@ -432,8 +432,8 @@ English: A cold one! I want a hot one.
 Note:
 
 [ama.never]  阿媽
-Hokkien: 無要緊.
-Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+Hokkien: 𣍐要緊.
+Reading: 𣍐要緊[뾔ᄋᆤˋ긴ˋ].
 English: Never mind.
 Note:
 
@@ -583,11 +583,11 @@ Reading: 合[합]興[혱ˆ] 豆花[ᄃᅷ훼ˆ]
 English: Hup Heng Beancurd
 Note: Closed stall.
 
-[sign.beehoon]
-Hokkien: 永福 米粉
-Reading: 永[옝ˊ]福[헉] 米粉[삐ˊ훈ˋ]
-English: Eng Hock Bee Hoon
-Note: Closed stall.
+[sign.fishball]
+Hokkien: 永發 魚圓麵
+Reading: 永[옝ˊ]發[홛] 魚圓[희일]麵[미ˉ]
+English: Eng Hoat Fishball Noodles
+Note: New in 0.11.8. Please check it.
 
 [sign.pork]
 Hokkien: 成發 豬肉
@@ -3240,8 +3240,8 @@ English: Auntie, where does it hurt?
 Note:
 
 [ama.noPain]  阿媽
-Hokkien: 無疼! 꽈 真好! 來去 轉厝!
-Reading: 無[뽀]疼[턀]! 꽈[ˎ] 真[진ˉ]好[호ˋ]! 來去[래킈] 轉厝[등ˊ추]!
+Hokkien: 𣍐疼! 꽈 真好! 來去 轉厝!
+Reading: 𣍐[뾔]疼[턀]! 꽈[ˎ] 真[진ˉ]好[호ˋ]! 來去[래킈] 轉厝[등ˊ추]!
 English: No pain! I'm very well! Let's go home!
 Note:
 
@@ -3348,8 +3348,8 @@ English: I don't sleep well.
 Note:
 
 [doctor.cough]  Doctor
-Hokkien: 咳嗽 無要緊.
-Reading: 咳嗽[가ˉᄉᅷ] 無要緊[뽀ᄋᆤˋ긴ˋ].
+Hokkien: 咳嗽 𣍐要緊.
+Reading: 咳嗽[가ˉᄉᅷ] 𣍐要緊[뾔ᄋᆤˋ긴ˋ].
 English: The cough is nothing serious.
 Note:
 
@@ -3519,14 +3519,14 @@ English: How long do we have to wait? (lit. until what time)
 Note: New in 0.7.
 
 [me.soon]  You
-Hokkien: 無要緊, 等’짇에.
-Reading: 無要緊[뽀ᄋᆤˋ긴ˋ], 等[단ˋ]’짇에.
+Hokkien: 𣍐要緊, 等’짇에.
+Reading: 𣍐要緊[뾔ᄋᆤˋ긴ˋ], 等[단ˋ]’짇에.
 English: It's all right, just a moment.
 Note: New in 0.7.
 
 [ama.notScared]  阿媽
-Hokkien: 有릐 陪꽈, 꽈 毋驚’ᄅᆤˋ.
-Reading: 有[우]릐[ˎ] 陪[붸]꽈[ˎ], 꽈[ˎ] 毋驚[음걀ˆ]’ᄅᆤˋ.
+Hokkien: 有릐 陪꽈, 꽈 𣍐驚’ᄅᆤˋ.
+Reading: 有[우]릐[ˎ] 陪[붸]꽈[ˎ], 꽈[ˎ] 𣍐[뾔]驚[걀ˆ]’ᄅᆤˋ.
 English: With you here, I'm not scared any more.
 Note: New in 0.7.
 
@@ -3599,8 +3599,8 @@ English: Don't eat salty food.
 Note:
 
 [ama.noTaste]  阿媽
-Hokkien: 無鹹 無好食!
-Reading: 無[뽀]鹹[걈ˊ] 無[뽀]好食[호ˊ쟣ˆ]!
+Hokkien: 勿鹹 無好食!
+Reading: 勿[매ˋ]鹹[걈ˊ] 無[뽀]好食[호ˊ쟣ˆ]!
 English: If it isn't salty, it isn't tasty!
 Note:
 
@@ -3916,8 +3916,8 @@ English: What would you like?
 Note:
 
 [butcher.never]  Butcher
-Hokkien: 無買 嘛無要緊.
-Reading: 無[뽀]買[뾔ˋ] 嘛[마]無要緊[뽀ᄋᆤˋ긴ˋ].
+Hokkien: 無買 嘛𣍐要緊.
+Reading: 無[뽀]買[뾔ˋ] 嘛[마]𣍐要緊[뾔ᄋᆤˋ긴ˋ].
 English: It's all right if you don't buy.
 Note:
 
@@ -4000,8 +4000,8 @@ English: Come, try some!
 Note:
 
 [fruiter.never]  Fruit seller
-Hokkien: 無要緊, 後擺 來試.
-Reading: 無要緊[뽀ᄋᆤˋ긴ˋ], 後擺[ᄋᅷ배ˋ] 來[래]試[치].
+Hokkien: 𣍐要緊, 後擺 來試.
+Reading: 𣍐要緊[뾔ᄋᆤˋ긴ˋ], 後擺[ᄋᅷ배ˋ] 來[래]試[치].
 English: Never mind, come and try some next time.
 Note:
 
@@ -4700,13 +4700,6 @@ Reading: 릐[ˎ] 真[진ˉ]乖[괘ˆ]! 感謝[감ˊ샤ˉ].
 English: You're such a good child! Thank you.
 Note: Back in her flat.
 
-[ama.eatSoup]  阿媽
-Hokkien: 暗時 來食魚湯.
-Reading: 暗時[암ˋ시ˊ] 來[래]食[쟣]魚[희]湯[틍ˆ].
-English: Come and have fish soup tonight.
-Note:
-
-
 # ==== 42. The cash machine by the hawker centre. New in 0.9.4: please check them. ====
 
 [atm.ask]  Cash machine
@@ -4917,8 +4910,8 @@ English: Sorry, I don't want to buy these.
 Note:
 
 [martStaff.never]  Shop staff
-Hokkien: 無要緊.
-Reading: 無要緊[뽀ᄋᆤˋ긴ˋ].
+Hokkien: 𣍐要緊.
+Reading: 𣍐要緊[뾔ᄋᆤˋ긴ˋ].
 English: That's all right.
 Note:
 
@@ -5551,6 +5544,268 @@ Hokkien: 攏總 三十六箍.
 Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]六[락]箍[커ˆ].
 English: Thirty-six dollars in all.
 Note:
+
+# ==== 53. The fishball noodle stall. New in 0.11.8: please check them. ====
+# He is grumpy and in a hurry, but he has a soft heart: thank him, and there is an extra fishball.
+[noodleman.order]  Noodle seller
+Hokkien: 食什物? 緊講, 後壁 有人!
+Reading: 食[쟣]什物[싷ˆ밓ˆ]? 緊[긴ˊ]講[겅ˋ], 後壁[ᄋᅷ뱧] 有[우]人[랑ˊ]!
+English: What do you want? Quick, there are people behind you!
+Note:
+
+[noodleman.huh]  Noodle seller
+Hokkien: 什物? 講較大聲!
+Reading: 什物[싷ˆ밓ˆ]? 講[겅ˊ]較[캏ˆ]大聲[돠샬ˆ]!
+English: What? Speak louder!
+Note:
+
+[noodle.call]
+Hokkien: 頭家
+Reading: 頭家[ᄐᅷ게ˆ]
+English: Boss
+Note:
+
+[noodle.fishball]
+Hokkien: 魚圓麵
+Reading: 魚圓[희일]麵[미ˉ]
+English: fishball noodles
+Note:
+
+[noodle.pork]
+Hokkien: 肉脞麵
+Reading: 肉脞麵[빻ˆ초ˋ미ˉ]
+English: minced pork noodles
+Note:
+
+[noodle.miankia]
+Hokkien: 麵囝
+Reading: 麵囝[미걀ˋ]
+English: mee kia
+Note:
+
+[noodle.mianpok]
+Hokkien: 麵薄
+Reading: 麵薄[미봏ˆ]
+English: mee pok
+Note:
+
+[noodle.kwaytiau]
+Hokkien: 粿條
+Reading: 粿條[궤ˊᄃᆤˊ]
+English: kway teow
+Note:
+
+[noodle.beehoon]
+Hokkien: 米粉
+Reading: 米粉[삐ˊ훈ˋ]
+English: bee hoon
+Note:
+
+[noodle.meesua]
+Hokkien: 麵線
+Reading: 麵線[미솰]
+English: mee sua
+Note:
+
+[noodle.yellow]
+Hokkien: 黃麵
+Reading: 黃[응]麵[미ˉ]
+English: yellow noodles
+Note:
+
+[noodle.beetaimak]
+Hokkien: 米篩目
+Reading: 米篩目[삐ˊ태ˉ빡ˆ]
+English: bee tai mak
+Note:
+
+[noodle.soup]
+Hokkien: 湯’에
+Reading: 湯[틍ˆ]’에
+English: with soup
+Note:
+
+[noodle.dry]
+Hokkien: 焦’에
+Reading: 焦[다ˆ]’에
+English: dry
+Note: Is 焦 what people say for noodles without soup?
+
+[noodleman.which]  Noodle seller
+Hokkien: 什物麵? 麵囝? 麵薄? 黃麵?
+Reading: 什物[싷ˆ밓]麵[미ˉ]? 麵囝[미걀ˋ]? 麵薄[미봏ˆ]? 黃[응]麵[미ˉ]?
+English: What noodles? Mee kia? Mee pok? Yellow noodles?
+Note: If you only named the dish.
+
+[noodleman.soupDry]  Noodle seller
+Hokkien: 湯’에? 焦’에?
+Reading: 湯[틍ˆ]’에? 焦[다ˆ]’에?
+English: With soup? Dry?
+Note:
+
+[me.soup]  You
+Hokkien: 湯’에.
+Reading: 湯[틍ˆ]’에.
+English: With soup.
+Note:
+
+[me.dry]  You
+Hokkien: 焦’에.
+Reading: 焦[다ˆ]’에.
+English: Dry.
+Note:
+
+[noodleman.chilli]  Noodle seller
+Hokkien: 愛薟’매?
+Reading: 愛[애ˋ]薟[햠ˆ]’매?
+English: Do you want it spicy?
+Note:
+
+[noodleman.vinegar]  Noodle seller
+Hokkien: 愛醋’매?
+Reading: 愛[애ˋ]醋[처]’매?
+English: Do you want vinegar?
+Note:
+
+[me.noVinegar]  You
+Hokkien: 勿醋.
+Reading: 勿[매ˋ]醋[처].
+English: No vinegar.
+Note:
+
+[noodleman.noVinegar]  Noodle seller
+Hokkien: 無醋? 無醋 無好食!
+Reading: 無[뽀]醋[처]? 無[뽀]醋[처] 無[뽀]好食[호ˊ쟣ˆ]!
+English: No vinegar? It’s no good without vinegar!
+Note:
+
+[noodleman.here]  Noodle seller
+Hokkien: 佇這兜食? 包? 緊!
+Reading: 佇[듸]這兜[짇ˆᄃᅷˉ]食[쟣ˆ]? 包[ᄇᅷˆ]? 緊[긴ˋ]!
+English: Eating here? Packing? Quick!
+Note:
+
+[noodleman.wait]  Noodle seller
+Hokkien: 等! 꽈 有兩支手 爾爾!
+Reading: 等[단ˋ]! 꽈[ˎ] 有[우]兩[능]支[기ˉ]手[츄ˋ] 爾爾[냐냐ˉ]!
+English: Wait! I only have two hands!
+Note:
+
+[noodleman.price]  Noodle seller
+Hokkien: 四箍. 緊!
+Reading: 四[시ˋ]箍[커ˆ]. 緊[긴ˋ]!
+English: Four dollars. Quick!
+Note:
+
+[noodleman.short]  Noodle seller
+Hokkien: 無夠! 閣算!
+Reading: 無[뽀]夠[ᄀᅷ]! 閣[곻ˆ]算[승]!
+English: Not enough! Count again!
+Note:
+
+[noodleman.never]  Noodle seller
+Hokkien: 無錢? 先去摕錢!
+Reading: 無[뽀]錢[질ˊ]? 先[솅ˉ]去[킈ˋ]摕[텧]錢[질ˊ]!
+English: No money? Go and get some first!
+Note:
+
+[noodleman.paid]  Noodle seller
+Hokkien: 好. 緊食! 麵 冷冷’에 無好食!
+Reading: 好[호ˋ]. 緊[긴ˊ]食[쟣ˆ]! 麵[미ˉ] 冷冷[롕ˊ롕ˋ]’에 無[뽀]好食[호ˊ쟣ˆ]!
+English: Good. Eat up! Cold noodles are no good!
+Note:
+
+[noodleman.soft]  Noodle seller
+Hokkien: 毋免感謝. 꽈 加予릐 一粒魚圓. 勿共人 講!
+Reading: 毋免[음뼨ˊ]感謝[감ˊ샤ˉ]. 꽈[ˎ] 加[게ˉ]予[허]릐[ˎ] 一[짇]粒[럅]魚圓[희일ˊ]. 勿[매ˋ]共[가]人[랑ˊ] 講[겅ˋ]!
+English: No need to thank me. I gave you an extra fishball. Don’t tell anyone!
+Note: He is not as fierce as he looks.
+
+[name.noodleman]
+Hokkien: 阿成
+Reading: 阿[아ˉ]成[솅ˊ]
+English: Ā-siéng
+Note:
+
+# ==== 54. Eating the fish soup with 阿媽. New in 0.11.8: please check them. ====
+[ama.eatSoup]  阿媽
+Hokkien: 來坐, 飲湯. 真燒, 慢慢飲.
+Reading: 來[래]坐[제ˉ], 飲[림ˉ]湯[틍ˆ]. 真[진ˉ]燒[쇼ˆ], 慢慢[빤빤]飲[림ˆ].
+English: Come and sit, have some soup. It’s very hot, so drink slowly.
+Note:
+
+[ama.blow]  阿媽
+Hokkien: 真燒! 先歕!
+Reading: 真[진ˉ]燒[쇼ˆ]! 先[솅ˉ]歕[분ˊ]!
+English: It’s very hot! Blow on it first!
+Note:
+
+[ama.haveFish]  阿媽
+Hokkien: 食魚. 今仔日’에!
+Reading: 食[쟣]魚[희ˊ]. 今仔日[긴ˉ아ˊ띧ˆ]’에!
+English: Have some fish. It’s today’s!
+Note:
+
+[ama.haveTofu]  阿媽
+Hokkien: 豆腐 嘛愛食.
+Reading: 豆腐[ᄃᅷ후ˉ] 嘛[마]愛[애ˋ]食[쟣ˆ].
+English: Eat the tofu too.
+Note:
+
+[ama.haveGreens]  阿媽
+Hokkien: 菜 愛加食.
+Reading: 菜[채] 愛[애ˋ]加[게ˉ]食[쟣ˆ].
+English: You should eat more vegetables.
+Note:
+
+[ama.isGood]  阿媽
+Hokkien: 好食’뽀ˊ?
+Reading: 好食[호ˊ쟣ˆ]’뽀ˊ?
+English: Is it good?
+Note:
+
+[me.notSalty]  You
+Hokkien: 好食, 𣍐傷鹹!
+Reading: 好食[호ˊ쟣ˆ], 𣍐[뾔]傷[슐ˉ]鹹[걈ˊ]!
+English: It’s good, and not too salty!
+Note:
+
+[ama.listened]  阿媽
+Hokkien: 꽈 有聽醫生 講!
+Reading: 꽈[ˎ] 有[우]聽[턀ˉ]醫生[이ˉ솅ˆ] 講[겅ˋ]!
+English: I listened to the doctor!
+Note:
+
+[ama.oneMore]  阿媽
+Hokkien: 閣一碗’매?
+Reading: 閣[곻ˆ]一[짇]碗[왈ˋ]’매?
+English: Another bowl?
+Note:
+
+[me.oneMore]  You
+Hokkien: 好, 閣一碗.
+Reading: 好[호ˋ], 閣[곻ˆ]一[짇]碗[왈ˋ].
+English: Yes, another bowl.
+Note:
+
+[ama.rest]  阿媽
+Hokkien: 好, 去歇睏.
+Reading: 好[호ˋ], 去[킈ˋ]歇睏[훃ˆ쿤].
+English: Good. Go and have a rest.
+Note:
+
+# New words in 53, with guessed readings, until they are checked.
+[word.fishball]
+Hokkien: 魚圓
+Reading: 희일ˊ
+English: fishball
+Note: New in 0.11.8. Please check it.
+
+[word.beetaimak]
+Hokkien: 米篩目
+Reading: 삐ˆ태ˉ빡ˆ
+English: bee tai mak, short fat rice noodles
+Note: New in 0.11.8. Please check it.
 
 # ==== DRAFTS ====
 # The game ignores everything below this line. Scenes to be checked go here before they are built.

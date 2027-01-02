@@ -2,6 +2,21 @@
   "comment": "Words for the game: [Hanri, citation reading, meaning shown in the game]. Each must exist in data/hokkien_hanri_dict.tsv. The dialogue is in dialogue.txt.",
   "words": {
     "兩个": ["兩个", "능에4", "two (of something)"],
+    "麵囝": ["麵囝", "미걀2", "mee kia, thin egg noodles"],
+    "麵薄": ["麵薄", "미봏1", "mee pok, flat egg noodles"],
+    "粿條": ["粿條", "궤1ᄃᆤ4", "kway teow, flat rice noodles"],
+    "麵線": ["麵線", "미솰", "mee sua, fine wheat noodles"],
+    "黃": ["黃", "응4", "yellow"],
+    "醋": ["醋", "처", "vinegar"],
+    "焦": ["焦", "다1", "dry"],
+    "大聲": ["大聲", "돠샬1", "loud"],
+    "歕": ["歕", "분4", "blow"],
+    "碗": ["碗", "왈2", "bowl"],
+    "歇睏": ["歇睏", "훃1쿤", "rest"],
+    "肉脞麵": ["肉脞麵", "빻1초2미5", "minced pork noodles"],
+    "腹肚": ["腹肚", "박1더2", "stomach"],
+    "𣍐要緊": ["𣍐要緊", "뾔ᄋᆤ2긴2", "it doesn’t matter; nothing serious"],
+    "冷冷": ["冷冷", "롕1롕2", "cold"],
     "一文": ["一", "읻", "one (after ten)"],
     "二文": ["二", "띠5", "two (after ten)"],
     "二": ["二", "띠5", "two"],
@@ -509,5 +524,5 @@
     "出口": ["出口", "춛1ᄏᅷ2", "exit"]
   },
   "neutral": {"키래앟": "up; now (about to happen)", "앟": "now; already", "ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀ˊ": "makes a yes-or-no question", "매": "“…or not?”, after 愛 or 欲 (want)", "랗": "adds force: “it’s just so…!”", "둏": "shows that something was managed, like “find” after “look for”"},
-  "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}
+  "orders": {"noodle": {"dishes": ["fishball", "pork"], "items": ["miankia", "mianpok", "kwaytiau", "beehoon", "meesua", "yellow", "beetaimak"], "ends": ["soup", "dry"]}, "food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}
 }

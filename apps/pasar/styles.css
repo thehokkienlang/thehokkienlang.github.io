@@ -328,6 +328,12 @@ dialog.atlas { width:fit-content; max-width:calc(100vw - 12px); max-height:calc(
 #home:not([open]) { display:none; } #home[open] { display:grid; }
 #homeBody { position:relative; width:min(480px, 100%); margin:auto; padding:24px; box-sizing:border-box; border-radius:20px; background:#fff8eaf7; box-shadow:0 10px 40px #1b122655; }
 #homeBody.title { display:grid; justify-items:center; align-content:start; width:100%; min-height:calc(100dvh - 40px); padding:clamp(20px, 15vh, 190px) 12px 0; background:none; box-shadow:none; text-align:center; }
+/* The mute button and the volume. In the column of icons the slider is upright and comes out below the button. */
+.sound { display:flex; align-items:center; gap:8px; } .sound span { display:flex; align-items:center; } .sound input { width:130px; height:30px; margin:0; accent-color:var(--teal); cursor:pointer; filter:drop-shadow(0 1px 2px #1b1226a6); }
+.sound .mute { display:grid; place-items:center; flex:none; width:48px; height:48px; padding:0; border-radius:14px; } .sound .mute svg { width:26px; height:26px; fill:none; stroke:var(--teal); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#tools .sound { position:relative; } #tools .sound input { width:30px; height:130px; writing-mode:vertical-lr; direction:rtl; } #tools .sound span { position:absolute; left:0; top:56px; width:48px; justify-content:center; visibility:hidden; opacity:0; transition:opacity .15s, visibility .15s; }
+#tools .sound:is(:hover, :focus-within, .out) span { visibility:visible; opacity:1; } #tools .sound::before { content:""; position:absolute; left:0; top:48px; width:48px; height:8px; }
+#homeBody .sound { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right)); } #homeBody .sound .mute { background:#fff8eaf2; box-shadow:0 2px 8px #1b122638; }
 #homeBody.title h1 { color:#fff; font:800 clamp(46px, 11vw, 92px)/1 "Noto Sans", system-ui, sans-serif; letter-spacing:-.02em; text-shadow:0 3px 0 #a33b2e, 0 6px 22px #2b213699; }
 #homeBody.title p { margin:12px 0 clamp(18px, 5vh, 54px); color:#fff; font-size:clamp(16px, 2.2vw, 21px); font-weight:600; text-shadow:0 1px 3px #2b2136, 0 0 14px #2b2136cc; }
 .edition { align-self:end; justify-self:center; margin:26px 0 0; padding:3px 14px; border-radius:99px; background:#2b2136b8; color:#fff; font-size:14px; font-weight:600; }

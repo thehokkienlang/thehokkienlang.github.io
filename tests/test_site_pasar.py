@@ -31,7 +31,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|keeper|veg|farmer|kueh|sakya|pupil|fan|actor|gong|mei|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier|cabin|flyer)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|keeper|veg|farmer|kueh|sakya|pupil|fan|actor|gong|mei|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier|cabin|flyer|noodleman)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -43,6 +43,7 @@ class PasarTests(unittest.TestCase):
         named |= {f"{stall}.{name}" for stall in stalls if stall != "taro" for name in ("hello", *questions)}
         named |= {f"me.{name}" for name in questions} | {f"{stall}.price" for stall in stalls} | {f"sign.{stall}" for stall in stalls}
         named |= {"street.short", "street.never", "street.paid"}
+        named |= {f"noodleman.{name}" for name in ("huh", "short", "soupDry", "chilli", "vinegar", "here")}
         sellers = re.findall(r"(\w+): \{ name:", re.search(r"const GROCERIES = \{(.*?)\};", GAME, re.S)[1])
         named |= {f"{seller}.{name}" for seller in sellers for name in ("whatIs", "price", "howCook")} - {"fruiter.howCook", "cashier.howCook"}
         named |= {f"sign.{name}" for name in re.findall(r'(?:sign\(|shop\(s\d, |data-sign=|counter\(\d+, |wetCounter\(\d+, )"(\w+)"', GAME + AIRPORT + HSR + TEMPLE + NIGHT + MORNING + OPERA + (ROOT / "apps/pasar/flat.js").read_text(encoding="utf-8"))}
@@ -349,6 +350,17 @@ class PasarTests(unittest.TestCase):
         guides = re.findall(r"^    (\w+): \{ (?:when|text):", re.search(r"const INTROS = \{\n(.*?)\n  \};", GAME, re.S)[1], re.M)
         self.assertEqual(guides, ["ama", "clinic", "checkin", "info", "guideTaipei", "gateStaff", "guideTainan", "dou", "waiting", "fellow", "fruiter", "gong", "pupil", "fan", "uncle"])
 
+    def test_mute_and_volume_are_everywhere_and_cover_every_sound(self):
+        home = re.search(r"  function homePage\(.*?\n  \}", GAME, re.S)[0]
+        self.assertIn("soundControl()", home)
+        self.assertIn('$("tools").append(soundControl())', GAME)
+        self.assertIn('{ class: "setting" }, soundControl()', GAME)
+        self.assertIn("player.setVolume(PASAR_MUSIC.loudness())", GAME)
+        for line in re.findall(r".*new Audio\(.*", GAME):
+            self.assertIn("PASAR_MUSIC.loudness()", line)
+        self.assertIn("VOLUME * quiet() * loudness()", MUSIC)
+        self.assertIn("strength * loudness()", MUSIC)
+
     def test_a_new_game_starts_by_choosing_a_character(self):
         self.assertIn('onclick: createCharacter }, "New game")', GAME)
         heroes = re.search(r"const HEROES = \{\n(.*?)\n  \};", GAME, re.S)[1]
@@ -374,7 +386,7 @@ class PasarTests(unittest.TestCase):
         self.assertIn('const STORE = "tli-game-notebook"', NOTEBOOK)
 
     def test_the_spacebar_works_every_small_game_with_a_button(self):
-        self.assertEqual(GAME.count("spaceButton("), 4)  # the suitcase, the fears, the soup and bowing
+        self.assertEqual(GAME.count("spaceButton("), 5)  # the suitcase, the fears, cooking the soup, drinking it and bowing
         self.assertNotIn("main heave\"", GAME)
         self.assertIn('new Audio("say-meow.mp3")', re.search(r"  function petCat\(.*?\n  \}", GAME, re.S)[0])
 
@@ -553,6 +565,18 @@ class PasarTests(unittest.TestCase):
     def test_lunch_ends_with_returning_the_tray(self):
         self.assertIn("state.atTable = state.tray = true", GAME)
         self.assertIn("state.tray = false;", re.search(r"  function returnTray\(.*?\n  \}", GAME, re.S)[0])
+
+    def test_the_noodle_seller_has_every_noodle_and_an_extra_fishball_for_thanks(self):
+        words = [self.builder.dialogue[f"noodle.{name}"]["Hokkien"] for name in self.builder.story["orders"]["noodle"]["items"]]
+        self.assertEqual(words, ["麵囝", "麵薄", "粿條", "米粉", "麵線", "黃麵", "米篩目"])
+        self.assertEqual(json.loads(re.search(r"const NOODLES = (\[.*?\]);", GAME)[1]), self.builder.story["orders"]["noodle"]["items"])
+        self.assertIn('if (extra) await say("noodleman", "noodleman.soft");', GAME)
+
+    def test_the_groceries_end_with_eating_the_soup(self):
+        cook = re.search(r"  async function cookWithAma\(.*?\n  \}\n", GAME, re.S)[0]
+        self.assertIn('state.pasar.stage = "eat"', cook)
+        self.assertNotIn('"done"', cook)
+        self.assertIn('state.pasar.stage = "done"', re.search(r"  async function eatWithAma\(.*?\n  \}\n", GAME, re.S)[0])
 
     def test_the_soup_uses_everything_on_the_counter_once(self):
         foods = re.findall(r"^    (\w+): `<path", re.search(r"const IN_SOUP = \{(.*?)\n  \};", GAME, re.S)[1], re.M)

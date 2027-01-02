@@ -285,16 +285,22 @@ class Builder:
         for stall, order in self.story["orders"].items():
             text = {key.split(".")[1]: value["Hokkien"] for key, value in self.dialogue.items() if key.startswith(stall + ".")}
             name = {key.split(".")[1]: value["English"] for key, value in self.dialogue.items() if key.startswith(stall + ".")}
-            for call, item, end in product(("", "call"), order["items"], ("", *order["ends"])):
+            # A stall with `dishes` sells each of them with any of its items, and a dish can be named alone: 魚圓麵, 麵薄, 焦’에.
+            dishes = ("", *order.get("dishes", ()))
+            for dish, call, end in product(dishes[1:], ("", "call"), ("", *order["ends"])):
+                named = [part for part in (call, dish, end) if part]
+                english = ", ".join(name[part] for part in named) + "."
+                lines[",".join((stall, *named))] = self.line(", ".join(text[part] for part in named) + ".", english[0].upper() + english[1:])
+            for call, dish, item, end in product(("", "call"), dishes, order["items"], ("", *order["ends"])):
                 # 一个菜頭粿 is one tone group, 菜頭粿 一个 is two, and 菜頭粿 alone means one.
                 for counted, gap, comma in (((item,), "", ""), *(((count, item), "", " ") for count in ("one", "two")),
                                             *(((item, count), " ", ", ") for count in ("one", "two"))):
                     if not text.keys() >= set(counted):
                         continue  # only one ticket is sold at a time
                     said = comma.join(name[part].removesuffix(" of").removesuffix(" to") if comma == ", " else name[part] for part in counted)
-                    hokkien = ", ".join(filter(None, (text.get(call), gap.join(text[part] for part in counted), text.get(end)))) + "."
-                    english = ", ".join(filter(None, (name.get(call), said, name.get(end)))) + "."
-                    key = ",".join(filter(None, (stall, call, *counted, end)))
+                    hokkien = ", ".join(filter(None, (text.get(call), text.get(dish), gap.join(text[part] for part in counted), text.get(end)))) + "."
+                    english = ", ".join(filter(None, (name.get(call), name.get(dish), said, name.get(end)))) + "."
+                    key = ",".join(filter(None, (stall, call, dish, *counted, end)))
                     lines[key] = self.line(hokkien, english[0].upper() + english[1:])
         words = {}
         for key, (_hanri, _reading, gloss) in self.words.items():

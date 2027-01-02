@@ -54,6 +54,7 @@
     fromDeck: { scene: "deck", x: PASAR_BLOCK.DECK_OUT, y: 540, spot: [PASAR_BLOCK.DECK_OUT, 562], portal: true, name: "Way out", action: "Go to the hawker centre" },
     toDeck: { scene: "market", x: DECK, y: 540, spot: [DECK, 562], portal: true, name: "Void deck", action: "Go to the void deck" },
     boss: { scene: "market", x: 1803, y: 504, spot: [1803, 590], name: "Hawker" },
+    noodleman: { scene: "market", x: 2029, y: 504, spot: [2029, 590], name: "Noodle seller" },
     auntie: { scene: "market", x: 899, y: 504, spot: [899, 590], name: "Drinks seller" },
     // The cat wanders, so where it is and where you stand to pet it are worked out each time.
     cat: { get scene() { return CATS[state.scene] && state.scene; }, get x() { return cat.x; }, get y() { return cat.y; }, get spot() { return [-50, 50].sort((a, b) => Math.abs(cat.x + a - x) - Math.abs(cat.x + b - x)).map(dx => [cat.x + dx, cat.y + 4]).find(spot => !blocked(...spot, 4)) || [cat.x, cat.y]; }, get near() { return [cat.x, cat.y]; }, name: "Cat", action: "🐾 Pet the cat to save" },
@@ -260,7 +261,7 @@
   PEOPLE.wardrobe.action = "Open the wardrobe";
   // Which quest each person has a part in, and the quests that people give out themselves. When all of someone's are done, they
   // can be done again, which is always shown in grey.
-  const PART = { fear: "lift", checkin: "fly", officer: "fly", boss: "dinner", auntie: "dinner", busMarket: "clinic", clinic: "clinic", seat: "clinic", nurse: "clinic", doctor: "clinic", pharmacist: "clinic", busClinic: "clinic", lost: "lost", porter: "porter", gateStaff: "exit",
+  const PART = { fear: "lift", checkin: "fly", officer: "fly", boss: "dinner", auntie: "dinner", noodleman: "dinner", busMarket: "clinic", clinic: "clinic", seat: "clinic", nurse: "clinic", doctor: "clinic", pharmacist: "clinic", busClinic: "clinic", lost: "lost", porter: "porter", gateStaff: "exit",
     rider: "far", elder: "offer", rack: "rack", crew: "seat", next: "seat", folk: "seat", chief: "seat", cart: "lunch", mate: "chat", dou: "supper", oyster: "supper", chicken: "supper", taro: "supper", diner: "supper", uncle: "worship", granny: "worship", helper: "festival", keeper: "key", pupil: "lucky", fan: "opera", gong: "tea", mei: "tea" };
   const GIVES = { ama: ["dinner", "clinic", "groceries"], lost: ["lost"], porter: ["porter"], diner: ["supper"], granny: ["worship"], helper: ["festival"], keeper: ["key"], pupil: ["lucky"], fan: ["opera"], gong: ["tea"] };
   const exhausted = who => Boolean(GIVES[who]) && GIVES[who].every(key => state.done[key]) && Boolean(QUESTS[GIVES[who].at(-1)]().done);
@@ -271,8 +272,8 @@
     const next = { bus: PASAR_STREET.bus.to === "clinic" && PASAR_STREET.bus.phase === "wait" ? ["busMarket"] : [], counter: ["clinic"], wait: ["seat"], nurse: ["nurse"], doctor: ["doctor"], medicine: ["pharmacist"], leave: ["busClinic"] }[step] || [];
     const supping = Object.keys(supper).length || state.described ? "busy" : "new", fed = supper.dou && supper.chicken && state.described;
     const mark = {
-      ama: stage === "start" ? "new" : stage === "shopping" ? food && drink ? "end" : "busy" : step === "tell" || state.pasar?.stage === "cook" ? "end" : (!clinic || !state.pasar) && "new",
-      fear: "new", boss: stage === "shopping" && (!food || yoursToBuy()) && "busy", auntie: stage === "shopping" && !drink && "busy",
+      ama: stage === "start" ? "new" : stage === "shopping" ? food && drink ? "end" : "busy" : step === "tell" || ["cook", "eat"].includes(state.pasar?.stage) ? "end" : (!clinic || !state.pasar) && "new",
+      fear: "new", boss: stage === "shopping" && (!food || yoursToBuy()) && "busy", auntie: stage === "shopping" && !drink && "busy", noodleman: stage === "shopping" && yoursToBuy() && "busy",
       checkin: !state.checkedIn && "new", officer: !state.passed && "end", lost: !state.helped.lost && "new", gateStaff: !state.helped.exit && "new", porter: !state.helped.porter && (state.helped.carrying ? "busy" : "new"),
       rider: !trip.asked && "new", elder: !trip.seated && "new", rack: !trip.stowed && "new", cart: !trip.bento && "new", mate: !trip.chatted && "new",
       crew: !trip.knows && "new", next: "busy", folk: trip.dispute === "fetch" && !trip.past?.[trip.car] && "busy", chief: trip.dispute === "here" ? "end" : disputing() && "busy",
@@ -327,7 +328,7 @@
   const called = id => data.lines[id].en; // a name in an English sentence, in Lomari
   const hanri = id => data.lines[id].g.flatMap(group => group.w.map(word => word.b)).join("");
   const CITY = { taipei: "Taipei", tainan: "Tainan" };
-  const FOOD = { carrot: "fried carrot cake", kway: "fried kway teow", rice: "fried rice" };
+  const FOOD = { carrot: "fried carrot cake", kway: "fried kway teow", rice: "fried rice", fishball: "fishball noodles", pork: "minced pork noodles" };
   const dishOf = ({ here }) => here === false ? "🥡" : "🍽️"; // packed, or on a plate
   const FOOD_LINE = { carrot: "me.isCarrot", kway: "me.isKway", rice: "me.isRice" };
   const fresh = () => ({ begun: false, hero: "boy", name: "", scene: "flat", groceries: {}, basket: [], pasar: null, clinic: null, checkedIn: false, luggage: false, twd: 0, passed: false, ticket: null, supper: {}, described: false, temple: { placed: [] }, lucky: { got: [] }, opera: "", tea: "", cakes: 0, helped: {}, done: {}, atTable: false, tray: false, calmed: false, wear: { top: "teal", legs: "navy", bag: "none", hat: "none" }, bagless: true, stage: "start", money: 0, bank: 800, vouchers: { 10: 10, 5: 20 }, food: null, drink: null, manners: {}, met: [], ...PASAR_FLAT.start });
@@ -336,7 +337,7 @@
   const admin = (who = state) => who.wear?.hat === "admin", checked = () => state.checkedIn || admin(), cleared = () => state.passed || admin();
   // From setting off until you are back, 阿媽 walks with you.
   const toClinic = () => Boolean(state.clinic) && !["tell", "done"].includes(state.clinic.stage);
-  // The groceries: `state.pasar.stage` is buy, home (all bought), cook (back in her flat) or done, and `got` holds what is paid for, from either shop: you can get
+  // The groceries: `state.pasar.stage` is buy, home (all bought), cook (back in her flat), eat or done, and `got` holds what is paid for, from either shop: you can get
   // some things at the wet market and the rest at the supermarket. `state.basket` is what you have picked up at the supermarket and not paid for: [{ what, price }].
   const shopping = () => state.pasar?.stage === "buy", LIST = ["fishmonger", "tofu", "grocer"];
   const picked = what => state.basket.some(item => item.what === what), owing = () => state.basket.reduce((sum, { price }) => sum + price, 0);
@@ -712,7 +713,7 @@
   // The player reports back once it has loaded, when the clip ends, and if it can't be played.
   function hearTv({ origin, source, data: message }) {
     if (origin !== YOUTUBE || source !== screen?.contentWindow) return;
-    clearTimeout(waiting);
+    clearTimeout(waiting); tellTv();
     let news = {};
     try { news = JSON.parse(message); } catch { /* not for us */ }
     if (news.event === "onError") { setTv("spoiled"); repaint(); }
@@ -749,7 +750,7 @@
       return;
     }
     if (state.clinic?.stage === "tell") return tellAma();
-    if (state.pasar?.stage === "cook") return cookWithAma();
+    if (["cook", "eat"].includes(state.pasar?.stage)) return cookWithAma();
     if (state.tray && dining()) return say("ama", "ama.tray"); // clear the table before anything else
     if (state.stage === "done" && !state.clinic) return cough();
     if (state.stage === "done" && !state.pasar) return goToMarket();
@@ -816,7 +817,9 @@
   async function closing(who, change, thanks) {
     const answer = reply(who, own(who, "paid"), ["me.ok", thanks]);
     showChange(change);
-    if (await answer === thanks) manners(who, "thanks");
+    const thanked = await answer === thanks;
+    if (thanked) manners(who, "thanks");
+    return thanked;
   }
   function showChange(change) {
     if (!change) return;
@@ -841,6 +844,28 @@
     refresh();
     await closing("boss", change, "me.thanksBoss");
   }
+
+  // The fishball noodle stall, which has minced pork noodles too. Name the dish, the noodles or both. He has no patience, but he softens if you thank him. 阿媽 wants her carrot cake, so this is only ever for you.
+  async function talkNoodles() {
+    const parts = await takeOrder("noodleman", "noodle"), ask = (id, replies) => choose("noodleman", `noodleman.${id}`, replies);
+    const dish = parts.includes("pork") ? "pork" : "fishball";
+    const noodles = parts.find(part => NOODLES.includes(part)) || (await reply("noodleman", "noodleman.which", ["noodle,miankia", "noodle,mianpok", "noodle,yellow"])).split(",")[1];
+    const soup = parts.includes("soup") || !parts.includes("dry") && await ask("soupDry", ["me.soup", "me.dry"]) === "me.soup";
+    const spicy = await ask("chilli", ["me.want", "me.noChilli"]) === "me.want", sour = await ask("vinegar", ["me.want", "me.noVinegar"]) === "me.want";
+    if (!sour) await say("noodleman", "noodleman.noVinegar");
+    const here = await ask("here", ["me.here", "me.pack"]) === "me.here";
+    await say("noodleman", "noodleman.wait");
+    const change = await pay("noodleman", "noodleman.price", 4), yours = yoursToBuy();
+    if (yours) state.mine = { item: dish, count: 1, spicy, here };
+    refresh();
+    const extra = await closing("noodleman", change, "me.thanksBoss");
+    if (extra) await say("noodleman", "noodleman.soft");
+    if (yours) return; // you eat it with 阿媽
+    const { en: kind } = data.tiles[`noodle.${noodles}`], pork = dish === "pork", balls = (pork ? 0 : 4) + (extra ? 1 : 0);
+    taste(pork ? "Minced pork noodles" : "Fishball noodles", noodleBowl({ soup, spicy, pork, balls }), `${kind[0].toUpperCase()}${kind.slice(1)}, ${soup ? "in clear soup" : "dry, with the soup in a bowl beside it"}${spicy || sour ? `, with ${[spicy && "plenty of chilli", sour && "a splash of vinegar"].filter(Boolean).join(" and ")}` : ""}. ${pork ? extra ? "Minced pork, and one fishball that nobody else has." : "Plenty of minced pork, and no conversation." : extra ? "Five fishballs. Everyone else gets four." : "Four fishballs, and not one more."}`);
+  }
+  const NOODLES = ["miankia", "mianpok", "kwaytiau", "beehoon", "meesua", "yellow", "beetaimak"];
+  const noodleBowl = ({ soup, spicy, pork, balls }) => `<ellipse cx="0" cy="24" rx="42" ry="8" fill="#2b213626"/><path d="M-40-4H40Q36 28 14 30H-14Q-36 28-40-4z" fill="#fff" stroke="#2b2136" stroke-width="2.5"/><path d="M-34 8H34" stroke="#c23b2e" stroke-width="4"/><ellipse cy="-4" rx="40" ry="14" fill="#fff" stroke="#2b2136" stroke-width="2.5"/><ellipse cy="-4" rx="34" ry="10.500" fill="${soup ? "#f0dca4" : "#d9a85a"}"/><path d="M-26-6q8-7 15 0t15 0 15 0M-24 0q9-6 16 0t16 0 14-1" fill="none" stroke="#fff3c4" stroke-width="4" stroke-linecap="round"/>${pork ? each(14, i => `<circle cx="${-20 + (i * 17) % 42}" cy="${-9 + (i * 5) % 9}" r="3.500" fill="${i % 2 ? "#a8704e" : "#8f5a3c"}"/>`) : ""}${each(balls, i => `<circle cx="${-22 + i * 11}" cy="${i % 2 ? -11 : -3}" r="6.500" fill="#fffdf6" stroke="#b9ad92" stroke-width="1.500"/>`)}${spicy ? `<path d="M14-12l7 3M-4 3l7-2M20 0l6-3" stroke="#d9352b" stroke-width="4" stroke-linecap="round"/>` : ""}`;
 
   async function talkAuntie() {
     const parts = await takeOrder("auntie", "drink");
@@ -1063,13 +1088,64 @@
     });
   }
   async function cookWithAma() {
-    await reply("ama", "ama.letsCook", ["me.ok"]);
-    $("line").replaceChildren(); $("actions").replaceChildren();
-    await cookSoup();
-    for (const what of LIST) delete state.groceries[what];
-    state.pasar.stage = "done"; repaint();
-    await say("ama", "ama.soupDone");
+    if (state.pasar.stage === "cook") {
+      await reply("ama", "ama.letsCook", ["me.ok"]);
+      $("line").replaceChildren(); $("actions").replaceChildren();
+      await cookSoup();
+      for (const what of LIST) delete state.groceries[what];
+      state.pasar.stage = "eat"; repaint();
+      await say("ama", "ama.soupDone");
+    }
+    await eatWithAma();
+  }
+  // Then you eat it together at the dining table. Her spoonfuls are always too hot: blow on each one before you drink it.
+  async function eatWithAma() {
     await reply("ama", "ama.eatSoup", ["me.ok"]);
+    sitOn(seats.find(place => place.view === "side" && place.x === PASAR_FLAT.DINE - 104)); place();
+    for (;;) {
+      $("line").replaceChildren(); $("actions").replaceChildren();
+      await drinkSoup();
+      if (await reply("ama", "ama.isGood", ["me.tasty", "me.notSalty"]) === "me.notSalty") { manners("ama", "salt"); await say("ama", "ama.listened"); }
+      if (await reply("ama", "ama.oneMore", ["me.oneMore", "me.amFull"]) === "me.amFull") break;
+    }
+    await say("ama", "ama.rest");
+    state.pasar.stage = "done"; repaint();
+  }
+  const SPOONFULS = [null, "ama.haveFish", "ama.haveTofu", "ama.haveGreens"], COOL = 30; // what she says before each one, and how hot a spoonful may be, out of 100
+  function drinkSoup() {
+    return waitFor(done => {
+      const scene = el("div", { class: "lift cook" }), hint = el("p", { "aria-live": "polite" }), says = el("div", { class: "says" }), buttons = el("div", { class: "row" });
+      const bits = [[-44, "fish", .5], [6, "tofu", .42], [44, "greens", .42]];
+      scene.innerHTML = `<svg viewBox="0 0 460 230" aria-hidden="true">${rect(0, 0, 460, 230, "#f1e4c6")}${rect(0, 0, 460, 6, "#d9c39a")}${rect(300, 18, 110, 74, "#bfe0ea", 'stroke="#8a5a2e" stroke-width="5"')}${rect(353, 18, 4, 74, "#8a5a2e")}<g transform="translate(150 180) scale(.98)">${sitting(LOOKS.ama, false).front}</g>${rect(0, 150, 460, 80, "#a8683a")}${rect(0, 150, 460, 8, "#c98a4e")}`
+        + `<g transform="translate(150 160)"><ellipse rx="34" ry="10" fill="#fff" stroke="#2b2136" stroke-width="2"/><ellipse rx="27" ry="7" fill="#cfe6ea"/></g><ellipse cx="300" cy="212" rx="104" ry="12" fill="#2b213630"/><path d="M204 164H396Q386 218 332 222H268Q214 218 204 164z" fill="#fff" stroke="#2b2136" stroke-width="3"/><path d="M214 184H386" stroke="#3b78b5" stroke-width="5"/><ellipse cx="300" cy="164" rx="96" ry="25" fill="#fff" stroke="#2b2136" stroke-width="3"/><g id="broth"><ellipse cx="300" cy="166" rx="84" ry="19" fill="#cfe6ea"/><g stroke="#2b2136" stroke-width="3" stroke-linejoin="round" fill="none">${bits.map(([dx, name, size], i) => `<g class="bit" data-at="${i + 1}" transform="translate(${300 + dx - 40 * size} ${164 - 42 * size}) scale(${size})">${IN_SOUP[name]}</g>`).join("")}</g></g>`
+        + `<g id="spoon"><path d="M352 120L430 60" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M352 120L430 60" stroke="#3b78b5" stroke-width="3" stroke-linecap="round"/><ellipse cx="336" cy="128" rx="28" ry="12" fill="#fff" stroke="#2b2136" stroke-width="3"/><ellipse id="sip" cx="336" cy="127" rx="21" ry="7" fill="#cfe6ea"/></g><g id="heat">${each(3, i => `<circle class="steam" cx="${322 + i * 14}" cy="108" r="9" fill="#fff" style="animation-delay:${i * .5}s"/>`)}</g>`
+        + `${rect(20, 24, 20, 120, "#fff", 'rx="8" stroke="#2b2136" stroke-width="3"')}${rect(23, 27 + 114 * (100 - COOL) / 100, 14, 114 * COOL / 100, "#7ddf9a")}<path id="needle" d="M44 0l14-8v16zM44 0H16" fill="#d9352b" stroke="#d9352b" stroke-width="3"/></svg>`;
+      const part = id => scene.querySelector(`#${id}`);
+      let at = 0, heat = 100, finished = false, before = performance.now();
+      const talk = id => { const line = data.lines[id], meaning = el("p", { class: "en", hidden: true }, line.en); says.replaceChildren(listen(line), hokkien(line), el("button", { type: "button", onclick: () => { meaning.hidden = !meaning.hidden; } }, "English"), meaning); meet(line); speak(line); };
+      const fill = () => { heat = 100; hint.textContent = `The spoon is steaming. Blow until the arrow is in the green, then drink.`; if (SPOONFULS[at]) talk(SPOONFULS[at]); };
+      const blow = spaceButton("Blow", () => { heat = Math.max(0, heat - 16); }, "heave");
+      const drink = el("button", { type: "button", class: "main", onclick: () => {
+        if (finished) return;
+        if (heat > COOL) { hint.textContent = "Ouch! That's still too hot."; return talk("ama.blow"); }
+        PASAR_MUSIC.signal("pop");
+        scene.querySelector(`.bit[data-at="${at}"]`)?.remove();
+        if (++at < SPOONFULS.length) return fill();
+        finished = true; part("broth").remove(); part("spoon").remove(); part("heat").remove(); hint.textContent = "All gone!"; buttons.replaceChildren(); says.replaceChildren();
+        setTimeout(() => { if (scene.isConnected && $("card").open) $("card").close(); done(); }, 1100);
+      } }, "Drink");
+      const run = now => {
+        if (finished || !scene.isConnected || !$("card").open) return;
+        heat = Math.min(100, heat + 4 * Math.min(.05, (now - before) / 1000)); before = now; // it doesn't warm up by much
+        part("needle").setAttribute("transform", `translate(0 ${(141 - 1.14 * heat).toFixed(1)})`);
+        part("heat").setAttribute("opacity", (heat / 100).toFixed(2));
+        requestAnimationFrame(run);
+      };
+      buttons.append(blow, drink);
+      card(closeCross(), el("h2", {}, "Have fish soup with Ā-mà"), scene, says, hint, buttons);
+      $("card").addEventListener("close", () => { if (!finished) abort?.(); }, { once: true });
+      fill(); blow.focus({ preventScroll: true }); requestAnimationFrame(run);
+    });
   }
   async function shopTogether(who) {
     let line = `${who}.price`, { price } = GROCERIES[who];
@@ -1461,7 +1537,7 @@
       left.splice(left.indexOf(told), 1);
       if (answers[told].startsWith("ama.")) await say("ama", answers[told]);
     }
-    if (state.pasar?.stage === "cook") { next("done"); return cookWithAma(); } // no time for coffee
+    if (["cook", "eat"].includes(state.pasar?.stage)) { next("done"); return cookWithAma(); } // no time for coffee
     await say("ama", "ama.clever");
     await reply("ama", "ama.sugar", ["me.want", "me.littleSugar", "me.noSugar"]);
     next("done");
@@ -1580,7 +1656,7 @@
     const { bus } = state;
     if (!bus || bus.rung) return;
     bus.rung = true; bus.left = Math.min(bus.left, BUS.slowing + BUS.notice);
-    if (PASAR_MUSIC.isOn()) new Audio("say-bus-bell.mp3").play().catch(() => announce("cue:bus")); // the made-up bell if it cannot play
+    if (PASAR_MUSIC.isOn()) Object.assign(new Audio("say-bus-bell.mp3"), { volume: PASAR_MUSIC.loudness() }).play().catch(() => announce("cue:bus")); // the made-up bell if it cannot play
     refresh();
   }
   function climb(deck) { state.bus.deck = deck; enter("onBus", [PASAR_BUS.stairs(), 690]); arrivedAt = 1; if (!deck && state.bus.phase === "arrived") openBus(); }
@@ -2156,7 +2232,7 @@
     cat.flip = Math.sign(x - cat.x) || 1;
     void $("me").getBoundingClientRect(); // so that the strokes start again
     $("me").classList.add("petting"); $("cat").classList.add("happy");
-    if (PASAR_MUSIC.isOn()) Object.assign(new Audio("say-meow.mp3"), { volume: .2 }).play().catch(() => { /* no sound, but the cat is still happy */ });
+    if (PASAR_MUSIC.isOn()) Object.assign(new Audio("say-meow.mp3"), { volume: .2 * PASAR_MUSIC.loudness() }).play().catch(() => { /* no sound, but the cat is still happy */ });
     petted = setTimeout(() => { standUp(); saveFiles(); }, 2700);
   }
   function standUp() {
@@ -2703,7 +2779,7 @@
     state.temple = { placed: [] }; state.twd = Math.max(state.twd, 500);
     enter("temple"); $("card").close();
   }
-  const TALK = { ...Object.fromEntries(Object.keys(THINGS).map(who => [who, () => lookAt(who)])), ...Object.fromEntries(Object.keys(MACHINES).map(who => [who, () => useMachine(who)])), fear: talkFear, neighA: () => greet("neighA"), neighB: () => greet("neighB"), neighC: () => greet("neighC"), wardrobe: openWardrobe, ama: talkAma, boss: talkBoss, auntie: talkAuntie, ...Object.fromEntries(Object.keys(GROCERIES).map(who => [who, () => talkSeller(who)])), officer: talkOfficer, info: () => talkInfo("info"),
+  const TALK = { ...Object.fromEntries(Object.keys(THINGS).map(who => [who, () => lookAt(who)])), ...Object.fromEntries(Object.keys(MACHINES).map(who => [who, () => useMachine(who)])), fear: talkFear, neighA: () => greet("neighA"), neighB: () => greet("neighB"), neighC: () => greet("neighC"), wardrobe: openWardrobe, ama: talkAma, boss: talkBoss, noodleman: talkNoodles, auntie: talkAuntie, ...Object.fromEntries(Object.keys(GROCERIES).map(who => [who, () => talkSeller(who)])), officer: talkOfficer, info: () => talkInfo("info"),
     atm: useAtm, trayRack: returnTray, clinicAtm: useAtm, atmAirport: useAtm, atmTaipei: useAtm, atmShuang: useAtm, atmTainan: useAtm, martFish: talkMartFish, martStaff: talkMartStaff, selfPay: useSelfPay, martFridge: takeFromFridge, martGreens: takeGreens, ...Object.fromEntries(Object.keys(SHELVES).slice(2).map(who => [who, () => browse(who)])), waiting: talkWaiting, fellow: talkFellow, mrt: () => buyTicket("mrt"),
     guideTaipei: () => talkInfo("guideTaipei"), guideTainan: () => talkInfo("guideTainan"), hsrTaipei: () => buyTicket("hsrTaipei"), hsrTainan: () => buyTicket("hsrTainan"),
     lost: talkLost, porter: talkPorter, taxiQueue: putLuggage, taxiStation: () => takeTaxi("taxiStation", { "me.goTemple": "toTemple", "me.goOpera": "toOpera" }), taxiOpera: () => takeTaxi("taxiOpera", { "me.goTemple": "toTemple", "me.goTaipei": "toTainanStation" }),
@@ -2792,6 +2868,30 @@
     back.focus();
   }
   // The title screen, which every visit starts from: start a new game, load a save file, or change the settings.
+  // ---- Sound. A mute button and a volume slider, for everything you hear. They are on the title screen, in the column of icons and in Settings, and always agree.
+  function soundControl() {
+    const mute = el("button", { type: "button", class: "mute", onclick: () => { PASAR_MUSIC.mute(!PASAR_MUSIC.muted()); peek(); } });
+    const slider = el("input", { type: "range", min: 0, max: 100, step: 5, "aria-label": "Volume", title: "Volume", oninput: () => { PASAR_MUSIC.setLevel(slider.value / 100); peek(); } });
+    const box = el("div", { class: "sound" }, el("span", {}, slider), mute);
+    let hiding = 0; // in the column of icons the slider comes out for a moment, for touch screens, which cannot hover
+    const peek = () => { box.classList.add("out"); clearTimeout(hiding); hiding = setTimeout(() => box.classList.remove("out"), 4000); };
+    slider.addEventListener("keydown", event => { if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation(); }); // the arrows are for the slider, not for walking
+    slider.addEventListener("pointerup", () => slider.blur());
+    showSound(box);
+    return box;
+  }
+  function showSound(...boxes) {
+    const silent = PASAR_MUSIC.muted() || !PASAR_MUSIC.level();
+    for (const box of boxes.length ? boxes : document.querySelectorAll(".sound")) {
+      const slider = box.querySelector("input"), mute = box.querySelector(".mute");
+      slider.value = PASAR_MUSIC.muted() ? 0 : PASAR_MUSIC.level() * 100;
+      mute.title = silent ? "Unmute" : "Mute"; mute.setAttribute("aria-label", mute.title);
+      mute.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="${silent ? "M16 9.500l5 5M21 9.500l-5 5" : "M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"}"/></svg>`;
+    }
+    player.setVolume(PASAR_MUSIC.loudness());
+    tellTv();
+  }
+  const tellTv = () => screen?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [Math.round(PASAR_MUSIC.loudness() * 100)] }), YOUTUBE);
   function homePage() {
     const any = readFiles().some(Boolean);
     PASAR_TITLE.show($("homeArt"), "both");
@@ -2800,7 +2900,7 @@
       el("div", { class: "menu" }, el("button", { type: "button", class: "main", onclick: createCharacter }, "New game"),
         el("button", { type: "button", disabled: !any, title: any ? "" : "No saved games yet", onclick: () => loadPage() }, "Load game"),
         el("button", { type: "button", onclick: settings }, "Settings")),
-      el("div", { class: "edition" }, document.querySelector(".version").textContent));
+      el("div", { class: "edition" }, document.querySelector(".version").textContent), soundControl());
     if (!$("home").open) $("home").showModal();
     $("home").scrollTop = 0;
     $("homeBody").querySelector(any ? "button:nth-child(2)" : ".main").focus({ preventScroll: true });
@@ -2903,7 +3003,7 @@
   function settings() {
     const input = el("input", { type: "checkbox", checked: $("stage").classList.contains("left"), onchange: event => moveStick(event.target.checked) });
     const music = el("input", { type: "checkbox", checked: PASAR_MUSIC.isOn(), onchange: event => PASAR_MUSIC.turn(event.target.checked) });
-    card(el("h2", {}, "Settings"), el("label", { class: "setting" }, music, "Play music and background sound"),
+    card(el("h2", {}, "Settings"), el("div", { class: "setting" }, soundControl(), "Volume"), el("label", { class: "setting" }, music, "Play music and background sound"),
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
       el("div", { class: "row" }, el("button", { type: "button", onclick: howToPlay }, "How to play"), el("button", { type: "button", onclick: credits }, "Credits"),
         state.begun ? el("button", { type: "button", onclick: toTitle }, "Title screen") : null), closeCross());
@@ -2927,7 +3027,7 @@
   // noted in `state.done`, because the train rides, the night market and the temple start afresh on every visit.
   const steps = (...list) => list.map(([step, done]) => `${done ? "✓" : "○"} ${step}`).join("  ");
   const herPlace = () => dining() ? "at the hawker centre" : "at home";
-  const pasarHint = () => shopping() ? toPay() ? "Pay at the till or the self-checkout." : `${steps(...LIST.map(what => [GROCERIES[what].name, !wanted(what)]))}  At the wet market, the supermarket or both.` : ({ home: "Take Ā-mà and the groceries home.", cook: "Cook with Ā-mà in the kitchen." })[state.pasar?.stage] || "She wants to shop and cook once she has seen the doctor.";
+  const pasarHint = () => shopping() ? toPay() ? "Pay at the till or the self-checkout." : `${steps(...LIST.map(what => [GROCERIES[what].name, !wanted(what)]))}  At the wet market, the supermarket or both.` : ({ home: "Take Ā-mà and the groceries home.", cook: "Cook with Ā-mà in the kitchen.", eat: "Sit down and have the soup with Ā-mà." })[state.pasar?.stage] || "She wants to shop and cook once she has seen the doctor.";
   const QUESTS = {
     dinner: () => ({ name: "Lunch with Ā-mà", where: "Ā-mà's flat, then the Hawker Centre", begun: state.stage !== "start", done: state.stage === "done", hint: state.stage === "start" ? "Find Ā-mà and talk to her." : steps(["buy her food", state.food], ["buy her drink", state.drink], ...(state.hungry ? [["buy your own food", state.mine]] : []), ["take it to her table", false]) }),
     clinic: () => ({ name: "Take Ā-mà to the doctor", where: "The Clinic", locked: state.stage !== "done", begun: Boolean(state.clinic), done: state.clinic?.stage === "done", hint: CLINIC_QUEST[state.clinic?.stage] || "She has a cough. Talk to her after lunch." }),
@@ -2979,6 +3079,7 @@
     clinic: () => ["It was only a cough, and now Ā-mà knows to watch her blood pressure."],
     supper: () => [state.supper.oyster ? "The omelette was full of oysters, which you can't eat. Next time, ask lai-toè u sîh-mîh? first." : !state.supper.dou ? "You never found anything sweet." : !state.supper.chicken ? "You still want something salty without oysters." : !state.described ? "Nobody here knows yet what chài-thau-kuè is like in Singapore." : "Something sweet, something salty without oysters, and a stallholder who now knows about black chài-thau-kuè."],
     lift: () => ["She held your hand until the lights came back."],
+    groceries: () => ["Fish, tofu, vegetables, and only a little salt."],
     lunch: () => ["Chicken, egg and rice. It tastes better at 300 km an hour."],
     lucky: () => ["Clever and lucky, all in one bag of vegetables."],
     opera: () => ["Half the words, and the whole story."],
@@ -2986,7 +3087,7 @@
   };
   // What a finished quest has taught the player to say, to hear again from the quest list.
   const LEARNT = {
-    dinner: ["food,call,one,carrot", "me.noChilli", "me.howMuch", "drink,call,one,tea,hot", "me.again"], groceries: ["me.goPasar", "me.howMuch", "me.seven", "me.fishSoup", "me.twoLots", "me.carryIt"],
+    dinner: ["food,call,one,carrot", "me.noChilli", "me.howMuch", "drink,call,one,tea,hot", "me.again"], groceries: ["me.goPasar", "me.howMuch", "me.seven", "me.fishSoup", "me.twoLots", "me.carryIt", "me.notSalty"],
     clinic: ["me.amaDoctor", "me.amaCoughs", "me.coughThree", "me.noFever", "me.sitWell", "me.howTake", "me.howManyTimes", "me.remember"],
     lift: ["me.dontFear", "me.someoneComes", "me.breatheSlow", "me.soon", "me.letsHome"],
     supper: ["me.whatIs", "me.sweetSalty", "me.inside", "me.isSpicy", "me.noOyster", "me.notThis", "me.hasEgg", "me.takeOne", "me.noThanks", "me.singaporean", "me.seat"],
@@ -3022,7 +3123,7 @@
   const localMap = () => worldMap(...mapSpot().slice(0, 2));
   // The duck hat goes straight to any place that is built. It doesn't skip the story, so not while 阿媽 is with you or waiting for something.
   function teleport(scene) {
-    if (visiting() || together() || shopping() || ["home", "cook"].includes(state.pasar?.stage)) return notNow("Ā-mà needs you first", "The duck can't leave her behind. Finish what you're doing with her, and then you can go anywhere.");
+    if (visiting() || together() || shopping() || ["home", "cook", "eat"].includes(state.pasar?.stage)) return notNow("Ā-mà needs you first", "The duck can't leave her behind. Finish what you're doing with her, and then you can go anywhere.");
     state.ticket = null; state.twd = Math.max(state.twd, 1000);
     ({ night: nightMarket, temple, opera, tainanStation })[scene]?.() ?? enter(scene);
     $("card").close();
@@ -3325,7 +3426,7 @@
     porridge: dish('<path d="M-9-2l5 3M2-4l5 2M-2 5l6-2" stroke="#4d8a3a" stroke-width="2.5"/><circle cx="7" cy="4" r="4" fill="#d9a06a"/>', "#fbf8ee"),
     noodles: dish('<path d="M-14 0q5-8 10 0t10 0 8 0M-12 5q5-7 10 0t10 0M-10-5q5-5 10 0t9 0" fill="none" stroke="#e2a92e" stroke-width="3"/><circle cx="8" cy="-3" r="4.5" fill="#c4525f"/>', "#f7e3a4"),
     pudding: dish('<path d="M-11 0q11-9 22 0-11 8-22 0z" fill="#fff"/>', "#c98a3a"),
-    beehoon: dish('<path d="M-13-2l22 5M-12 4l20-9M-6 9l14-13M-8-7l16 13" stroke="#f3ecdd" stroke-width="2.5"/><circle cx="-6" cy="3" r="3" fill="#e58f3a"/>', "#d8c49a"),
+    fishball: dish('<path d="M-13-2l22 5M-12 4l20-9M-6 9l14-13M-8-7l16 13" stroke="#f3ecdd" stroke-width="2.5"/><circle cx="-6" cy="3" r="3" fill="#e58f3a"/>', "#d8c49a"),
     kueh: '<path d="M-18 6q0-18 18-18t18 18q-18 10-36 0z" fill="#d9584a"/><path d="M-10-1q10-8 20 0" fill="none" stroke="#fff" stroke-width="2"/>',
     pork: '<path d="M-16 4q-2-16 12-16 18 0 20 12 0 12-14 10-14 0-18-6z" fill="#d9707a"/><path d="M-10 3q10-12 20-3" fill="none" stroke="#f9e3df" stroke-width="4"/>',
     fish: '<path d="M-18 0q15-15 27 0l9-7v14l-9-7q-12 15-27 0z" fill="#6f95b3"/><circle cx="-10" cy="-2" r="2" fill="#fff"/>',
@@ -3580,6 +3681,9 @@
   // The villain of the play, in his robe, with his hat off and a paper cup of tea
   LOOKS.actor = { ...passer("#8e1f2c", "#26242e", "#eebd9a"), legs: "#33363d" };
   LOOKS.actor.front += '<path d="M-25-97q25-16 50 0l9 76h-68z" fill="#8e1f2c"/><path d="M-9-102L0-82 9-102M0-82v61" stroke="#e2b93b" stroke-width="5" fill="none"/><path d="M-33-28h66l1 8h-68z" fill="#e2b93b"/><path d="M-12-136q12-6 24 0l-3 17q-9 7-18 0z" fill="#fff"/><circle cx="-8" cy="-128" r="2.8" fill="#26202a"/><circle cx="8" cy="-128" r="2.8" fill="#26202a"/><path d="M-15-139l10 4M15-139l-10 4" stroke="#26202a" stroke-width="3.5" stroke-linecap="round"/><path d="M-3-117q-10 1-13 9M3-117q10 1 13 9" stroke="#26202a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20-70h16l-3 24H23z" fill="#fff" stroke="#c9c4ae" stroke-width="1.5"/><path d="M28-70l6-16" stroke="#d9452f" stroke-width="3"/>';
+  // He frowns over his moustache, with a towel round his neck
+  LOOKS.noodleman = cook("#8fa3ad", "#6f6b73", "#3a5a78");
+  LOOKS.noodleman.front += '<path d="M-10-121h20v12h-20z" fill="#e2ac80"/><path d="M-17-137l12 5M17-137l-12 5" stroke="#3a2a33" stroke-width="4" stroke-linecap="round"/><path d="M-10-117q10-6 20 0" fill="none" stroke="#6f6b73" stroke-width="5" stroke-linecap="round"/><path d="M-7-108q7-5 14 0" fill="none" stroke="#7a3b2e" stroke-width="2.5" stroke-linecap="round"/><path d="M-20-98q20 14 40 0l-3 9q-17 11-34 0z" fill="#fff"/>';
   LOOKS.fishmonger = cook("#5b7fa6", "#2b2136", "#2f3b4c");
   LOOKS.butcher = cook("#f4f1e8", "#b9b9c3", "#c8372b");
   LOOKS.grocer = long(cook("#d9707a", "#3a2622", "#5d9a3f"));
@@ -3691,7 +3795,8 @@
     shop(s3, "porridge", { colour: "#2f7a3c", cost: 3, cook: at(s3 + 6, 504, uncle, "front"), goods: rect(s3 - 92, 414, 52, 32, "#8d969c", 'rx="6"') + oval(s3 - 66, 415, 26, 6, "#f7f2e3") + steam(s3 - 74, 406) + each(4, i => bowl(s3 + 46 + i * 15, 440, "#f7f2e3")) });
     shop(s5, "noodles", { colour: "#ffd92e", ink: "#a5281e", cook: at(s5 - 6, 504, aunt, "front"), goods: rect(s5 + 34, 392, 66, 54, "#eaf4f7", 'stroke="#aab2b7" stroke-width="3"') + each(6, i => oval(s5 + 50 + (i % 3) * 17, 412 + Math.floor(i / 3) * 22, 8, 7, "#f0cf6a")) });
     shop(s6, "carrot", { colour: "#c8372b", who: "boss", goods: `<path d="M${s6 + 30} 428h72l-8 18h-56z" fill="#26242a"/>` + oval(s6 + 66, 428, 36, 8, "#3a383e") + oval(s6 + 66, 427, 28, 5, "#e8c27a") + rect(s6 - 98, 426, 46, 20, "#e9dcc0") + each(4, i => oval(s6 - 90 + i * 10, 426, 5, 6, "#d9a271")) + steam(s6 + 58, 416) });
-    shop(s7, "beehoon", { colour: "#e8792b", shut: true });
+    shop(s7, "fishball", { colour: "#e8792b", who: "noodleman", // a pot, a tray of fishballs, and noodles of every width
+      goods: rect(s7 - 98, 404, 58, 42, "#8d969c", 'rx="6"') + oval(s7 - 69, 405, 29, 7, "#f7f2e3") + each(4, i => `<circle cx="${s7 - 84 + i * 10}" cy="404" r="5" fill="#fff" stroke="#d3c9b0"/>`) + steam(s7 - 76, 396) + rect(s7 + 36, 384, 66, 62, "#eaf4f7", 'stroke="#aab2b7" stroke-width="3"') + each(3, r => each(4, i => `<circle cx="${s7 + 46 + i * 15}" cy="${398 + r * 18}" r="6" fill="${["#fff", "#f0cf6a", "#f7f2e3"][r]}" stroke="#c9b98a"/>`)) });
 
     // Tables
     table(1660, 740, "orange", [[0, "front", girl], [2, "back", uncle]]); table(1915, 740, "orange", [[1, "front", aunt]]);
@@ -4218,7 +4323,7 @@
     document.querySelector("h1").replaceChildren(el("span", { class: "name" }, ...placeName()), el("span", { class: "english" }, english));
     $("wallet").replaceChildren(`${money}${state[purse]}`, ...(state.scene === "mart" ? [" · ", cdc(), ` $${inVouchers()}`] : []));
     $("bookCount").textContent = state.met.length;
-    $("quest").textContent = state.tray && ["market", "wet"].includes(state.scene) ? "Clear the table: take your tray to the rack." : state.scene === "platform" ? platformHint() : state.scene === "lift" ? liftHint() : state.scene === "onMrt" || state.scene === "onHsr" ? trainQuest() : state.scene === "onBus" ? busQuest() : state.scene === "onPlane" ? planeQuest() : !["clinic", "clinicStop"].includes(state.scene) && (shopping() || state.pasar?.stage === "home") || state.pasar?.stage === "cook" && state.scene === "flat" && state.clinic?.stage !== "tell" ? pasarHint() : state.scene === "clinic" && !visiting() ? clinicHint() : state.scene === "shuanglian" ? state.helped.exit ? "Go out of the exit you were told." : "Ask the staff the way to the night market or the morning market." : (["clinic", "clinicStop", "market", "busStop", "deck", "flat", "bedroom", "corridor"].includes(state.scene) || together()) && CLINIC_QUEST[state.clinic?.stage] ? CLINIC_QUEST[state.clinic.stage] : inTaoyuan() ? airportQuest() : STATION_QUEST[state.scene] ? stationQuest() : inChangi() ? (state.checkedIn ? "Go to your gate. Which side did she say?" : "Check in for Taipei.") : state.scene === "night" ? nightQuest() : state.scene === "temple" ? templeQuest() : state.scene === "morning" ? morningQuest() : state.scene === "ximen" ? "Go out of Exit 6, or take the next train." : state.scene === "ximending" ? "Walk over the rainbow, or go back to Ximen Station." : state.scene === "longshan" ? state.tea === "done" ? "Take the MRT back to Taipei Station." : "Walk out of Exit 2 to Ā-kông's home." : state.scene === "gong" ? state.tea ? "Look around, or go back to Longshan Temple Station." : "Say hello to Ā-kông." : state.scene === "opera" ? state.opera ? "Stay and look around, or take the bus." : "Find a seat beside someone who knows the story." : state.scene === "mart" ? unpaid() ? "Pay at the till or the self-checkout." : "Look around, and take what you like from the shelves." : state.scene === "wet" ? "Ask about something, then buy it if you like." : state.stage === "start" ? "Find Ā-mà (Grandma) and talk to her." : state.stage === "done" ? state.clinic ? "Take the bus to Changi Airport." : `Talk to Ā-mà${state.scene === amaAt() ? "" : `, who is ${herPlace()}`}, or take the bus to Changi Airport.`
+    $("quest").textContent = state.tray && ["market", "wet"].includes(state.scene) ? "Clear the table: take your tray to the rack." : state.scene === "platform" ? platformHint() : state.scene === "lift" ? liftHint() : state.scene === "onMrt" || state.scene === "onHsr" ? trainQuest() : state.scene === "onBus" ? busQuest() : state.scene === "onPlane" ? planeQuest() : !["clinic", "clinicStop"].includes(state.scene) && (shopping() || state.pasar?.stage === "home") || ["cook", "eat"].includes(state.pasar?.stage) && state.scene === "flat" && state.clinic?.stage !== "tell" ? pasarHint() : state.scene === "clinic" && !visiting() ? clinicHint() : state.scene === "shuanglian" ? state.helped.exit ? "Go out of the exit you were told." : "Ask the staff the way to the night market or the morning market." : (["clinic", "clinicStop", "market", "busStop", "deck", "flat", "bedroom", "corridor"].includes(state.scene) || together()) && CLINIC_QUEST[state.clinic?.stage] ? CLINIC_QUEST[state.clinic.stage] : inTaoyuan() ? airportQuest() : STATION_QUEST[state.scene] ? stationQuest() : inChangi() ? (state.checkedIn ? "Go to your gate. Which side did she say?" : "Check in for Taipei.") : state.scene === "night" ? nightQuest() : state.scene === "temple" ? templeQuest() : state.scene === "morning" ? morningQuest() : state.scene === "ximen" ? "Go out of Exit 6, or take the next train." : state.scene === "ximending" ? "Walk over the rainbow, or go back to Ximen Station." : state.scene === "longshan" ? state.tea === "done" ? "Take the MRT back to Taipei Station." : "Walk out of Exit 2 to Ā-kông's home." : state.scene === "gong" ? state.tea ? "Look around, or go back to Longshan Temple Station." : "Say hello to Ā-kông." : state.scene === "opera" ? state.opera ? "Stay and look around, or take the bus." : "Find a seat beside someone who knows the story." : state.scene === "mart" ? unpaid() ? "Pay at the till or the self-checkout." : "Look around, and take what you like from the shelves." : state.scene === "wet" ? "Ask about something, then buy it if you like." : state.stage === "start" ? "Find Ā-mà (Grandma) and talk to her." : state.stage === "done" ? state.clinic ? "Take the bus to Changi Airport." : `Talk to Ā-mà${state.scene === amaAt() ? "" : `, who is ${herPlace()}`}, or take the bus to Changi Airport.`
       : state.food && state.drink && !yoursToBuy() ? "Take lunch to Ā-mà, at her table." : state.food && state.drink ? "Buy something for yourself." : "Buy what Ā-mà asked for.";
     if (state.scene === "temple") return $("bag").replaceChildren(...(state.temple.incense && !state.temple.prayed ? [el("span", {}, "🕯️ incense")] : []), ...(state.temple.carrying ? [el("span", {}, `${task().icon} ${task().name}`)] : []), ...(state.temple.key === "found" ? [el("span", {}, "🗝️ key")] : []));
     if (state.scene === "morning") return $("bag").replaceChildren(...(state.lucky.done ? [] : state.lucky.got.map(what => LUCKY[what] || GREENS).map(([name, icon]) => el("span", {}, `${icon} ${name}`))));
@@ -4263,6 +4368,7 @@
     $("bookButton").onclick = () => { stop(); $("noted").hidden = true; notebook.open(); };
     $("questButton").onclick = questList;
     $("settingsButton").onclick = settings;
+    $("tools").append(soundControl()); PASAR_MUSIC.onChange(() => showSound());
     $("stage").classList.toggle("left", leftStick());
     $("mapButton").onclick = localMap;
     $("card").addEventListener("cancel", event => { if (!state.begun && !$("home").open) event.preventDefault(); });

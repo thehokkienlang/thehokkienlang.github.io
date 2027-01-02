@@ -502,6 +502,8 @@ const TangliengimWebAudio = (() => {
   function createPlayer() {
     let runId = 0;
     let currentSource = null;
+    let currentGain = null;
+    let volume = 1;
     let active = false;
 
     function stop() {
@@ -528,7 +530,9 @@ const TangliengimWebAudio = (() => {
         await new Promise((resolve) => {
           const source = context.createBufferSource();
           source.buffer = buffer;
-          source.connect(context.destination);
+          currentGain = context.createGain();
+          currentGain.gain.value = volume;
+          source.connect(currentGain).connect(context.destination);
           source.addEventListener("ended", resolve, { once: true });
           currentSource = source;
           source.start();
@@ -545,6 +549,11 @@ const TangliengimWebAudio = (() => {
     return {
       isPlaying: () => active,
       play,
+      // From 0 to 1, also while something is playing.
+      setVolume: (value) => {
+        volume = value;
+        if (currentGain) currentGain.gain.value = value;
+      },
       stop,
     };
   }

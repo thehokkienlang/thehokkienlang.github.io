@@ -1,7 +1,14 @@
 // Scene tunes, two arrangements of 望春風 and field recordings.
 const PASAR_MUSIC = (() => {
   "use strict";
-  const KEY = "tli-game-music", VOLUME = .4;
+  const KEY = "tli-game-music", LOUD = "tli-game-volume", VOLUME = .4;
+  // How loud the whole game is, the speech included: a level from 0 to 1, and whether it is muted. Both are kept in the browser.
+  let level = 1, muted = false, changed = () => {};
+  try { const saved = JSON.parse(localStorage.getItem(LOUD)); if (saved && saved.level >= 0 && saved.level <= 1) ({ level, muted } = saved); } catch { /* as loud as it can be */ }
+  const loudness = () => muted ? 0 : level ** 2; // the ear hears half of this as much more than half
+  function keepSound() { try { localStorage.setItem(LOUD, JSON.stringify({ level, muted })); } catch { /* It lasts until the page is closed. */ } changed(); }
+  const setLevel = value => { level = Math.max(0, Math.min(1, value)); muted = false; keepSound(); };
+  const mute = value => { muted = value; if (!muted && !level) level = .5; keepSound(); };
   // Tunes use the five notes do re mi so la: 0 to 4, then 5 to 9 an octave higher. One character is a quaver, - holds
   // the note and . is a rest. Each bar has a chord: 1, 2, 4, 5 or 6 of the key. `root` is do, as a MIDI note number.
   const SCALE = [0, 2, 4, 7, 9];
@@ -169,7 +176,9 @@ const PASAR_MUSIC = (() => {
   function signal(kind) {
     if (!on || context?.state !== "running" || document.hidden) return 0;
     const now = context.currentTime;
-    function pulse(offset, hz, endHz, duration, level, ring = false) {
+    function pulse(offset, hz, endHz, duration, strength, ring = false) {
+      const level = strength * loudness();
+      if (!level) return;
       const osc = context.createOscillator(), gain = context.createGain(), at = now + offset;
       osc.frequency.setValueAtTime(hz, at);
       osc.frequency.exponentialRampToValueAtTime(endHz, at + duration);
@@ -249,7 +258,7 @@ const PASAR_MUSIC = (() => {
   function tick() {
     if (!on || !wanted || context?.state !== "running") return;
     if (playing?.scene !== wanted) change();
-    master.gain.setTargetAtTime(VOLUME * quiet(), context.currentTime, .12);
+    master.gain.setTargetAtTime(VOLUME * quiet() * loudness(), context.currentTime, .12);
     if (playing.waiting) return; // a recording plays by itself
     if (playing.next < context.currentTime) playing.next = context.currentTime + .05; // the page was held up
     while (playing.next < context.currentTime + .3) playing.next += playStep(context, playing.out, TUNES[playing.track], playing.step++, playing.next);
@@ -281,5 +290,5 @@ const PASAR_MUSIC = (() => {
     try { localStorage.setItem(KEY, on ? "yes" : "no"); } catch { /* It lasts until the page is closed. */ }
     if (on) wake(); else rest();
   }
-  return { RECORDINGS, start, turn, signal, isOn: () => on, play: scene => { wanted = scene; } };
+  return { RECORDINGS, start, turn, signal, isOn: () => on, level: () => level, muted: () => muted, loudness, setLevel, mute, onChange: then => { changed = then; }, play: scene => { wanted = scene; } };
 })();

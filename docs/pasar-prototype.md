@@ -3,7 +3,8 @@
 A short RPG that teaches what to say in Hokkien in real situations. These scenes can be played:
 
 - **The food centre at 505 Jurong West, Singapore.** The player's grandmother (阿媽) keeps a table for lunch; the player buys it
-  from the hawker (頭家) and the drinks stall (安娣), and eats it with her at the table she has kept.
+  from the hawker (頭家) and the drinks stall (安娣), and eats it with her at the table she has kept. The fishball noodle seller is grumpy (`talkNoodles`):
+  the player picks 魚圓麵 or 肉脞麵, the noodles, soup or dry, chilli and vinegar, and gets an extra fishball for thanking him.
 - **The wet market at 505 Jurong West.** Through a doorway from the food centre. The player asks each of five
   sellers what something is, how to cook it or what it costs, then buys or not. After lunch the player can also bring
   阿媽, who is making fish soup: they bargain for the fish, say what they are cooking, and buy two portions of vegetables.
@@ -77,7 +78,8 @@ shows large for a moment on arriving.
 
 Petting a cat opens the save files, and is the only way to save. Games can be loaded and deleted there and from **Load game** on the title screen. Cats live only where pets are allowed
 (`CATS` in `game.js`): the flat, its bedroom, the corridor, the void deck, the hawker centre, the wet market, the night market and outside the temple. Every
-visit opens on the title screen (`homePage`), with **New game**, **Load game** and **Settings**. A new game starts by choosing a character (`HEROES`):
+visit opens on the title screen (`homePage`), with **New game**, **Load game** and **Settings**. A mute button and a volume slider (`soundControl`) are in its corner, in the column of icons during the game, and in
+**Settings**. They cover everything you hear: music, speech, signals and the TV. A new game starts by choosing a character (`HEROES`):
 the Singaporean boy, or the Taiwanese girl, who can be picked but not played until her story is written (`later`). The background
 (`title.js`) shows both places on the title screen, and only the character's own place here. It has its own drawings and its own tune (`title` in
 `music.js`). Leave out the Merlion: its use needs permission from the Singapore Tourism Board. `state.hero`, `state.name` and `state.home` keep the choice. Saving over a file, loading
@@ -419,7 +421,8 @@ only makes her explain. `showAct` changes the stage, and the camera stays on it 
 In Singapore, at the airports and in Taipei, people say 感謝 for thanks. 多謝 is only used at the Tainan temple. The drinks
 stall auntie is 安娣, “what” is 什物 and “this” is 제ˋ. “Want” is 愛 in Singapore and 欲 in
 Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’매? in Taiwan. Other yes-or-no questions often end in ’뽀ˊ, which is more
-Singaporean. 噉 … ? is markedly Taiwanese, and only people in Taiwan say it. Singapore shop signs spell 大 Toa, 發 Hoat
+Singaporean. 噉 … ? is markedly Taiwanese, and only people in Taiwan say it. People in Singapore say 𣍐 before how
+something is or feels (𣍐枵, 𣍐疼, 𣍐傷鹹, 𣍐要緊), but 無好食 and 無發燒. Singapore shop signs spell 大 Toa, 發 Hoat
 and 古早 Kor Cha.
 
 芹菜 (celery) is in the dictionary but not in the game: 쿤채, and 킨채 in southern Taiwan.
@@ -476,7 +479,7 @@ when the player comes near (`HAILS`), once each time the corridor is entered, wi
 **The clinic** (`clinic.js`, and the clinic section of `game.js`) is Jurong Polyclinic, at 190 Jurong East Avenue 1. It has three storeys
 ([OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3497/103.7306)), but its rooms are not described anywhere public, so the layout is made up. The chairs face the counters. It follows lunch: talk to 阿媽 again, wherever she is.
 After lunch you return your tray (`returnTray`). She stays at her table (`amaAt`), and the clinic starts there. She is in a hurry, because she wants to cook, so the shopping starts
-as soon as she has her medicine (`goToMarket`). Then you take her home and cook the soup with her (`cookSoup`). The lift is needed once down and once up. She gives money for lunch and groceries only.
+as soon as she has her medicine (`goToMarket`). Then you take her home, cook the soup with her (`cookSoup`) and eat it together (`eatWithAma`), blowing on each spoonful first. The lift is needed once down and once up. She gives money for lunch and groceries only.
 The player pays at the clinic from their own, and there are cash machines in the clinic and at the hawker centre. In Taiwan the post office has them, in green, at Taoyuan Airport and at Taipei, Shuanglian and Tainan stations.
 They are drawn without a photograph, and the rate, NT$25 to S$1, is made up. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
 holds the step the visit has reached, and she walks behind the player until they are back in her flat.
