@@ -142,10 +142,17 @@ class PasarTests(unittest.TestCase):
             for kind, stop in stops.items():
                 self.assertIn(stop, known[kind], ride)
 
-    def test_title_arrangement_and_blue_line_calls(self):
-        self.assertIn('const TITLE_TRACK = "spring-breeze-title.wav"', MUSIC)
-        self.assertIn("spring-breeze-title.wav", build_pasar.PAGE_FILES)
-        self.assertTrue((ROOT / "apps/pasar/spring-breeze-title.wav").is_file())
+    def test_spring_breeze_plays_on_the_title_screen_and_in_the_markets(self):
+        names = dict(re.findall(r'(\w+) = \{ track: "([^"]+)"', MUSIC))
+        scenes = dict(re.findall(r"(\w+): (\w+)", re.search(r"const ARRANGEMENTS = \{(.*?)\};", MUSIC)[1]))
+        self.assertEqual({scene: names[name] for scene, name in scenes.items()},
+                         {"title": "calm-spring-breeze.mp3", **dict.fromkeys(("market", "wet", "morning", "night"), "cheery-spring-breeze.mp3")})
+        for name in names.values():
+            self.assertIn(name, build_pasar.PAGE_FILES)
+            self.assertGreater((ROOT / "apps/pasar" / name).stat().st_size, 100_000)
+        self.assertIn("《望春風》", GAME)
+
+    def test_blue_line_calls(self):
         calls = self.data["lines"]
         self.assertEqual(calls["clip.blueLongshan"]["en"], "Longshan Temple.")
         self.assertIn("Songshan-Xindian", calls["clip.blueXimen"]["en"])
@@ -155,7 +162,7 @@ class PasarTests(unittest.TestCase):
     def test_the_recordings_are_built_and_credited(self):
         files = re.findall(r'file: "([^"]+)", title: "[^"]+", source: "https://archive\.org/details/\w+"', MUSIC)
         self.assertEqual(len(files), MUSIC.count("file: "))
-        self.assertEqual(set(files), {name for name in build_pasar.PAGE_FILES if name.endswith(".mp3") and not name.startswith("say-")})
+        self.assertEqual(set(files), {name for name in build_pasar.PAGE_FILES if name.endswith(".mp3") and not name.startswith("say-") and not name.endswith("-spring-breeze.mp3")})
         for name in files:
             self.assertGreater((ROOT / "apps/pasar" / name).stat().st_size, 100_000)
         for credit in ("Wu Tsan-Cheng", "https://creativecommons.org/licenses/by/3.0/", "PASAR_MUSIC.RECORDINGS"):
