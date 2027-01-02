@@ -697,9 +697,9 @@ Note: New in 0.5. The reading is put together from 雙 and 連. Is it right?
 
 [place.night]
 Hokkien: 寧夏夜市
-Reading: 寧[롕]夏[하]夜市[야치ˉ]
+Reading: 寧夏夜市[롕하야치ˉ]
 English: Ningxia Night Market
-Note: New in 0.5. The reading of 寧夏 is put together from 寧 and 夏. Is it right?
+Note: New in 0.5.
 
 [place.opera]
 Hokkien: 歌仔戲
@@ -731,6 +731,12 @@ Hokkien: 阿媽’에 房
 Reading: 阿媽[아ˉ마ˋ]’에 房[방ˊ]
 English: Grandma's bedroom
 Note: New in 0.7. Please check it.
+
+[place.gong]
+Hokkien: 阿公’에 厝
+Reading: 阿公[아ˉ겅ˆ]’에 厝[추]
+English: Ā-kông's home
+Note:
 
 [place.corridor]
 Hokkien: 樓頂
@@ -1150,127 +1156,127 @@ Note:
 
 # ==== 17. Taipei night market: 豆花, 蚵仔煎 and 鹹酥雞 ====
 
-[dou.hello]  豆花 stall
+[dou.hello]  Tau-huê stall
 Hokkien: 來! 豆花!
 Reading: 來[래ˊ]! 豆花[ᄃᅷ훼ˆ]!
-English: Come! 豆花!
+English: Come! Tau-huê!
 Note: The English leaves the name in Hanri, so the player has to ask what it is.
 
-[dou.whatIs]  豆花 stall
+[dou.whatIs]  Tau-huê stall
 Hokkien: 豆花. 豆做’에.
 Reading: 豆花[ᄃᅷ훼ˆ]. 豆[ᄃᅷ]做[죄]’에.
 English: Tofu pudding. It's made from beans.
 Note: Is 豆做’에 natural?
 
-[dou.sweetSalty]  豆花 stall
+[dou.sweetSalty]  Tau-huê stall
 Hokkien: 甜’에.
 Reading: 甜[딜ˆ]’에.
 English: Sweet.
 Note:
 
-[dou.inside]  豆花 stall
+[dou.inside]  Tau-huê stall
 Hokkien: 有糖, 有薑.
 Reading: 有[우]糖[틍ˊ], 有[우]薑[귤ˆ].
 English: Sugar and ginger.
 Note:
 
-[dou.isSpicy]  豆花 stall
+[dou.isSpicy]  Tau-huê stall
 Hokkien: 豆花 𣍐薟.
 Reading: 豆花[ᄃᅷ훼ˆ] 𣍐[뾔]薟[햠ˆ].
-English: 豆花 isn't spicy.
+English: Tau-huê isn't spicy.
 Note:
 
-[dou.temp]  豆花 stall
+[dou.temp]  Tau-huê stall
 Hokkien: 食燒’에, 抑是冷’에?
 Reading: 食[쟣]燒[쇼ˆ]’에, 抑是[앟시]冷[롕ˋ]’에?
 English: Hot, or cold?
 Note:
 
-[dou.price]  豆花 stall
+[dou.price]  Tau-huê stall
 Hokkien: 五十箍.
 Reading: 五十[꺼잡]箍[커ˆ].
 English: 50 dollars.
 Note:
 
-[oyster.hello]  蚵仔煎 stall
+[oyster.hello]  O-â-jiên stall
 Hokkien: 蚵仔煎! 來食!
 Reading: 蚵仔煎[오아ˆ졘ˆ]! 來[래]食[쟣ˆ]!
-English: 蚵仔煎! Come and eat!
+English: O-â-jiên! Come and eat!
 Note:
 
-[oyster.whatIs]  蚵仔煎 stall
+[oyster.whatIs]  O-â-jiên stall
 Hokkien: 蚵仔煎. 有雞卵.
 Reading: 蚵仔煎[오아ˆ졘ˆ]. 有[우]雞卵[괴ˉ능ˉ].
 English: Oyster omelette. It has egg.
 Note:
 
-[oyster.sweetSalty]  蚵仔煎 stall
+[oyster.sweetSalty]  O-â-jiên stall
 Hokkien: 鹹’에.
 Reading: 鹹[걈ˊ]’에.
 English: Salty.
 Note:
 
-[oyster.inside]  蚵仔煎 stall
+[oyster.inside]  O-â-jiên stall
 Hokkien: 有蚵仔, 有雞卵, 有菜.
 Reading: 有[우]蚵仔[오아ˋ], 有[우]雞卵[괴ˉ능ˉ], 有[우]菜[채].
 English: Oysters, egg and vegetables.
 Note:
 
-[oyster.isSpicy]  蚵仔煎 stall
+[oyster.isSpicy]  O-â-jiên stall
 Hokkien: 𣍐薟.
 Reading: 𣍐[뾔]薟[햠ˆ].
 English: It isn't spicy.
 Note:
 
-[oyster.here]  蚵仔煎 stall
+[oyster.here]  O-â-jiên stall
 Hokkien: 欲佇쟈食, 抑是包?
 Reading: 欲[뼇ˆ]佇[듸]쟈[ˍ]食[쟣ˆ], 抑是[앟시]包[ᄇᅷˆ]?
 English: Are you eating here, or packing it?
 Note:
 
-[oyster.price]  蚵仔煎 stall
+[oyster.price]  O-â-jiên stall
 Hokkien: 八十箍.
 Reading: 八十[뵣ˆ잡]箍[커ˆ].
 English: 80 dollars.
 Note:
 
-[chicken.hello]  鹹酥雞 stall
+[chicken.hello]  Kiam-sōr-koê stall
 Hokkien: 鹹酥雞! 燒’에!
 Reading: 鹹酥雞[걈서ˉ괴ˆ]! 燒[쇼ˆ]’에!
-English: 鹹酥雞! Hot!
+English: Kiam-sōr-koê! Hot!
 Note:
 
-[chicken.whatIs]  鹹酥雞 stall
+[chicken.whatIs]  Kiam-sōr-koê stall
 Hokkien: 鹹酥雞. 雞肉.
 Reading: 鹹酥雞[걈서ˉ괴ˆ]. 雞肉[괴ˉ빻].
 English: Popcorn chicken. It's chicken.
 Note:
 
-[chicken.sweetSalty]  鹹酥雞 stall
+[chicken.sweetSalty]  Kiam-sōr-koê stall
 Hokkien: 真鹹. 真好食.
 Reading: 真[진ˉ]鹹[걈ˊ]. 真[진ˉ]好食[호ˆ쟣ˆ].
 English: Very salty. Very good.
 Note:
 
-[chicken.inside]  鹹酥雞 stall
+[chicken.inside]  Kiam-sōr-koê stall
 Hokkien: 雞肉.
 Reading: 雞肉[괴ˉ빻].
 English: Chicken.
 Note:
 
-[chicken.isSpicy]  鹹酥雞 stall
+[chicken.isSpicy]  Kiam-sōr-koê stall
 Hokkien: 欲薟 嘛會當.
 Reading: 欲[뼇ˆ]薟[햠ˆ] 嘛[마]會當[에당].
 English: It can be, if you want.
 Note: Is 欲薟嘛會當 natural?
 
-[chicken.chilli]  鹹酥雞 stall
+[chicken.chilli]  Kiam-sōr-koê stall
 Hokkien: 欲薟’뽀ˊ?
 Reading: 欲[뼇ˆ]薟[햠ˆ]’뽀ˊ?
 English: Do you want it spicy?
 Note:
 
-[chicken.price]  鹹酥雞 stall
+[chicken.price]  Kiam-sōr-koê stall
 Hokkien: 一百箍.
 Reading: 一百[짇밯ˆ]箍[커ˆ].
 English: 100 dollars.
@@ -1280,7 +1286,7 @@ Note:
 # ==== 18. Ningxia Night Market: describing 菜頭粿 ====
 # The player asks a taro ball stall for 菜頭粿. They don't sell it, so the player describes the black, eggy dish from home.
 
-[taro.order]  芋丸 stall
+[taro.order]  Or-oán stall
 Hokkien: 欲食什物?
 Reading: 欲[뼇ˆ]食[쟣]什物[싷ˆ밓ˆ]?
 English: What would you like to eat?
@@ -1289,13 +1295,13 @@ Note:
 [me.oneKway]  You
 Hokkien: 來一份菜頭粿.
 Reading: 來[래]一[짇]份[훈]菜頭粿[채ˋᄐᅷ궤ˋ].
-English: One 菜頭粿, please.
+English: One chài-thau-kuè, please.
 Note:
 
-[taro.none]  芋丸 stall
+[taro.none]  Or-oán stall
 Hokkien: 無賣菜頭粿, 賣芋丸.
 Reading: 無[뽀]賣[뾔]菜頭粿[채ˋᄐᅷ궤ˋ], 賣[뾔]芋丸[어완ˊ].
-English: We don't sell 菜頭粿. We sell taro balls.
+English: We don't sell chài-thau-kuè. We sell taro balls.
 Note: New in 0.5. Ningxia is known for its fried taro balls. Is 無賣 natural?
 
 [me.notThis]  You
@@ -1310,13 +1316,13 @@ Reading: 好[호ˋ], 感謝[감ˊ샤ˉ].
 English: OK, thanks.
 Note:
 
-[taro.itIs]  芋丸 stall
+[taro.itIs]  Or-oán stall
 Hokkien: 芋丸. 內底 有卵仁, 有肉.
 Reading: 芋丸[어완ˊ]. 內底[래되ˋ] 有[우]卵仁[능띤ˊ], 有[우]肉[빻].
 English: Taro balls. There's egg yolk and meat inside.
 Note: New in 0.5. When the player asks what they are.
 
-[taro.whatThen]  芋丸 stall
+[taro.whatThen]  Or-oán stall
 Hokkien: 毋是? 릐 欲食什物?
 Reading: 毋是[음시ˉ]? 릐[ˎ] 欲[뼇ˆ]食[쟣]什物[싷ˆ밓ˆ]?
 English: No? What do you want to eat?
@@ -1328,7 +1334,7 @@ Reading: 是[시]烏[어ˆ]’에.
 English: It's black.
 Note:
 
-[taro.black]  芋丸 stall
+[taro.black]  Or-oán stall
 Hokkien: 烏’에?
 Reading: 烏[어ˆ]’에?
 English: Black?
@@ -1340,7 +1346,7 @@ Reading: 內底[래되ˋ] 有[우]雞卵[괴ˉ능ˉ].
 English: There's egg in it.
 Note:
 
-[taro.egg]  芋丸 stall
+[taro.egg]  Or-oán stall
 Hokkien: 有雞卵?
 Reading: 有[우]雞卵[괴ˉ능ˉ]?
 English: With egg?
@@ -1352,7 +1358,7 @@ Reading: 是[시]炒[차ˋ]’에.
 English: It's stir-fried.
 Note:
 
-[taro.fried]  芋丸 stall
+[taro.fried]  Or-oán stall
 Hokkien: 炒’에?
 Reading: 炒[차ˋ]’에?
 English: Stir-fried?
@@ -1364,7 +1370,7 @@ Reading: 是[시]白[벻ˆ]’에.
 English: It's white.
 Note: A wrong description.
 
-[taro.white]  芋丸 stall
+[taro.white]  Or-oán stall
 Hokkien: 白’에?
 Reading: 白[벻ˆ]’에?
 English: White?
@@ -1376,13 +1382,13 @@ Reading: 內底[래되ˋ] 有[우]蚵仔[오아ˋ].
 English: There are oysters in it.
 Note: A wrong description.
 
-[taro.oyster]  芋丸 stall
+[taro.oyster]  Or-oán stall
 Hokkien: 蚵仔? 是蚵仔煎’뽀ˊ?
 Reading: 蚵仔[오아ˋ]? 是[시]蚵仔煎[오아ˆ졘ˆ]’뽀ˊ?
 English: Oysters? Is it oyster omelette?
 Note:
 
-[taro.whereFrom]  芋丸 stall
+[taro.whereFrom]  Or-oán stall
 Hokkien: 릐 是底位人?
 Reading: 릐[ˎ] 是[시]底位[돟ˆ위]人[랑ˊ]?
 English: Where are you from?
@@ -1394,19 +1400,19 @@ Reading: 꽈[ˎ] 是[시]新加坡人[신ˉ가ˉ보ˉ랑ˊ].
 English: I'm Singaporean.
 Note:
 
-[taro.different]  芋丸 stall
+[taro.different]  Or-oán stall
 Hokkien: 新加坡’에 菜頭粿 無仝!
 Reading: 新加坡[신ˉ가ˉ보ˆ]’에 菜頭粿[채ˋᄐᅷ궤ˋ] 無[뽀]仝[강ˉ]!
-English: Singapore 菜頭粿 is different!
+English: Singapore chài-thau-kuè is different!
 Note: Is 無仝 natural here?
 
-[taro.try]  芋丸 stall
+[taro.try]  Or-oán stall
 Hokkien: 這个 嘛好食. 試看覓!
 Reading: 這个[짇ˆ에ˊ] 嘛[마]好食[호ˆ쟣ˆ]. 試[치ˋ]看覓[콸ˋ매ˉ]!
 English: This one is good too. Try it!
 Note:
 
-[taro.price]  芋丸 stall
+[taro.price]  Or-oán stall
 Hokkien: 五十箍.
 Reading: 五十[꺼잡]箍[커ˆ].
 English: 50 dollars.
@@ -1700,7 +1706,506 @@ English: Thank you! Mazu will look after you.
 Note:
 
 
+# ==== 23c. Shuanglian morning market ====
+# New in 0.11.0, all of it a draft to check. People chat first and sell second. The student needs vegetables whose names sound lucky.
+
+[veg.hello]  Vegetable seller
+Hokkien: 早! 食飽’쀄?
+Reading: 早[자ˋ]! 食飽[쟣바ˋ]’쀄?
+English: Morning! Have you eaten?
+Note: A greeting, before anything is sold.
+
+[veg.far]  Vegetable seller
+Hokkien: 新加坡! 真遠! 欲買什物?
+Reading: 新加坡[신ˉ가ˉ보ˆ]! 真[진ˉ]遠[흥ˉ]! 欲[뼇ˆ]買[뾔ˆ]什物[싷ˆ밓ˆ]?
+English: Singapore! So far away! What would you like?
+Note:
+
+[me.radish]  You
+Hokkien: 菜頭, 感謝.
+Reading: 菜頭[채ˋᄐᅷˊ], 感謝[감ˊ샤ˉ].
+English: A radish, thanks.
+Note:
+
+[me.buyFish]  You
+Hokkien: 買魚.
+Reading: 買[뾔ˊ]魚[희ˊ].
+English: I'll have some fish.
+Note: The wrong stall.
+
+[veg.noFish]  Vegetable seller
+Hokkien: 魚? 꽈 賣菜!
+Reading: 魚[희ˊ]? 꽈[ˎ] 賣[뾔]菜[채]!
+English: Fish? I sell vegetables!
+Note:
+
+[veg.price]  Vegetable seller
+Hokkien: 一條 五十箍.
+Reading: 一[짇]條[ᄃᆤˊ] 五十[꺼잡]箍[커ˆ].
+English: Fifty dollars each.
+Note:
+
+[me.cheaper]  You
+Hokkien: 傷貴’ᄅᆤˋ! 會當較俗’뽀ˊ?
+Reading: 傷[슐ˉ]貴[귀]’ᄅᆤˋ! 會當[에당ˋ]較[캏ˆ]俗[셕ˆ]’뽀ˊ?
+English: That's too expensive! Can it be a bit cheaper?
+Note: 俗 (siok) is “cheap”.
+
+[veg.cheaper]  Vegetable seller
+Hokkien: 好, 好! 四十箍!
+Reading: 好[호ˋ], 好[호ˋ]! 四十[시ˋ잡]箍[커ˆ]!
+English: All right, all right! Forty!
+Note:
+
+[veg.gift]  Vegetable seller
+Hokkien: 蔥 送 릐! 毋免錢.
+Reading: 蔥[창ˆ] 送[상] 릐[ˎ]! 毋免[음뼨ˆ]錢[질ˊ].
+English: Have some spring onions! No charge.
+Note: Free spring onions are usual at markets in Taiwan.
+
+[farmer.hello]  Farmer
+Hokkien: 今仔日’에 蕹菜, 真好食!
+Reading: 今仔日[긴ˉ아ˆ띧ˆ]’에 蕹菜[옝ˋ채], 真[진ˉ]好食[호ˆ쟣ˆ]!
+English: Today's water spinach. It's delicious!
+Note:
+
+[farmer.price]  Farmer
+Hokkien: 二十箍.
+Reading: 二十[띠잡]箍[커ˆ].
+English: Twenty dollars.
+Note:
+
+[farmer.slow]  Farmer
+Hokkien: 慢慢 行, 毋免緊.
+Reading: 慢慢[빤빤ˉ] 行[걀ˊ], 毋免[음뼨ˆ]緊[긴ˋ].
+English: Take your time. There's no hurry.
+Note:
+
+[kueh.hello]  Chài-thau-kuè stall
+Hokkien: 菜頭粿! 燒’에!
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ]! 燒[쇼ˆ]’에!
+English: Radish cake! Nice and hot!
+Note:
+
+[me.inSingapore]  You
+Hokkien: 新加坡’에 是烏’에!
+Reading: 新加坡[신ˉ가ˉ보ˆ]’에 是[시]烏[어ˆ]’에!
+English: In Singapore it’s black!
+Note:
+
+[kueh.black]  Chài-thau-kuè stall
+Hokkien: 烏’에? 煎傷久’ᄅᆤˋ?
+Reading: 烏[어ˆ]’에? 煎[졘ˉ]傷[슐ˉ]久[구ˋ]’ᄅᆤˋ?
+English: Black? Did they fry it too long?
+Note:
+
+[kueh.price]  Chài-thau-kuè stall
+Hokkien: 一份 四十箍.
+Reading: 一[짇]份[훈ˉ] 四十[시ˋ잡]箍[커ˆ].
+English: Forty dollars a portion.
+Note:
+
+[sakya.hello]  Custard apple seller
+Hokkien: 釋迦! 一粒 二十箍!
+Reading: 釋迦[셱ˆ캬ˆ]! 一[짇]粒[럅ˆ] 二十[띠잡]箍[커ˆ]!
+English: Custard apples! Twenty dollars each!
+Note: The price on a card in a photograph from 2009.
+
+[sakya.is]  Custard apple seller
+Hokkien: 釋迦. 是果子, 真甜!
+Reading: 釋迦[셱ˆ캬ˆ]. 是[시]果子[궤ˆ즤ˋ], 真[진ˉ]甜[딜ˆ]!
+English: Custard apple. It’s a fruit, and very sweet!
+Note:
+
+[pupil.exam]  Student
+Hokkien: 明仔載 欲考試. 꽈 真驚!
+Reading: 明仔載[삔아ˆ재] 欲[뼇ˆ]考試[코ˆ치]. 꽈[ˎ] 真[진ˉ]驚[걀ˆ]!
+English: I have an exam tomorrow. I'm so scared!
+Note:
+
+[pupil.need]  Student
+Hokkien: 拜神 愛有 菜頭 佮蔥.
+Reading: 拜[배ˋ]神[신ˊ] 愛[애ˋ]有[우ˉ] 菜頭[채ˋᄐᅷˊ] 佮[갛ˆ]蔥[창ˆ].
+English: To worship I need a radish and spring onions.
+Note:
+
+[pupil.got]  Student
+Hokkien: 攏有’뽀ˊ?
+Reading: 攏[렁ˆ]有[우ˉ]’뽀ˊ?
+English: Have you got everything?
+Note:
+
+[me.allHere]  You
+Hokkien: 攏佇這兜!
+Reading: 攏[렁ˊ]佇[듸]這兜[짇ˆᄃᅷˆ]!
+English: It’s all here!
+Note:
+
+[me.haveGreens]  You
+Hokkien: 꽈 有蕹菜!
+Reading: 꽈[ˎ] 有[우]蕹菜[옝ˋ채]!
+English: I have water spinach!
+Note:
+
+[pupil.hollow]  Student
+Hokkien: 蕹菜? 內底 空空! 毋通!
+Reading: 蕹菜[옝ˋ채]? 內底[래되ˋ] 空空[캉ˉ캉ˆ]! 毋通[음탕ˆ]!
+English: Water spinach? It’s hollow inside! No way!
+Note: As an offering it is for wandering ghosts, because a hollow stem hints that they should not stay.
+
+[pupil.why]  Student
+Hokkien: 蔥, 聰明! 菜頭, 好彩頭!
+Reading: 蔥[창ˆ], 聰明[청ˉ뼹ˊ]! 菜頭[채ˋᄐᅷˊ], 好[호ˆ]彩頭[채ˆᄐᅷˊ]!
+English: Spring onion, clever! Radish, good luck!
+Note: The sounds are alike.
+
+[me.examLuck]  You
+Hokkien: 祝 릐 好彩頭!
+Reading: 祝[젹] 릐[ˎ] 好[호ˊ]彩頭[채ˊᄐᅷˊ]!
+English: Good luck to you!
+Note:
+
+[pupil.thanks]  Student
+Hokkien: 感謝! 꽈 毋驚’ᄅᆤˋ!
+Reading: 感謝[감ˆ샤ˉ]! 꽈[ˎ] 毋驚[음걀ˆ]’ᄅᆤˋ!
+English: Thank you! I'm not scared any more!
+Note:
+
+[me.whereMarket]  You
+Hokkien: 請問, 菜市仔 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 菜市仔[채ˋ치아ˋ] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the morning market?
+Note:
+
+[shuang.market]  Station staff
+Hokkien: 二號 出口, 佇正手.
+Reading: 二[띠]號[호ˉ] 出口[춛ˆᄏᅷˋ], 佇[듸]正手[쟐ˋ츄ˋ].
+English: Exit 2, on the right.
+Note:
+
+# ==== 23d. Hokkien opera in Tainan ====
+# New in 0.11.0, all of it a draft to check. The play is the old love story of 陳三 and 五娘. The old lady asks about what has just happened on the stage.
+
+[fan.sit]  Old lady
+Hokkien: 無人! 來, 坐! 戲 欲開始’ᄅᆤˋ!
+Reading: 無[뽀]人[랑ˊ]! 來[래ˊ], 坐[제ˉ]! 戲[히] 欲[뼇ˆ]開始[캐ˉ시ˋ]’ᄅᆤˋ!
+English: Nobody! Come, sit! The play is about to start!
+Note: Her answer to 這兜 有人’뽀ˊ?
+
+[fan.threw]  Old lady
+Hokkien: 五娘 擲什物?
+Reading: 五娘[꺼뉴ˊ] 擲[단ˋ]什物[싷ˆ밓ˆ]?
+English: What did Gor-niú throw?
+Note:
+
+[me.lychee]  You
+Hokkien: 荔枝!
+Reading: 荔枝[내지ˆ]!
+English: Lychees!
+Note:
+
+[me.mirror]  You
+Hokkien: 鏡!
+Reading: 鏡[걀]!
+English: A mirror!
+Note:
+
+[fan.likesHim]  Old lady
+Hokkien: 著! 伊 愛陳三!
+Reading: 著[둏ˆ]! 伊[이ˆ] 愛[애ˋ]陳三[단살ˆ]!
+English: Right! She likes Tan-sâ̰!
+Note:
+
+[fan.lychees]  Old lady
+Hokkien: 毋是! 是荔枝! 伊 愛陳三!
+Reading: 毋是[음시ˉ]! 是[시]荔枝[내지ˆ]! 伊[이ˆ] 愛[애ˋ]陳三[단살ˆ]!
+English: No! Lychees! She likes Tan-sâ̰!
+Note:
+
+[fan.onPurpose]  Old lady
+Hokkien: 鏡 破’ᄅᆤˋ! 伊 是故意’뽀ˊ?
+Reading: 鏡[걀] 破[퐈]’ᄅᆤˋ! 伊[이ˆ] 是[시]故意[거ˋ이]’뽀ˊ?
+English: The mirror is broken! Did he do it on purpose?
+Note:
+
+[me.onPurpose]  You
+Hokkien: 是, 伊 故意’에!
+Reading: 是[시ˉ], 伊[이ˆ] 故意[거ˋ이]’에!
+English: Yes, he did it on purpose!
+Note:
+
+[me.notOnPurpose]  You
+Hokkien: 毋是!
+Reading: 毋是[음시ˉ]!
+English: No, he didn't!
+Note:
+
+[fan.stay]  Old lady
+Hokkien: 著! 伊 無錢還, 愛留佇五娘厝!
+Reading: 著[둏ˆ]! 伊[이ˆ] 無[뽀]錢[질]還[혱ˊ], 愛[애ˋ]留[ᄅᅷ]佇[듸]五娘[꺼뉴]厝[추]!
+English: Right! He can't pay, so he has to stay at Gor-niú's house!
+Note: He works there to pay for it.
+
+[fan.foolish]  Old lady
+Hokkien: 是故意’에! 伊 欲看五娘!
+Reading: 是[시]故意[거ˋ이]’에! 伊[이ˆ] 欲[뼇ˆ]看[콸ˋ]五娘[꺼뉴ˊ]!
+English: It was on purpose! He wants to see Gor-niú!
+Note:
+
+[fan.rich]  Old lady
+Hokkien: 林大 欲佮五娘 結婚! 五娘 愛啥人?
+Reading: 林大[림돠ˉ] 欲[뼇ˆ]佮[갛ˆ]五娘[꺼뉴ˊ] 結婚[곋ˆ훈ˆ]! 五娘[꺼뉴ˊ] 愛[애ˋ]啥人[샬ˆ랑ˊ]?
+English: Lim-toā wants to marry Gor-niú! But who does she love?
+Note:
+
+[me.tann]  You
+Hokkien: 陳三!
+Reading: 陳三[단살ˆ]!
+English: Tan-sâ̰!
+Note:
+
+[me.lim]  You
+Hokkien: 林大!
+Reading: 林大[림돠ˉ]!
+English: Lim-toā!
+Note:
+
+[fan.run]  Old lady
+Hokkien: 著! 緊走! 緊走!
+Reading: 著[둏ˆ]! 緊[긴ˆ]走[ᄌᅷˋ]! 緊[긴ˆ]走[ᄌᅷˋ]!
+English: Right! Run! Run!
+Note: She shouts it at the stage.
+
+[fan.notHim]  Old lady
+Hokkien: 林大? 毋通! 伊 真歹!
+Reading: 林大[림돠ˉ]? 毋通[음탕ˆ]! 伊[이ˆ] 真[진ˉ]歹[팰ˋ]!
+English: Lim-toā? No way! He’s horrible!
+Note:
+
+[fan.good]  Old lady
+Hokkien: 好看’뽀ˊ?
+Reading: 好看[호ˆ콸]’뽀ˊ?
+English: Was it good?
+Note:
+
+[me.lovedIt]  You
+Hokkien: 真好看!
+Reading: 真[진ˉ]好看[호ˊ콸]!
+English: It was really good!
+Note:
+
+[me.halfOnly]  You
+Hokkien: 꽈 聽著一半 爾爾.
+Reading: 꽈[ˎ] 聽[턀ˉ]著[둏]一半[짇봘] 爾爾[냐냐ˉ].
+English: I only caught half of it.
+Note: Is 聽著 right here?
+
+[fan.half]  Old lady
+Hokkien: 一半 就好! 後擺 閣來!
+Reading: 一半[짇봘] 就[됴]好[호ˋ]! 後擺[ᄋᅷ배ˋ] 閣[곻ˆ]來[래ˊ]!
+English: Half is plenty! Come again next time!
+Note:
+
+[fan.again]  Old lady
+Hokkien: 後擺 閣來看!
+Reading: 後擺[ᄋᅷ배ˋ] 閣[곻ˆ]來[래]看[콸]!
+English: Come and watch again!
+Note:
+
+[actor.hello]  Actor
+Hokkien: 꽈 是林大. 逐家 攏無愛꽈!
+Reading: 꽈[ˎ] 是[시]林大[림돠ˉ]. 逐家[닥게ˆ] 攏[렁ˆ]無[뽀]愛[애ˋ]꽈[ˎ]!
+English: I'm Lim-toā. Nobody likes me!
+Note: He is having a rest beside the stage.
+
+[me.soBad]  You
+Hokkien: 因為 릐 真歹!
+Reading: 因為[인ˉ위ˉ] 릐[ˎ] 真[진ˉ]歹[팰ˋ]!
+English: Because you're horrible!
+Note:
+
+[actor.glad]  Actor
+Hokkien: 真正? 多謝!
+Reading: 真正[진ˉ쟐]? 多謝[도ˉ샤ˉ]!
+English: Really? Thank you!
+Note: He takes it as praise.
+
+[me.goOpera]  You
+Hokkien: 去看歌仔戲.
+Reading: 去[킈ˋ]看[콸ˋ]歌仔戲[과ˉ아ˊ히].
+English: To see the opera.
+Note:
+
+# New words in 23c and 23d, with guessed readings, until they are checked.
+
+[word.wenchang]  New word
+Hokkien: 文昌宮
+Reading: 뿐쳥ˉ경ˆ
+English: Wenchang Temple, for the god of exams
+Note: Please check before it goes into the dictionary.
+
+[word.tianchi]  New word
+Hokkien: 天池壇
+Reading: 톈ˉ디돨ˊ
+English: Thiēn-ti-toá̰, a temple in Tainan
+Note: Please check before it goes into the dictionary.
+
+[word.tann]  New word
+Hokkien: 陳三
+Reading: 단살ˆ
+English: Tan-sâ̰, the hero of the play
+Note: Please check before it goes into the dictionary.
+
+[word.ngoo]  New word
+Hokkien: 五娘
+Reading: 꺼뉴ˊ
+English: Gor-niú, the heroine of the play
+Note: Please check before it goes into the dictionary.
+
+[word.lim]  New word
+Hokkien: 林大
+Reading: 림돠ˉ
+English: Lim-toā, the rich man in the play
+Note: Please check before it goes into the dictionary.
+
+
+# ==== 23e. 阿公's home in Taipei ====
+# New in 0.11.0, all of it a draft to check. He won't stop feeding you. Only promising to come again works.
+
+[gong.come]  阿公, Taipei
+Hokkien: 來, 來! 入來坐!
+Reading: 來[래ˊ], 來[래ˊ]! 入[띱]來[래]坐[제ˉ]!
+English: Come, come! Come in and sit down!
+Note:
+
+[me.greetGong]  You
+Hokkien: 阿公, 食飽’쀄?
+Reading: 阿公[아ˉ겅ˆ], 食飽[쟣바ˋ]’쀄?
+English: Hello, ā-kông! Have you eaten?
+Note:
+
+[gong.ama]  阿公, Taipei
+Hokkien: 食飽’ᄅᆤˋ! 阿媽 好’뽀ˊ?
+Reading: 食飽[쟣바ˋ]’ᄅᆤˋ! 阿媽[아ˉ마ˋ] 好[호ˋ]’뽀ˊ?
+English: I have! How is ā-mà?
+Note:
+
+[me.amaWell]  You
+Hokkien: 阿媽 真好!
+Reading: 阿媽[아ˉ마ˋ] 真[진ˉ]好[호ˋ]!
+English: Ā-mà is very well!
+Note:
+
+[me.amaCough]  You
+Hokkien: 阿媽 有咳嗽.
+Reading: 阿媽[아ˉ마ˋ] 有[우]咳嗽[가ˉᄉᅷ].
+English: Ā-mà has a cough.
+Note:
+
+[gong.warm]  阿公, Taipei
+Hokkien: 咳嗽? 叫伊 飲燒茶!
+Reading: 咳嗽[가ˉᄉᅷ]? 叫[교ˋ]伊[이ˆ] 飲[림ˉ]燒[쇼ˉ]茶[데ˊ]!
+English: A cough? Tell her to drink hot tea!
+Note:
+
+[gong.tea]  阿公, Taipei
+Hokkien: 來, 飲茶! 食餅!
+Reading: 來[래ˊ], 飲[림ˉ]茶[데ˊ]! 食[쟣]餅[뱔ˋ]!
+English: Here, have some tea! Have some cake!
+Note:
+
+[me.tasty]  You
+Hokkien: 真好食!
+Reading: 真[진ˉ]好食[호ˊ쟣ˆ]!
+English: It's delicious!
+Note: He takes this as a yes to more.
+
+[me.amFull]  You
+Hokkien: 꽈 真飽’ᄅᆤˋ!
+Reading: 꽈[ˎ] 真[진ˉ]飽[바ˋ]’ᄅᆤˋ!
+English: I'm really full!
+Note: So does he with this.
+
+[gong.tasty]  阿公, Taipei
+Hokkien: 好食? 閣食一个!
+Reading: 好食[호ˆ쟣ˆ]? 閣[곻ˆ]食[쟣]一个[짇에ˊ]!
+English: You like it? Have another one!
+Note:
+
+[gong.full]  阿公, Taipei
+Hokkien: 飽? 少年人 愛加食!
+Reading: 飽[바ˋ]? 少年[ᄉᆤˋ롄]人[랑ˊ] 愛[애ˋ]加[게ˉ]食[쟣ˆ]!
+English: Full? Young people should eat more!
+Note: 加 is 게 here.
+
+[me.nextTime]  You
+Hokkien: 後擺 閣來食!
+Reading: 後擺[ᄋᅷ배ˋ] 閣[곻ˆ]來[래]食[쟣ˆ]!
+English: I'll come and eat again next time!
+Note: What finally works.
+
+[gong.promise]  阿公, Taipei
+Hokkien: 好! 定著愛來!
+Reading: 好[호ˋ]! 定著[댤둏]愛[애ˋ]來[래ˊ]!
+English: Good! You must come!
+Note:
+
+[gong.visit]  阿公, Taipei
+Hokkien: 叫阿媽 來台北 𨑨迌!
+Reading: 叫[교ˋ]阿媽[아ˉ마ˋ] 來[래]台北[대박] 𨑨迌[칟ˆ토ˊ]!
+English: Tell ā-mà to come and visit Taipei!
+Note:
+
+[mei.warn]  His granddaughter
+Hokkien: 毋通講好食! 阿公 會閣摕來!
+Reading: 毋通[음탕ˉ]講[겅ˆ]好食[호ˆ쟣ˆ]! 阿公[아ˉ겅ˆ] 會[에]閣[곻ˆ]摕[텧]來[래ˊ]!
+English: Don't say it's delicious! Ā-kông will bring more!
+Note: She whispers.
+
+[me.tooLate]  You
+Hokkien: 꽈 講’ᄅᆤˋ!
+Reading: 꽈[ˎ] 講[겅ˋ]’ᄅᆤˋ!
+English: I already said it!
+Note:
+
+[mei.tip]  His granddaughter
+Hokkien: 愛講, 後擺 閣來食!
+Reading: 愛[애ˋ]講[겅ˋ], 後擺[ᄋᅷ배ˋ] 閣[곻ˆ]來[래]食[쟣ˆ]!
+English: Say you'll come and eat again next time!
+Note:
+
+
 # ==== 24. Temple sign ====
+
+[sign.veg]
+Hokkien: 菜
+Reading: 菜[채]
+English: Vegetables
+Note:
+
+[sign.kueh]
+Hokkien: 菜頭粿
+Reading: 菜頭粿[채ˋᄐᅷ궤ˋ]
+English: Radish cake
+Note:
+
+[sign.wenchang]
+Hokkien: 文昌宮
+Reading: 文昌宮[뿐쳥ˉ경ˆ]
+English: Wenchang Temple
+Note: The real name of the temple in the market.
+
+[sign.opera]
+Hokkien: 歌仔戲
+Reading: 歌仔戲[과ˉ아ˊ히]
+English: Hokkien opera
+Note:
+
+[sign.tianchi]
+Hokkien: 天池壇
+Reading: 天池壇[톈ˉ디돨ˊ]
+English: Tianchi Temple
+Note: The real name of the temple beside the stage.
 
 [sign.temple]
 Hokkien: 大天后宮
@@ -2371,12 +2876,6 @@ Hokkien: 一號 出口, 佇倒手.
 Reading: 一號[읻ˆ호ˉ] 出口[춛ˆᄏᅷˋ], 佇[듸]倒手[도ˋ츄ˋ].
 English: Exit 1, on the left.
 Note:
-
-[shuang.wrong]  Station staff
-Hokkien: 毋著! 一號 出口!
-Reading: 毋著[음둏ˆ]! 一號[읻ˆ호ˉ] 出口[춛ˆᄏᅷˋ]!
-English: No! Exit 1!
-Note: Said when the player goes to Exit 2.
 
 [train.shuanglian]  Announcement
 Hokkien: 雙連 到’ᄅᆤˋ!
@@ -3108,169 +3607,211 @@ Note:
 [name.boss]  Hawker
 Hokkien: 阿興
 Reading: 阿[아ˉ]興[혱ˆ]
-English: Ah Heng
+English: Ā-hiêng
 Note: From his sign, 春興.
 
 [name.auntie]  Drinks seller
 Hokkien: 阿珠
 Reading: 阿[아ˉ]珠[주ˆ]
-English: Ah Choo
+English: Ā-jû
 Note:
 
 [name.fishmonger]  Fishmonger
 Hokkien: 阿順
 Reading: 阿[아ˉ]順[순ˉ]
-English: Ah Soon
+English: Ā-sūn
 Note: From his sign, 永順.
 
 [name.butcher]  Butcher
 Hokkien: 阿發
 Reading: 阿[아ˉ]發[홛]
-English: Ah Hoat
+English: Ā-hoat
 Note: From his sign, 成發.
 
 [name.grocer]  Vegetable seller
 Hokkien: 阿蘭
 Reading: 阿[아ˉ]蘭[란ˊ]
-English: Ah Lan
+English: Ā-lán
 Note: Her sign says 阿明. Should she be 阿明 instead?
 
 [name.tofu]  Tofu seller
 Hokkien: 阿月
 Reading: 阿[아ˉ]月[뀋ˆ]
-English: Ah Goeh
+English: Ā-guêh
 Note:
 
 [name.fruiter]  Fruit seller
 Hokkien: 阿利
 Reading: 阿[아ˉ]利[리ˉ]
-English: Ah Lee
+English: Ā-lī
 Note: From his sign, 大利.
 
 [name.neighA]  Neighbour
 Hokkien: 阿英
 Reading: 阿[아ˉ]英[옝ˆ]
-English: Ah Eng
+English: Ā-yêng
 Note: New in 0.7.
 
 [name.neighB]  Neighbour
 Hokkien: 阿文
 Reading: 阿[아ˉ]文[뿐ˊ]
-English: Ah Boon
+English: Ā-bún
 Note: New in 0.7.
 
 [name.neighC]  Neighbour
 Hokkien: 阿麗
 Reading: 阿[아ˉ]麗[레ˉ]
-English: Ah Lay
+English: Ā-lē
 Note: New in 0.7.
 
 [name.checkin]  Check-in clerk
 Hokkien: 美華
 Reading: 美[삐ˊ]華[화ˊ]
-English: Bee Hwa
+English: Bî-hoá
 Note:
 
 [name.clinic]  Receptionist
 Hokkien: 春蘭
 Reading: 春[춘ˉ]蘭[란ˊ]
-English: Choon Lan
+English: Chūn-lán
 Note:
 
 [name.nurse]  Nurse
 Hokkien: 美嬌
 Reading: 美[삐ˊ]嬌[ᄀᆤˆ]
-English: Bee Kiau
+English: Bî-kiâu
 Note:
 
 [name.doctor]  Doctor
 Hokkien: 林文輝
 Reading: 林[림]文[뿐]輝[휘ˆ]
-English: Lim Boon Hui
+English: Lim Bun-hûi
 Note:
 
 [name.pharmacist]  Pharmacist
 Hokkien: 陳惠英
 Reading: 陳[단]惠[휘]英[옝ˆ]
-English: Tan Hui Eng
+English: Tan Hui-yêng
 Note:
 
 [name.officer]  Passport officer
 Hokkien: 王志明
 Reading: 王[엉]志[지ˋ]明[뼹ˊ]
-English: Ong Chi-beng
+English: Ong Jì-biéng
 Note:
 
 [name.info]  Information clerk
 Hokkien: 麗華
 Reading: 麗[레]華[화ˊ]
-English: Le-hoa
+English: Le-hoá
 Note:
 
 [name.mrt]  MRT ticket clerk
 Hokkien: 惠美
 Reading: 惠[휘]美[삐ˋ]
-English: Hui-bi
+English: Hui-bì
 Note:
 
 [name.hsrTaipei]  HSR ticket clerk
 Hokkien: 春嬌
 Reading: 春[춘ˉ]嬌[ᄀᆤˆ]
-English: Chhun-kiau
+English: Chūn-kiâu
 Note:
 
 [name.dou]  Stallholder
 Hokkien: 阿桃
 Reading: 阿[아ˉ]桃[토ˊ]
-English: A-tho
+English: Ā-thó
 Note:
 
 [name.oyster]  Stallholder
 Hokkien: 阿海
 Reading: 阿[아ˉ]海[해ˋ]
-English: A-hai
+English: Ā-hài
 Note:
 
 [name.chicken]  Stallholder
 Hokkien: 阿花
 Reading: 阿[아ˉ]花[훼ˆ]
-English: A-hoe
+English: Ā-huê
 Note:
 
 [name.taro]  Stallholder
 Hokkien: 阿泉
 Reading: 阿[아ˉ]泉[좐ˊ]
-English: A-choan
+English: Ā-joán
 Note:
 
 [name.diner]  Diner
 Hokkien: 文雄
 Reading: 文[뿐]雄[형ˊ]
-English: Bun-hiong
+English: Bun-hióng
 Note:
 
 [name.uncle]  Temple volunteer
 Hokkien: 阿水
 Reading: 阿[아ˉ]水[쥐ˋ]
-English: A-chui
+English: Ā-jùi
 Note:
 
 [name.granny]  Worshipper
 Hokkien: 阿梅
 Reading: 阿[아ˉ]梅[뮈ˊ]
-English: A-mui
+English: Ā-múi
 Note: Is 뮈ˊ right for 梅 in a name?
+
+[name.veg]  Vegetable seller
+Hokkien: 阿春
+Reading: 阿[아ˉ]春[춘ˆ]
+English: Ā-chûn
+Note:
+
+[name.farmer]  Farmer
+Hokkien: 阿金
+Reading: 阿[아ˉ]金[김ˆ]
+English: Ā-kîm
+Note:
+
+[name.kueh]  Chài-thau-kuè stall
+Hokkien: 阿美
+Reading: 阿[아ˉ]美[삐ˋ]
+English: Ā-bì
+Note:
+
+[name.sakya]  Custard apple seller
+Hokkien: 阿雄
+Reading: 阿[아ˉ]雄[형ˊ]
+English: Ā-hióng
+Note:
+
+[name.pupil]  Student
+Hokkien: 志文
+Reading: 志[지ˋ]文[뿐ˊ]
+English: Jì-bún
+Note:
+
+[name.fan]  Old lady
+Hokkien: 阿惠
+Reading: 阿[아ˉ]惠[휘ˉ]
+English: Ā-hūi
+Note:
+
+[name.actor]  Actor
+Hokkien: 文龍
+Reading: 文[뿐]龍[령ˊ]
+English: Bun-lióng
+Note:
 
 [name.keeper]  Temple keeper
 Hokkien: 阿福
 Reading: 阿[아ˉ]福[헉]
-English: A-hok
+English: Ā-hork
 Note:
 
 [name.helper]  Festival helper
 Hokkien: 阿龍
 Reading: 阿[아ˉ]龍[령ˊ]
-English: A-liong
+English: Ā-lióng
 Note: Read 령ˊ here. Or 롕ˊ?
 
 
@@ -3397,37 +3938,37 @@ Reading: 多謝[도ˉ샤ˉ]! 真[진ˉ]甜[딜ˆ]!
 English: Thank you! It's very sweet!
 Note:
 
-[oyster.never]  蚵仔煎 stall
+[oyster.never]  O-â-jiên stall
 Hokkien: 好, 後擺 來食.
 Reading: 好[호ˋ], 後擺[ᄋᅷ배ˋ] 來[래]食[쟣ˆ].
 English: OK, come and eat next time.
 Note:
 
-[oyster.paid]  蚵仔煎 stall
+[oyster.paid]  O-â-jiên stall
 Hokkien: 真燒! 慢慢食.
 Reading: 真[진ˉ]燒[쇼ˆ]! 慢慢[빤빤]食[쟣ˆ].
 English: It's very hot! Eat slowly.
 Note:
 
-[chicken.never]  鹹酥雞 stall
+[chicken.never]  Kiam-sōr-koê stall
 Hokkien: 好, 後擺 才試.
 Reading: 好[호ˋ], 後擺[ᄋᅷ배ˋ] 才[쟣ˆ]試[치].
 English: OK, try it next time.
 Note:
 
-[chicken.paid]  鹹酥雞 stall
+[chicken.paid]  Kiam-sōr-koê stall
 Hokkien: 多謝! 緊食!
 Reading: 多謝[도ˉ샤ˉ]! 緊[긴ˆ]食[쟣ˆ]!
 English: Thank you! Eat it soon!
 Note:
 
-[taro.never]  芋丸 stall
+[taro.never]  Or-oán stall
 Hokkien: 無食 嘛無要緊.
 Reading: 無[뽀]食[쟣ˆ] 嘛[마]無要緊[뽀ᄋᆤˋ긴ˋ].
 English: It's all right if you don't eat.
 Note:
 
-[taro.paid]  芋丸 stall
+[taro.paid]  Or-oán stall
 Hokkien: 感謝! 好食 閣來!
 Reading: 感謝[감ˆ샤ˉ]! 好食[호ˆ쟣ˆ] 閣[곻ˆ]來[래ˊ]!
 English: Thanks! If it's good, come again!
@@ -4164,7 +4705,7 @@ Reading: 一[짇]份[훈ˉ] 無[뽀]夠[ᄀᅷ].
 English: One portion isn't enough.
 Note:
 
-[taro.askFrom]  菜頭粿 stall and a passenger
+[taro.askFrom]  Chài-thau-kuè stall and a passenger
 Hokkien: 三日? 꽈 問릐 對底位 來.
 Reading: 三日[살ˉ띧ˆ]? 꽈[ˎ] 問[믕]릐[ˎ] 對[뒤ˋ]底位[돟ˆ위ˉ] 來[래ˊ].
 English: Three days? I asked where you come from.
@@ -4490,6 +5031,60 @@ Hokkien: 電鍋
 Reading: 電鍋[뎬고ˆ]
 English: Rice cooker
 Note: New in 0.9.6.
+
+[thing.gongPhone]
+Hokkien: 電話
+Reading: 電話[뎬웨ˉ]
+English: Telephone
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongAltar]
+Hokkien: 神桌
+Reading: 神桌[신돟]
+English: Altar table
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongCabinet]
+Hokkien: 酒
+Reading: 酒[쥬ˋ]
+English: Wine
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongPhoto]
+Hokkien: 相片
+Reading: 相片[셩ˋ필]
+English: Photograph
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongFan]
+Hokkien: 電風
+Reading: 電風[뎬헝ˆ]
+English: Electric fan
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongFish]
+Hokkien: 魚
+Reading: 魚[희ˊ]
+English: Fish
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongTv]
+Hokkien: 電視
+Reading: 電視[뎬시ˉ]
+English: Television
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongBird]
+Hokkien: 鳥
+Reading: 鳥[ᄌᆤˋ]
+English: Bird
+Note: New in 0.11.0, in 阿公's home.
+
+[thing.gongCooker]
+Hokkien: 電鍋
+Reading: 電鍋[뎬고ˆ]
+English: Rice cooker
+Note: New in 0.11.0, in 阿公's home.
 
 [thing.wardrobe]
 Hokkien: 衫櫥

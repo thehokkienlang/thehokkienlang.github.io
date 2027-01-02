@@ -89,12 +89,8 @@ changes them. **Start over** and **Title screen** (`toTitle`) are in the setting
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.1 beta. Every update to the game raises it
-in both places in `apps/pasar/index.html`:
-
-- **First number:** a big update. The others start again from 0, so 0.3.2 becomes 1.0.
-- **Second number:** a minor update. 0.1.1 becomes 0.2.
-- **Third number:** a bug fix, 0 when there is none. 0.10.0 becomes 0.10.1.
+The lock screen and the line under the game show the version, such as 0.11.0 beta. For now, every update to the game raises it by 0.0.1,
+however big the update is, in both places in `apps/pasar/index.html`. Check what `main` has first, because another update may have used the next number.
 
 ## How it is made
 
@@ -107,15 +103,18 @@ in both places in `apps/pasar/index.html`:
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
   a right click: the areas, their places and the drawings. On the world map you pick the land: Singapore, or the outline of Taipei or
   Tainan (`SHAPES`, simplified from OpenStreetMap, which **Settings** must keep crediting). On the closer maps you pick a scroll. Every map in the game has a dot there: a place can have several under one name (`more`), such as
-  the flat and the void deck, or a station and its platforms. The dot for where the player is blinks, with an arrow over it (`mapSpot`). You can
-  start from Singapore or Taipei. The map looks the same for both; only the descriptions and directions change. Only the flat, the food centre, the wet market, the clinic, Taoyuan
-  Airport, the stations, the night market and the temple can be entered, and only when starting from Singapore. [The storyline](pasar-storyline.md) says what happens in each place.
+  the flat and the void deck, or a station and its platforms. The dot for where the player is blinks, with an arrow over it (`mapSpot`). The map knows nothing of journeys: each place has one description, whoever is playing. The sheets are wide (`SIZE`), with the words under them, or beside them on a phone held sideways; on a phone held upright the map slides sideways (`fitMap`).
+  Mountains stand on land, clear of the sea. Tainan's places lie in their real directions from each other, from OpenStreetMap, but not to scale. Only the flat, the food centre, the wet market, the clinic, Taoyuan
+  Airport, the stations, the two markets, the temple, the opera and 阿公's home can be entered. [The storyline](pasar-storyline.md) says what happens in each place.
 - `apps/pasar/changi.js`, `clinic.js`, `airport.js`, `hsr.js`, `night.js` and `temple.js`: the drawings of Changi, the clinic,
   Taoyuan's arrivals hall, the two high-speed rail stations, the night market and the temple. `SCENES` in `game.js` gives each scene its starting point,
   title and money, and `PEOPLE` says who is in it.
-- `apps/pasar/shuanglian.js`: Shuanglian MRT station, for the night market.
+- `apps/pasar/shuanglian.js`: Shuanglian MRT station, for the night market and the morning market.
+- `apps/pasar/morning.js`: the morning market beside it.
+- `apps/pasar/opera.js`: the opera stage in Tainan.
 - `apps/pasar/platform.js`: the platforms, one for each train the player can take.
 - `apps/pasar/flat.js`: 阿媽's flat and bedroom.
+- `apps/pasar/gong.js`: 阿公's home in Taipei.
 - `apps/pasar/escalator.js`: the escalators and ticket machines in the stations.
 - `apps/pasar/block.js`: her block: the void deck, the corridor and the inside of the lift.
 - `apps/pasar/train.js`: the MRT and high-speed rail carriages, one for each trip in `RIDES`. A return trip has a map of its
@@ -289,6 +288,17 @@ Anywhere else, the player names the place: 去小販中心, 去新加坡.
 The wet market is all indoors (`wetHall`), so its nearest bus stop is by the hawker centre. Singapore's bus stops have a
 shelter and a pole with the real bus numbers (`shelter` and `pole` in `transport.js`). The one under Changi Airport has only a bench.
 
+## 阿公's home
+
+An old friend of the family lives in Taipei with his granddaughter, who is the girl on the character screen. `gong.js` is a flat in a walk-up block that hasn't changed since the
+1980s. Haru asked for the look of the game [Devotion](https://en.wikipedia.org/wiki/Devotion_(video_game)) (還願), which is set in one: a red iron door, terrazzo, a boxy TV, an old
+radio, [certificates and photographs on the wall](https://uptogo.com.tw/%E7%A4%BE%E6%9C%83/%E9%82%84%E9%A1%98%E6%98%AF%E7%9C%9F%E5%AF%A6%E4%BA%8B%E4%BB%B6%E5%97%8E%EF%BC%9F/), and a rice cooker in
+[the guava green of the fridge](https://tw.news.yahoo.com/%E5%A4%A7%E5%90%8C%E9%9B%BB%E9%8D%8B-%E7%AC%AC-%E9%A1%86%E6%98%AF%E7%B6%A0%E8%89%B2-%E8%AA%A4%E6%9C%83%E5%A4%A7%E4%BA%86-052059024.html).
+Only the period is shared. Don't copy that game's rooms, characters, story or altar, and keep this home warm and funny.
+
+You walk there from the door at the west end of Taipei Station. 阿公 takes 真好食 and 꽈 真飽 as a yes to more cake. Only 後擺 閣來食 ends the meal (`talkGong`). It is offered with
+the third one, and his granddaughter gives the same advice. His things have stories too (`THINGS`).
+
 ## The stations
 
 Taipei Station and Tainan HSR Station (`hsr.js`) are laid out like the real ones. In Taipei everything is underground: from west to east, the
@@ -358,12 +368,36 @@ can also be glimpsed by rolling the ball with the cursor. The lions are stone: o
 of the mouth. The male has a sweet wrapper behind his. The Ministry of
 Education's [dictionary](https://sutian.moe.edu.tw/) has 廟公 (biō-kong) for the keeper's job, which Mandarin calls 廟祝; the game only says “Temple keeper”.
 
+## The morning market
+
+It is Shuanglian morning market (雙連早市), on the lane beside Exit 2 of Shuanglian Station ([map](https://www.openstreetmap.org/#map=19/25.0588/121.5208)),
+so Exit 2 leads here and Exit 1 to the night market. `morning.js` is drawn from [photographs of it](https://commons.wikimedia.org/wiki/Category:Shuanglian_Market_(Zhongshan_District)):
+the mint-green houses, the red-tiled canopy with lanterns, the awnings, the red lamps over the meat, the cart of custard apples at NT$20 each, and the pink
+striped bags. The benches and trees are the park on the other side. The stallholders are invented. Don't write the real stalls' names.
+
+The Wenchang Temple (文昌宮), for the god of exams, really is in the market. Students bring it [spring onions and white radish](https://supertaste.tvbs.com.tw/food/358670),
+because the names sound like clever and good luck. That is the quest (`LUCKY`). The spring onions are free with the radish. The farmer sells 蕹菜, which the
+student turns down: its stems are hollow, and as an offering it is [for wandering ghosts](https://supertaste.tvbs.com.tw/hot/350614). Its drawing is made up, because
+no photograph of it could be found to use.
+
+## The opera
+
+It is on Hai'an Road (海安路一段) where it meets Dayong Street (大勇街), beside the temple 天池壇 ([map](https://www.openstreetmap.org/#map=19/22.9900/120.1950)). `opera.js` is drawn from photographs of a
+[stage there](https://commons.wikimedia.org/wiki/File:2024府城迎媽祖-148.jpg) and [its backdrop](https://commons.wikimedia.org/wiki/File:2024府城迎媽祖-147.jpg) in 2024, for the Mazu festival of the temple in the game. It was daytime then, and it is dusk here. The
+temple itself is made up. The troupe is invented: don't use a real one's name.
+
+The play is [陳三五娘](https://en.wikipedia.org/wiki/Tale_of_the_Lychee_Mirror), the best known love story in Hokkien opera. `ACTS` in `game.js` has the three scenes: the lychees, the
+broken mirror and the rich man. A narrator says what you see and which words you catch, and the old lady asks about it. A wrong answer
+only makes her explain. `showAct` changes the stage, and the camera stays on it (`SEE`) until the play is over.
+
 ## Words Haru has chosen
 
 In Singapore, at the airports and in Taipei, people say 感謝 for thanks. 多謝 is only used at the Tainan temple. The drinks
 stall auntie is 安娣, “what” is 什物 and “this” is 제ˋ. “Want” is 愛 in Singapore and 欲 in
 Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’뽀ˊ? in Taiwan. Other yes-or-no questions end in ’뽀ˊ. Singapore shop signs spell 大 Toa, 發 Hoat
 and 古早 Kor Cha.
+
+芹菜 (celery) is in the dictionary but not in the game: 쿤채, and 킨채 in southern Taiwan.
 
 ## Vetting the Hokkien
 

@@ -14,6 +14,9 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **Haru reviews linguistic changes.** Apply specific edits Haru has supplied or
   approved. Flag other suspected issues for review before changing readings,
   tones, tone marks, glosses, Hanri, orthography, or song or story text.
+- **English uses Lomari, not characters, for Hokkien words** that have no English
+  equivalent: ā-mà and ā-kông, not 阿媽 and 阿公, with a capital at the start of a
+  sentence (Ā-mà). Take the spelling from the dictionary or the engine.
 - Keep song titles exactly as written in the repository.
 - **Stored data always uses Taipei sandhi digits.** Singapore sandhi is derived
   for display and audio only (`shared/web-sandhi-preference.js`). Never write
@@ -21,9 +24,8 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **This repository is authoritative.** Any other local copy is reference only,
   including `Documents\Tangliengim`, the old `Hokkien Hangul IME` folder and the
   OneDrive `Hokkien Hangul Project` folder.
-- **Every update to the game (`apps/pasar/`) raises its version number**, in both
-  places in `apps/pasar/index.html`. `docs/pasar-prototype.md` says which number to
-  raise.
+- **Every update to the game (`apps/pasar/`) raises its version number by 0.0.1**
+  for now, however big it is, in both places in `apps/pasar/index.html`.
 - **The input methods share one version number**, `MAJOR.MINOR.PATCH`, in
   `VERSION`. Change it only with `python tools/set_version.py <version>`, and
   release the Android keyboard with `python tools/set_version.py --release-android`.

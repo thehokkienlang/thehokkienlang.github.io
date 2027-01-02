@@ -34,7 +34,7 @@ const PASAR_FLAT = (() => {
 
     // ---- A bedroom door
     const bedroom = rect(984, 256, 112, 284, TEAK_DARK) + rect(992, 264, 96, 276, "#b98a5a") + [[1002, 276, 76, 96], [1002, 386, 76, 138]].map(([x, y, w, h]) => rect(x, y, w, h, "none", `stroke="${TEAK}" stroke-width="3"`)).join("") + oval(1078, 402, 5, 6, GOLD)
-      + `<g role="button" tabindex="0" data-sign="fortune" aria-label="Sign: 福"><path d="M1040 286L1080 326 1040 366 1000 326z" fill="#d0342c" stroke="${GOLD}" stroke-width="3"/>${ruby("sign.fortune", 1040, 340, 27, { fill: "#ffe08a" })}<rect class="halo" x="998" y="284" width="84" height="84" rx="10"/></g>`;
+      + `<g role="button" tabindex="0" data-sign="fortune" aria-label="Sign: hork, good fortune"><path d="M1040 286L1080 326 1040 366 1000 326z" fill="#d0342c" stroke="${GOLD}" stroke-width="3"/>${ruby("sign.fortune", 1040, 340, 27, { fill: "#ffe08a" })}<rect class="halo" x="998" y="284" width="84" height="84" rx="10"/></g>`;
 
     // ---- The TV on its console, under the family photographs
     const face = (x, y, hair, shirt, size = 1) => `<g transform="translate(${x} ${y}) scale(${size})"><path d="M-10 18q0-13 10-13t10 13z" fill="${shirt}"/><circle r="7" fill="#e2ac80"/><path d="M-7.500 0q0-9 7.500-9t7.500 9q-7-4-15 0z" fill="${hair}"/></g>`;

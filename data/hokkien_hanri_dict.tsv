@@ -558,6 +558,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 耐	〃	내5	忍耐; 承受	〃	endure; withstand		lexical	U+8010_00
 荔	〃	내5	荔枝	〃	lychee		lexical	U+8354_00
 荔鏡記	荔镜记	내곙2기	〃	荔镜记	record; remember		lexical	U+8354_U+93E1_U+8A18_00
+荔枝	〃	내지1	〃	〃	lychee		lexical	U+8354_U+679D_00
 奈何	〃	내호4	〃	〃	what to do; how		lexical	U+5948_U+4F55_00
 領	领	냐2	領	领	classifier for clothes		lexical	U+9818_00
 娘	〃	냐4	〃	〃	mother; woman		lexical	U+5A18_00
@@ -1104,6 +1105,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 路途	路途	러더4	路途	路途	journey; path		lexical	U+8DEF_U+9014_00
 露螺	〃	러레4	勞力士	劳力士	Rolex (watch)		lexical	U+9732_U+87BA_00
 努力	〃	러1롁1	〃	〃	work hard		lexical	U+52AA_U+529B_00
+滷麵	卤面	러1미5	〃	卤面	noodles in thick gravy; lor mee		lexical	U+6EF7_U+9EB5_00
 路邊	路边	러빌1	〃	路边	roadside		lexical	U+8DEF_U+908A_00
 滷肉	卤肉	러1빻	〃	卤肉	meat		lexical	U+6EF7_U+8089_00
 滷肉飯	卤肉饭	러1빻1븡5	〃	卤肉饭	braised pork rice		lexical	U+6EF7_U+8089_U+98EF_00
@@ -1185,6 +1187,8 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 冷暖	〃	롕1롼2	〃	〃	cold		lexical	U+51B7_U+6696_00
 冷靜	冷静	롕1졩5	冷靜	冷静	to be calm; to calm down		lexical	U+51B7_U+975C_00
 冷氣	冷气	롕1키	〃	冷气	air conditioning		lexical	U+51B7_U+6C23_00
+寧夏	宁夏	롕하5	〃	宁夏	Ningxia		lexical	U+5BE7_U+590F_00
+寧夏夜市	宁夏夜市	롕하야치5	〃	宁夏夜市	Ningxia Night Market in Taipei		lexical	U+5BE7_U+590F_U+591C_U+5E02_00
 靈魂	灵魂	롕훈4	〃	灵魂	spirit; effective; soul		lexical	U+9748_U+9B42_00
 咾	〃	로2	稱讚（見呵咾）	称赞（见呵咾）	part of 呵咾 (praise)		lexical	U+54BE_00
 惱	恼	로2	〃	恼	annoyed; trouble		lexical	U+60F1_00
@@ -1890,6 +1894,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 昔日	〃	셱1띧1	〃	〃	former days		lexical	U+6614_U+65E5_00
 熟似	〃	셱새5	認識	认识	know; be acquainted with		lexical	U+719F_U+4F3C_00
 碩士	硕士	셱수5	〃	硕士	large; master's degree; scholar; specialist		lexical	U+78A9_U+58EB_00
+釋迦	释迦	셱1캬1	釋迦; 番荔枝	释迦; 番荔枝	custard apple; Sakya (the Buddha)		lexical	U+91CB_U+8FE6_00
 適合	适合	셱1합1	適合	适合	compatible; fit		lexical	U+9069_U+5408_00
 仙	〃	셴1	仙人; 高手	〃	immortal; master of a skill		lexical	U+4ED9_00
 鮮	鲜	셴2	少; 朝鮮的後一個字	少; 朝鲜的后一个字	rare; second part of 朝鮮 (Korea)		lexical	U+9BAE_00
@@ -2357,6 +2362,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 英文	〃	옝5뿐4	〃	〃	writing; literature		lexical	U+82F1_U+6587_00
 下昏暗	〃	옝5암	傍晚	〃	dusk; evening		lexical	U+4E0B_U+660F_U+6697_00
 永遠	永远	옝1완2	〃	永远	forever		lexical	U+6C38_U+9060_00
+蕹菜	〃	옝2채	空心菜	〃	water spinach; kangkong		lexical	U+8579_U+83DC_00
 永春	〃	옝1춘1	〃	〃	Yongchun		lexical	U+6C38_U+6625_00
 呵	〃	오1	稱讚（見呵咾）	称赞（见呵咾）	part of 呵咾 (praise)		lexical	U+5475_00
 婀	〃	오1	姿態優美（見婀娜）	姿态优美（见婀娜）	part of 婀娜 (graceful)		lexical	U+5A40_00
@@ -2993,6 +2999,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 摻	掺	참1	〃	掺	mix		lexical	U+647B_00
 慘	惨	참2	悲慘; 淒慘	悲惨; 凄惨	miserable; tragic		lexical	U+6158_00
 插	〃	찹	〃	〃	insert		lexical	U+63D2_00
+蔥	葱	창1	〃	葱	spring onion; scallion		lexical	U+8525_00
 藏	〃	창	〃	〃	hide; store		lexical	U+85CF_00
 插草	〃	챃1ᄎᅷ2	迷彩; 偽裝	迷彩; 伪装	camouflage (military)		lexical	U+63D2_U+8349_00
 草	〃	ᄎᅷ2	〃	〃	grass		lexical	U+8349_00
@@ -3008,6 +3015,8 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 菜蔬	菜蔬	채2쇠1	蔬菜	蔬菜	vegetables		lexical	U+83DC_U+852C_00
 菜市	〃	채2치5	〃	〃	market; bazaar; Chai Chee		lexical	U+83DC_U+5E02_00
 菜市仔	〃	채2치아2	菜市場	菜市场	market		lexical	U+83DC_U+5E02_U+4ED4_00
+彩頭	彩头	채1ᄐᅷ4	預兆; 兆頭	预兆; 兆头	omen; luck		lexical	U+5F69_U+982D_00
+菜頭	菜头	채2ᄐᅷ4	白蘿蔔	白萝卜	white radish; daikon		lexical	U+83DC_U+982D_00
 菜頭粿	菜头粿	채2ᄐᅷ궤2	蘿蔔糕	萝卜糕	fried carrot cake		lexical	U+83DC_U+982D_U+7CBF_00
 車	车	챠1	〃	车	car; vehicle		lexical	U+8ECA_00
 車輦	车辇	챠5롄2	車輪	车轮	wheels		lexical	U+8ECA_U+8F26_00
@@ -3290,6 +3299,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 可愛	可爱	코1애	〃	可爱	cute; adorable		lexical	U+53EF_U+611B_00
 可以	〃	코1이2	〃	〃	use; by means of		lexical	U+53EF_U+4EE5_00
 靠站	〃	코2잠5	〃	〃	arrive at a stop; pull into a station		lexical	U+9760_U+7AD9_00
+考試	考试	코1치	〃	考试	exam; test		lexical	U+8003_U+8A66_00
 靠岸	〃	코2활5	〃	〃	come ashore; dock		lexical	U+9760_U+5CB8_00
 可	〃	콰2	〃	〃	can; may		lexical	U+53EF_01
 跨	跨	콰	跨	跨	to step across		lexical	U+8DE8_00
@@ -3309,6 +3319,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 困	〃	쿤	困難; 受困	困难; 受困	difficulty; be trapped		lexical	U+56F0_00
 睏	困	쿤	睡覺	睡觉	sleep		lexical	U+774F_00
 困難	困难	쿤2란4	〃	困难	trapped; sleepy; difficult; disaster		lexical	U+56F0_U+96E3_00
+芹菜	〃	쿤채	〃	〃	celery		lexical	U+82B9_U+83DC_00
 睏’킈	困’킈	쿤’킈	睡著	〃	fall asleep		lexical	U+774F_U+2019_U+D088_00
 屈	〃	쿧	彎曲; 委屈	弯曲; 委屈	bend; suffer an injustice		lexical	U+5C48_00
 詼	诙	퀘1	玩笑; 幽默	〃	joke; humour		lexical	U+8A7C_00
@@ -3340,6 +3351,7 @@ hanri	simplified	reading	mandarin_trad	mandarin_simp	english	corrected	entry_typ
 勤	〃	킨4	勤勞	勤劳	diligent; industrious		lexical	U+52E4_00
 輕鬆	轻松	킨5상1	〃	轻松	relaxed; easy		lexical	U+8F15_U+9B06_00
 輕聲	轻声	킨5샬1	〃	轻声	soft; low in volume		lexical	U+8F15_U+8072_00
+芹菜	〃	킨채	〃	〃	celery (southern Taiwan)		lexical	U+82B9_U+83DC_01
 勤儉	勤俭	킨캼5	〃	勤俭	diligent; frugal; economical		lexical	U+52E4_U+5109_00
 輕可	轻可	킨5코2	還好	还好	alright		lexical	U+8F15_U+53EF_00
 輕輕	轻轻	킨5킨1	〃	轻轻	light; easy		lexical	U+8F15_U+8F15_00

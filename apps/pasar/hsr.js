@@ -31,6 +31,12 @@ const PASAR_HSR = (() => {
       escalator(2150, "toRedLine", "Go down to the Red Line", "redLine", "#c4122f", false, 1);
     } else escalator(2080, "platTainan", "Go up to the HSR", "hsr", "#bd4800", true, 1);
 
+    if (metros) { // the way out to the street, for 阿公's home
+      solids.push([366, 440, 530, 540]);
+      put(540, rect(362, 232, 172, 308, "#6d757a") + rect(372, 242, 152, 298, "#bcdcea") + rect(372, 330, 152, 120, "#d9c9a8") + each(3, r => each(4, i => rect(380 + i * 37, 338 + r * 36, 24, 20, "#8fa9b5"))) + rect(372, 450, 152, 90, "#aab0a8") + `<path d="M396 452q20-34 42-4t46-2 34 6v8H384z" fill="#5f9a4c"/>` + rect(444, 242, 8, 298, "#6d757a") + [432, 458].map(x => rect(x, 396, 6, 54, "#f3f6f7", 'rx="3"')).join("")
+        + `<path d="M382 520L430 262M462 520L510 262" stroke="#fff" stroke-width="5" opacity=".4"/>` + rect(392, 186, 112, 40, "#1f7a4a", 'rx="4" stroke="#fff" stroke-width="2"') + `<text x="448" y="215" font-size="25" font-weight="800" fill="#fff" text-anchor="middle">EXIT</text>`);
+    }
+
     PASAR_ESCALATOR.machines(t, metros ? "machineTaipei" : "machineTainan", metros ? [1424, 1526] : [1264, 1366], metros ? 400 : 414, "#bd4800");
 
     // The ticket counter, with timetables beside the clerk
@@ -50,7 +56,7 @@ const PASAR_HSR = (() => {
     seats(380, 830); seats(2340, 840);
     if (bus) { seats(380, 1010); seats(800, 1010); }
     const pot = (x, y) => { solid(x, y, 56, 24); put(y, oval(x, y, 34, 9, "#3a2a1e33") + rect(x - 22, y - 38, 44, 38, "#f1ebe2", 'rx="6"') + each(5, i => `<path d="M${x} ${y - 36}q${-46 + i * 23}-24 ${-40 + i * 20}-74 ${24 - i * 6} 30 ${40 - i * 20} 74z" fill="${i % 2 ? "#4d9a5c" : "#2f7a47"}"/>`)); };
-    for (const x of metros ? [400, 2050] : [480]) pot(x, 560);
+    for (const x of metros ? [2050] : [480]) pot(x, 560);
     for (const x of bus ? [80, 2490] : [80, 2560]) pot(x, bus ? 1040 : 1180);
     const foot = bus ? 1080 : 1190;
     const branched = x => [[-118, 9], [-46, 11], [46, 11], [118, 9]].map(([dx, w]) => line(`M${x} 318L${x + dx} 126`, "#f7f9f9", w + 3) + line(`M${x + 3} 318L${x + dx + 4} 126`, "#b3bcc0", 3)).join("") + rect(x - 15, 312, 30, 132, "#f7f9f9") + rect(x + 5, 312, 10, 132, "#cdd4d6") + rect(x - 20, 306, 40, 13, "#7f8a90");

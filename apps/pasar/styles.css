@@ -27,7 +27,7 @@ button.main:hover:not(:disabled) { background:#08524f; }
 #hud h1 .word { border-bottom:0; }
 #hud h1 .english { color:var(--ink); font:700 15px/1.2 system-ui, sans-serif; }
 #quest { margin:0; padding:6px 12px; font-size:15px; font-weight:600; line-height:1.35; }
-#wallet { padding:4px 12px; font-weight:700; }
+#wallet { padding:4px 12px; font-weight:700; } ruby { ruby-align:center; } ruby rt { color:var(--teal); font-size:11px; line-height:1.25; font-weight:400; } .main ruby rt { color:inherit; } #wallet:has(ruby) { padding-top:10px; } small:has(> ruby) { display:block; padding-top:6px; }
 #tools { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:calc(10px + env(safe-area-inset-right)); z-index:1; display:flex; flex-direction:column; gap:8px; }
 #tools button { position:relative; display:grid; place-items:center; width:48px; height:48px; padding:0; border-radius:14px; background:#fff8eaf2; box-shadow:0 2px 8px #1b122638; }
 #tools svg { width:26px; height:26px; fill:none; stroke:var(--teal); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -155,20 +155,20 @@ dialog h3 { margin:16px 0 0; }
 dialog input[type="text"] { width:100%; min-height:44px; padding:6px 12px; font:inherit; border:2px solid var(--line); border-radius:10px; }
 .book { display:grid; gap:4px; padding:0; list-style:none; }
 .book li { display:flex; align-items:center; gap:12px; padding:4px 0; border-bottom:1px solid var(--line); }
-dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 12px); padding:12px 16px 16px; border:10px solid #a8713c; background:#fbeecb; box-shadow:0 0 0 4px #6d4629, inset 0 0 0 3px #e4bd7a; }
-.maphead { flex-wrap:nowrap; margin:0 0 8px; }
+dialog.atlas { width:fit-content; max-width:calc(100vw - 12px); max-height:calc(100dvh - 12px); padding:12px 16px 16px; border:10px solid #a8713c; background:#fbeecb; box-shadow:0 0 0 4px #6d4629, inset 0 0 0 3px #e4bd7a; }
+.maphead { flex-wrap:nowrap; width:0; min-width:100%; margin:0 0 8px; }
 .maphead h2 { flex:1; margin:0; color:#6d3f1f; }
-.mapbody { display:grid; grid-template-columns:minmax(0, 1fr) 270px; gap:16px; align-items:start; }
+/* The map, with the words in a row under it: the name, what it is, and where to go next */
+.mapbody { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
+.mapview { overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+.place { display:flex; align-items:center; gap:10px 24px; } .place .called { flex:none; } .place .about { flex:1 1 0; min-width:0; } .place .onward { flex:0 1 auto; max-width:320px; }
 .sheet { position:relative; width:100%; margin:0 auto; box-sizing:border-box; border:4px solid #8a5a34; border-radius:10px; overflow:hidden; }
 .sheet svg { display:block; width:100%; height:auto; }
 @keyframes hop { to { transform:translateY(8px); } }
 .drift { animation:drift 14s ease-in-out infinite alternate; }
 .late { animation-duration:19s; animation-direction:alternate-reverse; }
 @keyframes drift { from { transform:translateX(-12px); } to { transform:translateX(16px); } }
-.place h3 { margin:8px 0 0; font-size:20px; }
-.homes { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px; padding-bottom:10px; border-bottom:2px solid #e4bd7a; font-weight:600; }
-.homes button { padding-inline:10px; border-color:#a8713c; background:#fffaeb; }
-.homes [aria-pressed="true"], .homes [aria-pressed="true"]:hover:not(:disabled) { background:#a8713c; color:#fff; }
+.place h3 { margin:2px 0 0; font-size:20px; }
 .place .how { margin:0; color:#8a4a1f; font-weight:700; }
 .portal .ring { transform-box:fill-box; transform-origin:center; animation:ring 1.5s ease-in-out infinite; }
 @keyframes ring { 0%, 100% { transform:scale(.86); opacity:.55; } 50% { transform:scale(1.08); opacity:1; } }
@@ -261,7 +261,8 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .dragging .pillbox { border-color:var(--teal); }
 #line .hint { color:#6b5a5f; }
 .soon { padding:8px 12px; border-radius:10px; background:#e9d9ad; }
-@media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { grid-template-columns:minmax(0, 1fr); gap:8px; } .maphead h2 { font-size:20px; } }
+@media (max-width:760px) { dialog.atlas { padding:8px; border-width:6px; } .mapbody { gap:8px; } .place { display:block; } .place .onward { max-width:none; } .maphead h2 { font-size:20px; } }
+@media (min-width:761px) and (max-height:520px) { .mapbody { grid-template-columns:minmax(0, 1fr) 250px; gap:16px; align-items:start; } .place { display:block; } }
 .draft { margin:0; padding:4px 16px; background:var(--ink); color:#e8dcc4; font-size:13px; text-align:center; }
 @media (max-width:600px) { .hok { font-size:24px; } .cash { width:77px; } .cash.coin { width:42px; } #hud h1 .hok { font-size:20px; } #quest { font-size:14px; } }
 @media (prefers-reduced-motion:reduce) { .bob, .steam, .body, .walking .legA, .walking .legB, .drift, .passing, .riding, .portal .ring, .portal .spark, #me.petting .kneeling, .petting .stroking, .petting .lean, .happy .body, .happy .tail, .scroll.here::before, .pin::before, .pin::after { animation:none; } }
@@ -277,9 +278,9 @@ dialog.atlas { width:min(1000px, calc(100vw - 24px)); max-height:calc(100dvh - 1
 .static { animation:static .22s steps(2) infinite; }
 @keyframes static { from { opacity:1; } to { opacity:.72; } }
 @media (prefers-reduced-motion:reduce) { .static { animation:none; } }
-.atlas .place p { margin:8px 0; }
+.atlas .place p { margin:3px 0; }
 .atlas:is(.tight, .tiny) .place { font-size:14px; line-height:1.35; } .atlas:is(.tight, .tiny) .place p { margin:4px 0; } .atlas:is(.tight, .tiny) .place h3 { margin-top:2px; font-size:17px; }
-.atlas:is(.tight, .tiny) .homes { margin-bottom:4px; padding-bottom:6px; } .atlas:is(.tight, .tiny) .maphead { margin-bottom:4px; }
+.atlas:is(.tight, .tiny) .maphead { margin-bottom:4px; }
 .atlas.tiny .place { font-size:12.5px; line-height:1.3; } .atlas.tiny .place .hok { font-size:20px; } .atlas.tiny button:not(.scroll) { min-height:36px; padding-block:2px; }
 .cross { position:sticky; top:0; z-index:2; float:right; width:44px; margin:-10px -10px 4px 10px; padding:0; border-color:transparent; border-radius:50%; background:var(--paper); font-size:18px; line-height:1; }
 .maphead .cross { position:static; float:none; flex:none; margin:0; background:none; }
@@ -324,8 +325,9 @@ body.watching :is(#hud, #tools) { opacity:.18; transition:opacity .4s; } body.wa
 .scroll > .paper { position:relative; display:flex; flex-direction:column; align-items:center; margin-inline:6px; padding:5px 13px 6px; border-block:1.5px solid #b98a4a; background:linear-gradient(90deg, #dcb877, #f7e6b9 14%, #fdf3d3 50%, #f7e6b9 86%, #dcb877); color:#3b2413; font-size:12px; font-weight:600; white-space:nowrap; }
 .scroll > .paper::before, .scroll > .paper::after { content:""; position:absolute; top:-5px; bottom:-5px; width:10px; border:1.5px solid #7a4d22; border-radius:5px; background:linear-gradient(90deg, #a8713c, #f3d79b 45%, #c08d50 75%, #8a5a2e); }
 .scroll > .paper::before { left:-6px; } .scroll > .paper::after { right:-6px; }
-.scroll .hok { font-size:19px; font-weight:400; } .scroll.area .hok { font-size:25px; } .scroll .word { padding-block:0; border-bottom:0; }
-.scroll.small > .paper { padding:3px 11px 4px; font-size:10px; } .scroll.small .hok { font-size:14px; }
+/* Names on the map: the characters evenly spaced, each with its reading above it */
+.hok.even { gap:0 .28em; } .even .word { padding-inline:0; } .even .word small { letter-spacing:-.02em; }
+.scroll .hok { font-size:19px; font-weight:400; flex-wrap:nowrap; white-space:nowrap; } .scroll.area .hok { font-size:25px; } .scroll .word { padding-block:0; border-bottom:0; }
 .scroll.picked { z-index:1; } .scroll.picked > .paper { background:linear-gradient(90deg, #e0a72e, #ffe28a 14%, #fff0b3 50%, #ffe28a 86%, #e0a72e); }
 .scroll.later > .paper { background:linear-gradient(90deg, #b9b09a, #e3ddcc 14%, #ece7d9 50%, #e3ddcc 86%, #b9b09a); color:#5b5346; }
 /* The dot for where you are: it blinks, with an arrow over it. */
@@ -336,7 +338,7 @@ body.watching :is(#hud, #tools) { opacity:.18; transition:opacity .4s; } body.wa
 .scroll.here::before { content:""; position:absolute; left:calc(50% - 12px); top:-32px; z-index:1; border:12px solid transparent; border-top:18px solid #ffcf3a; filter:drop-shadow(0 0 1px #6d2a1c) drop-shadow(0 0 1px #6d2a1c); animation:hop .6s ease-in-out infinite alternate; }
 @media (max-width:760px) {
   .scroll > .paper { margin-inline:4px; padding:3px 8px 4px; font-size:10px; } .scroll > .paper::before, .scroll > .paper::after { top:-3px; bottom:-3px; width:7px; } .scroll > .paper::before { left:-4px; } .scroll > .paper::after { right:-4px; }
-  .scroll .hok { font-size:14px; } .scroll.area > .paper { font-size:11px; } .scroll.area .hok { font-size:19px; } .scroll.small > .paper { padding:2px 7px; font-size:9px; } .scroll.small .hok { font-size:12px; }
+  .scroll .hok { font-size:14px; } .scroll.area > .paper { font-size:11px; } .scroll.area .hok { font-size:19px; }
   .scroll.below { transform:translate(-50%, 7px); } .scroll.right { transform:translate(8px, -50%); } .scroll.left { transform:translate(calc(-100% - 8px), -50%); } .scroll.here::before { top:-28px; }
 }
 @media (prefers-reduced-motion:reduce) { .sheet .region { transition:none; } }
@@ -461,6 +463,18 @@ button.main .hok small { color:#ffe08a; }
 .rolling .lion-ball { animation:roll 1.3s ease-in-out; } .rolling .spin { animation:spin 1.3s ease-in-out; }
 .lion-ball { transition:transform .6s ease-in-out; } .spin { transition:transform .6s ease-in-out; } .aside .lion-ball { transform:translate(13px, -1px); } .aside .spin { transform:rotate(80deg); }
 .lion-key { visibility:hidden; } .lion-key.shown { visibility:visible; } #padlock.open .shackle { transform:translate(5px, -4px) rotate(12deg); transform-box:fill-box; }
+/* 阿公's home: the fan turns, the fish swim and the bird hops */
+.blade { animation:spin-fan .9s linear infinite; transform-origin:848px 578px; } @keyframes spin-fan { to { rotate:360deg; } }
+.swim { animation:swim 7s ease-in-out infinite alternate; } .swim.late { animation-duration:9s; animation-direction:alternate-reverse; } @keyframes swim { to { transform:translateX(38px); } }
+.hop { animation:hop 3.4s ease-in-out infinite; } @keyframes hop { 0%, 70%, 100% { transform:none; } 78%, 92% { transform:translateY(-7px); } 85% { transform:none; } }
+@media (prefers-reduced-motion:reduce) { .blade, .swim, .hop { animation:none; } }
+/* The opera: one act shows at a time */
+.act { opacity:0; visibility:hidden; transition:opacity .7s, visibility .7s; } .act.on { opacity:1; visibility:visible; }
+.act.on .falling { animation:fall 2.2s ease-in infinite; } @keyframes fall { 0% { transform:translate(-34px, -40px); opacity:0; } 20% { opacity:1; } 80%, 100% { transform:none; opacity:1; } }
+.act.on .shards { animation:crash .5s ease-out 1; } @keyframes crash { from { transform:translateY(-90px); opacity:0; } }
+.act.on .strut { animation:strut 1.5s ease-in-out infinite; } @keyframes strut { 50% { transform:translate(-26px, -5px); } }
+.act.on .eloping { animation:elope 5s ease-in-out infinite alternate; } @keyframes elope { from { transform:translateX(-60px); } to { transform:translateX(150px); } }
+@media (prefers-reduced-motion:reduce) { .act.on :is(.falling, .shards, .strut, .eloping) { animation:none; } }
 .narrator { display:flex; align-items:center; gap:16px; } .narrator p { margin:0; font-style:italic; }
 .close-up { flex:none; width:132px; border:3px solid #4f4c45; border-radius:12px; background:#b3aa9b; overflow:hidden; } .close-up svg { display:block; width:100%; height:104px; }
 @keyframes roll { 25% { transform:translate(calc(var(--roll) * 11px), -1px); } 55% { transform:translate(calc(var(--roll) * -6px), -.5px); } 80% { transform:translate(calc(var(--roll) * 2.5px), 0); } }
