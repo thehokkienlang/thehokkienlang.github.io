@@ -11,6 +11,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from build_dictionary_json import DEFAULT_OUTPUT_PATH, main as build_dictionary_json
 from dictionary_data import PUBLISHED_SIDECARS, sidecar_path
+from build_audio_voice import update_voice_files
 from compressed_audio import EXTENSION as COMPRESSED_AUDIO_EXTENSION, write_compressed_copies
 from build_content import document as content_document, search_box_html
 from page_meta import NOT_FOUND_BODY, meta_tags, robots as robots_txt, sitemap as sitemap_xml
@@ -225,6 +226,7 @@ def main() -> int:
         "dictionarySearch", "en", "large", "dictionary", autofocus=True,
         ids={"input": "searchInput", "clear": "clearButton", "candidates": "imeCandidates",
              "toggle": "hangulKeyboardToggle"})), encoding="utf-8")
+    update_voice_files()  # New recordings may have come without their voice periods.
     shutil.copytree(ROOT / "public" / "audio", OUTPUT / "public" / "audio",
                     ignore=shutil.ignore_patterns("_hokkien_ime_playback.wav"))
     # Opus copies beside the WAV masters; the player uses them only when every

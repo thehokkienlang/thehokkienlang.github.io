@@ -60,7 +60,9 @@ function decode(wav) {
       maximumConcurrentFetches = Math.max(maximumConcurrentFetches, activeFetches);
       await new Promise(resolve => setTimeout(resolve, 5));
       activeFetches -= 1;
-      return {ok: true, arrayBuffer: async () => Buffer.from(fixtures.sources[file], 'base64')};
+      const source = fixtures.sources[decodeURI(file)];
+      if (!source) return {ok: false, status: 404};
+      return {ok: true, arrayBuffer: async () => fs.readFileSync(source), json: async () => JSON.parse(fs.readFileSync(source, 'utf8'))};
     },
   });
   context.window = context;
@@ -70,7 +72,7 @@ function decode(wav) {
     await player.play(fixture.segments);
     const expected = decode(Buffer.from(fixture.expected, 'base64'));
     assert.equal(played.sampleRate, expected.sampleRate, fixture.name);
-    assert.equal(played.length, expected.length, `${fixture.name}: legacy frame count`);
+    assert.equal(played.length, expected.length, `${fixture.name}: length differs from the desktop Pad`);
     let maximumError = 0;
     for (let channel = 0; channel < expected.numberOfChannels; channel += 1) {
       const actual = played.getChannelData(channel);
@@ -79,9 +81,9 @@ function decode(wav) {
         maximumError = Math.max(maximumError, Math.abs(actual[i] - reference[i]));
       }
     }
-    // Python rounds to PCM16 after each mix; Web Audio keeps floating-point samples.
-    assert.ok(maximumError <= 4 / 32768, `${fixture.name}: sample error ${maximumError}`);
+    // The desktop writes 16-bit samples; the browser plays the same numbers unrounded.
+    assert.ok(maximumError <= 1 / 32768, `${fixture.name}: sample error ${maximumError}`);
   }
   assert.ok(maximumConcurrentFetches >= 4, 'Independent syllable audio must load concurrently');
-  console.log(`OK: ${fixtures.cases.length} shared playback waveforms match desktop timing and samples.`);
+  console.log(`OK: ${fixtures.cases.length} joined words and phrases match the desktop Pad, sample for sample.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });
