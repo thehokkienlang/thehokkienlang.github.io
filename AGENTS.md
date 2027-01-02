@@ -51,6 +51,9 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - Review Git status, diffs and outgoing commits. Preserve unrelated work and
   exclude it from the push, including unrelated housekeeping changes.
 - Never commit `.claude/`, caches or scratch files.
+- **Stop once the push succeeds.** The task ends there. Do not announce that the
+  push is done, and do not watch, poll or report on the deployment or CI
+  afterwards. Speak up only if the push itself fails.
 
 ## Layout
 
