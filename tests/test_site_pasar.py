@@ -182,6 +182,9 @@ class PasarTests(unittest.TestCase):
         self.assertIn("await window.PASAR_READY", gate)
         self.assertIn("window.PASAR_READY = start()", GAME)
         self.assertIn("loader.hidden = true; lockScreen.hidden = false;", gate)  # a failed load goes back to the password
+        css = (ROOT / "apps/pasar/styles.css").read_text(encoding="utf-8")
+        layers = [int(z) for z in re.findall(r"z-index:(\d+)", css.replace(re.search(r"\.loader \{[^}]*\}", css)[0], ""))]
+        self.assertGreater(int(re.search(r"\.loader \{[^}]*z-index:(\d+)", css)[1]), max(layers))  # the bare game must not show over the cat
 
     def test_how_to_play_is_pictures_with_a_line_each(self):
         body = re.search(r"  function howToPlay\(\).*?\n  \}", GAME, re.S)[0]

@@ -63,7 +63,7 @@ Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the f
 face right in Singapore and left in Taiwan.
 
 No card opens on arriving somewhere. One person in each place tells the player about it, only if asked (`INTROS` in `game.js`), and the name of the place
-says who. The controls are in **Settings**, under **How to play** (`howToPlay`), as pictures that change for a touch screen. While the game loads, a cat walks to its bowl (`openGame` in `gate.js`).
+says who. The controls are in **Settings**, under **How to play** (`howToPlay`), as pictures that change for a touch screen. While the game loads, a cat walks to its bowl (`openGame` in `gate.js`), in front of everything until the title screen is open. The files start downloading, all at once, with the first letter of the password.
 
 There is no header. The name of the map, the current task and the money are at the top left, over the game, and the map, the
 quests, the notebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in

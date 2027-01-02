@@ -4153,9 +4153,7 @@
   }
 
   async function start() {
-    const response = await fetch("lines.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error(`lines.json: HTTP ${response.status}`);
-    data = await response.json();
+    data = await window.PASAR_LINES; // gate.js downloads them with the scripts
     addClips();
     // Everyone's own name goes before what they do: "阿興 · Hawker".
     for (const [who, person] of Object.entries(PEOPLE)) if (data.lines[`name.${who}`]) { person.name = `${hanri(`name.${who}`)} · ${person.name}`; person.called = called(`name.${who}`); }
