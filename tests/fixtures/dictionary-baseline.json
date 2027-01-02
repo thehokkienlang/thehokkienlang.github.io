@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "e4077a74ecf393af9f559bf96c4a643eddfb80f1135b2b832256994778d36446",
+    "sourceSha256": "3bf88f25369b24ac3729603efeda5a0495ad52111643e84076b72d6d9fc68760",
     "categorySourceSha256": "b23f6f8a14e32b19dafe67e19a19fcd20f852abeb9871ee02c2757ef2a4a0faa",
     "entryCount": 7856
   },
   "jsonSections": {
-    "entries": "4ffed41a8e18a09da6c8ac668bfde37867f314112e16f3655257f9bd17a0c038",
-    "entryIdentity": "38c3fd3b6679d1eebd93b1d79c73932a49cabebf375b60cf527d06f18e43ceaf",
-    "indexes": "c14bf32127604e447e479f670a7da2f8e06bc4b3977cb0eb39d3b8f886b1934d",
+    "entries": "31f6aed988e78db956fe1cf5d0dc57c1b10075195f93e3502e0514bc5fe30775",
+    "entryIdentity": "2ee7c9907e0b484eae24eaef17cfb0227c87a37a29b89bde5f411faebed7d9e2",
+    "indexes": "bfaf5d5e18c3181d114373621c07e79d6264d62b0c4fa8f4456c182c7c65d35f",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
     "runtime": "c4c11ce22ec192e452adf3fb61b9b777ddac4208bad1a3deb3f24790bf937564",
     "counts": "bab1ea1c2bc530a08c37e77191a1b64b6b7e2382455cf816dabe8bca46dde6b9",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "cf8c2cde99284da199150b48225bea7041c08bb4d630766e5d6a21963b4e0082",
-    "staticRanking": "a397a5d52dccaa1996dec5adf0b0086e0ea0f8ca3ec7bc1d24ddb4ac3cc8f300"
+    "lookupMetadata": "15c69ae0bc510f91498583083a9b7bc585453a115898b0cdcff40ccbb3a12686",
+    "staticRanking": "5705d76f00a7a7e51efa9aa4c1e794f0a86d9d6b593fe63fa0fbdac8a256844e"
   },
   "candidateOrder": [
     [
@@ -9804,20 +9804,6 @@
       ]
     ],
     [
-      "새믕",
-      [
-        "U+897F_U+9580_00",
-        "U+897F_U+9580_00-sandhi"
-      ]
-    ],
-    [
-      "새믕뎽",
-      [
-        "U+897F_U+9580_U+753A_00",
-        "U+897F_U+9580_U+753A_00-sandhi"
-      ]
-    ],
-    [
       "새박허",
       [
         "U+897F_U+5317_U+96E8_00",
@@ -10181,6 +10167,20 @@
       [
         "U+897F_U+5143_00",
         "U+897F_U+5143_00-sandhi"
+      ]
+    ],
+    [
+      "세믕",
+      [
+        "U+897F_U+9580_00",
+        "U+897F_U+9580_00-sandhi"
+      ]
+    ],
+    [
+      "세믕뎽",
+      [
+        "U+897F_U+9580_U+753A_00",
+        "U+897F_U+9580_U+753A_00-sandhi"
       ]
     ],
     [
@@ -44064,36 +44064,6 @@
       ]
     ],
     [
-      "새믕",
-      [
-        [
-          "U+897F_U+9580_00",
-          "西門",
-          "새5믕4"
-        ],
-        [
-          "fallback",
-          "새믕",
-          "새믕"
-        ]
-      ]
-    ],
-    [
-      "새믕뎽",
-      [
-        [
-          "U+897F_U+9580_U+753A_00",
-          "西門町",
-          "새5믕뎽1"
-        ],
-        [
-          "fallback",
-          "새믕뎽",
-          "새믕뎽"
-        ]
-      ]
-    ],
-    [
       "새박허",
       [
         [
@@ -44925,6 +44895,36 @@
           "fallback",
           "세꽌",
           "세꽌"
+        ]
+      ]
+    ],
+    [
+      "세믕",
+      [
+        [
+          "U+897F_U+9580_00",
+          "西門",
+          "세5믕4"
+        ],
+        [
+          "fallback",
+          "세믕",
+          "세믕"
+        ]
+      ]
+    ],
+    [
+      "세믕뎽",
+      [
+        [
+          "U+897F_U+9580_U+753A_00",
+          "西門町",
+          "세5믕뎽1"
+        ],
+        [
+          "fallback",
+          "세믕뎽",
+          "세믕뎽"
         ]
       ]
     ],
