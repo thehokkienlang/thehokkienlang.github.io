@@ -1688,8 +1688,8 @@ English: Behind it? I did look there. No!
 Note:
 
 [keeper.mouth]  阿福
-Hokkien: 喙內底? 猴囡仔 真𠢕藏!
-Reading: 喙[취ˋ]內底[래되ˋ]? 猴囡仔[ᄀᅷ긴ˆ아ˋ] 真[진ˉ]𠢕[ᄁᅷ]藏[창]!
+Hokkien: 喙內底? 猴囡仔 真𠢕囥!
+Reading: 喙[취ˋ]內底[래되ˋ]? 猴囡仔[ᄀᅷ긴ˆ아ˋ] 真[진ˉ]𠢕[ᄁᅷ]囥[킁]!
 English: In its mouth? Those little monkeys are good at hiding things!
 Note:
 
