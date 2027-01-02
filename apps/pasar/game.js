@@ -2756,7 +2756,7 @@
   function credits() {
     const part = (title, ...lines) => [el("h3", {}, title), ...lines.map(line => el("p", {}, ...[line].flat()))];
     card(el("h2", {}, "Credits"), el("div", { class: "credits" },
-      ...part("Music", "Title screen: 《望春風》 (Spring Breeze), an instrumental arrangement for the game."),
+      ...part("Music", "The title screen and the markets: 《望春風》 (Spring Breeze), in two instrumental arrangements made for the game."),
       ...part("Train and station sounds", ["Recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
         ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording."], "The warning sounds and chimes were made for the game."),
       ...Object.keys(CLIPS).length ? part("Announcements", ...CLIP_CREDITS.map(([train, name, source]) => [`${train[0].toUpperCase()}${train.slice(1)}: `, link(name, source)]), "The Red and Blue Lines share Taipei Metro's closing announcement.", ["Bus bell: ", link("Myinstants", "https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/")]) : [],

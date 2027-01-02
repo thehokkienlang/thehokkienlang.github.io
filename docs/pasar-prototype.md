@@ -91,7 +91,7 @@ changes them. **Title screen** (`toTitle`) is in the settings during a game, and
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.11.3 beta. For now, every update to the game raises it by 0.0.1,
+The lock screen and the line under the game show the version, such as 0.11.4 beta. For now, every update to the game raises it by 0.0.1,
 however big the update is, in both places in `apps/pasar/index.html`. Check what `main` has first, because another update may have used the next number.
 
 ## How it is made
@@ -129,8 +129,10 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
 - `apps/pasar/notebook.js`: the notebook, its facts and their drawings.
 - `apps/pasar/music.js`: an original tune for each scene, written as notes and played by the browser. It drops in a
   conversation and lower still while someone speaks. **Settings** turns it off. A new scene needs a tune in `TUNES`.
-  The title screen loops the full 60-second instrumental arrangement of 《望春風》 (`spring-breeze-title.wav`).
-  The browser plays its built-in title tune if the recording cannot load.
+  Two instrumental arrangements of 《望春風》 play instead of the tune (`ARRANGEMENTS`): a calm one on the title screen
+  (`calm-spring-breeze.mp3`, a soft opening heard once and then a loop of 120 seconds) and a cheery one in the hawker centre, the wet market, the morning market and the
+  night market (`cheery-spring-breeze.mp3`, 60 seconds). It goes on without a break from one market to the next. Each file goes
+  on past the end of its loop, so the loop has no gap. The scene's own tune plays if the file cannot load.
   Taipei Station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
   recordings by Wu Tsan-Cheng (吳燦政) on the Internet Archive, under CC BY 3.0. **Credits** in Settings (`credits()`) must keep naming them.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
