@@ -1298,7 +1298,7 @@ Note: Is 欲薟嘛會當 natural?
 Hokkien: 欲薟’매?
 Reading: 欲[뼇ˆ]薟[햠ˆ]’매?
 English: Do you want it spicy?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [chicken.price]  Kiam-sōr-koê stall
 Hokkien: 一百箍.
@@ -1410,7 +1410,7 @@ Note: A wrong description.
 Hokkien: 蚵仔? 噉是蚵仔煎?
 Reading: 蚵仔[오아ˋ]? 噉[감ˆ]是[시]蚵仔煎[오아ˆ졘ˆ]?
 English: Oysters? Is it oyster omelette?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [taro.whereFrom]  Or-oán stall
 Hokkien: 릐 是底位人?
@@ -1621,7 +1621,7 @@ Note:
 Hokkien: 欲鬥跤手’매?
 Reading: 欲[뼇ˆ]鬥跤手[ᄃᅷˋ카ˉ츄ˋ]’매?
 English: Do you need a hand?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [helper.yes]  阿兄
 Hokkien: 好! 多謝!
@@ -1697,7 +1697,7 @@ Note:
 Hokkien: 有揣’둏뽀ˊ?
 Reading: 有[우]揣[췌ˉ]’둏뽀ˊ?
 English: Did you find it?
-Note: Haru’s wording, 0.11.5. ’둏 is 著 as an ending.
+Note: Haru’s wording, 0.11.8. ’둏 is 著 as an ending.
 
 [me.foundMouth]  You
 Hokkien: 揣著’ᄅᆤˋ! 佇石獅’에 喙內底.
@@ -1773,7 +1773,7 @@ Note:
 Hokkien: 傷貴’랗! 會當較俗’뽀ˊ?
 Reading: 傷[슐ˉ]貴[귀]’랗! 會當[에당ˋ]較[캏ˆ]俗[셕ˆ]’뽀ˊ?
 English: That's too expensive! Can it be a bit cheaper?
-Note: 俗 (siok) is “cheap”. Haru’s wording, 0.11.5.
+Note: 俗 (siok) is “cheap”. Haru’s wording, 0.11.8.
 
 [veg.cheaper]  Vegetable seller
 Hokkien: 好, 好! 四十箍!
@@ -1950,7 +1950,7 @@ Note:
 Hokkien: 鏡 破’ᄅᆤˋ! 伊 是毋是故意’에?
 Reading: 鏡[걀] 破[퐈]’ᄅᆤˋ! 伊[이ˆ] 是[시]毋是[음시]故意[거ˋ이]’에?
 English: The mirror is broken! Did he do it on purpose?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [me.onPurpose]  You
 Hokkien: 是, 伊 故意’에!
@@ -2569,7 +2569,7 @@ Note: New in 0.5. Meant to sound rude.
 Hokkien: 릐 欲相拍’매?
 Reading: 릐[ˎ] 欲[뼇ˆ]相拍[쇼ˉ팧]’매?
 English: Do you want a fight?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [me.fight]  You
 Hokkien: 好, 來相拍!
@@ -2665,7 +2665,7 @@ Note:
 Hokkien: 便當! 欲便當’매?
 Reading: 便當[볜덩ˆ]! 欲[뼇ˆ]便當[볜덩ˆ]’매?
 English: Bento! Would you like a bento?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [cart.inside]  Trolley seller
 Hokkien: 雞肉 佮卵.
@@ -2860,7 +2860,7 @@ Note: Changed in 0.7, as each line now has its own way in at Taipei Station. Ple
 Hokkien: 請問, 淡水信義線 佇底位?
 Reading: 請問[챨ˊ믕ˉ], 淡水[담쥐ˊ]信義[신ˋ끼]線[솰] 佇[듸]底位[돟ˆ위ˉ]?
 English: Excuse me, where is the Tamsui-Xinyi Line (Red Line)?
-Note: Changed from 紅線 in 0.11.5.
+Note: Changed from 紅線 in 0.11.8.
 
 [me.goTemple]  You
 Hokkien: 去廟.
@@ -3018,7 +3018,7 @@ Note: The right-hand gate is Gate B.
 Hokkien: 機票.
 Reading: 機[기ˉ]票[표].
 English: Your air ticket.
-Note: The words 機 and 票, joined together. New in 0.11.5. Please check it.
+Note: The words 機 and 票, joined together. New in 0.11.8. Please check it.
 
 [gate.wrong]  Gate staff
 Hokkien: 毋是! 佇正手!
@@ -4259,7 +4259,7 @@ Note:
 Hokkien: 計程車
 Reading: 計程車[게ˋ뎽ˉ챠ˆ]
 English: TAXI
-Note: On the taxis in Tainan. 德士 is only said in Singapore and Malaysia. New in 0.11.5. Please check it.
+Note: On the taxis in Tainan. 德士 is only said in Singapore and Malaysia. New in 0.11.8. Please check it.
 
 [label.milk]
 Hokkien: 牛奶
@@ -4550,7 +4550,7 @@ Note:
 Hokkien: 坐車’매?
 Reading: 坐[제]車[챠ˆ]’매?
 English: Are you taking the bus?
-Note: Haru’s wording, 0.11.5.
+Note: Haru’s wording, 0.11.8.
 
 [ama.notThisBus]  阿媽
 Hokkien: 毋是 這台. 等後一台.
@@ -4713,7 +4713,7 @@ Note:
 Hokkien: 愛摕偌㩼錢?
 Reading: 愛[애ˋ]摕[텧]偌㩼[똬죄]錢[질ˊ]?
 English: How much money do you want to take out?
-Note: 愛 for “want” in Singapore, since 0.11.5. Taiwan’s machines say 欲.
+Note: 愛 for “want” in Singapore, since 0.11.8. Taiwan’s machines say 欲.
 
 [atm.take]  Cash machine
 Hokkien: 摕錢
@@ -4827,7 +4827,7 @@ Note:
 Hokkien: 愛買 幾尾?
 Reading: 愛[애ˋ]買[뾔ˋ] 幾[귀ˊ]尾[쀄ˋ]?
 English: How many fish would you like?
-Note: 愛 for “want” in Singapore, since 0.11.5.
+Note: 愛 for “want” in Singapore, since 0.11.8.
 
 [me.oneFish]  You
 Hokkien: 一尾.
@@ -5186,7 +5186,7 @@ Reading: 裕廊[뚜렁]東[당ˆ] 路[러ˉ]
 English: Jurong East Ave 1
 Note:
 
-# ==== 50. On the plane. New in 0.11.5: please check them. ====
+# ==== 50. On the plane. New in 0.11.8: please check them. ====
 # The airline is Singapore's, so the flight attendant speaks with Singapore tones. The passenger in front is Taiwanese on the way there, and Singaporean on the way back (flyerSg).
 [cabin.hello]  Flight attendant
 Hokkien: 歡迎! 請坐.
@@ -5264,7 +5264,7 @@ Note:
 Hokkien: 릐 噉是來台灣 𨑨迌?
 Reading: 릐[ˎ] 噉[감ˆ]是[시]來[래]台灣[대완ˊ] 𨑨迌[칟ˆ토ˊ]?
 English: Are you coming to Taiwan on holiday?
-Note: Haru’s wording, 0.11.5. The passenger on the way there is from Taiwan.
+Note: Haru’s wording, 0.11.8. The passenger on the way there is from Taiwan.
 
 [flyer.eat]  Passenger
 Hokkien: 愛食蚵仔煎! 真好食!
@@ -5296,7 +5296,7 @@ Reading: 坐[제]飛機[붸ˉ기ˆ]
 English: On the plane
 Note: The name of the map inside the plane.
 
-# ==== 51. The post office's cash machines in Taiwan. New in 0.11.5: please check them. ====
+# ==== 51. The post office's cash machines in Taiwan. New in 0.11.8: please check them. ====
 [atmTw.ask]
 Hokkien: 欲摕偌㩼錢?
 Reading: 欲[뼇ˆ]摕[텧]偌㩼[똬죄]錢[질ˊ]?
@@ -5326,15 +5326,15 @@ Note:
 Hokkien: 郵局
 Reading: 유ˉ격ˆ
 English: Post office
-Note: New in 0.11.5. Please check it.
+Note: New in 0.11.8. Please check it.
 
 [word.taxiTw]
 Hokkien: 計程車
 Reading: 게ˋ뎽ˉ챠ˆ
 English: taxi (Taiwan)
-Note: New in 0.11.5. Please check it.
+Note: New in 0.11.8. Please check it.
 
-# ==== 52. What the supermarket basket comes to. New in 0.11.5: please check them. ====
+# ==== 52. What the supermarket basket comes to. New in 0.11.8: please check them. ====
 # 一文 and 二文 stand for 一 and 二 as said after 十, 읻 and 띠5 in the dictionary. The page shows 一 and 二.
 [total.1]  Cashier
 Hokkien: 攏總 一箍.

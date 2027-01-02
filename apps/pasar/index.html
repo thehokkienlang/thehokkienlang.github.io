@@ -23,8 +23,15 @@
         <button id="enterToolButton" type="submit">Enter game</button>
         <p id="accessError" class="access-error" role="status" aria-live="polite" hidden>That password is not correct.</p>
       </form>
-      <p class="lock-home"><a href="/">HokkienLang home</a> · <span class="version">Version 0.11.5 beta</span></p>
+      <p class="lock-home"><a href="/">HokkienLang home</a> · <span class="version">Version 0.11.8 beta</span></p>
     </section>
+  </div>
+  <div id="loader" class="loader" role="status" hidden>
+    <div class="path" aria-hidden="true">
+      <svg class="walker walking" viewBox="-44 -56 88 62"><ellipse rx="26" ry="5" fill="#2b213633"/><g class="body"><ellipse cy="-18" rx="24" ry="13" fill="#e0913f"/><circle cx="22" cy="-32" r="12" fill="#e0913f"/><path d="M13-41l3-11 7 7 7-7 3 11z" fill="#e0913f"/><circle cx="26" cy="-33" r="2" fill="#2b2136"/><path d="M-22-20q-18-8-12-28" stroke="#e0913f" stroke-width="6" fill="none" stroke-linecap="round"/><g class="legA"><path d="M-14-10h6V0h-6z" fill="#c67a2f"/></g><g class="legB"><path d="M10-10h6V0h-6z" fill="#c67a2f"/></g></g></svg>
+      <svg class="bowl" viewBox="0 0 62 44"><path d="M14 20q8-16 22-9l9-7-2 13q-12 12-29 3z" fill="#6fb3cf" stroke="#2b2136" stroke-width="2" stroke-linejoin="round"/><circle cx="21" cy="15" r="1.800" fill="#2b2136"/><path d="M4 20h54l-7 22H11z" fill="#d9452f"/><path d="M4 20h54l-2 6H6z" fill="#f2c14e"/></svg>
+    </div>
+    <p>Opening the game…</p>
   </div>
   <div id="game" hidden>
     <main>
@@ -57,7 +64,7 @@
         <div id="actions"></div>
       </section>
     </main>
-    <p class="draft"><span class="version">Version 0.11.5 beta</span></p>
+    <p class="draft"><span class="version">Version 0.11.8 beta</span></p>
   </div>
   <dialog id="home" aria-label="Home page"><div id="homeArt" aria-hidden="true"></div><div id="homeBody"></div></dialog>
   <dialog id="notebook" aria-label="Your notebook"></dialog>
