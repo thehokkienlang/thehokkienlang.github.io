@@ -29,7 +29,7 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|keeper|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
@@ -53,7 +53,7 @@ class PasarTests(unittest.TestCase):
         hanri = [self.builder.dialogue[key]["Hokkien"] for key in names]
         self.assertEqual(len(hanri), len(set(hanri)), "two people share a name")
 
-        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "rider", "elder", "train", "crew", "chief", "folk", "cart", "seat", "mate", "clip", "lost", "porter", "shuang", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", "neigh", "neighA", "departures", *sellers, *people)})
+        self.assertEqual(named, {key for key in self.builder.dialogue if key.split(".")[0] in ("ama", "boss", "auntie", "me", "sign", "place", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "rider", "elder", "train", "crew", "chief", "folk", "cart", "seat", "mate", "clip", "lost", "porter", "shuang", "checkin", "gate", "clinic", "nurse", "doctor", "pharmacist", "neigh", "neighA", "departures", *sellers, *people)})
 
     def test_people_with_the_same_job_say_different_things(self):
         lines = self.builder.dialogue
@@ -382,6 +382,13 @@ class PasarTests(unittest.TestCase):
             self.assertIn(f"{way}: () => checked() ?", GAME)
         self.assertIn("cleared() ? openBarrier()", GAME)
         self.assertNotIn("figure(LOOKS.me)", GAME)  # every drawing of the player wears the clothes
+
+    def test_the_stone_lions_never_speak_and_only_one_has_the_key(self):
+        self.assertFalse([key for key in self.data["lines"] if key.startswith("lion")])  # only a narrator does
+        lions = re.search(r"  async function talkLion\(.*?\n  \}\n", GAME, re.S)[0]
+        self.assertNotIn("say(", lions)
+        self.assertRegex(lions, r'if \(who === "lionF"\) \{[^}]*Take the key')
+        self.assertIn('state.temple.key !== "look"', lions)  # nothing to find before the keeper has asked
 
     def test_lunch_ends_with_returning_the_tray(self):
         self.assertIn("state.atTable = state.tray = true", GAME)

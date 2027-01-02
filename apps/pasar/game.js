@@ -167,6 +167,10 @@
     uncle: { scene: "temple", x: 1560, y: 1010, spot: [1560, 1060], near: [1560, 1050], name: "Temple volunteer" },
     granny: { scene: "temple", x: 1690, y: 640, spot: [1690, 700], near: [1690, 700], name: "Worshipper" },
     helper: { scene: "temple", x: 1150, y: 740, spot: [1150, 790], near: [1150, 790], name: "Festival helper" },
+    keeper: { scene: "temple", x: 2014, y: 650, spot: [2014, 716], near: [2014, 716], name: "Temple keeper" },
+    // The stone lions. They say nothing: a narrator tells you what you see.
+    lionF: { scene: "temple", x: 940, y: 966, spot: [968, 1012], near: [940, 1012], name: "Stone lion", action: "Look at the lion" },
+    lionM: { scene: "temple", x: 1700, y: 966, spot: [1690, 1012], near: [1700, 1012], name: "Stone lion", action: "Look at the lion" },
     // Places rather than people. `when` says whether there is anything to do there now.
     leftDoor: { scene: "temple", x: 760, y: 900, spot: [760, 950], name: "Left-hand door", action: "Go in here", when: () => !inTemple },
     midDoor: { scene: "temple", x: 1320, y: 900, spot: [1320, 950], name: "Middle door", action: "Go in here", when: () => !inTemple },
@@ -207,8 +211,8 @@
   // Which quest each person has a part in, and the quests that people give out themselves. When all of someone's are done, they
   // can be done again, which is always shown in grey.
   const PART = { fear: "lift", checkin: "fly", officer: "fly", boss: "dinner", auntie: "dinner", busMarket: "clinic", clinic: "clinic", seat: "clinic", nurse: "clinic", doctor: "clinic", pharmacist: "clinic", busClinic: "clinic", lost: "lost", porter: "porter", gateStaff: "exit",
-    rider: "far", elder: "offer", rack: "rack", crew: "seat", next: "seat", folk: "seat", chief: "seat", cart: "lunch", mate: "chat", dou: "supper", oyster: "supper", chicken: "supper", taro: "supper", diner: "supper", uncle: "worship", granny: "worship", helper: "festival" };
-  const GIVES = { ama: ["dinner", "clinic", "groceries"], lost: ["lost"], porter: ["porter"], diner: ["supper"], granny: ["worship"], helper: ["festival"] };
+    rider: "far", elder: "offer", rack: "rack", crew: "seat", next: "seat", folk: "seat", chief: "seat", cart: "lunch", mate: "chat", dou: "supper", oyster: "supper", chicken: "supper", taro: "supper", diner: "supper", uncle: "worship", granny: "worship", helper: "festival", keeper: "key" };
+  const GIVES = { ama: ["dinner", "clinic", "groceries"], lost: ["lost"], porter: ["porter"], diner: ["supper"], granny: ["worship"], helper: ["festival"], keeper: ["key"] };
   const exhausted = who => Boolean(GIVES[who]) && GIVES[who].every(key => state.done[key]) && Boolean(QUESTS[GIVES[who].at(-1)]().done);
   const repeated = who => Boolean(state.done[who === "ama" ? state.stage !== "done" ? "dinner" : state.clinic ? "groceries" : "clinic" : PART[who] || (sells(who) ? "groceries" : "")]);
   const sells = who => who in GROCERIES && !["fruiter", "cashier"].includes(who); // in the wet market
@@ -224,6 +228,7 @@
       crew: !trip.knows && "new", next: "busy", folk: trip.dispute === "fetch" && !trip.past?.[trip.car] && "busy", chief: trip.dispute === "here" ? "end" : disputing() && "busy",
       dou: !supper.dou && supping, oyster: !supper.oyster && !supper.chicken && supping, chicken: !supper.chicken && supping, taro: !state.described && supping, diner: fed && !state.ate && "end",
       uncle: !temple.placed.length && !temple.incense && !temple.looked && !temple.carrying && !temple.prayed && "new", granny: !temple.looked && !temple.prayed && (temple.incense ? "busy" : "new"),
+      keeper: !temple.key ? "new" : temple.key === "found" && "end",
       helper: temple.placed.length < TASKS.length && (temple.carrying || temple.placed.length ? "busy" : "new"),
     }[who];
     if (state.ate && ["dou", "oyster", "chicken", "taro"].includes(who)) return "";
@@ -469,7 +474,7 @@
   }
   const AFRESH = {
     dinner: () => Object.assign(state, { stage: "start", food: null, drink: null, mine: null, hungry: false, tray: false }), groceries: () => { state.pasar = null; }, clinic: () => { state.clinic = null; state.calmed = false; },
-    lost: () => { state.helped.lost = false; }, porter: () => { state.helped.porter = false; repaint(); },
+    key: () => { state.temple.key = null; showPlaced(); }, lost: () => { state.helped.lost = false; }, porter: () => { state.helped.porter = false; repaint(); },
     supper: () => Object.assign(state, { supper: {}, described: false, ate: false, twd: Math.max(state.twd, 500) }),
     worship: () => Object.assign(state.temple, { incense: false, prayed: false, looked: false }), festival: () => { state.temple.placed = []; repaint(); },
   };
@@ -2238,7 +2243,67 @@
     manners("helper", "help");
     await reply("helper", "helper.praise", ["me.thanksBrother"]);
   }
+  // The missing key: the children hid it behind the ball in the female lion's mouth. `state.temple.key` is "look", "found" and then "done".
+  // A close-up of a lion's mouth. The ball rolls aside in it, if `rolled`.
+  function lionFace(who, rolled) {
+    const box = el("div", { class: "close-up" }), key = state.temple.key === "look";
+    box.innerHTML = `<svg viewBox="-36 -184 90 71" aria-hidden="true"><g class="lion">${PASAR_TEMPLE.lion({ rect, oval, each }, who === "lionF")}</g></svg>`;
+    box.querySelector(".lion-key")?.classList.toggle("shown", key);
+    if (rolled) setTimeout(() => box.querySelector(".lion").classList.add("aside"), 250);
+    return box;
+  }
+  // A narrator's words, with a button for each thing you can do. Returns which one it was.
+  const narrate = (who, text, ...choices) => tell(who, null, text, ...choices);
+  const tell = (who, art, text, ...choices) => waitFor(done => {
+    showWho(PEOPLE[who].name); $("gloss").hidden = true;
+    $("line").replaceChildren(el("div", { class: "narrator" }, ...(art ? [art] : []), el("p", {}, text)));
+    const buttons = (choices.length ? choices : ["Continue"]).map((choice, i) => el("button", { type: "button", class: choices.length > 1 ? "" : "main next", onclick: () => done(i) }, choice));
+    $("actions").replaceChildren(el("div", { class: "row" }, ...buttons)); buttons[0].focus({ preventScroll: true });
+  });
+  async function talkKeeper() {
+    const { temple } = state;
+    if (temple.key === "done") return await offerAgain("keeper", "keeper.bless") && talkKeeper();
+    if (!temple.key) {
+      await narrate("keeper", "He is rattling the padlock on the donation box. It won't open.");
+      await reply("keeper", "keeper.kids", ["me.help"]);
+      await choose("keeper", "keeper.trust", ["me.ok"]);
+      temple.key = "look"; showPlaced(); refresh();
+      return void await choose("keeper", "keeper.clue", ["me.ok"]);
+    }
+    if (temple.key === "look") {
+      await reply("keeper", "keeper.found", ["me.notYet"]);
+      return void await choose("keeper", "keeper.clue", ["me.ok"]);
+    }
+    if (await choose("keeper", "keeper.found", ["me.foundBehind", "me.foundMouth"]) === "me.foundBehind") return say("keeper", "keeper.behind");
+    await say("keeper", "keeper.mouth");
+    temple.key = "done"; PASAR_MUSIC.signal("pop"); showPlaced(); refresh();
+    manners("keeper", "help");
+    await say("keeper", "keeper.bless");
+  }
+  const LIONS = {
+    lionF: { look: "The lioness has one paw on her cub and a stone ball in her mouth. She has nothing to say.", paw: "You feel around the cub. Dust, and a very surprised ant." },
+    lionM: { look: "The lion has one paw on a ball and another ball in his mouth. He stares straight past you.", paw: "You push the ball under his paw. It is part of the statue, and so is the paw.", mouth: "The ball rolls aside with a clunk. There's a sweet wrapper behind it. The children have been here." },
+  };
+  async function talkLion(who) {
+    const { look, paw, mouth } = LIONS[who], lion = document.querySelector(`[data-person="${who}"]`);
+    if (state.temple.key !== "look") return void await tell(who, lionFace(who), look);
+    try {
+      for (let text = look;;) {
+        const pick = await tell(who, lionFace(who), text, "Look under the paw", "Roll the ball in the mouth", "Leave");
+        if (pick === 2) return;
+        if (!pick) { text = paw; continue; }
+        lion.classList.add("aside");
+        if (who === "lionF") {
+          await tell(who, lionFace(who, true), "The ball rolls aside with a clunk. Something shines behind it. It's the key!", "Take the key");
+          state.temple.key = "found"; PASAR_MUSIC.signal("pop"); showPlaced(); return refresh();
+        }
+        await tell(who, lionFace(who, true), mouth);
+        lion.classList.remove("aside"); text = look;
+      }
+    } finally { lion.classList.remove("aside"); }
+  }
   function showPlaced() {
+    for (const hidden of document.querySelectorAll("#world .lion-key")) hidden.classList.toggle("shown", state.temple.key === "look"); $("padlock")?.classList.toggle("open", state.temple.key === "done");
     for (const { name, to } of TASKS) $(`placed-${to}`)?.classList.toggle("shown", state.temple.placed.includes(name));
     $("waiting")?.classList.toggle("placed", state.temple.placed.length === TASKS.length);
   }
@@ -2263,7 +2328,7 @@
     guideTaipei: () => talkInfo("guideTaipei"), guideTainan: () => talkInfo("guideTainan"), hsrTaipei: () => buyTicket("hsrTaipei"), hsrTainan: () => buyTicket("hsrTainan"),
     lost: talkLost, porter: talkPorter, busQueue: putLuggage, busTainan: () => rideInTaiwan("busTainan", { "me.goTemple": "toTemple" }), outRight: () => say("uncle", "uncle.enter"),
     dou: () => talkStall("dou"), oyster: () => talkStall("oyster"), chicken: () => talkStall("chicken"), taro: talkTaro, diner: talkDiner,
-    uncle: talkUncle, granny: talkGranny, helper: talkHelper, leftDoor: wrongDoor, midDoor: wrongDoor, table: () => putDown("table"), doorway: () => putDown("doorway"),
+    uncle: talkUncle, granny: talkGranny, helper: talkHelper, keeper: talkKeeper, lionF: () => talkLion("lionF"), lionM: () => talkLion("lionM"), leftDoor: wrongDoor, midDoor: wrongDoor, table: () => putDown("table"), doorway: () => putDown("doorway"),
     busMarket: () => takeSingaporeBus("busMarket"), departures: checkInTaoyuan, tpeGate: boardForSingapore, snacks: buySnack,
     busChangi: takeBusFromChangi, checkin: checkIn, gateLeft: () => toGate("gateLeft"), gateRight: () => toGate("gateRight"),
     gateStaff: talkGateStaff, exitTwo: () => say("gateStaff", "shuang.wrong"), busTemple: () => rideInTaiwan("busTemple", { "me.goTaipei": "toTainanStation", "me.goAirport": "toTainanStation" }),
@@ -2473,6 +2538,7 @@
     chat: () => ({ name: "Meet the passenger in seat 7", where: "On the high-speed rail to Taipei", done: state.trip?.chatted, hint: "Say where you're from." }),
     porter: () => ({ name: "Carry an old man's suitcase", where: "Tainan Station", begun: state.helped.carrying, done: state.helped.porter, hint: state.helped.carrying ? "Take it to the bus stop out in front." : "He is struggling with it. Offer to help." }),
     worship: () => ({ name: "Visit the temple", where: "Temple, Tainan", begun: state.temple.incense, done: state.temple.prayed || state.temple.looked, hint: state.temple.incense ? "Go to the altar, and do as she told you." : "Find the right door. Ask how to worship, or if you may look around." }),
+    key: () => ({ name: "The missing key", where: "Temple, Tainan", begun: Boolean(state.temple.key), done: state.temple.key === "done", hint: state.temple.key === "found" ? `Take the key back to ${hanri("name.keeper")}.` : state.temple.key ? "Look for it where the children play." : "The temple keeper, inside, can't open the donation box." }),
     festival: () => ({ name: "Set up the festival", where: "Temple, Tainan", begun: state.temple.placed.length > 0 || state.temple.carrying, done: state.temple.placed.length === TASKS.length, hint: `Put each thing where you are told: ${state.temple.placed.length} of ${TASKS.length} done.` }),
   };
   // Notes the finished quests, and lines up a "Quest complete" for each one that has only just been finished.
@@ -2511,7 +2577,7 @@
     clinic: ["me.amaDoctor", "me.amaCoughs", "me.coughThree", "me.noFever", "me.sitWell", "me.howTake", "me.howManyTimes", "me.remember"],
     lift: ["me.dontFear", "me.someoneComes", "me.breatheSlow", "me.soon", "me.letsHome"],
     supper: ["me.whatIs", "me.sweetSalty", "me.inside", "me.isSpicy", "me.noOyster", "me.notThis", "me.hasEgg", "me.takeOne", "me.noThanks", "me.singaporean", "me.seat"],
-    worship: ["me.whereEnter", "me.dontKnow", "me.howWorship", "me.mayLook", "me.askPeace"], festival: ["me.help", "me.thanksBrother"],
+    worship: ["me.whereEnter", "me.dontKnow", "me.howWorship", "me.mayLook", "me.askPeace"], festival: ["me.help", "me.thanksBrother"], key: ["me.help", "me.notYet", "me.foundMouth"],
   };
   function questList() {
     noteQuests();
@@ -3042,6 +3108,8 @@
   LOOKS.uncle = passer("#dfe6ea", "#b9b9c3", "#d2a075");
   LOOKS.granny = { ...LOOKS.ama, shirt: "#5a7a9c" };
   LOOKS.helper = { ...passer("#d9452f", "#2b2136", "#dba47a"), front: passer("#d9452f", "#2b2136", "#dba47a").front + '<path d="M-26-138h52v8h-52z" fill="#f0c419"/>' };
+  LOOKS.keeper = passer("#f4f1e8", "#b9b9c3", "#d2a075");
+  LOOKS.keeper.front += '<path d="M-24-97l14-8 3 69h-20zM24-97l-14-8-3 69h20z" fill="#d99a26"/><path d="M-8-120q8-5 16 0" fill="none" stroke="#b9b9c3" stroke-width="4" stroke-linecap="round"/>';
   LOOKS.fishmonger = cook("#5b7fa6", "#2b2136", "#2f3b4c");
   LOOKS.butcher = cook("#f4f1e8", "#b9b9c3", "#c8372b");
   LOOKS.grocer = long(cook("#d9707a", "#3a2622", "#5d9a3f"));
@@ -3641,11 +3709,12 @@
   }
 
   const templeQuest = () => {
-    const { placed, carrying, prayed, looked, incense } = state.temple;
+    const { placed, carrying, prayed, looked, incense, key } = state.temple;
     if (carrying) return `You're carrying the ${task().name}. Put it where he said, or ask him again.`;
     if (incense && !prayed) return "Go to the altar, and do as she told you.";
     if (placed.length && placed.length < TASKS.length) return `Go back to ${hanri("name.helper")} for the next thing.`;
-    const wants = [["worship or look around", prayed || looked], ["help set up", placed.length === TASKS.length]];
+    if (["look", "found"].includes(key)) return key === "found" ? `Take the key back to ${hanri("name.keeper")}.` : "Look for the key where the children play.";
+    const wants = [["worship or look around", prayed || looked], ["help set up", placed.length === TASKS.length], ["find the key", key === "done"]];
     return wants.every(([, done]) => done) ? "Leave when you're ready. Which door was for going out?" : `In the temple: ${wants.map(([want, done]) => `${done ? "✓" : "○"} ${want}`).join("  ")}`;
   };
   const nightQuest = () => {
@@ -3668,7 +3737,7 @@
     $("bookCount").textContent = state.met.length;
     $("quest").textContent = state.tray && ["market", "wet"].includes(state.scene) ? "Clear the table: take your tray to the rack." : state.scene === "platform" ? platformHint() : state.scene === "lift" ? liftHint() : state.scene === "onMrt" || state.scene === "onHsr" ? trainQuest() : state.scene === "onBus" ? busQuest() : !["clinic", "clinicStop"].includes(state.scene) && (shopping() || state.pasar?.stage === "home") || state.pasar?.stage === "cook" && state.scene === "flat" && state.clinic?.stage !== "tell" ? pasarHint() : state.scene === "clinic" && !visiting() ? clinicHint() : state.scene === "shuanglian" ? state.helped.exit ? "Go out of the exit you were told." : "Ask the staff which exit is for the night market." : (["clinic", "clinicStop", "market", "busStop", "deck", "flat", "bedroom", "corridor"].includes(state.scene) || together()) && CLINIC_QUEST[state.clinic?.stage] ? CLINIC_QUEST[state.clinic.stage] : inTaoyuan() ? airportQuest() : STATION_QUEST[state.scene] ? stationQuest() : inChangi() ? (state.checkedIn ? "Go to your gate. Which side did she say?" : "Check in for Taipei.") : state.scene === "night" ? nightQuest() : state.scene === "temple" ? templeQuest() : state.scene === "mart" ? "Look around, or see what is on offer." : state.scene === "wet" ? "Ask about something, then buy it if you like." : state.stage === "start" ? "Find 阿媽 (Ah Ma) and talk to her." : state.stage === "done" ? state.clinic ? "Take the bus to Changi Airport." : `Talk to 阿媽${state.scene === amaAt() ? "" : `, who is ${herPlace()}`}, or take the bus to Changi Airport.`
       : state.food && state.drink && !yoursToBuy() ? "Take lunch to 阿媽, at her table." : state.food && state.drink ? "Buy something for yourself." : "Buy what 阿媽 asked for.";
-    if (state.scene === "temple") return $("bag").replaceChildren(...(state.temple.incense && !state.temple.prayed ? [el("span", {}, "🕯️ incense")] : []), ...(state.temple.carrying ? [el("span", {}, `${task().icon} ${task().name}`)] : []));
+    if (state.scene === "temple") return $("bag").replaceChildren(...(state.temple.incense && !state.temple.prayed ? [el("span", {}, "🕯️ incense")] : []), ...(state.temple.carrying ? [el("span", {}, `${task().icon} ${task().name}`)] : []), ...(state.temple.key === "found" ? [el("span", {}, "🗝️ key")] : []));
     if (state.scene === "night") return $("bag").replaceChildren(...Object.keys(state.supper).map(who => el("span", {}, `🍽️ ${DISHES[who].name}`)));
     if (state.scene === "clinic" || ["home", "tell"].includes(state.clinic?.stage)) return $("bag").replaceChildren(...(["leave", "home", "tell"].includes(state.clinic?.stage) ? [el("span", {}, "💊 Medicine")] : []), ...inBag().map(text => el("span", {}, text)));
     if (inChangi()) return $("bag").replaceChildren(...(state.checkedIn ? [el("span", {}, "🎫 Boarding pass")] : []));
@@ -3679,7 +3748,17 @@
   }
 
   const KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+  // The ball in a stone lion's mouth rolls away from the cursor, and settles again.
+  function rollBall(event) {
+    const mouth = event.target.closest(".lion-mouth"), lion = mouth?.closest(".lion");
+    if (!lion || lion.matches(".rolling, .aside")) return;
+    const { left, width } = mouth.getBoundingClientRect();
+    lion.style.setProperty("--roll", (event.clientX < left + width / 2 ? 1 : -1) * lion.dataset.flip);
+    lion.classList.add("rolling");
+    lion.querySelector(".lion-ball").addEventListener("animationend", () => lion.classList.remove("rolling"), { once: true });
+  }
   function controls() {
+    $("world").addEventListener("pointerover", rollBall);
     const pad = $("stick"), knob = pad.firstElementChild;
     const push = event => {
       const box = pad.getBoundingClientRect(), radius = box.width / 2;

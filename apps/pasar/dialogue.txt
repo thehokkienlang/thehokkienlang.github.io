@@ -1642,6 +1642,64 @@ English: Thank you, brother. Be well!
 Note: Is 阿兄 right for a young man you have just met?
 
 
+# ==== 23b. Tainan temple: the missing key ====
+# New in 0.10.3, all of it a draft to check. The children have hidden the key to the donation box in the mouth of the female stone lion.
+
+[keeper.kids]  阿福
+Hokkien: 猴囡仔 閣咧創治人! 鎖匙 拍毋見’ᄅᆤˋ!
+Reading: 猴囡仔[ᄀᅷ긴ˆ아ˋ] 閣[곻ˆ]咧[렣ˆ]創治[청ˋ디]人[랑ˊ]! 鎖匙[소ˆ시ˊ] 拍毋見[팧ˆ음길]’ᄅᆤˋ!
+English: Those little monkeys are up to their tricks again! The key is gone!
+Note:
+
+[keeper.trust]  阿福
+Hokkien: 꽈 相信 릐. 去外口 揣看覓.
+Reading: 꽈[ˎ] 相信[셩ˉ신] 릐[ˎ]. 去[킈ˋ]外口[꽈ᄏᅷˋ] 揣[췌]看覓[콸ˋ매ˉ].
+English: I trust you. Go outside and have a look for it.
+Note:
+
+[keeper.clue]  阿福
+Hokkien: 猴囡仔 攏佇石獅邊 𨑨迌.
+Reading: 猴囡仔[ᄀᅷ긴ˆ아ˋ] 攏[렁ˆ]佇[듸]石獅[죻새ˉ]邊[빌ˆ] 𨑨迌[칟ˆ토ˊ].
+English: Those little monkeys are always playing beside the stone lions.
+Note:
+
+[keeper.found]  阿福
+Hokkien: 有揣著’뽀ˊ?
+Reading: 有[우]揣[췌]著[둏ˆ]’뽀ˊ?
+English: Did you find it?
+Note: Is 著 in 揣著 read like this?
+
+[me.foundMouth]  You
+Hokkien: 揣著’ᄅᆤˋ! 佇石獅’에 喙內底.
+Reading: 揣[췌]著[둏ˆ]’ᄅᆤˋ! 佇[듸]石獅[죻새ˆ]’에 喙[취ˋ]內底[래되ˋ].
+English: Found it! It was in the stone lion's mouth.
+Note:
+
+[me.foundBehind]  You
+Hokkien: 揣著’ᄅᆤˋ! 佇石獅後壁.
+Reading: 揣[췌]著[둏ˆ]’ᄅᆤˋ! 佇[듸]石獅[죻새ˉ]後壁[ᄋᅷ뱧].
+English: Found it! It was behind the stone lion.
+Note: The wrong answer.
+
+[keeper.behind]  阿福
+Hokkien: 後壁? 꽈 有揣. 無!
+Reading: 後壁[ᄋᅷ뱧]? 꽈[ˎ] 有[우]揣[췌ˉ]. 無[뽀ˊ]!
+English: Behind it? I did look there. No!
+Note:
+
+[keeper.mouth]  阿福
+Hokkien: 喙內底? 猴囡仔 真𠢕藏!
+Reading: 喙[취ˋ]內底[래되ˋ]? 猴囡仔[ᄀᅷ긴ˆ아ˋ] 真[진ˉ]𠢕[ᄁᅷ]藏[창]!
+English: In its mouth? Those little monkeys are good at hiding things!
+Note:
+
+[keeper.bless]  阿福
+Hokkien: 多謝 릐! 媽祖 會保庇 릐.
+Reading: 多謝[도ˉ샤ˉ] 릐[ˎ]! 媽祖[마ˆ저ˋ] 會[에]保庇[보ˆ비] 릐[ˎ].
+English: Thank you! Mazu will look after you.
+Note:
+
+
 # ==== 24. Temple sign ====
 
 [sign.temple]
@@ -3202,6 +3260,12 @@ Hokkien: 阿梅
 Reading: 阿[아ˉ]梅[뮈ˊ]
 English: A-mui
 Note: Is 뮈ˊ right for 梅 in a name?
+
+[name.keeper]  Temple keeper
+Hokkien: 阿福
+Reading: 阿[아ˉ]福[헉]
+English: A-hok
+Note:
 
 [name.helper]  Festival helper
 Hokkien: 阿龍

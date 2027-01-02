@@ -346,10 +346,18 @@ and explains what it's like at home. The reading of 寧夏 is a guess for Haru t
 ## The temple
 
 It is drawn from photographs of the [Grand Mazu Temple](https://commons.wikimedia.org/wiki/Category:Tainan_Grand_Matsu_Temple) (祀典大天后宮) in Tainan and squeezed to fit. Its doors have
-[rows of studs instead of painted door gods](https://www.taiwan.net.tw/m1.aspx?sNo=0001016&id=R16). The people are invented. Its doors go one way (`templeDoors`): in by the right-hand one and out by the left. Going in on the right and out on the left, and keeping the middle door for the gods,
+[rows of studs instead of painted door gods](https://www.taiwan.net.tw/m1.aspx?sNo=0001016&id=R16). The people are invented. The stone lions
+(`lion` in `temple.js`) are drawn from [its own pair](https://commons.wikimedia.org/wiki/File:CC-Candyji-大天后宮石刻1_3.0.jpg), which wear a red rosette, and
+from [other pairs in Taiwan](https://commons.wikimedia.org/wiki/Category:Stone_lions_in_Taiwan): the female on the left with a cub, the male on the right with a ball. Only the rosette is in colour. The loose ball in the mouth rolls when a cursor or finger touches it (`rollBall` in `game.js`). Its doors go one way (`templeDoors`): in by the right-hand one and out by the left. Going in on the right and out on the left, and keeping the middle door for the gods,
 is [usual in Taiwan](https://taiwanese-gods.pages.dev/en/culture/rituals/temple-etiquette). The order of worship (one
 stick of incense, say where you are from, ask for safety, bow three times) is simplified and needs Haru's check, because
 customs differ between temples. `TASKS` in `game.js` lists what to set out and where each thing goes.
+
+**The missing key** (`talkKeeper` and `talkLion`; section 23b of `dialogue.txt`). The temple keeper can't open the donation box: the children
+have been up to their tricks again. He trusts the player to look for the key. It is behind the loose ball in the female lion's mouth, so it
+can also be glimpsed by rolling the ball with the cursor. The lions are stone: only a narrator speaks, in English (`tell`), with a close-up
+of the mouth. The male has a sweet wrapper behind his. The Ministry of
+Education's [dictionary](https://sutian.moe.edu.tw/) has 廟公 (biō-kong) for the keeper's job, which Mandarin calls 廟祝; the game only says “Temple keeper”.
 
 ## Words Haru has chosen
 

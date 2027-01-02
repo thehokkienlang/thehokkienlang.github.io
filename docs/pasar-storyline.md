@@ -161,6 +161,7 @@ the shelf, and someone mentions "the one from Singapore".
 | **Shopping and small talk** | Tainan morning market | Too expensive, a bit cheaper, how to cook this, how is business |
 | **Visiting a temple** *(built)* | Tainan | Which way do I go in, how do I worship, I don't know how, may I look around |
 | **Offering to help** *(built)* | Tainan temple | Do you need a hand, and understanding where things go: on the table, in front, in the doorway |
+| **Finding what the children hid** *(built)* | Tainan temple | Understanding what is lost and where to look, I found it, saying where it was |
 | **When something goes wrong** | Anywhere | I'm lost, I left my bag, I don't feel well, can you help me |
 | **Ordering at a busy stall** | Block 505, as a visitor | The local words: 巴剎, 安娣, 또디ˆ, and "black or white?" |
 
