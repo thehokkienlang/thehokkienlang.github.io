@@ -394,8 +394,8 @@ result to the run. It publishes when `windows/published-version.txt` names a
 new version. The `/ime/` page later gets a download link beside the Android
 one; that is website text, so Haru reviews the wording.
 
-**Versions:** the first public release is 0.1. Public releases add 0.1, test
-builds add 0.01, as on Android.
+**Versions:** shared with the Android keyboard, in the `VERSION` file
+(`tools/set_version.py`).
 
 ### 8.3 Which PIME
 
@@ -709,6 +709,6 @@ Settled as recommended:
 | D7 | Learning shared with the Pad, with a lock both runtimes can take | 7 |
 | D8 | TLI fonts installed per user, ticked by default, including the TLI Windows font | 8.2 |
 | D9 | The Hangul reading shown beside Hanri candidates | 5.3 |
-| D10 | First public release 0.1; public releases +0.1, test builds +0.01 | 8.2 |
+| D10 | One `MAJOR.MINOR.PATCH` number shared with the Android keyboard, in `VERSION` | 8.2 |
 | D11 | Autocorrect off in fields that hold addresses, names, numbers or passwords, once the input scope reaches the backend | 5.2 |
 | D12 | The candidate window uses one combined TLI Windows font: Noto Sans TC Hanri, Noto Sans KR Hangul and jamo, Noto Sans tone marks | 9.4 |

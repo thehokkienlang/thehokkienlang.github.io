@@ -1,6 +1,6 @@
 # A Few Days Away: the storyline
 
-A draft for Haru to change. The market dinner in Singapore, the arrival at Taoyuan Airport, the
+A draft for Haru to change. The market lunch in Singapore, the arrival at Taoyuan Airport, the
 Taipei night market and the Tainan temple are built. People and events are invented, and the few
 Hokkien words here still need vetting.
 
@@ -35,18 +35,20 @@ words slip into the Hokkien, as they do in real life.
 ## Starting in Singapore
 
 **Home.** You are staying with your grandmother (阿媽) in Jurong West. You start in her flat. She is hungry, so you take the lift down to Block 505 and buy
-dinner from 頭家 and 安娣. *(This part is built.)* Over dinner you mention that you have a few days off. 阿媽 has old
+lunch from 頭家 and 安娣. She has a cough, so you take her to the polyclinic. She is impatient there, because she wants to hurry back and
+cook fish soup. You shop for it on the way home, and the lift breaks down on the way up. Then you tell her what the doctor said, and cook
+together. *(This part is built.)* Over lunch you mention that you have a few days off. 阿媽 has old
 family friends in Taiwan, and an opinion about everything you should eat there. She gives you some snacks to take to
 them.
 
 ### Leaving from Changi
 
-*(This part is built.)* The bus from Block 505 takes you to Changi. You check in: 護照. 有行李’뽀ˊ? 愛窗仔邊’매? The staff only
+*(This part is built.)* The 502 from Block 454, and then the 36, take you to Changi. You check in: 護照. 有行李’뽀ˊ? 愛窗仔邊’매? The staff only
 tell you the plane is on the right, so you have to catch that to find your gate.
 
 ### Landing at Taoyuan Airport (TPE)
 
-*(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 來𨑨迌’뽀ˊ? 幾日? Then you are
+*(This part is built.)* Your first conversation in Taiwan is with the passport officer: 護照. 噉是來𨑨迌? 幾日? Then you are
 on your own in the arrivals hall, with NT$2,000 and a choice to make.
 
 - **Take the MRT to Taipei.** Ask the way, find the counter, and buy one ticket.
@@ -67,8 +69,9 @@ Things you might do, in any order:
   or salty, what's in it, is it spicy. You can't eat oysters, so the answers matter. Ask for 菜頭粿 and they don't have it, so
   you explain the black, eggy dish from home, say where you are from, and try the taro balls instead. Then ask a stranger
   whether the seat is free.
-- **Watch a Hokkien opera.** You catch perhaps half of it. The person beside you happily explains the rest.
-- **Have tea at the family friends' home.** The grandfather (阿公) asks about 阿媽, then about you, then whether you have
+- **Go to Shuanglian morning market.** *(This part is built.)* The stallholders want to chat first and sell second. It is the opposite of Block 505. A nervous
+  student needs vegetables whose names sound lucky, for the god of exams at the end of the lane.
+- **Have tea at the family friends' home.** *(This part is built.)* The grandfather (阿公) asks about 阿媽, then about you, then whether you have
   eaten. You will need to say no to a fourth helping, politely, several times.
 - **Just sit at the station** and listen. You will be surprised how much you understand.
 
@@ -77,7 +80,7 @@ Things you might do, in any order:
 Everything is slower, and much of it is sweeter. Nobody is in a hurry to take your order, which is harder to get used to
 than you expect.
 
-- **Go to the morning market early.** The stallholders want to chat first and sell second. It is the opposite of Block 505.
+- **Watch a Hokkien opera** in the street on Hai'an Road. *(This part is built.)* You catch perhaps half of it. The old lady beside you happily explains the rest.
 - **Visit a temple.** *(This part is built.)* People are setting up for a festival. You ask which door to use, and have to
   walk to the right one. You can ask how to worship and then do it in the order you were told, or ask if you may just
   look around. Then you offer to help, and carry each thing to the place you are told.
@@ -156,9 +159,11 @@ the shelf, and someone mentions "the one from Singapore".
 | **Finding a seat** *(built)* | Night market | Is anyone sitting here, very tasty |
 | **Being a guest** | 阿公's or 阿媽's home | Greeting elders, giving a gift, accepting and refusing food, saying goodbye |
 | **Introducing yourself** | Anywhere | Where you are from, how long you are staying, whose grandchild you are |
-| **Shopping and small talk** | Tainan morning market | Too expensive, a bit cheaper, how to cook this, how is business |
+| **Shopping and small talk** *(built)* | Taipei morning market | Have you eaten, where are you from, too expensive, a bit cheaper, good luck |
+| **Following a story** *(built)* | Opera in Tainan | Is anyone sitting here, what did she throw, on purpose, who does she love, I only caught half |
 | **Visiting a temple** *(built)* | Tainan | Which way do I go in, how do I worship, I don't know how, may I look around |
 | **Offering to help** *(built)* | Tainan temple | Do you need a hand, and understanding where things go: on the table, in front, in the doorway |
+| **Finding what the children hid** *(built)* | Tainan temple | Understanding what is lost and where to look, I found it, saying where it was |
 | **When something goes wrong** | Anywhere | I'm lost, I left my bag, I don't feel well, can you help me |
 | **Ordering at a busy stall** | Block 505, as a visitor | The local words: 巴剎, 安娣, 또디ˆ, and "black or white?" |
 

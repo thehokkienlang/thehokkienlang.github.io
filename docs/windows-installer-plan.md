@@ -148,7 +148,7 @@ one of PIME's identifiers, as text in either encoding or as GUID bytes.
   Visual Studio, and the plan doesn't need them. So **a build needs a pushed
   commit**. Pushing a branch other than `main` doesn't deploy the website; the
   workflow gains a manual run.
-- **Releases:** `windows/published-version.txt`, versions as D10. A Windows
+- **Releases:** `windows/published-version.txt`, versions from the shared `VERSION` file. A Windows
   release is created with `--latest=false`, because the `/ime/` Android link
   downloads the latest release.
 
@@ -237,10 +237,10 @@ can't happen without them.
 | 3 | **TLI-only installer:** Node 24, `backends.json`, TLI, font, notices, install and uninstall behaviour | Checks 1–5 pass | |
 | 4 | **Beside PIME** | Check 6 passes. On Haru's PC, with the dev add-on removed and real PIME kept, ours types in apps | Install it |
 | 5 | **Clean PC, upgrade and apps** | A clean PC shows only 東寧音 TLI and types; an upgrade keeps it; the app matrix is recorded | A second machine; the matrix |
-| 6 | **Release 0.1** | Signed as D15 says, source archive attached, `published-version.txt` set, release not marked latest, `/ime/` link live | D15, D16; the publish; the link's wording |
+| 6 | **First release** | Signed as D15 says, source archive attached, `published-version.txt` set, release not marked latest, `/ime/` link live | D15, D16; the publish; the link's wording |
 
-Pre-release builds are 0.01, 0.02 and so on (D10), and are given only to named
-testers.
+Pre-release builds carry the shared version number (`VERSION`), and are given only
+to named testers.
 
 ### Phase 1 result (2026-12-02): done
 

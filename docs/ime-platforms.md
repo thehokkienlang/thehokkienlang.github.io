@@ -70,8 +70,9 @@ free of browser APIs: `tests/check_engine_headless.cjs` runs it with no `window`
   Gradle copies the shared engine, menu styles, fonts and `hokkien-hanri-dict.json` into the APK at
   build time; there is no second copy. No `INTERNET` permission.
 - **Spec:** `applicationId io.github.thehokkienlang.ime`, `minSdk 24`, `targetSdk`/`compileSdk 34`,
-  JDK 17, Android SDK platform 34. Version in `android/app/build.gradle` (`versionName`,
-  `versionCode`); the release version is `android/published-version.txt`.
+  JDK 17, Android SDK platform 34. Version from the shared `VERSION` file, written into
+  `android/app/build.gradle` by `tools/set_version.py` (`versionCode` 900 is 0.9.0); the release
+  version is `android/published-version.txt`.
 - **Typing:** its own on-screen keys (letters, shifted layer, emoji layer, punctuation); typo layout
   `touch`; candidate strip of up to 24 choices (`candidateLimit: 24`); Space and Enter convert to the
   first candidate except where a typed tone keeps the text as typed

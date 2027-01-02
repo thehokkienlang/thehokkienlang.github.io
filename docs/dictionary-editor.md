@@ -17,6 +17,8 @@ is available, publishing stops with instructions while keeping local entries sav
    the existing shared composer in those two fields. Tone symbols are accepted
    and stored as citation digits, following the existing writer normalization.
 3. Add English, Traditional Mandarin and existing categories as appropriate.
+   Tick **IME only** for a word that should be typeable but not listed in the
+   Dictionary.
    Simplified forms are generated using the existing OpenCC rules. Unknown
    translations remain blank. Additional fields expose the stored values.
    Entry type is detected automatically and displayed read-only there: numeric

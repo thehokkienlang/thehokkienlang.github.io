@@ -12,6 +12,10 @@ except ImportError:
     from dictionary_schema import valid_entry_id
 
 CATEGORY_COLUMNS = ('category', 'label', 'entry', 'entry_id')
+# Entries in this category can be typed and translated, but the Dictionary never
+# lists them and the category itself is never public (IME_ONLY_CATEGORY in
+# shared/web-dictionary-search.js).
+IME_ONLY_CATEGORY = 'ime-only'
 
 
 def record_index(records: list[dict]) -> dict[str, dict]:

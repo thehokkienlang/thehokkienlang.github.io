@@ -12,6 +12,7 @@ Hanri, Hangul that joins old-style syllables, and the tone marks
 - Hangul syllables, conjoining and compatibility jamo, with the ljmo/vjmo/tjmo joining
   rules, from Noto Sans KR;
 - Latin, the tone marks and ’ from Noto Sans;
+- the Hanri whose Noto Sans JP shape is used (tools/subset_jp_hanri.py);
 - then yesieung (ᅌ, ㆁ) redrawn with TLI's hook, by tools/hook_yesieung_font.py.
 
 It is one static TrueType font, renamed, with the source copyright notices kept. Its weight is
@@ -38,6 +39,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from subset_jp_hanri import CHARACTERS as JP_CHARACTERS, add_to as add_jp_glyphs  # noqa: E402
 FAMILY = "TLI Windows"
 OUTPUT = ROOT / "windows" / "fonts" / "tli-windows-v3.ttf"
 # The web menu's weight for a choice (.candidate-hanri, 800).
@@ -121,6 +123,7 @@ def build(arguments) -> None:
         "Noto Sans SC": arguments.sc,
         "Noto Sans": arguments.latin,
         "Noto Sans KR": arguments.kr,
+        "Noto Sans JP": arguments.jp,
     }
     for name, path in sources.items():
         if not path.is_file():
@@ -145,7 +148,7 @@ def build(arguments) -> None:
         ("Noto Sans", latin, []),
         ("Noto Sans KR", hangul, ["ccmp", "ljmo", "vjmo", "tjmo", "calt", "clig", "liga"]),
     )
-    covered = set().union(*(points for _, points, _ in chosen))
+    covered = set().union(*(points for _, points, _ in chosen)) | {ord(c) for c in JP_CHARACTERS}
     uncovered = needed - covered
     if uncovered:
         raise SystemExit("No source has: " + " ".join(f"U+{code:04X}" for code in sorted(uncovered)))
@@ -167,6 +170,7 @@ def build(arguments) -> None:
     # TLI's yesieung, with its hook (tools/hook_yesieung_font.py).
     from hook_yesieung_font import hook_font
     print("Yesieung:", hook_font(font))
+    add_jp_glyphs(font, arguments.jp, WEIGHT)
     rename(font, notices)
     os2 = font["OS/2"]
     os2.usWeightClass = WEIGHT
@@ -217,6 +221,7 @@ def main() -> None:
     parser.add_argument("--tc", type=Path, default=WINDOWS_FONTS / "NotoSansTC-VF.ttf")
     parser.add_argument("--sc", type=Path, default=WINDOWS_FONTS / "NotoSansSC-VF.ttf")
     parser.add_argument("--kr", type=Path, default=WINDOWS_FONTS / "NotoSansKR-VF.ttf")
+    parser.add_argument("--jp", type=Path, default=WINDOWS_FONTS / "NotoSansJP-VF.ttf")
     parser.add_argument("--latin", type=Path, default=WINDOWS_FONTS / "NotoSans-Bold.ttf")
     parser.add_argument("--menu", type=Path, default=ROOT / "assets" / "fonts" / "tli-menu-hanri-v1.ttf")
     build(parser.parse_args())

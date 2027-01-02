@@ -38,9 +38,11 @@ const PASAR_TRAIN = (() => {
   // The platform: a tiled wall with lights and posters, benches, and the yellow line along its edge
   const platform = ({ rect, each }, [wall, tile, stripe]) => `<g id="platform">` + rect(0, 180, 2640, 360, wall) + rect(0, 180, 2640, 34, tile) + each(33, i => rect(i * 80, 214, 3, 226, tile)) + rect(0, 330, 2640, 14, stripe) + each(9, i => rect(130 + i * 300, 190, 150, 12, "#fffdf0", 'rx="6"') + rect(60 + i * 300, 236, 70, 84, ["#5b9ac2", "#d9833f", "#6f9b46"][i % 3], 'rx="5" stroke="#fff" stroke-width="5"') + rect(196 + i * 300, 400, 96, 12, "#8b5a3c") + rect(206 + i * 300, 412, 8, 28, "#6d4a2f") + rect(274 + i * 300, 412, 8, 28, "#6d4a2f")) + rect(0, 440, 2640, 100, "#c9c2ae") + rect(0, 462, 2640, 10, "#f0c419") + "</g>";
   // The back wall, with holes for the windows and the door, the ceiling and the floor. Whatever is past the ends is another carriage.
-  function shell(t, plan, { wall, frame, radius, floor, speck, skirting, front, stops }) {
-    const { rect, each, solids } = t, door = doorway(plan), [left, right] = plan.ends;
-    solids.push([0, 440, door[0], 540], [door[0] + door[2], 440, 2640, 540], [0, front, 2640, 1400], [0, 440, left, 1400], [right, 440, 2640, 1400]);
+  // The aisle ends at AISLE, close to the far seats, and the near ones stand in front of it, on NEAR. They hide the feet of whoever walks past.
+  const AISLE = 786, NEAR = 826, EDGE = 850;
+  function shell(t, plan, { wall, frame, radius, floor, speck, skirting, stops }) {
+    const { rect, each, solids } = t, door = doorway(plan), [left, right] = plan.ends, front = EDGE;
+    solids.push([0, 440, door[0], 540], [door[0] + door[2], 440, 2640, 540], [0, AISLE, 2640, 1400], [0, 440, left, 1400], [right, 440, 2640, 1400]);
     return outside(t, plan.view) + platform(t, stops)
       + `<path fill-rule="evenodd" fill="${wall}" d="M0 150H2640V540H0z${plan.windows.map(hole => round(hole, radius)).join("")}M${door[0]} 236v304h148v-304z"/>`
       + plan.windows.map(([x, y, w, h]) => `<path d="${round([x, y, w, h], radius)}" fill="none" stroke="${frame}" stroke-width="7"/><path d="M${x + 18} ${y + h - 14}L${x + 54} ${y + 12}h20L${x + 38} ${y + h - 14}z" fill="#fff" opacity=".2"/>`).join("")
@@ -56,8 +58,8 @@ const PASAR_TRAIN = (() => {
     put(541, `<g role="button" tabindex="0" data-person="${who}" aria-label="Wait at the doors">${leaf(x, "left")}${leaf(x + half, "right")}<rect class="halo" x="${x - 8}" y="${y - 6}" width="${w + 16}" height="${h + 12}" rx="10"/></g>`);
   }
   // Someone on a seat, with their feet on the floor: from the front, or from the side facing right (turn it round for left).
-  const facing = (t, x, look) => t.seated(x, 578, look, "front") + t.rect(x - 13, 556, 10, 26, "#46506b", 'rx="4"') + t.rect(x + 3, 556, 10, 26, "#46506b", 'rx="4"');
-  const sideways = (t, look) => t.seated(0, -6, look, "side") + t.rect(-6, -42, 34, 12, "#46506b", 'rx="5"') + t.rect(18, -40, 11, 32, "#46506b", 'rx="4"');
+  const facing = (t, x, look) => t.sitter(x, 578, look, "front");
+  const sideways = (t, look) => t.sitter(0, -6, look, "side");
   const turned = (x, y, way, drawing, size = 1) => `<g transform="translate(${x} ${y}) scale(${way * size} ${size})">${drawing}</g>`;
   const person = (who, label, drawing) => `<g role="button" tabindex="0" data-person="${who}" aria-label="${label}">${drawing}</g>`;
   const suitcase = ({ rect }, x, base, h, colour) => rect(x - 16, base - h, 32, h - 5, colour, `rx="5" stroke="${DARK}" stroke-width="2"`) + rect(x - 9, base - h + 9, 3, h - 22, "#ffffff55") + rect(x + 6, base - h + 9, 3, h - 22, "#ffffff55") + rect(x - 8, base - h - 12, 3, 12, "#59636a") + rect(x + 5, base - h - 12, 3, 12, "#59636a") + rect(x - 8, base - h - 14, 16, 4, "#59636a") + rect(x - 13, base - 5, 7, 5, DARK) + rect(x + 6, base - 5, 7, 5, DARK);
@@ -100,7 +102,7 @@ const PASAR_TRAIN = (() => {
         }).join(""));
         if (plan.rack) rack(t, plan.rack, [[-30, 500, 44, "#c8372b"], [16, 500, 38, "#33587a"], [-22, 576, 58, "#4d5560"], [24, 576, 50, "#d9a441"]]);
         // The near row, across the aisle
-        put(1030, plan.near.map(x => turned(x, 1034, plan.way, chair(t, plan.fabric), 1.02)).join(""));
+        put(NEAR, plan.near.map(x => turned(x, NEAR, plan.way, chair(t, plan.fabric), 1.04)).join(""));
         // The trolley
         const cx = plan.trolley;
         if (cx) solids.push([cx - 56, 734, cx + 54, 768]);
@@ -109,7 +111,7 @@ const PASAR_TRAIN = (() => {
         here().filter(who => ["crew", "cart", "chief", "folk"].includes(who)).forEach(who => stand(who));
         // Suitcases across the aisle, until their owner moves them
         if (plan.block) {
-          const moved = trip.past?.[trip.car], places = moved ? [[-70, 622], [-34, 626], [70, 622]] : [[36, 652], [40, 806], [-16, 880]];
+          const moved = trip.past?.[trip.car], places = moved ? [[-70, 622], [-34, 626], [70, 622]] : [[36, 652], [40, 730], [-16, 780]];
           if (!moved) solids.push([plan.block - 50, 592, plan.block + 50, 900]);
           places.forEach(([dx, base], i) => put(base, oval(plan.block + dx, base, 26, 6, "#2b213630") + suitcase(t, plan.block + dx, base, [66, 74, 62][i], ["#c8372b", "#33587a", "#6f9b46"][i])));
         }
@@ -118,10 +120,10 @@ const PASAR_TRAIN = (() => {
         // The luggage shelf with its coloured rail, bags, and a number under each window
         const shelf = rect(from, 196, to - from, 24, "#f7f8f7") + rect(from, 214, to - from, 10, plan.rail) + each(6, i => { const x = from + 90 + i * (to - from - 180) / 5.4; return rect(x, 166, 66, 32, ["#4d5560", "#a5473c", "#33587a", "#c9a45c", "#5f7a55", "#6b4c7a"][i], 'rx="6"') + rect(x + 24, 159, 18, 9, "none", 'stroke="#3b4148" stroke-width="3" rx="4"'); });
         const plates = numbers.map(number => rect(plan.seats[number] - 24, 399, 48, 36, "#4a5459", 'rx="8"') + `<text x="${plan.seats[number]}" y="426" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">${number}</text>`).join("");
-        // The carriage's number by its doors, and the way on to the next one
-        const far = plan.way > 0 ? plan.ends[1] : plan.ends[0], sign = (x, text, colour) => rect(x - 44, 262, 88, 42, colour, 'rx="8"') + `<text x="${x}" y="292" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">${text}</text>`;
-        const signs = sign(plan.door + plan.way * 124, `Car ${plan.car}`, "#4a5459") + (trip.dispute === "fetch" && plan.car < 6 ? rect(plan.way > 0 ? far - 96 : far, 742, 96, 60, "#3f9e6b", 'opacity=".35"') + line(`M${far - plan.way * 92} 772h${plan.way * 56}m${-plan.way * 22}-18l${plan.way * 22} 18l${-plan.way * 22} 18`, "#d9f5e4", 8, 'stroke-linecap="round" stroke-linejoin="round"') : "");
-        return shell(t, { ...plan, windows: numbers.map(number => [plan.seats[number] - 58, 250, 116, 138]) }, { wall: "#efede6", frame: "#cfd2cf", radius: 30, floor: plan.floor, speck: plan.speck, skirting: "#c9c8c0", front: 900, stops: ["#e6e8e6", "#cfd4d3", "#e07a2c"] }) + shelf + plates + signs;
+        // The carriage's number by its doors, clear of them when they slide open, and the way on to the next one
+        const far = plan.way > 0 ? plan.ends[1] : plan.ends[0], sign = (x, text, colour) => rect(x - 37, 264, 74, 38, colour, 'rx="8"') + `<text x="${x}" y="291" font-size="21" font-weight="800" fill="#fff" text-anchor="middle">${text}</text>`;
+        const signs = sign(plan.door + plan.way * 180, `Car ${plan.car}`, "#4a5459") + (trip.dispute === "fetch" && plan.car < 6 ? rect(plan.way > 0 ? far - 96 : far, 742, 96, 60, "#3f9e6b", 'opacity=".35"') + line(`M${far - plan.way * 92} 772h${plan.way * 56}m${-plan.way * 22}-18l${plan.way * 22} 18l${-plan.way * 22} 18`, "#d9f5e4", 8, 'stroke-linecap="round" stroke-linejoin="round"') : "");
+        return shell(t, { ...plan, windows: numbers.map(number => [plan.seats[number] - 58, 250, 116, 138]) }, { wall: "#efede6", frame: "#cfd2cf", radius: 30, floor: plan.floor, speck: plan.speck, skirting: "#c9c8c0", stops: ["#e6e8e6", "#cfd4d3", "#e07a2c"] }) + shelf + plates + signs;
       },
     };
   }
@@ -172,6 +174,9 @@ const PASAR_TRAIN = (() => {
           if (!look) t.sit(x, 578, { base: 584, view: "side", way, from: [x, 636] });
           put(584, turned(x, 584, way, pairSeat(t, plan.kind, priority, look ? sideways(t, traveller(...look)) : "")));
         });
+        // The near side, across the aisle: the same pairs, or the backs of the benches with a few heads over them
+        put(NEAR, (plan.pairs || []).filter(([x]) => plan.kind === "express" || Math.abs(x - plan.door) > 150).map(([x, way, , priority], i) => turned(x, NEAR, way, pairSeat(t, plan.kind, priority, i % 3 === 1 ? sideways(t, traveller(...[["#7a8fb0", "#5b3a29"], ["#c65d7b", "#2b2136"]][i % 2])) : ""), 1.04)).join("")
+          + (plan.benches || []).map(([cx, places, priority], b) => each(places, i => { const x = cx - places * 46 + 4 + i * 92, special = priority.includes(i), main = red ? special ? "#1d2d5a" : "#28a3ad" : special ? "#4a3285" : "#9272c0"; return ((i + b) % 3 === 1 ? t.seated(x + 42, NEAR - 6, traveller(...[["#6f7d8a", "#2b2136"], ["#d9833f", "#b9b9c3"], ["#4d8a5a", "#5b3a29"]][(i + b * 2) % 3]), "back") : "") + `<path d="M${x} ${NEAR}v-82q0-14 14-14h56q14 0 14 14v82z" fill="${main}" stroke="${red ? "#17626b" : "#5f4394"}" stroke-width="2"/>` + rect(x + 10, NEAR - 84, 64, 7, "#ffffff33", 'rx="3"'); }) + rect(cx - places * 46 - 4, NEAR - 12, places * 92 + 8, 12, red ? STEEL : "#c5c9cb")).join(""));
         if (plan.rack) {
           // The player's own yellow suitcase waits on the floor until it is lifted onto the top shelf.
           const cases = [[20, 500, 40, "#33587a"], [-26, 576, 58, "#c8372b"], [22, 576, 50, "#4d5560"], ...(trip.stowed ? [[-28, 500, 48, MINE]] : [])], x = plan.rack;
@@ -191,7 +196,7 @@ const PASAR_TRAIN = (() => {
           // The line, with its stops
           : rect(plan.door - 150, 176, 300, 46, "#fff", 'rx="8" stroke="#8d989e" stroke-width="3"') + rect(plan.door - 126, 196, 252, 6, "#7a3f98") + each(7, i => `<circle cx="${plan.door - 124 + i * 41.3}" cy="199" r="8" fill="${i === (plan.kind === "express" ? 6 : 0) ? "#f0c419" : "#fff"}" stroke="#7a3f98" stroke-width="4"/>`);
         const screens = (plan.screens || []).map(x => rect(x + 60, 150, 8, 26, "#8d989e") + rect(x, 174, 128, 66, "#1c2f6b", 'rx="5" stroke="#3b4148" stroke-width="5"') + each(4, i => rect(x + 10, 184 + i * 13, 30, 6, "#ffd95a") + rect(x + 46, 184 + i * 13, 44, 6, "#dfe8ff") + rect(x + 96, 184 + i * 13, 22, 6, i === 2 ? "#ff8a7a" : "#8fe3a0"))).join("");
-        return shell(t, plan, { ...style, front: 950 }) + posters + straps + over + screens;
+        return shell(t, plan, style) + posters + straps + over + screens;
       },
     };
   }
@@ -204,21 +209,21 @@ const PASAR_TRAIN = (() => {
     // The newer blue seats, in the evening. The doors are at the other end, and a luggage rack stands among the seats.
     hsrTaipei: fast({ way: -1, car: 3, door: 2020, start: { x: 2000, y: 760 }, ends: [110, 2170], fabric: "blocks", rail: "#2f7fa8", floor: "#5d6470", speck: ["#7f8794", "#464c57", "#9aa1ab"], view: "evening",
       seats: Object.fromEntries([4, 5, 6, 7, 8, 9, 10, 11, 12].map(number => [number, 1740 - (number - 4) * 170 - (number > 8 ? 150 : 0)])), rows: [160, 440, 1810, 592], near: [270, 440, 610, 1010, 1180, 1350, 1700], rack: 900,
-      others: { 5: ["#6f9b46", "#5b3a29"], 6: ["#c65d7b", "#2b2136"], 8: ["#4d8a5a", "#b9b9c3"], 9: ["#46506b", "#2b2136"], 12: ["#e0a22e", "#5b3a29"] }, trolley: 590, cart: { x: 485, spot: [590, 800] } }),
+      others: { 5: ["#6f9b46", "#5b3a29"], 6: ["#c65d7b", "#2b2136"], 8: ["#4d8a5a", "#b9b9c3"], 9: ["#46506b", "#2b2136"], 12: ["#e0a22e", "#5b3a29"] }, trolley: 590, cart: { x: 485, spot: [590, 777] } }),
     // The airport to Taipei Station: the express
-    mrtTaipei: metro({ way: -1, kind: "express", door: 1320, start: { x: 1230, y: 830 }, ends: [420, 2220], view: "city", windows: [[450, 256, 236, 150], [716, 256, 236, 150], [982, 256, 220, 150], [1610, 256, 260, 150], [1900, 256, 260, 150]],
+    mrtTaipei: metro({ way: -1, kind: "express", door: 1320, start: { x: 1230, y: 750 }, ends: [420, 2220], view: "city", windows: [[450, 256, 236, 150], [716, 256, 236, 150], [982, 256, 220, 150], [1610, 256, 260, 150], [1900, 256, 260, 150]],
       pairs: [[540, -1, ["#5b7fb0", "#2b2136"]], [700, -1, ["#4d8a5a", "#b9b9c3"]], [860, -1], [1010, -1, null, true], [1690, -1, ["#e0a22e", "#5b3a29"]], [1840, -1], [1990, -1, ["#c65d7b", "#2b2136"]], [2140, -1, ["#6f7d8a", "#b9b9c3"]]],
       rack: 1510, poles: [1150], posters: [[1480, "#8a6cc0"]], screens: [1010, 1740] }),
     // Taipei Station to the airport: the commuter train
-    mrtAirport: metro({ way: -1, kind: "commuter", door: 760, start: { x: 700, y: 830 }, ends: [420, 2220], view: "airport", windows: [[446, 256, 200, 150], [900, 256, 250, 150], [1190, 256, 250, 150], [1610, 256, 250, 150], [1900, 256, 250, 150]],
+    mrtAirport: metro({ way: -1, kind: "commuter", door: 760, start: { x: 700, y: 750 }, ends: [420, 2220], view: "airport", windows: [[446, 256, 200, 150], [900, 256, 250, 150], [1190, 256, 250, 150], [1610, 256, 250, 150], [1900, 256, 250, 150]],
       benches: [[1180, 6, [0], [[2, "#33587a", "#2b2136"], [4, "#d9833f", "#5b3a29"], [5, "#6f9b46", "#b9b9c3"]]], [1890, 6, [5], [[0, "#8b5a7a", "#2b2136"], [3, "#5b9ac2", "#5b3a29"], [4, "#c8372b", "#2b2136"]]]],
       poles: [600, 866, 1535], luggage: [[1352, 640, "#c8372b"], [1700, 640, "#4d5560"], [470, 640, "#d9a441"]], posters: [[1480, "#5b9ac2"]], elder: { seat: 1042, stand: 1010, spot: [1090, 744] } }),
     // Taipei Station to Shuanglian: long benches
-    redShuanglian: metro({ way: 1, kind: "red", door: 1900, start: { x: 1980, y: 830 }, ends: [420, 2220], view: "tunnel", sign: ["place.shuanglian", "Shuanglian"], windows: [[470, 256, 270, 150], [780, 256, 270, 150], [1262, 256, 200, 150], [1500, 256, 200, 150], [2040, 256, 150, 150]],
+    redShuanglian: metro({ way: 1, kind: "red", door: 1900, start: { x: 1980, y: 750 }, ends: [420, 2220], view: "tunnel", sign: ["place.shuanglian", "Shuanglian"], windows: [[470, 256, 270, 150], [780, 256, 270, 150], [1262, 256, 200, 150], [1500, 256, 200, 150], [2040, 256, 150, 150]],
       benches: [[800, 6, [0, 1], [[1, "#6f7d8a", "#b9b9c3"], [3, "#d9833f", "#2b2136"], [5, "#4d8a5a", "#5b3a29"]]], [1480, 5, [3, 4], [[0, "#5b7fb0", "#2b2136"], [2, "#a35d8c", "#2b2136"]]]],
       poles: [1160, 1770], posters: [[1090, "#d9833f"], [1168, "#6f9b46"]], rider: { x: 1250, spot: [1330, 744] } }),
     // Shuanglian to Taipei Station: short benches between seats that face each other
-    redTaipei: metro({ way: 1, kind: "red", door: 1000, start: { x: 940, y: 830 }, ends: [420, 2220], view: "tunnelBack", sign: ["place.taipeiStation", "Taipei"], windows: [[470, 256, 180, 150], [690, 256, 180, 150], [1216, 256, 250, 150], [1740, 256, 250, 150]],
+    redTaipei: metro({ way: 1, kind: "red", door: 1000, start: { x: 940, y: 750 }, ends: [420, 2220], view: "tunnelBack", sign: ["place.taipeiStation", "Taipei"], windows: [[470, 256, 180, 150], [690, 256, 180, 150], [1216, 256, 250, 150], [1740, 256, 250, 150]],
       benches: [[680, 2, [], [[1, "#c65d7b", "#5b3a29"]]], [1340, 2, [], [[1, "#33587a", "#b9b9c3"]]], [1870, 2, [], [[0, "#6f9b46", "#2b2136"]]]],
       pairs: [[500, 1, ["#46506b", "#2b2136"]], [1180, 1, null, true], [1510, -1, ["#e0a22e", "#2b2136"]], [1700, 1, ["#8b5a7a", "#5b3a29"]], [2050, -1, null, true]],
       poles: [860, 1605], posters: [[1572, "#c65d7b"], [2070, "#5b9ac2"]] }),

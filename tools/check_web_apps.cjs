@@ -382,6 +382,15 @@ async function loadApp(route, script, page = {}) {
     vm.runInContext('state.categories.map(category => category.id).join(",")', dictionary.context),
     'food,place-names'
   );
+  assert.ok(
+    vm.runInContext(`(() => {
+      const hidden = state.entries.filter(entry => entry.categories.includes('ime-only'));
+      return hidden.length > 0
+        && hidden.every(entry => !state.groups.some(group => group.readings.some(reading => reading.id === entry.id)))
+        && hidden.every(entry => searchImeController.candidatesByReading.get(TangliengimImeCore.normalizeText(entry.readingBase))?.some(item => item.id === entry.id));
+    })()`, dictionary.context),
+    'IME-only entries must stay typeable but never be listed by the Dictionary'
+  );
   for (const category of ['food', 'place-names']) {
     assert.ok(
       vm.runInContext(`(() => {

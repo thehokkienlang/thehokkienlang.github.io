@@ -22,6 +22,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from urllib.parse import unquote
 
+from dictionary_references import IME_ONLY_CATEGORY
 from dictionary_schema import entry_id_base, entry_identity, entry_public_path
 
 DICTIONARY_TITLE = "<title>Dictionary · HokkienLang</title>"
@@ -37,6 +38,7 @@ def has_entry_page(entry: dict) -> bool:
         and entry.get("kind") != "numeric_override"
         and not entry.get("correctedFrom")
         and not entry.get("autoSandhi")
+        and IME_ONLY_CATEGORY not in entry.get("categories", ())
     )
 
 

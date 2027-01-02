@@ -14,6 +14,10 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **Haru reviews linguistic changes.** Apply specific edits Haru has supplied or
   approved. Flag other suspected issues for review before changing readings,
   tones, tone marks, glosses, Hanri, orthography, or song or story text.
+- **English uses Lomari, not characters, for Hokkien words** that have no English
+  equivalent: chài-thau-kuè, not 菜頭粿. Take the spelling from the dictionary or the
+  engine. Names are proper nouns and always start with a capital, even inside a
+  sentence: Ā-mà and Ā-kông, not 阿媽 and 阿公.
 - Keep song titles exactly as written in the repository.
 - **Stored data always uses Taipei sandhi digits.** Singapore sandhi is derived
   for display and audio only (`shared/web-sandhi-preference.js`). Never write
@@ -21,19 +25,29 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
 - **This repository is authoritative.** Any other local copy is reference only,
   including `Documents\Tangliengim`, the old `Hokkien Hangul IME` folder and the
   OneDrive `Hokkien Hangul Project` folder.
-- **Every update to the game (`apps/pasar/`) raises its version number**, in both
-  places in `apps/pasar/index.html`. `docs/pasar-prototype.md` says which number to
-  raise.
+- **Every update to the game (`apps/pasar/`) raises its version number by 0.0.1**
+  for now, however big it is, in both places in `apps/pasar/index.html`.
+- **The input methods share one version number**, `MAJOR.MINOR.PATCH`, in
+  `VERSION`. Change it only with `python tools/set_version.py <version>`, and
+  release the Android keyboard with `python tools/set_version.py --release-android`.
+  PATCH is for fixes and dictionary updates, MINOR for new features, MAJOR for
+  big or breaking changes. The game and the writing system (v3.x) are numbered
+  separately, and the YouTube companion's number stays as it is.
 - **Never edit generated files:** `_site/` and `public/data/*.json`.
 
 ## Git workflow
 
-- **Offer to push when the work is done.** Once a task's changes are finished and
-  their checks pass, briefly list them and ask Haru whether to push. Don't wait
-  for Haru to bring it up.
-- Commit and push only after Haru says yes. A yes, or a direct request to push,
-  covers the listed or requested changes without further confirmation. Pushing
-  site changes to `main` deploys them.
+- **Ask first, then run the release check.** Once a task's changes are finished,
+  briefly list them and ask Haru whether to commit and push. Don't wait for Haru
+  to bring it up, and don't run the release check yet: it is slow, and running it
+  after every change wastes resources.
+- After Haru says yes, run the release check once, then commit and push if it
+  passes. A yes, or a direct request to push, covers the listed or requested
+  changes without further confirmation. If the check fails, fix it and run it
+  again, and ask again only if the fix changes what Haru agreed to. Pushing site
+  changes to `main` deploys them.
+- Until then, check your work with quick, targeted tests, and say that the release
+  check hasn't been run yet.
 - Review Git status, diffs and outgoing commits. Preserve unrelated work and
   exclude it from the push, including unrelated housekeeping changes.
 - Never commit `.claude/`, caches or scratch files.
@@ -58,12 +72,15 @@ The browser and Python engines implement the same IME rules and must agree. Read
 
 ## Release checks
 
+Run these only after Haru has said yes to committing and pushing (see Git
+workflow).
+
 - For documentation alone (root `AGENTS.md`, `CLAUDE.md`, `README.md` or Markdown
   under `docs/`), review the diff and run `git diff --check`.
 - For dictionary TSV edits and their snapshots alone, use the SOP below.
-- Otherwise, run `python -X utf8 tools/check_release.py --changed --quiet` once
-  the changes are ready. It selects website or full checks. For mixed changes
-  that include dictionary TSVs, also follow the SOP below.
+- Otherwise, run `python -X utf8 tools/check_release.py --changed --quiet`. It
+  selects website or full checks. For mixed changes that include dictionary TSVs,
+  also follow the SOP below.
 - After a fix, resume with `--from "<section label>"` only if all skipped checks
   passed and remain valid. Dictionary edits require the complete run below.
 
@@ -92,7 +109,8 @@ NFC and **CRLF**; `docs/dictionary-tsv-schema.md` defines the columns.
 
    Then read `git diff tests/fixtures/dictionary-baseline.json`. Only reading keys
    and menus that involve the edited entries should have changed.
-7. Run `python -X utf8 tools/check_release.py --source-only --quiet`. After any
+7. After Haru says yes to pushing, run
+   `python -X utf8 tools/check_release.py --source-only --quiet`. After any
    fix, rerun it until one complete run passes.
 8. Run `git diff --check` and `git status --short`, and confirm that no
    unintended rows, IDs or files changed. Keep the TSVs and snapshots in the same

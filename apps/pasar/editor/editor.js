@@ -201,5 +201,5 @@
     $("editor").hidden = false;
   }
   if (local) document.querySelectorAll("[data-game]").forEach(link => { link.href = "/preview-site/game/"; });
-  TliAccessGate.start({ open, failureMessage: "The editor could not be opened. Please try again.", digest: DIGEST, keys: ["tangliengim.game-editor.access.v1"] });
+  TliAccessGate.start({ open, failureMessage: "The editor could not be opened. Please try again.", digest: DIGEST, key: "tangliengim.game-editor.password.v1" });
 })();

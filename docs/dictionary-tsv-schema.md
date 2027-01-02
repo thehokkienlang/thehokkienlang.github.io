@@ -254,6 +254,11 @@ headword memberships expanded into these 178 exact relationships. Distinct
 readings need separate rows; adding a same-headword record does not add it to a
 category automatically. Reject unknown/inactive IDs, stale labels and duplicates.
 
+The category `ime-only` is reserved. Its entries stay in the input methods and the
+translator, but the Dictionary never lists them: no search result, category button
+or `/dictionary/` page. The entries remain in the public JSON. An entry that an old
+address redirects to cannot be `ime-only`; the site build refuses it.
+
 Correction relationships contain source alias/canonical IDs; ambiguous targets
 fail rather than taking the first. Selected readings retain source ID plus
 variant and committed-text span snapshots through menu recovery/HTML bridges;

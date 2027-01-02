@@ -92,7 +92,7 @@ def regroup(builder, text, words, skip):
     for key, value in {**builder.dialogue, **builder.drafts}.items():
         if key == skip or not any(word in value["Hokkien"] for word in words):
             continue
-        line = builder.draft(key) if key in builder.drafts else builder.line(value["Hokkien"], value["English"], key.split(".")[0] in pasar.TAIPEI_SPEAKERS, silent=key.startswith("clip."))
+        line = builder.draft(key) if key in builder.drafts else builder.line(value["Hokkien"], value["English"], pasar.in_taiwan(key), silent=key.startswith("clip."))
         reading = pasar.shown_reading(line)
         if sounds(reading) != sounds(value["Reading"]):
             raise EditorError(f"Using {', '.join(words)} here would also change how [{key}] {value['Hokkien']} is read, from {value['Reading']} to {reading}.")
@@ -156,7 +156,7 @@ def save_changes(changes, choices=None):
             else:
                 changed = [key]
             for other in changed:
-                line = attempt.draft(other) if other in attempt.drafts else attempt.line(attempt.dialogue[other]["Hokkien"], "", other.split(".")[0] in pasar.TAIPEI_SPEAKERS, silent=other.startswith("clip."))
+                line = attempt.draft(other) if other in attempt.drafts else attempt.line(attempt.dialogue[other]["Hokkien"], "", pasar.in_taiwan(other), silent=other.startswith("clip."))
                 trial = replace_fields(trial, other, {"Reading": pasar.shown_reading(line)})
             if not draft:
                 for word in words:

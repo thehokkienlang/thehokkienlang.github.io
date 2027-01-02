@@ -209,3 +209,22 @@ Modified 2026-10-25; the previous v1 asset is retained. Optional reproduction:
 python -m pip install 'fonttools[woff]'
 python tools/subset_content_fallbacks.py /path/to/NotoSans.ttf /path/to/PlangothicP1-Regular.ttf
 ```
+
+## Characters taken from Noto Sans JP
+
+`tli-hanri-jp-v1{,-bold}.woff2` and the TTF hold only 勥 (U+52E5), which Noto Sans TC lacks.
+Noto Sans SC has it with 强 (口) on top; Noto Sans JP draws 強 (厶), as Taiwan's MOE
+dictionary does. Static 400 and 700 subsets, renamed **TLI Hanri JP v1**, under the SIL
+OFL 1.1 with the embedded copyright kept. Source: `NotoSansJP[wght].ttf` from
+`google/fonts` (`ofl/notosansjp`), SHA-256
+`c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f`.
+Reproduce, the TLI Windows font's glyph included, with
+`python -I tools/subset_jp_hanri.py NotoSansJP-VF.ttf`.
+
+## World map of the game
+
+`tli-map-latin-{regular,bold}-v1.woff2` are subsets of Caudex (`OFL-Caudex.txt`), and
+`tli-map-hanri-v1.woff2` is a subset of LXGW WenKai TC Bold (`OFL-LXGWWenKaiTC.txt`)
+with only the Hanri in the names of places. Both are renamed, and keep their copyright
+records. Make them with `tools/subset_map_fonts.py` from the npm packages
+`@fontsource/caudex` 6.0.3 and `@fontsource/lxgw-wenkai-tc` 6.0.1.

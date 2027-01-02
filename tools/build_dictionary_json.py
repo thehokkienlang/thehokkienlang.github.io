@@ -27,7 +27,7 @@ from dictionary_schema import (
 from validate_dictionary_tsv import validate_registry
 from simplified_lookup import simplified_field_errors
 from dictionary_ranking import annotate_entries, canonical_key, read_records
-from dictionary_references import load_categories
+from dictionary_references import IME_ONLY_CATEGORY, load_categories
 from dictionary_data import sidecar_path, split_dictionary_data
 
 
@@ -684,6 +684,7 @@ def build_dictionary(
                 "entryCount": len(category_groups.get(category, set())),
             }
             for category, label in category_labels.items()
+            if category != IME_ONLY_CATEGORY
         ],
         "entries": entries,
         "indexes": indexes,

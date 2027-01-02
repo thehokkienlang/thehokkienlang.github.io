@@ -284,6 +284,16 @@
   -webkit-mask: url("/assets/icons/search.svg") center / contain no-repeat;
   mask: url("/assets/icons/search.svg") center / contain no-repeat;
 }
+.site-game-icon {
+  display: block;
+  width: 23px;
+  height: 23px;
+  background: currentColor;
+  -webkit-mask: url("/assets/icons/gamepad.svg") center / contain no-repeat;
+  mask: url("/assets/icons/gamepad.svg") center / contain no-repeat;
+}
+:is(.site-header nav, .site-app-nav) > a.site-game-link { min-width: 40px; justify-content: center; }
+.site-game-link:hover { color: var(--site-accent); }
 /* Light/dark toggle, after the search field (added by shared/web-theme.js). */
 .site-theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
