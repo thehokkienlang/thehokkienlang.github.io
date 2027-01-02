@@ -115,6 +115,19 @@ def quiet_start(clip: dict, loudness: float) -> float:
     return 0.0
 
 
+def murmur_seconds(clip: dict) -> float:
+    """How long the voice murmurs behind closed lips before ㅃ opens, beyond a usual onset.
+
+    It lasts up to a tenth of a second and is far quieter than ㅁ or ㄹ. That time is not the vowel's,
+    so it doesn't count towards the syllable's length, or the vowel sounds rushed.
+    """
+    if clip['initial'] != 'ㅃ':
+        return 0.0
+    loud = 0.25 * max(clip['levels'])
+    onset = next((index for index, level in enumerate(clip['levels']) if level > loud), -1)
+    return max(0.0, onset * 0.005 - 0.03)
+
+
 def has_weak_ending(clip: dict) -> bool:
     """A clip whose voice turns creaky and quiet, as low tone 3 often does (老 in 老師)."""
     values = clip['levels']
@@ -272,7 +285,7 @@ def join_syllables(segments: list[dict], rate: int) -> list[float]:
                 beat = beat_seconds(clip, following, rate)
                 if position:
                     beat -= (max(0.0, clip['start'] / rate - 0.2) - max(0.0, following['start'] / rate - 0.2)) / 1.1
-                seconds = min(seconds, beat)
+                seconds = min(seconds, beat + murmur_seconds(clip))
             y = resize(clip, seconds, cut, rate)
             if closes:
                 fade_out(y, int(rate * 0.02))

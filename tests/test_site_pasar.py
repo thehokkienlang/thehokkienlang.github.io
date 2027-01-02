@@ -31,12 +31,13 @@ class PasarTests(unittest.TestCase):
         cls.data = cls.builder.build()  # raises if a word, reading or recording is missing
 
     def test_every_line_the_game_names_exists_and_every_line_is_used(self):
-        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|keeper|veg|farmer|kueh|sakya|pupil|fan|actor|gong|mei|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier)\.\w+)"', GAME))
+        named = set(re.findall(r'"((?:ama|boss|auntie|me|officer|info|mrt|hsr|dou|oyster|chicken|taro|street|diner|uncle|granny|helper|keeper|veg|farmer|kueh|sakya|pupil|fan|actor|gong|mei|departures|neighA|rider|elder|train|crew|chief|folk|cart|seat|mate|clip|lost|porter|shuang|checkin|gate|clinic|nurse|doctor|pharmacist|neigh|waiting|fellow|fishmonger|grocer|atm|martFish|martStaff|selfPay|cashier|cabin|flyer)\.\w+)"', GAME))
         for who in ("boss", "auntie"):
             named |= {f"{who}.{name}" for name in TEMPLATES} | {f"{who}.price1", f"{who}.price2"}
         for clerk in ("mrt", "hsr"):
             named |= {f"{clerk}.{name}" for name in (*TEMPLATES, "price", "never")}
         named.add("mrt.wrong")
+        named |= {f"atm.{name}" for name in ("ask", "take", "done")}  # and atmTw in Taiwan
         stalls = re.findall(r'\["(\w+)", \d+, "#', NIGHT)
         questions = json.loads(re.search(r"const QUESTIONS = (\[.*?\]);", GAME)[1])
         named |= {f"{stall}.{name}" for stall in stalls if stall != "taro" for name in ("hello", *questions)}
@@ -114,7 +115,7 @@ class PasarTests(unittest.TestCase):
 
     def test_cats_live_only_where_pets_are_allowed(self):
         keys = lambda name: set(re.findall(r"^    (\w+):", re.search(rf"  const {name} = \{{\n(.*?)\n  \}};", GAME, re.S)[1], re.M))
-        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "clinicStop", "mart", "onBus", "clinic", "changiStop", "changi", "changiGates", "airportEntry", "airportBags", "airport", "airportDepart", "airportGate", "taipeiStation", "shuanglian", "longshan", "ximen", "tainanStation", "onMrt", "onHsr", "platform"})
+        self.assertEqual(keys("SCENES") - keys("CATS"), {"lift", "busStop", "clinicStop", "mart", "onBus", "clinic", "changiStop", "changi", "changiGates", "airportEntry", "airportBags", "airport", "airportDepart", "airportGate", "taipeiStation", "shuanglian", "longshan", "ximen", "tainanStation", "onMrt", "onHsr", "onPlane", "platform"})
 
     def test_every_scene_has_a_tune_that_fits_its_chords(self):
         tunes = dict(re.findall(r'^    (\w+): (\{ bpm: .*?\n.*?) \},$', MUSIC, re.M))
@@ -197,7 +198,7 @@ class PasarTests(unittest.TestCase):
         self.assertLessEqual(there, build_pasar.TAIPEI_SPEAKERS)  # and 彼兜
 
     def test_singapore_says_where_differently_from_taiwan(self):
-        self.assertEqual({key for key, line in self.builder.dialogue.items() if "底落" in line["Hokkien"]}, {"ama.noFood", "ama.noTea", "ama.whereYours", "checkin.where", "doctor.where", "neigh.where"})
+        self.assertEqual({key for key, line in self.builder.dialogue.items() if "底落" in line["Hokkien"]}, {"ama.noFood", "ama.noTea", "ama.whereYours", "checkin.where", "doctor.where", "me.seatWhere", "neigh.where"})
         for key, line in self.builder.dialogue.items():
             if key.split(".")[0] in ("ama", "busMarket", "busChangi", "busClinic", "doctor", "nurse", "pharmacist", "clinic", "checkin", "gate", "boss", "auntie"):
                 self.assertNotIn("底位", line["Hokkien"], key)
@@ -551,12 +552,50 @@ class PasarTests(unittest.TestCase):
         self.assertIn("vouchers: { 10: 10, 5: 20 }", GAME)  # $200
         self.assertIn("card.disabled = sum + value > price", GAME)  # no change for vouchers, so never more than the price
         for who in ("cashier", "selfPay"):
-            self.assertIn(f'await payAtMart("{who}", "cashier.total", 13)', GAME)
+            self.assertIn(f'await payAtMart("{who}", `total.${{owing()}}`, owing())', GAME)
+
+    def test_the_till_can_say_every_total(self):
+        prices = {name: int(price) for name, price in re.findall(r'(\w+): \["label\.\w+", (\d+)\]', re.search(r"const MART = \{(.*?)\};", GAME)[1])}
+        self.assertEqual(len(prices), 9)
+        most = sum(prices.values()) + 2  # 阿媽 wants two portions of vegetables
+        self.assertEqual({key for key in self.data["lines"] if key.startswith("total.")}, {f"total.{number}" for number in range(1, most + 1)})
+
+    def test_groceries_can_be_bought_in_either_shop(self):
+        self.assertNotRegex(GAME, r"state\.pasar\.shop|wanted\(\"(?:wet|mart)\"")
+        shelves = set(re.findall(r"(\w+): \[", re.search(r"const SHELVES = \{(.*?)\};", GAME)[1]))
+        for shelf in shelves:  # open at any time, not only during the quest
+            self.assertNotIn("when:", re.search(rf"^    {shelf}: \{{.*", GAME, re.M)[0])
+
+    def test_singapore_and_taiwan_keep_their_own_words(self):
+        line = lambda key, text: self.builder.misplaced(key, self.builder.line(text, "", silent=True))
+        self.assertEqual(line("ama.x", "坐捷運"), ["捷運"])
+        self.assertEqual(line("gong.x", "去巴剎"), ["巴剎"])
+        self.assertEqual(line("me.x", "去巴剎"), [])
+        self.assertEqual(len(line("me.x", "去巴剎 坐捷運")), 2)
+        self.assertEqual(self.builder.dialogue["label.taxi"]["Hokkien"], "計程車")  # 德士 is Singapore's
+
+    def test_two_endings_in_a_row_keep_their_tones(self):
+        line = self.data["lines"]["keeper.found"]
+        self.assertEqual(line["g"][0]["w"][-1], {"b": "’둏", "r": "", "n": "둏", "t": "뽀ˊ"})
+        self.assertEqual([segment["unit"] + str(segment["tone"]) for segment in line["a"]][-1], "뽀4")
+
+    def test_coming_back_with_the_money_goes_straight_to_paying(self):
+        self.assertIn("sale?.conversation || TALK[who]()", GAME)
+        self.assertEqual(GAME.count("await waitForMoney("), 2)  # a seller, and a ticket machine
+
+    def test_the_suitcase_is_only_there_if_you_checked_one_in(self):
+        self.assertIn('state.luggage = await choose("checkin", "checkin.luggage"', GAME)
+        self.assertIn('riding("mrtTaipei") && state.luggage', GAME)
+
+    def test_taiwan_has_post_office_cash_machines(self):
+        places = re.findall(r'^    atm\w+: \{ scene: "(\w+)".*Post office', GAME, re.M)
+        self.assertEqual(places, ["airport", "taipeiStation", "shuanglian", "tainanStation"])
+        self.assertIn("atmTw", build_pasar.TAIPEI_SPEAKERS)
 
     def test_nobody_leaves_the_supermarket_without_paying(self):
         self.assertIn("fromMart: leaveMart", GAME)
         stop = re.search(r"  async function talkMartStaff\(.*?\n  \}", GAME, re.S)[0]
-        self.assertIn("state.pasar.got = []", stop)  # someone without enough money can give it back
+        self.assertIn("state.basket = []", stop)  # someone without enough money can give it back
         self.assertIn("finally { stopped = false", stop)
 
     def test_the_bus_stop_is_across_a_road_with_lights(self):

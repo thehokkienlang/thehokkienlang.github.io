@@ -182,6 +182,14 @@ const TangliengimWebAudio = (() => {
     return index < 0 ? 0 : index * 0.005;
   }
 
+  // The voice murmurs behind closed lips before ㅃ opens, for up to a tenth of a second and far more quietly than in ㅁ or ㄹ.
+  // That time is not the vowel's, so it doesn't count towards the syllable's length, or the vowel sounds rushed.
+  function murmurSeconds(clip) {
+    if (clip.initial !== "ㅃ") return 0;
+    const loud = 0.25 * Math.max(...clip.levels);
+    return Math.max(0, clip.levels.findIndex((level) => level > loud) * 0.005 - 0.03);
+  }
+
   function hasWeakEnding(clip) {
     const values = clip.levels;
     const voiced = Math.floor((clip.voiceEnd - clip.voiceStart) / clip.fine);
@@ -354,7 +362,7 @@ const TangliengimWebAudio = (() => {
         if (!closes && !clip.checked && !following.cluster) {
           let beat = beatSeconds(clip, following, rate);
           if (position) beat -= (Math.max(0, clip.start / rate - 0.2) - Math.max(0, following.start / rate - 0.2)) / 1.1;
-          seconds = Math.min(seconds, beat);
+          seconds = Math.min(seconds, beat + murmurSeconds(clip));
         }
         const sized = resizeClip(clip, seconds, cut, rate);
         if (closes) sized.fade(Math.trunc(rate * 0.02));

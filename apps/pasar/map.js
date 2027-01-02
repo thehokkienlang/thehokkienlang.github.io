@@ -3,7 +3,7 @@
 // `scroll` is where a place's name hangs, clear of its building, and `label` puts it beside that point, not below it.
 // Every map in the game has a dot, on its building. `at` is where a place's first one is, and the rest are in `more`, so that one name
 // can have several, which `inside` joins with white paths through the building. Outdoors, `roads` are for the bus and taxis, and `paths` are dirt paths to walk.
-// `rides` are the dots for a train, which show only while you are on it.
+// `rides` are the dots for a train, a bus or the plane, which show only while you are on it.
 // Names come from the place.* lines in dialogue.txt. Positions are on a wide sheet, 1000 x 560 (SIZE), and the words go under it.
 // Tainan is laid out by the compass: the harbour (安平遊憩碼頭) is due west of the temple, the opera's corner south-west of it, and the
 // high-speed rail station far off to the south-east. The middle of the city is drawn bigger than to scale.
@@ -14,7 +14,7 @@ const PASAR_MAP = (() => {
     singapore: { line: "place.singapore", at: [236, 396], scroll: [374, 480], label: "right",
       roads: ["M112 190C210 184 310 193 410 208 510 224 610 216 676 190 740 166 784 176 814 200", "M560 217C610 280 644 340 640 408", "M676 190C790 224 846 290 816 374"],
       paths: ["M428 210V290", "M194 332H370"],
-      rides: { bus: [520, 218] },
+      rides: { bus: [520, 218], plane: [930, 110] },
       inside: ["M176 330V250H160M148 330H204", "M468 320H388", "M640 394V414", "M818 190H850"],
       places: {
         market: { line: "place.hawker", at: [468, 320], scroll: [492, 345], go: "market", about: "Block 505 in Jurong West. Everyone is fast, and nobody says welcome. It isn't rude." },
@@ -26,7 +26,7 @@ const PASAR_MAP = (() => {
         airport: { line: "place.airport", at: [850, 190], scroll: [862, 200], go: "changi", about: "Changi. Check in, find your gate and fly to Taoyuan." },
       } },
     taipei: { line: "place.taipei", at: [759, 109], scroll: [838, 109], label: "right",
-      rides: { mrt: [400, 340], red: [695, 198], blue: [604, 412], hsr: [668, 440] },
+      rides: { plane: [70, 250], mrt: [400, 340], red: [695, 198], blue: [604, 412], hsr: [668, 440] },
       mrt: "M194 324H224C360 352 480 332 622 344", red: "M616 146C618 200 772 190 772 264V346Q772 366 752 366H696", blue: "M634 368C634 400 604 422 556 428C480 444 420 474 326 486", // the airport line; the Red Line to Shuanglian; the Blue Line to Longshan Temple
       paths: ["M594 130C560 180 480 212 370 210", "M370 210V188", "M652 136C730 160 800 188 900 188", "M300 500C270 522 236 516 212 504"],
       inside: ["M164 300H194V324", "M710 292H622V344M660 292V320M696 292V366M634 344V368", "M300 470H326V486", "M530 406H556V428", "M594 124H636V146H616"],

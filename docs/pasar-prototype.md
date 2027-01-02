@@ -11,8 +11,8 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
   There is a TV to watch, a cat to save with, and her bedroom to look round.
 - **The void deck of Block 503.** Through a portal at the far left of the hawker centre: letterboxes, stone chess tables, benches, a cat
   and the lift.
-- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round, can buy what is on offer at the till, and can do 阿媽's shopping
-  here instead of at the wet market. The staff stop anyone who tries to leave without paying (`leaveMart`).
+- **The supermarket in Block 503.** Through the glass doors in the void deck. The player looks round, takes food from the shelves into a basket (`state.basket`), and can do 阿媽's shopping
+  here, at the wet market, or partly at each. The staff stop anyone who tries to leave without paying (`leaveMart`).
   The till and the self-checkout both take cash and [CDC vouchers](https://vouchers.cdc.gov.sg/residents/faq) (`payAtMart`). The player has $200 of them. They give no change, so they are used first, up to the price, and cash pays the rest. Its name is made up. The inside is put together from [photographs of several](https://commons.wikimedia.org/wiki/Category:Interiors_of_supermarkets_in_Singapore).
 - **The bus stops on Jurong West Avenue 1.** Along the covered walkway behind the fruit seller. The bus leaves from Blk 454, across the road, so the
   player presses the button and waits for the green man. Buses home stop on the near side, at Blk 502.
@@ -21,6 +21,8 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
   breaks down on the way home from the clinic.
 - **Changi Airport, Singapore.** Take the 502 from Blk 454 and change to the 36 at Promenade. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
+- **The plane.** The flight attendant says which seat is the player's, and it takes off once they sit there. Drinks come round, the passenger in front
+  chats, and the player can sleep until it lands (`runPlane` in `game.js`).
 - **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei.
   Fly there from Changi.
 - **Taipei Station.** The only place to change trains: the MRT to the airport and to Shuanglian, and the fast train to
@@ -91,7 +93,7 @@ changes them. **Start over** and **Title screen** (`toTitle`) are in the setting
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.11.4 beta. For now, every update to the game raises it by 0.0.1,
+The lock screen and the line under the game show the version, such as 0.11.5 beta. For now, every update to the game raises it by 0.0.1,
 however big the update is, in both places in `apps/pasar/index.html`. Check what `main` has first, because another update may have used the next number.
 
 ## How it is made
@@ -123,6 +125,7 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
 - `apps/pasar/block.js`: her block: the void deck, the corridor and the inside of the lift.
 - `apps/pasar/train.js`: the MRT and high-speed rail carriages, one for each trip in `RIDES`. A return trip has a map of its
   own, never the same one again.
+- `apps/pasar/plane.js`: the cabin of the plane, which is used for both flights, by day on the way there and in the evening on the way back. The airline is made up.
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
   `game.js`). They are simplified game money, not copies of the real designs.
 - `apps/pasar/transport.js`: the bus or taxi at each stop, and the pictures shown during a ride.
@@ -146,6 +149,12 @@ So people keep their own accent, and written things follow the place. A new sign
 “Where” is 底落 in the Singapore scenes and 底位 in the Taiwan ones, including the player's own lines there.
 “Here” is 這兜 for people in Singapore and for the player everywhere, and 쟈 for people in Taiwan.
 In the same way, “there” is 彼兜 in Singapore and 햐 in Taiwan.
+
+The dictionary's `singapore` and `taiwan` categories mark the words that are said in only one of them. The build stops if somebody in Singapore says a Taiwan word
+or the other way round, and if the player mixes the two in one line (`misplaced` in the build script).
+
+**Paying.** If the player can't pay, the sale waits (`held` in `game.js`). Talking to the seller again with enough money goes straight to paying. Without enough, the
+conversation starts again, so that the player can ask for something cheaper. This is not kept in save files.
 
 ## The place
 
@@ -238,7 +247,7 @@ It goes straight there: it leaves, runs for a while, slows into the station and 
 player at the destination (`runTrain`). At the doors the player can skip ahead to the station, once they have been shut for three seconds (`SKIP_AFTER`). `state.trip` holds the ride.
 Each quest is on one train only (`WANTS`), and can be skipped.
 
-- **Airport to Taipei Station:** get your own suitcase up onto the top shelf of the luggage rack. It is heavy, so press the
+- **Airport to Taipei Station:** if you told the check-in clerk at Changi that you have luggage (`state.luggage`), get your own suitcase up onto the top shelf of the luggage rack. It is heavy, so press the
   button again and again (`liftCase`): it sinks between presses, but less after a while, so that slow pressers can finish too.
 - **Taipei Station to Shuanglian:** ask how many stops are left.
 - **Taipei to Tainan:** ask the attendant for your seat (5, 8 or 10). The passenger sitting there won't move, so go
@@ -409,7 +418,8 @@ only makes her explain. `showAct` changes the stage, and the camera stays on it 
 
 In Singapore, at the airports and in Taipei, people say 感謝 for thanks. 多謝 is only used at the Tainan temple. The drinks
 stall auntie is 安娣, “what” is 什物 and “this” is 제ˋ. “Want” is 愛 in Singapore and 欲 in
-Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’뽀ˊ? in Taiwan. Other yes-or-no questions end in ’뽀ˊ. Singapore shop signs spell 大 Toa, 發 Hoat
+Taiwan, so “do you want … or not?” is 愛 … ’매? in Singapore and 欲 … ’매? in Taiwan. Other yes-or-no questions often end in ’뽀ˊ, which is more
+Singaporean. 噉 … ? is markedly Taiwanese, and only people in Taiwan say it. Singapore shop signs spell 大 Toa, 發 Hoat
 and 古早 Kor Cha.
 
 芹菜 (celery) is in the dictionary but not in the game: 쿤채, and 킨채 in southern Taiwan.
@@ -445,7 +455,7 @@ it, from `PEOPLE` in `game.js`. A title says what the person does, not where the
 quest, three dots for a step of one in progress, and `!` where it can be completed. All are grey if the quest has been done before. It leaves out anything the player is meant to work out by listening.
 
 **Seats.** A scene marks each empty seat with `sit()`, and the player can sit there with the button, Enter or a click, and get
-up by moving. People already sitting are drawn with `sitter()` or `seated()`. A new seat needs a `sit()` unless someone is on it.
+up by moving. A backpack stays on. People already sitting are drawn with `sitter()` or `seated()`. A new seat needs a `sit()` unless someone is on it.
 
 **The things in 阿媽's flat** (`THINGS` in `game.js`) each open a card with a short story. Together they tell the story of her and her late husband, 阿公.
 
@@ -464,5 +474,6 @@ when the player comes near (`HAILS`), once each time the corridor is entered, wi
 ([OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3497/103.7306)), but its rooms are not described anywhere public, so the layout is made up. The chairs face the counters. It follows lunch: talk to 阿媽 again, wherever she is.
 After lunch you return your tray (`returnTray`). She stays at her table (`amaAt`), and the clinic starts there. She is in a hurry, because she wants to cook, so the shopping starts
 as soon as she has her medicine (`goToMarket`). Then you take her home and cook the soup with her (`cookSoup`). The lift is needed once down and once up. She gives money for lunch and groceries only.
-The player pays at the clinic from their own, and there are cash machines in the clinic and at the hawker centre. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
+The player pays at the clinic from their own, and there are cash machines in the clinic and at the hawker centre. In Taiwan the post office has them, in green, at Taoyuan Airport and at Taipei, Shuanglian and Tainan stations.
+They are drawn without a photograph, and the rate, NT$25 to S$1, is made up. The bus also goes there without her at any time, when there is nobody for the doctor to see. `state.clinic.stage`
 holds the step the visit has reached, and she walks behind the player until they are back in her flat.

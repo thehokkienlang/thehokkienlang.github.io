@@ -24,7 +24,7 @@ const PASAR_SHUANGLIAN = {
     const exit = (cx, who, number) => {
       solids.push([cx - 130, 440, cx + 130, 540]);
       put(540, `<g role="button" tabindex="0" data-person="${who}" aria-label="Exit ${number}"><rect class="halo" x="${cx - 134}" y="170" width="268" height="376" rx="12"/>` + rect(cx - 124, 252, 248, 288, "#8a7666") + rect(cx - 104, 268, 208, 272, "#1f2438") + each(3, i => `<circle cx="${cx - 60 + i * 58}" cy="${292 + i % 2 * 16}" r="4" fill="#ffd98a"/>`) + each(8, i => rect(cx - 104, 330 + i * 26, 208, 26, i % 2 ? "#9a8a7b" : "#b3a394")) + each(8, i => rect(cx - 104, 330 + i * 26, 208, 5, "#f0c419", 'opacity=".55"')) + line(`M${cx - 88} 540V350M${cx + 88} 540V350`, "#d3d9dd", 8)
-        + rect(cx - 142, 160, 284, 92, red, 'stroke="#d3d9dd" stroke-width="6"') + `<path d="M${cx - 139} 163h74l-20 86h-54z" fill="#ffcf2e"/><text x="${cx - 104}" y="234" font-size="60" font-weight="900" fill="#2b2136" text-anchor="middle">${number}</text>${ruby("clip.redShuanglian", cx + 38, 215, 33)}<text x="${cx + 40}" y="238" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="1">SHUANGLIAN</text></g>`);
+        + rect(cx - 142, 160, 284, 92, red, 'stroke="#d3d9dd" stroke-width="6"') + `<path d="M${cx - 139} 163h74l-20 86h-54z" fill="#ffcf2e"/><text x="${cx - 104}" y="234" font-size="60" font-weight="900" fill="#2b2136" text-anchor="middle">${number}</text>${ruby("label.exit", cx + 38, 215, 33)}<text x="${cx + 40}" y="238" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="3">EXIT</text></g>`);
     };
     exit(1960, "exitOne", 1);
     exit(2400, "exitTwo", 2);

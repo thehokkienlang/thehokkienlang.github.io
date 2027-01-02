@@ -1,6 +1,13 @@
 {
   "comment": "Words for the game: [Hanri, citation reading, meaning shown in the game]. Each must exist in data/hokkien_hanri_dict.tsv. The dialogue is in dialogue.txt.",
   "words": {
+    "兩个": ["兩个", "능에4", "two (of something)"],
+    "一文": ["一", "읻", "one (after ten)"],
+    "二文": ["二", "띠5", "two (after ten)"],
+    "二": ["二", "띠5", "two"],
+    "六": ["六", "락1", "six"],
+    "三十": ["三十", "살5잡1", "thirty"],
+    "飛": ["飛", "붸1", "fly"],
     "福": ["福", "헉", "good fortune"],
     "驚": ["驚", "걀1", "scared"],
     "毋驚": ["毋驚", "음걀1", "not scared"],
@@ -430,6 +437,7 @@
     "一日": ["一日", "짇띧1", "one day; a day"],
     "食飽": ["食飽", "쟣바2", "finish eating; be full"],
     "才": ["才", "쟣", "only then"],
+    "六": ["六", "락1", "six"],
     "三十": ["三十", "살5잡1", "thirty"],
     "記得": ["記得", "기2딛", "remember"],
     "後擺": ["後擺", "ᄋᅷ배2", "next time"],
@@ -500,6 +508,6 @@
     "連": ["連", "롄4", "connect, in Shuanglian"],
     "出口": ["出口", "춛1ᄏᅷ2", "exit"]
   },
-  "neutral": {"키래앟": "up; now (about to happen)", "앟": "now; already", "ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀ˊ": "makes a yes-or-no question", "매": "“…or not?”, after 愛 (want)"},
+  "neutral": {"키래앟": "up; now (about to happen)", "앟": "now; already", "ᄅᆤˋ": "now; already", "에": "links or describes, like “the … one”", "뽀ˊ": "makes a yes-or-no question", "매": "“…or not?”, after 愛 or 欲 (want)", "랗": "adds force: “it’s just so…!”", "둏": "shows that something was managed, like “find” after “look for”"},
   "orders": {"food": {"items": ["carrot", "kway", "rice"], "ends": []}, "drink": {"items": ["tea", "coffee"], "ends": ["hot", "cold"]}, "ticket": {"items": ["taipei", "tainan"], "ends": []}}
 }

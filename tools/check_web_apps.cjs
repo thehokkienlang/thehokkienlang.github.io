@@ -380,7 +380,7 @@ async function loadApp(route, script, page = {}) {
   vm.runInContext(`searchInput.value = ''; searchInput.selectionStart = 0; searchInput.selectionEnd = 0`, dictionary.context);
   assert.deepEqual(
     vm.runInContext('state.categories.map(category => category.id).join(",")', dictionary.context),
-    'food,place-names'
+    'food,place-names,singapore,taiwan'
   );
   assert.ok(
     vm.runInContext(`(() => {
@@ -391,7 +391,7 @@ async function loadApp(route, script, page = {}) {
     })()`, dictionary.context),
     'IME-only entries must stay typeable but never be listed by the Dictionary'
   );
-  for (const category of ['food', 'place-names']) {
+  for (const category of ['food', 'place-names', 'singapore', 'taiwan']) {
     assert.ok(
       vm.runInContext(`(() => {
         state.activeCategory = ${JSON.stringify(category)};

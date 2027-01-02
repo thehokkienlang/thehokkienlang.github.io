@@ -246,7 +246,7 @@ def main():
         for segment in orh_audio.get("segments", [])
     ), "엏3 must resolve to orh3.wav"
     categories = {item["id"]: item for item in data["categories"]}
-    assert set(categories) == {"food", "place-names"}
+    assert set(categories) == {"food", "place-names", "singapore", "taiwan"}
     assert all(item["entryCount"] > 0 for item in categories.values())
     listed = entry_page_routes(data["entries"])
     ime_only = [entry for entry in data["entries"] if IME_ONLY_CATEGORY in entry["categories"]]

@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "apps" / "pasar"
 OUTPUT = ROOT / "_site" / "game"
-PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "morning.js", "opera.js", "gong.js", "train.js", "shuanglian.js", "longshan.js", "ximen.js", "escalator.js", "street.js", "mart.js", "bus.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
+PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "morning.js", "opera.js", "gong.js", "train.js", "shuanglian.js", "longshan.js", "ximen.js", "escalator.js", "street.js", "mart.js", "bus.js", "platform.js", "plane.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
               # Clips of the real train announcements: CLIPS in game.js
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
               "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3", "say-escalator.mp3",
@@ -32,13 +32,13 @@ PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money
               "say-hsr-left.mp3", "say-hsr-right.mp3", "say-bus-bell.mp3", "say-meow.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
-TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "taxiStation", "taxiTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "veg", "farmer", "kueh", "sakya", "pupil", "fan", "actor", "taxiOpera", "gong", "mei", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
+TAIPEI_SPEAKERS = {"atmTw", "flyer", "factTw", "escalator", "hsrTainan", "taxiStation", "taxiTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "veg", "farmer", "kueh", "sakya", "pupil", "fan", "actor", "taxiOpera", "gong", "mei", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
 # What is written in Taiwan, and the names of places there, follow the place too. People keep their own accent wherever they go.
 TAIWAN_SIGNS = {*(f"place.{name}" for name in "taipei tainan taoyuan taipeiStation tainanStation shuanglian longshan ximen ximending night opera morning temple harbour gong".split()),
-                *(f"sign.{name}" for name in "passport customs luggage mrt airportMrt redLine blueLine hsr singapore shuanglian dou oyster chicken taro veg kueh wenchang opera tianchi temple".split()),
+                *(f"sign.{name}" for name in "passport customs luggage mrt airportMrt redLine blueLine hsr singapore shuanglian dou oyster chicken taro veg kueh wenchang opera tianchi temple post".split()),
                 *(f"label.{name}" for name in ("taoyuanAirport tickets southbound northbound tainan taichung kaohsiung chiayi nangang keelung hualien taipei shuanglian longshanTemple ximenStation platform1 platform2 onTime "
                                                "tainanStationHighSpeedRail taipeiStation station taxi").split()),
-                *(f"word.{name}" for name in "wenchang tianchi tann ngoo lim songshan xindian xinyi".split())}
+                *(f"word.{name}" for name in "wenchang tianchi tann ngoo lim songshan xindian xinyi post taxiTw".split())}
 
 
 def in_taiwan(key):
@@ -118,9 +118,13 @@ class Builder:
         self.guesses = {line["Hokkien"]: [line["Hokkien"], citation(line["Reading"]), line["English"]] for line in self.new.values()}
         self.words = {**self.guesses, **self.story["words"]}
         with (ROOT / "data/hokkien_hanri_dict.tsv").open(encoding="utf-8", newline="") as file:
-            known = {(row["hanri"], row["reading"].rstrip("*")) for row in csv.DictReader(file, delimiter="\t")}
+            entries = {row["entry_id"]: (row["hanri"].rstrip("ˆˋˊˉ"), row["reading"].rstrip("*")) for row in csv.DictReader(file, delimiter="\t")}
+        known = {(hanri, reading) for hanri, reading in entries.values()}
+        # The dictionary marks the words that are only said in Singapore (and mostly Malaysia too), or only in Taiwan.
+        with (ROOT / "data/dictionary_categories.tsv").open(encoding="utf-8", newline="") as file:
+            self.regional = {entries[row["entry_id"]]: row["category"] for row in csv.DictReader(file, delimiter="\t") if row["category"] in ("singapore", "taiwan")}
         for key, (hanri, reading, _gloss) in self.story["words"].items():
-            if (hanri, reading) not in known:
+            if (hanri.rstrip("ˆˋˊˉ"), reading) not in known:
                 raise ValueError(f"{key}: no dictionary entry {hanri} {reading}")
 
     def draft(self, key):
@@ -162,12 +166,14 @@ class Builder:
     def group(self, text, taipei=False):
         """One tone group: its display tokens, its stored (Taipei) reading and its Singapore one."""
         body, _, tail = text.partition("’")
-        neutral = ""
+        neutral = first = ""
         if text in self.words:  # 食飽’쀄 is an entry of its own
             words = [text]
         else:
             words = self.split_words(body)
-            if tail and tail not in self.story["neutral"]:
+            known = self.story["neutral"]
+            first = next((tail[:end] for end in range(1, len(tail)) if tail[:end] in known and tail[end:] in known), "") if tail not in known else ""  # two endings, like ’둏뽀ˊ
+            if tail and tail not in known and not first:
                 raise ValueError(f"Unknown neutral syllable ’{tail}")
             neutral = tail
         parsed = []
@@ -205,8 +211,10 @@ class Builder:
         if neutral:
             digits = re.sub("[ˆˋˊˉ]", lambda mark: next(tone for tone, sign in MARKS.items() if sign == mark[0]), neutral)
             stored += "’" + digits
-            spoken += "’" + digits
-            if digits != neutral:  # like 食飽’ᄅᆤˋ: the game puts the mark above it
+            spoken += "’" + (f"{first}’{digits[len(first):]}" if first else digits)  # so that the second keeps its tone in the audio
+            if first:
+                tokens.append({"b": "’" + first, "r": "", "n": first, "t": neutral[len(first):]})
+            elif digits != neutral:  # like 食飽’ᄅᆤˋ: the game puts the mark above it
                 tokens[-1]["t"] = "’" + neutral
             else:
                 tokens.append({"b": "’" + neutral, "r": "", "n": neutral})
@@ -245,6 +253,20 @@ class Builder:
                 raise ValueError(f"{text}: shows {unit}{tone}, but the audio plays "
                                  f"{[s['unit'] + str(s['tone']) for s in segments]}")
 
+    def misplaced(self, key, line):
+        """Words in a line that people don't say where it is said. The player is Singaporean, but picks up words in Taiwan, so they only can't mix the two in one line."""
+        heard = {}
+        for group in line["g"]:
+            for word in group["w"]:
+                if word.get("k"):
+                    hanri, reading, _gloss = self.words[word["k"]]
+                    region = self.regional.get((hanri.rstrip("ˆˋˊˉ"), reading))
+                    if region:
+                        heard.setdefault(region, []).append(word["k"])
+        if key.startswith("me."):
+            return [word for words in heard.values() for word in words] if len(heard) > 1 else []
+        return heard.get("singapore" if in_taiwan(key) or key.startswith("clip.") else "taiwan", [])
+
     def build(self, check_readings=True):
         lines, tiles, problems = {}, {}, []
         for key, value in self.dialogue.items():
@@ -253,6 +275,8 @@ class Builder:
             except ValueError as error:
                 problems.append(f"[{key}] {error}")
                 continue
+            if wrong := self.misplaced(key, line):
+                problems.append(f"[{key}] {', '.join(wrong)} is only said in {'Singapore' if in_taiwan(key) else 'Taiwan'}")
             if check_readings and shown_reading(line) != value["Reading"]:
                 problems.append(f"[{key}] the file says {value['Reading']}, but the dictionary gives {shown_reading(line)}")
             (tiles if key.split(".")[0] in self.story["orders"] else lines)[key] = line
@@ -262,9 +286,9 @@ class Builder:
             text = {key.split(".")[1]: value["Hokkien"] for key, value in self.dialogue.items() if key.startswith(stall + ".")}
             name = {key.split(".")[1]: value["English"] for key, value in self.dialogue.items() if key.startswith(stall + ".")}
             for call, item, end in product(("", "call"), order["items"], ("", *order["ends"])):
-                # 一包菜頭粿 is one tone group, 菜頭粿 一包 is two, and 菜頭粿 alone means one.
-                for counted, gap, comma in (((item,), "", ""), (("one", item), "", " "), (("two", item), "", " "),
-                                            ((item, "one"), " ", ", "), ((item, "two"), " ", ", ")):
+                # 一个菜頭粿 is one tone group, 菜頭粿 一个 is two, and 菜頭粿 alone means one.
+                for counted, gap, comma in (((item,), "", ""), *(((count, item), "", " ") for count in ("one", "two")),
+                                            *(((item, count), " ", ", ") for count in ("one", "two"))):
                     if not text.keys() >= set(counted):
                         continue  # only one ticket is sold at a time
                     said = comma.join(name[part].removesuffix(" of").removesuffix(" to") if comma == ", " else name[part] for part in counted)

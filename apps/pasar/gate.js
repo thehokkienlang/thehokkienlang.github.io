@@ -21,6 +21,7 @@
     "mart.js",
     "bus.js",
     "platform.js",
+    "plane.js",
     "changi.js",
     "clinic.js",
     "flat.js",

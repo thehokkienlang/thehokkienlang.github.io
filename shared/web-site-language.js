@@ -20,7 +20,7 @@
     "Hangul keyboard on": ["諺文鍵盤已開啟", "谚文键盘已开启"],
     "Hangul keyboard off": ["諺文鍵盤已關閉", "谚文键盘已关闭"],
     "Enable Hangul keyboard": ["啟用諺文鍵盤", "启用谚文键盘"],
-    "Browse:": ["分類：", "分类："], "Food": ["飲食", "饮食"], "Place names": ["地名", "地名"],
+    "Browse:": ["分類：", "分类："], "Food": ["飲食", "饮食"], "Place names": ["地名", "地名"], "Taiwan": ["台灣", "台湾"],
     "Password": ["密碼", "密码"],
     "Show password": ["顯示密碼", "显示密码"],
     "Remember password": ["記住密碼", "记住密码"],

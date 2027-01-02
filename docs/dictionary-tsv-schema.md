@@ -248,11 +248,15 @@ See [ranking detail](candidate-ranking-model.md) for the exact learning triggers
 Anything meaning "this exact dictionary record" uses `entry_id`. Human-readable
 labels may accompany it but cannot substitute for identity. Categories have
 `category label entry entry_id`: one row is one explicit active source membership.
-The current 178 memberships are food 103 and place-names 75; the latter includes
+Before `singapore` and `taiwan`, the 178 memberships were food 103 and place-names 75; the latter includes
 one correction alias, yielding 74 visible lexical results. Historically 174
 headword memberships expanded into these 178 exact relationships. Distinct
 readings need separate rows; adding a same-headword record does not add it to a
 category automatically. Reject unknown/inactive IDs, stale labels and duplicates.
+
+The categories `singapore` and `taiwan` mark words said in only one of the two. `singapore` words are
+mostly shared with Malaysia. Place names are not marked. `tools/build_pasar.py` uses them to keep the
+game's speakers to their own words.
 
 The category `ime-only` is reserved. Its entries stay in the input methods and the
 translator, but the Dictionary never lists them: no search result, category button

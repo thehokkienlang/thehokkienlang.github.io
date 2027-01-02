@@ -163,7 +163,7 @@ Note:
 Hokkien: 愛薟椒’매?
 Reading: 愛[애ˋ]薟椒[햠ˉ죠ˆ]’매?
 English: Want chilli?
-Note: Singapore lines use 愛 … ’매? for “do you want … or not?”, and Taiwan lines use 欲 … ’뽀ˊ?
+Note: Singapore lines use 愛 … ’매? for “do you want … or not?”, and Taiwan lines use 欲 … ’매?
 
 [me.noChilli]  You
 Hokkien: 勿薟椒.
@@ -187,7 +187,7 @@ Note: In Taiwan. Can 欲 stand alone?
 Hokkien: 佇這兜食? 包?
 Reading: 佇[듸]這兜[짇ˆᄃᅷˉ]食[쟣ˆ]? 包[ᄇᅷˆ]?
 English: Eating here? Packing?
-Note: “Having here or takeaway?” Skipped if the player already said 一包. Is 佇쟈食 one tone group? 打包 (tah pau) is not in the dictionary.
+Note: “Having here or takeaway?” He always asks. Is 佇쟈食 one tone group? 打包 (tah pau) is not in the dictionary.
 
 [me.here]  You
 Hokkien: 佇這兜食.
@@ -463,7 +463,7 @@ Note:
 
 
 # ==== 8. Order pieces ====
-# The player joins these to order: 頭家, 一包菜頭粿, or 菜頭粿 一包, or just 菜頭粿.
+# The player joins these to order: 頭家, 一个菜頭粿, or 菜頭粿 一个, or just 菜頭粿.
 
 [food.call]
 Hokkien: 頭家
@@ -472,15 +472,15 @@ English: Boss
 Note: Would you call the hawker 頭家, or 阿叔 (uncle)?
 
 [food.one]
-Hokkien: 一包
-Reading: 一[짇]包[ᄇᅷˆ]
-English: one packet of
-Note: Is 包 right for a packet of cooked food?
+Hokkien: 一个
+Reading: 一个[짇에ˊ]
+English: one
+Note: 一个 is Haru's choice.
 
 [food.two]
-Hokkien: 兩包
-Reading: 兩[능]包[ᄇᅷˆ]
-English: two packets of
+Hokkien: 兩个
+Reading: 兩个[능에ˊ]
+English: two
 Note:
 
 [food.carrot]
@@ -964,9 +964,9 @@ English: The MRT is on the left, downstairs.
 Note: Please check it.
 
 [info.red]  Station helper
-Hokkien: 紅線 佇正手爿 樓跤.
-Reading: 紅[앙]線[솰] 佇[듸]正手爿[쟐ˋ츄ˆ볭ˊ] 樓跤[ᄅᅷ카ˆ].
-English: The Red Line is on the right, downstairs.
+Hokkien: 淡水信義線 佇正手爿 樓跤.
+Reading: 淡水[담쥐ˆ]信義[신ˋ끼]線[솰] 佇[듸]正手爿[쟐ˋ츄ˆ볭ˊ] 樓跤[ᄅᅷ카ˆ].
+English: The Tamsui-Xinyi Line (Red Line) is on the right, downstairs.
 Note: New in 0.7. Please check it.
 
 [hsr.order]  High-speed rail clerk
@@ -1079,10 +1079,10 @@ English: Airport MRT
 Note: New in 0.7, for its own way in at Taipei Station.
 
 [sign.redLine]  Sign
-Hokkien: 紅線
-Reading: 紅[앙]線[솰]
+Hokkien: 淡水信義線
+Reading: 淡水[담쥐ˆ]信義[신ˋ끼]線[솰]
 English: Red Line
-Note: New in 0.7. Please check it.
+Note: The line's own name, as in the recording on the Blue Line that Haru typed out.
 
 [sign.fortune]  Sign
 Hokkien: 福
@@ -1295,10 +1295,10 @@ English: It can be, if you want.
 Note: Is 欲薟嘛會當 natural?
 
 [chicken.chilli]  Kiam-sōr-koê stall
-Hokkien: 欲薟’뽀ˊ?
-Reading: 欲[뼇ˆ]薟[햠ˆ]’뽀ˊ?
+Hokkien: 欲薟’매?
+Reading: 欲[뼇ˆ]薟[햠ˆ]’매?
 English: Do you want it spicy?
-Note:
+Note: Haru’s wording, 0.11.5.
 
 [chicken.price]  Kiam-sōr-koê stall
 Hokkien: 一百箍.
@@ -1407,10 +1407,10 @@ English: There are oysters in it.
 Note: A wrong description.
 
 [taro.oyster]  Or-oán stall
-Hokkien: 蚵仔? 是蚵仔煎’뽀ˊ?
-Reading: 蚵仔[오아ˋ]? 是[시]蚵仔煎[오아ˆ졘ˆ]’뽀ˊ?
+Hokkien: 蚵仔? 噉是蚵仔煎?
+Reading: 蚵仔[오아ˋ]? 噉[감ˆ]是[시]蚵仔煎[오아ˆ졘ˆ]?
 English: Oysters? Is it oyster omelette?
-Note:
+Note: Haru’s wording, 0.11.5.
 
 [taro.whereFrom]  Or-oán stall
 Hokkien: 릐 是底位人?
@@ -1618,10 +1618,10 @@ Note:
 # He says where each thing goes, and the player has to carry it there.
 
 [me.help]  You
-Hokkien: 欲鬥跤手’뽀ˊ?
-Reading: 欲[뼇ˆ]鬥跤手[ᄃᅷˋ카ˉ츄ˋ]’뽀ˊ?
+Hokkien: 欲鬥跤手’매?
+Reading: 欲[뼇ˆ]鬥跤手[ᄃᅷˋ카ˉ츄ˋ]’매?
 English: Do you need a hand?
-Note:
+Note: Haru’s wording, 0.11.5.
 
 [helper.yes]  阿兄
 Hokkien: 好! 多謝!
@@ -1694,10 +1694,10 @@ English: Those little monkeys are always playing beside the stone lions.
 Note:
 
 [keeper.found]  阿福
-Hokkien: 有揣著’뽀ˊ?
-Reading: 有[우]揣[췌]著[둏ˆ]’뽀ˊ?
+Hokkien: 有揣’둏뽀ˊ?
+Reading: 有[우]揣[췌ˉ]’둏뽀ˊ?
 English: Did you find it?
-Note: Is 著 in 揣著 read like this?
+Note: Haru’s wording, 0.11.5. ’둏 is 著 as an ending.
 
 [me.foundMouth]  You
 Hokkien: 揣著’ᄅᆤˋ! 佇石獅’에 喙內底.
@@ -1770,10 +1770,10 @@ English: Fifty dollars each.
 Note:
 
 [me.cheaper]  You
-Hokkien: 傷貴’ᄅᆤˋ! 會當較俗’뽀ˊ?
-Reading: 傷[슐ˉ]貴[귀]’ᄅᆤˋ! 會當[에당ˋ]較[캏ˆ]俗[셕ˆ]’뽀ˊ?
+Hokkien: 傷貴’랗! 會當較俗’뽀ˊ?
+Reading: 傷[슐ˉ]貴[귀]’랗! 會當[에당ˋ]較[캏ˆ]俗[셕ˆ]’뽀ˊ?
 English: That's too expensive! Can it be a bit cheaper?
-Note: 俗 (siok) is “cheap”.
+Note: 俗 (siok) is “cheap”. Haru’s wording, 0.11.5.
 
 [veg.cheaper]  Vegetable seller
 Hokkien: 好, 好! 四十箍!
@@ -1947,10 +1947,10 @@ English: No! Lychees! She likes Tan-sâ̰!
 Note:
 
 [fan.onPurpose]  Old lady
-Hokkien: 鏡 破’ᄅᆤˋ! 伊 是故意’뽀ˊ?
-Reading: 鏡[걀] 破[퐈]’ᄅᆤˋ! 伊[이ˆ] 是[시]故意[거ˋ이]’뽀ˊ?
+Hokkien: 鏡 破’ᄅᆤˋ! 伊 是毋是故意’에?
+Reading: 鏡[걀] 破[퐈]’ᄅᆤˋ! 伊[이ˆ] 是[시]毋是[음시]故意[거ˋ이]’에?
 English: The mirror is broken! Did he do it on purpose?
-Note:
+Note: Haru’s wording, 0.11.5.
 
 [me.onPurpose]  You
 Hokkien: 是, 伊 故意’에!
@@ -2566,10 +2566,10 @@ English: Get up!
 Note: New in 0.5. Meant to sound rude.
 
 [seat.tryMe]  Passenger
-Hokkien: 릐 欲相拍’뽀ˊ?
-Reading: 릐[ˎ] 欲[뼇ˆ]相拍[쇼ˉ팧]’뽀ˊ?
+Hokkien: 릐 欲相拍’매?
+Reading: 릐[ˎ] 欲[뼇ˆ]相拍[쇼ˉ팧]’매?
 English: Do you want a fight?
-Note: New in 0.5.
+Note: Haru’s wording, 0.11.5.
 
 [me.fight]  You
 Hokkien: 好, 來相拍!
@@ -2662,10 +2662,10 @@ English: It's all right.
 Note:
 
 [cart.hello]  Trolley seller
-Hokkien: 便當! 欲便當’뽀ˊ?
-Reading: 便當[볜덩ˆ]! 欲[뼇ˆ]便當[볜덩ˆ]’뽀ˊ?
+Hokkien: 便當! 欲便當’매?
+Reading: 便當[볜덩ˆ]! 欲[뼇ˆ]便當[볜덩ˆ]’매?
 English: Bento! Would you like a bento?
-Note:
+Note: Haru’s wording, 0.11.5.
 
 [cart.inside]  Trolley seller
 Hokkien: 雞肉 佮卵.
@@ -2857,10 +2857,10 @@ English: Excuse me, where is the Airport MRT?
 Note: Changed in 0.7, as each line now has its own way in at Taipei Station. Please check it.
 
 [me.whereRed]  You
-Hokkien: 請問, 紅線 佇底位?
-Reading: 請問[챨ˊ믕ˉ], 紅[앙]線[솰] 佇[듸]底位[돟ˆ위ˉ]?
-English: Excuse me, where is the Red Line?
-Note: New in 0.7. Is 紅線 what people say?
+Hokkien: 請問, 淡水信義線 佇底位?
+Reading: 請問[챨ˊ믕ˉ], 淡水[담쥐ˊ]信義[신ˋ끼]線[솰] 佇[듸]底位[돟ˆ위ˉ]?
+English: Excuse me, where is the Tamsui-Xinyi Line (Red Line)?
+Note: Changed from 紅線 in 0.11.5.
 
 [me.goTemple]  You
 Hokkien: 去廟.
@@ -3015,10 +3015,10 @@ English: OK. The plane is on the right.
 Note: The right-hand gate is Gate B.
 
 [gate.ticket]  Gate staff
-Hokkien: 票.
-Reading: 票[표].
-English: Ticket.
-Note:
+Hokkien: 機票.
+Reading: 機[기ˉ]票[표].
+English: Your air ticket.
+Note: The words 機 and 票, joined together. New in 0.11.5. Please check it.
 
 [gate.wrong]  Gate staff
 Hokkien: 毋是! 佇正手!
@@ -4090,8 +4090,8 @@ English: Get on, quickly!
 Note:
 
 [taxiTemple.where]  Taxi driver, Tainan
-Hokkien: 欲坐車’뽀ˊ? 去底位?
-Reading: 欲[뼇ˆ]坐[제]車[챠ˆ]’뽀ˊ? 去[킈ˋ]底位[돟ˆ위ˉ]?
+Hokkien: 欲坐車’매? 去底位?
+Reading: 欲[뼇ˆ]坐[제]車[챠ˆ]’매? 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Taking a taxi? Where to?
 Note:
 
@@ -4120,8 +4120,8 @@ English: Excuse me, where to?
 Note:
 
 [hsrTainan.order]  High-speed rail clerk, Tainan
-Hokkien: 買票’뽀ˊ? 去底位?
-Reading: 買[뾔ˆ]票[표]’뽀ˊ? 去[킈ˋ]底位[돟ˆ위ˉ]?
+Hokkien: 買票’매? 去底位?
+Reading: 買[뾔ˆ]票[표]’매? 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Buying a ticket? Where to?
 Note:
 
@@ -4256,10 +4256,10 @@ English: Jurong West Ave 1
 Note:
 
 [label.taxi]
-Hokkien: 德士
-Reading: 德士[뎩ˆ시ˉ]
+Hokkien: 計程車
+Reading: 計程車[게ˋ뎽ˉ챠ˆ]
 English: TAXI
-Note:
+Note: On the taxis in Tainan. 德士 is only said in Singapore and Malaysia. New in 0.11.5. Please check it.
 
 [label.milk]
 Hokkien: 牛奶
@@ -4547,10 +4547,10 @@ Note:
 # ==== 40. Strangers who explain things: at the bus stop, and on the bus. New in 0.9.1: please check them. ====
 
 [waiting.bus]  Passenger
-Hokkien: 坐車’뽀ˊ?
-Reading: 坐[제]車[챠ˆ]’뽀ˊ?
+Hokkien: 坐車’매?
+Reading: 坐[제]車[챠ˆ]’매?
 English: Are you taking the bus?
-Note:
+Note: Haru’s wording, 0.11.5.
 
 [ama.notThisBus]  阿媽
 Hokkien: 毋是 這台. 等後一台.
@@ -4710,10 +4710,10 @@ Note:
 # ==== 42. The cash machine by the hawker centre. New in 0.9.4: please check them. ====
 
 [atm.ask]  Cash machine
-Hokkien: 欲摕偌㩼錢?
-Reading: 欲[뼇ˆ]摕[텧]偌㩼[똬죄]錢[질ˊ]?
+Hokkien: 愛摕偌㩼錢?
+Reading: 愛[애ˋ]摕[텧]偌㩼[똬죄]錢[질ˊ]?
 English: How much money do you want to take out?
-Note:
+Note: 愛 for “want” in Singapore, since 0.11.5. Taiwan’s machines say 欲.
 
 [atm.take]  Cash machine
 Hokkien: 摕錢
@@ -4824,10 +4824,10 @@ English: We have fish and prawns today.
 Note:
 
 [martFish.howMany]  Fish counter staff
-Hokkien: 欲買 幾尾?
-Reading: 欲[뼇ˆ]買[뾔ˋ] 幾[귀ˊ]尾[쀄ˋ]?
+Hokkien: 愛買 幾尾?
+Reading: 愛[애ˋ]買[뾔ˋ] 幾[귀ˊ]尾[쀄ˋ]?
 English: How many fish would you like?
-Note:
+Note: 愛 for “want” in Singapore, since 0.11.5.
 
 [me.oneFish]  You
 Hokkien: 一尾.
@@ -4875,12 +4875,6 @@ Note:
 Hokkien: 攏有’ᄅᆤˋ. 來去算錢.
 Reading: 攏[렁ˊ]有[우ˉ]’ᄅᆤˋ. 來去[래킈ˋ]算[승ˋ]錢[질ˊ].
 English: We have everything. Let's go and pay.
-Note:
-
-[cashier.total]  Cashier
-Hokkien: 攏總 十三箍.
-Reading: 攏總[렁ˊ정ˋ] 十[잡]三[살ˉ]箍[커ˆ].
-English: Thirteen dollars in all.
 Note:
 
 [label.fish]
@@ -5190,6 +5184,372 @@ Note:
 Hokkien: 裕廊東 路
 Reading: 裕廊[뚜렁]東[당ˆ] 路[러ˉ]
 English: Jurong East Ave 1
+Note:
+
+# ==== 50. On the plane. New in 0.11.5: please check them. ====
+# The airline is Singapore's, so the flight attendant speaks with Singapore tones. The passenger in front is Taiwanese on the way there, and Singaporean on the way back (flyerSg).
+[cabin.hello]  Flight attendant
+Hokkien: 歡迎! 請坐.
+Reading: 歡迎[환ˉ꼥ˊ]! 請[챨ˊ]坐[제ˉ].
+English: Welcome! Please have a seat.
+Note:
+
+[me.seatWhere]  You
+Hokkien: 請問, 꽈’에 位 佇底落?
+Reading: 請問[챨ˊ믕ˉ], 꽈[ˎ]’에 位[위ˉ] 佇[듸]底落[돟ˆ롷ˆ]?
+English: Excuse me, where is my seat?
+Note: 底落 for “where”, as in Singapore.
+
+[cabin.seat]  Flight attendant
+Hokkien: 八號, 窗仔邊.
+Reading: 八[뵣ˆ]號[호ˉ], 窗仔[탕ˉ아ˊ]邊[빌ˆ].
+English: Number 8, by the window.
+Note:
+
+[cabin.belt]  Flight attendant
+Hokkien: 坐好, 飛機 欲飛’ᄅᆤˋ.
+Reading: 坐[제]好[호ˋ], 飛機[붸ˉ기ˆ] 欲[뼇ˆ]飛[붸ˆ]’ᄅᆤˋ.
+English: Sit properly. The plane is about to take off.
+Note: Is 飛 what people say for a plane taking off?
+
+[cabin.drink]  Flight attendant
+Hokkien: 愛飲什物? 茶, 抑是咖啡?
+Reading: 愛[애ˋ]飲[림ˉ]什物[싷ˆ밓ˆ]? 茶[데ˊ], 抑是[앟시]咖啡[고ˉ비ˆ]?
+English: What would you like to drink? Tea, or coffee?
+Note:
+
+[me.teaPlease]  You
+Hokkien: 茶, 感謝.
+Reading: 茶[데ˊ], 感謝[감ˊ샤ˉ].
+English: Tea, thank you.
+Note:
+
+[me.coffeePlease]  You
+Hokkien: 咖啡, 感謝.
+Reading: 咖啡[고ˉ비ˆ], 感謝[감ˊ샤ˉ].
+English: Coffee, thank you.
+Note:
+
+[cabin.here]  Flight attendant
+Hokkien: 來, 真燒. 慢慢飲.
+Reading: 來[래ˊ], 真[진ˉ]燒[쇼ˆ]. 慢慢[빤빤]飲[림ˆ].
+English: Here you are. It’s very hot, so drink slowly.
+Note:
+
+[cabin.never]  Flight attendant
+Hokkien: 好, 慢慢坐.
+Reading: 好[호ˋ], 慢慢[빤빤]坐[제ˉ].
+English: OK, enjoy the flight. (lit. sit slowly)
+Note:
+
+[cabin.landing]  Flight attendant
+Hokkien: 坐好, 得欲到’ᄅᆤˋ.
+Reading: 坐[제]好[호ˋ], 得[딛ˆ]欲[뼇ˆ]到[ᄀᅷ]’ᄅᆤˋ.
+English: Sit properly. We are almost there.
+Note: 得欲 as in the train announcements.
+
+[cabin.taiwan]  Flight attendant
+Hokkien: 到台灣’ᄅᆤˋ!
+Reading: 到[ᄀᅷˋ]台灣[대완ˊ]’ᄅᆤˋ!
+English: We have arrived in Taiwan!
+Note:
+
+[cabin.singapore]  Flight attendant
+Hokkien: 到新加坡’ᄅᆤˋ!
+Reading: 到[ᄀᅷˋ]新加坡[신ˉ가ˉ보ˆ]’ᄅᆤˋ!
+English: We have arrived in Singapore!
+Note:
+
+[flyer.hello]  Passenger
+Hokkien: 릐 噉是來台灣 𨑨迌?
+Reading: 릐[ˎ] 噉[감ˆ]是[시]來[래]台灣[대완ˊ] 𨑨迌[칟ˆ토ˊ]?
+English: Are you coming to Taiwan on holiday?
+Note: Haru’s wording, 0.11.5. The passenger on the way there is from Taiwan.
+
+[flyer.eat]  Passenger
+Hokkien: 愛食蚵仔煎! 真好食!
+Reading: 愛[애ˋ]食[쟣]蚵仔煎[오아ˆ졘ˆ]! 真[진ˉ]好食[호ˆ쟣ˆ]!
+English: You must eat oyster omelette! It’s delicious!
+Note:
+
+[flyer.dou]  Passenger
+Hokkien: 無要緊, 食豆花!
+Reading: 無要緊[뽀ᄋᆤˋ긴ˋ], 食[쟣]豆花[ᄃᅷ훼ˆ]!
+English: Never mind, eat tofu pudding!
+Note:
+
+[flyerSg.back]  Passenger
+Hokkien: 台灣’에 物件 好食’뽀ˊ?
+Reading: 台灣[대완ˊ]’에 物件[밓걀ˉ] 好食[호ˊ쟣ˆ]’뽀ˊ?
+English: Was the food in Taiwan good?
+Note: 物件 is “things”. Is it right for food here?
+
+[flyerSg.home]  Passenger
+Hokkien: 來去 轉厝!
+Reading: 來去[래킈] 轉厝[등ˊ추]!
+English: Let’s go home!
+Note:
+
+[label.onPlane]
+Hokkien: 坐飛機
+Reading: 坐[제]飛機[붸ˉ기ˆ]
+English: On the plane
+Note: The name of the map inside the plane.
+
+# ==== 51. The post office's cash machines in Taiwan. New in 0.11.5: please check them. ====
+[atmTw.ask]
+Hokkien: 欲摕偌㩼錢?
+Reading: 欲[뼇ˆ]摕[텧]偌㩼[똬죄]錢[질ˊ]?
+English: How much money do you want to take out?
+Note:
+
+[atmTw.take]
+Hokkien: 摕錢
+Reading: 摕[텧]錢[질ˊ]
+English: Take out money
+Note: People in Taiwan say 領錢, but 領 is not in the dictionary yet.
+
+[atmTw.done]
+Hokkien: 好, 請摕錢.
+Reading: 好[호ˋ], 請[챨ˆ]摕[텧]錢[질ˊ].
+English: OK, please take your money.
+Note:
+
+[sign.post]
+Hokkien: 郵局
+Reading: 郵局[유ˉ격ˆ]
+English: Post office
+Note:
+
+# New words in 50 and 51, and on the taxis, with guessed readings, until they are checked.
+[word.post]
+Hokkien: 郵局
+Reading: 유ˉ격ˆ
+English: Post office
+Note: New in 0.11.5. Please check it.
+
+[word.taxiTw]
+Hokkien: 計程車
+Reading: 게ˋ뎽ˉ챠ˆ
+English: taxi (Taiwan)
+Note: New in 0.11.5. Please check it.
+
+# ==== 52. What the supermarket basket comes to. New in 0.11.5: please check them. ====
+# 一文 and 二文 stand for 一 and 二 as said after 十, 읻 and 띠5 in the dictionary. The page shows 一 and 二.
+[total.1]  Cashier
+Hokkien: 攏總 一箍.
+Reading: 攏總[렁ˊ정ˋ] 一[짇]箍[커ˆ].
+English: One dollar in all.
+Note:
+
+[total.2]  Cashier
+Hokkien: 攏總 兩箍.
+Reading: 攏總[렁ˊ정ˋ] 兩[능]箍[커ˆ].
+English: Two dollars in all.
+Note:
+
+[total.3]  Cashier
+Hokkien: 攏總 三箍.
+Reading: 攏總[렁ˊ정ˋ] 三[살ˉ]箍[커ˆ].
+English: Three dollars in all.
+Note:
+
+[total.4]  Cashier
+Hokkien: 攏總 四箍.
+Reading: 攏總[렁ˊ정ˋ] 四[시ˋ]箍[커ˆ].
+English: Four dollars in all.
+Note:
+
+[total.5]  Cashier
+Hokkien: 攏總 五箍.
+Reading: 攏總[렁ˊ정ˋ] 五[꺼]箍[커ˆ].
+English: Five dollars in all.
+Note:
+
+[total.6]  Cashier
+Hokkien: 攏總 六箍.
+Reading: 攏總[렁ˊ정ˋ] 六[락]箍[커ˆ].
+English: Six dollars in all.
+Note:
+
+[total.7]  Cashier
+Hokkien: 攏總 七箍.
+Reading: 攏總[렁ˊ정ˋ] 七[칟ˆ]箍[커ˆ].
+English: Seven dollars in all.
+Note:
+
+[total.8]  Cashier
+Hokkien: 攏總 八箍.
+Reading: 攏總[렁ˊ정ˋ] 八[뵣ˆ]箍[커ˆ].
+English: Eight dollars in all.
+Note:
+
+[total.9]  Cashier
+Hokkien: 攏總 九箍.
+Reading: 攏總[렁ˊ정ˋ] 九[ᄀᅷˊ]箍[커ˆ].
+English: Nine dollars in all.
+Note:
+
+[total.10]  Cashier
+Hokkien: 攏總 十箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]箍[커ˆ].
+English: Ten dollars in all.
+Note:
+
+[total.11]  Cashier
+Hokkien: 攏總 十一文箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]一[읻ˆ]箍[커ˆ].
+English: Eleven dollars in all.
+Note:
+
+[total.12]  Cashier
+Hokkien: 攏總 十二文箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]二[띠]箍[커ˆ].
+English: Twelve dollars in all.
+Note:
+
+[total.13]  Cashier
+Hokkien: 攏總 十三箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]三[살ˉ]箍[커ˆ].
+English: Thirteen dollars in all.
+Note:
+
+[total.14]  Cashier
+Hokkien: 攏總 十四箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]四[시ˋ]箍[커ˆ].
+English: Fourteen dollars in all.
+Note:
+
+[total.15]  Cashier
+Hokkien: 攏總 十五箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]五[꺼]箍[커ˆ].
+English: Fifteen dollars in all.
+Note:
+
+[total.16]  Cashier
+Hokkien: 攏總 十六箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]六[락]箍[커ˆ].
+English: Sixteen dollars in all.
+Note:
+
+[total.17]  Cashier
+Hokkien: 攏總 十七箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]七[칟ˆ]箍[커ˆ].
+English: Seventeen dollars in all.
+Note:
+
+[total.18]  Cashier
+Hokkien: 攏總 十八箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]八[뵣ˆ]箍[커ˆ].
+English: Eighteen dollars in all.
+Note:
+
+[total.19]  Cashier
+Hokkien: 攏總 十九箍.
+Reading: 攏總[렁ˊ정ˋ] 十[잡]九[ᄀᅷˊ]箍[커ˆ].
+English: Nineteen dollars in all.
+Note:
+
+[total.20]  Cashier
+Hokkien: 攏總 二十箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]箍[커ˆ].
+English: Twenty dollars in all.
+Note:
+
+[total.21]  Cashier
+Hokkien: 攏總 二十一文箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]一[읻ˆ]箍[커ˆ].
+English: Twenty-one dollars in all.
+Note:
+
+[total.22]  Cashier
+Hokkien: 攏總 二十二文箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]二[띠]箍[커ˆ].
+English: Twenty-two dollars in all.
+Note:
+
+[total.23]  Cashier
+Hokkien: 攏總 二十三箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]三[살ˉ]箍[커ˆ].
+English: Twenty-three dollars in all.
+Note:
+
+[total.24]  Cashier
+Hokkien: 攏總 二十四箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]四[시ˋ]箍[커ˆ].
+English: Twenty-four dollars in all.
+Note:
+
+[total.25]  Cashier
+Hokkien: 攏總 二十五箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]五[꺼]箍[커ˆ].
+English: Twenty-five dollars in all.
+Note:
+
+[total.26]  Cashier
+Hokkien: 攏總 二十六箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]六[락]箍[커ˆ].
+English: Twenty-six dollars in all.
+Note:
+
+[total.27]  Cashier
+Hokkien: 攏總 二十七箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]七[칟ˆ]箍[커ˆ].
+English: Twenty-seven dollars in all.
+Note:
+
+[total.28]  Cashier
+Hokkien: 攏總 二十八箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]八[뵣ˆ]箍[커ˆ].
+English: Twenty-eight dollars in all.
+Note:
+
+[total.29]  Cashier
+Hokkien: 攏總 二十九箍.
+Reading: 攏總[렁ˊ정ˋ] 二十[띠잡]九[ᄀᅷˊ]箍[커ˆ].
+English: Twenty-nine dollars in all.
+Note:
+
+[total.30]  Cashier
+Hokkien: 攏總 三十箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]箍[커ˆ].
+English: Thirty dollars in all.
+Note:
+
+[total.31]  Cashier
+Hokkien: 攏總 三十一文箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]一[읻ˆ]箍[커ˆ].
+English: Thirty-one dollars in all.
+Note:
+
+[total.32]  Cashier
+Hokkien: 攏總 三十二文箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]二[띠]箍[커ˆ].
+English: Thirty-two dollars in all.
+Note:
+
+[total.33]  Cashier
+Hokkien: 攏總 三十三箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]三[살ˉ]箍[커ˆ].
+English: Thirty-three dollars in all.
+Note:
+
+[total.34]  Cashier
+Hokkien: 攏總 三十四箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]四[시ˋ]箍[커ˆ].
+English: Thirty-four dollars in all.
+Note:
+
+[total.35]  Cashier
+Hokkien: 攏總 三十五箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]五[꺼]箍[커ˆ].
+English: Thirty-five dollars in all.
+Note:
+
+[total.36]  Cashier
+Hokkien: 攏總 三十六箍.
+Reading: 攏總[렁ˊ정ˋ] 三十[살ˉ잡]六[락]箍[커ˆ].
+English: Thirty-six dollars in all.
 Note:
 
 # ==== DRAFTS ====

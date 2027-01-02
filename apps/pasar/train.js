@@ -77,6 +77,8 @@ const PASAR_TRAIN = (() => {
     teal: { main: "#1f8a93", dark: "#146a73", marks: t => t.each(9, i => `<path d="M${[-42, -34, -40, -31, -38, -29, -36, -24, -32][i]} ${-124 + i * 11}l7-3 3 6-6 4z" fill="${i % 2 ? "#b9c9b0" : "#4db1b5"}"/>`) + t.each(6, i => `<path d="M${-34 + i * 10} ${i % 2 ? -30 : -34}l6-2 2 5-5 3z" fill="${i % 2 ? "#4db1b5" : "#b9c9b0"}"/>`) },
     // Blue with rows of blocks
     blocks: { main: "#2d6f9e", dark: "#1f4f78", marks: t => t.each(8, i => t.rect(-43 + i * 2, -120 + i * 11, 10, 6, ["#59b0c4", "#7a8796", "#1f4f78"][i % 3]) + t.rect(-31 + i * 2, -120 + i * 11, 8, 6, ["#7a8796", "#1f4f78", "#59b0c4"][i % 3])) + t.each(6, i => t.rect(-36 + i * 10, -34, 8, 5, ["#59b0c4", "#7a8796", "#1f4f78"][i % 3]) + t.rect(-34 + i * 10, -27, 8, 5, ["#1f4f78", "#59b0c4", "#7a8796"][i % 3])) },
+    // On the plane (plane.js): navy, with yellow stitching
+    navy: { main: "#2f3d63", dark: "#1b2440", marks: t => t.each(8, i => t.rect(-42 + i * 2.2, -122 + i * 11, 12, 2, "#f0c419")) + t.each(5, i => t.rect(-34 + i * 11, -34, 7, 2, "#f0c419")) },
     // Business class: plum, with a fine weave
     plum: { main: "#8f3f7d", dark: "#5f2857", marks: t => t.each(10, i => t.rect(-42 + i * 1.8, -122 + i * 9, 15, 2, "#b0689f")) + t.each(5, i => t.rect(-34 + i * 11, -34, 7, 2, "#b0689f")) },
   };
@@ -102,6 +104,7 @@ const PASAR_TRAIN = (() => {
         }).join(""));
         if (plan.rack) rack(t, plan.rack, [[-30, 500, 44, "#c8372b"], [16, 500, 38, "#33587a"], [-22, 576, 58, "#4d5560"], [24, 576, 50, "#d9a441"]]);
         // The near row, across the aisle
+        plan.near.filter(x => !plan.trolley || Math.abs(x - plan.trolley) > 70).forEach(x => t.sit(x, NEAR - 6, { base: NEAR, view: "side", way: plan.way, from: [x, 768] }));
         put(NEAR, plan.near.map(x => turned(x, NEAR, plan.way, chair(t, plan.fabric), 1.04)).join(""));
         // The trolley
         const cx = plan.trolley;
@@ -177,12 +180,16 @@ const PASAR_TRAIN = (() => {
           put(584, turned(x, 584, way, pairSeat(t, plan.kind, priority, look ? sideways(t, traveller(...look)) : "")));
         });
         // The near side, across the aisle: the same pairs, or the backs of the benches with a few heads over them
-        put(NEAR, (plan.pairs || []).filter(([x]) => plan.kind === "express" || Math.abs(x - plan.door) > 150).map(([x, way, , priority], i) => turned(x, NEAR, way, pairSeat(t, plan.kind, priority, i % 3 === 1 ? sideways(t, traveller(...[["#7a8fb0", "#5b3a29"], ["#c65d7b", "#2b2136"]][i % 2])) : ""), 1.04)).join("")
-          + (plan.benches || []).map(([cx, places, priority], b) => each(places, i => { const x = cx - places * 46 + 4 + i * 92, special = priority.includes(i), main = blue ? special ? "#7a2a3d" : "#285897" : red ? special ? "#1d2d5a" : "#28a3ad" : special ? "#4a3285" : "#9272c0"; return ((i + b) % 3 === 1 ? t.seated(x + 42, NEAR - 6, traveller(...[["#6f7d8a", "#2b2136"], ["#d9833f", "#b9b9c3"], ["#4d8a5a", "#5b3a29"]][(i + b * 2) % 3]), "back") : "") + `<path d="M${x} ${NEAR}v-82q0-14 14-14h56q14 0 14 14v82z" fill="${main}" stroke="${blue ? "#1b4279" : red ? "#17626b" : "#5f4394"}" stroke-width="2"/>` + rect(x + 10, NEAR - 84, 64, 7, "#ffffff33", 'rx="3"'); }) + rect(cx - places * 46 - 4, NEAR - 12, places * 92 + 8, 12, red ? STEEL : "#c5c9cb")).join(""));
+        // An empty one can be sat on. On a bench you sit with your back to us, behind its back.
+        const nearPairs = (plan.pairs || []).filter(([x]) => plan.kind === "express" || Math.abs(x - plan.door) > 150), taken = i => i % 3 === 1;
+        nearPairs.forEach(([x, way], i) => { if (!taken(i)) t.sit(x, NEAR - 6, { base: NEAR, view: "side", way, from: [x, 768] }); });
+        (plan.benches || []).forEach(([cx, places], b) => { for (let i = 0; i < places; i++) if (!taken(i + b)) t.sit(cx - places * 46 + 46 + i * 92, NEAR - 6, { base: NEAR - 1, view: "back", from: [cx - places * 46 + 46 + i * 92, 768] }); });
+        put(NEAR, nearPairs.map(([x, way, , priority], i) => turned(x, NEAR, way, pairSeat(t, plan.kind, priority, taken(i) ? sideways(t, traveller(...[["#7a8fb0", "#5b3a29"], ["#c65d7b", "#2b2136"]][i % 2])) : ""), 1.04)).join("")
+          + (plan.benches || []).map(([cx, places, priority], b) => each(places, i => { const x = cx - places * 46 + 4 + i * 92, special = priority.includes(i), main = blue ? special ? "#7a2a3d" : "#285897" : red ? special ? "#1d2d5a" : "#28a3ad" : special ? "#4a3285" : "#9272c0"; return (taken(i + b) ? t.seated(x + 42, NEAR - 6, traveller(...[["#6f7d8a", "#2b2136"], ["#d9833f", "#b9b9c3"], ["#4d8a5a", "#5b3a29"]][(i + b * 2) % 3]), "back") : "") + `<path d="M${x} ${NEAR}v-82q0-14 14-14h56q14 0 14 14v82z" fill="${main}" stroke="${blue ? "#1b4279" : red ? "#17626b" : "#5f4394"}" stroke-width="2"/>` + rect(x + 10, NEAR - 84, 64, 7, "#ffffff33", 'rx="3"'); }) + rect(cx - places * 46 - 4, NEAR - 12, places * 92 + 8, 12, red ? STEEL : "#c5c9cb")).join(""));
         if (plan.rack) {
           // The player's own yellow suitcase waits on the floor until it is lifted onto the top shelf.
           const cases = [[20, 500, 40, "#33587a"], [-26, 576, 58, "#c8372b"], [22, 576, 50, "#4d5560"], ...(trip.stowed ? [[-28, 500, 48, MINE]] : [])], x = plan.rack;
-          rack(t, x, cases, drawing => trip.stowed ? drawing : person("rack", "Lift your suitcase onto the rack", `<rect class="halo" x="${x - 68}" y="424" width="136" height="190" rx="12"/>${drawing}${oval(x - 6, 612, 28, 6, "#2b213630")}${suitcase(t, x - 6, 612, 62, MINE)}`));
+          rack(t, x, cases, drawing => trip.stowed || !here().includes("rack") ? drawing : person("rack", "Lift your suitcase onto the rack", `<rect class="halo" x="${x - 68}" y="424" width="136" height="190" rx="12"/>${drawing}${oval(x - 6, 612, 28, 6, "#2b213630")}${suitcase(t, x - 6, 612, 62, MINE)}`));
         }
         for (const x of plan.poles) { solid(x, 720, 14, 10); put(720, pole(t, x, plan.kind === "commuter")); }
         for (const [x, y, colour] of plan.luggage || []) { solid(x, y, 40, 14); put(y, oval(x, y, 24, 6, "#2b213630") + suitcase(t, x, y, 66, colour)); }
@@ -257,5 +264,5 @@ const PASAR_TRAIN = (() => {
   const closeUp = t => { const { rect } = t, big = (x, base, h, colour) => `<g transform="translate(${x} ${base}) scale(1.6)">${suitcase(t, 0, 0, h, colour)}</g>`;
     return rect(0, 0, 360, 330, "#f1f0ea") + rect(0, 262, 360, 68, "#dcdfdf") + rect(0, 254, 360, 8, "#c3c7c8") + rect(136, 26, 208, 266, "#dfe3e5", 'rx="10"') + rect(148, 38, 184, 242, "#b9c0c4", 'rx="6"') + big(292, 160, 52, "#33587a") + big(194, 280, 54, "#c8372b") + big(290, 280, 60, "#4d5560")
       + rect(140, 160, 200, 10, STEEL) + rect(134, 20, 9, 276, STEEL) + rect(337, 20, 9, 276, STEEL) + `<g id="lifted">${big(208, 0, 58, MINE)}</g>`; };
-  return { trips, carriage, closeUp };
+  return { trips, carriage, closeUp, parts: { chair, sideways, turned } };
 })();
