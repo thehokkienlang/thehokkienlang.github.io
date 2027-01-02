@@ -503,7 +503,7 @@ const TangliengimWebAudio = (() => {
     let runId = 0;
     let currentSource = null;
     let currentGain = null;
-    let volume = 1;
+    let volume = null; // until setVolume is used, which only the game does
     let active = false;
 
     function stop() {
@@ -530,9 +530,12 @@ const TangliengimWebAudio = (() => {
         await new Promise((resolve) => {
           const source = context.createBufferSource();
           source.buffer = buffer;
-          currentGain = context.createGain();
-          currentGain.gain.value = volume;
-          source.connect(currentGain).connect(context.destination);
+          if (volume === null) source.connect(context.destination);
+          else {
+            currentGain = context.createGain();
+            currentGain.gain.value = volume;
+            source.connect(currentGain).connect(context.destination);
+          }
           source.addEventListener("ended", resolve, { once: true });
           currentSource = source;
           source.start();
