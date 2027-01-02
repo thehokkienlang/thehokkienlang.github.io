@@ -419,14 +419,14 @@
 }
 
 /* Dark mode: the same roles in the site's dark palette. The tone diagram keeps its own light card. */
-:root[data-theme="dark"] .tone-lesson { --ink:#e3ecee; --muted:#9db0b5; --line:#2c3d41; --jade:#5cc9b4; --warm:#f0b48a; }
+:root[data-theme="dark"] .tone-lesson { --ink:#e3ecee; --muted:#9db0b5; --line:#323f4c; --jade:#5cc9b4; --warm:#f0b48a; }
 :root[data-theme="dark"] .tone-lesson a:hover { color:var(--warm); }
 :root[data-theme="dark"] .tone-lesson :is(blockquote, #gap-help) { background:#163238; }
 :root[data-theme="dark"] .tone-lesson .exercise .solution { background:#163238; }
 :root[data-theme="dark"] .tone-lesson .reading { background:none; }
-:root[data-theme="dark"] .tone-lesson :is(.example, #book-menu summary, #book-menu nav) { background:#172225; }
+:root[data-theme="dark"] .tone-lesson :is(.example, #book-menu summary, #book-menu nav) { background:#1b242d; }
 :root[data-theme="dark"] .tone-lesson #book-menu[open] summary { background:#163238; }
-:root[data-theme="dark"] .tone-lesson #book-menu a:hover { background:#1d2b2f; color:var(--ink); }
+:root[data-theme="dark"] .tone-lesson #book-menu a:hover { background:#222e39; color:var(--ink); }
 :root[data-theme="dark"] .tone-lesson #book-menu a[aria-current] { background:#163238; }
 :root[data-theme="dark"] .tone-lesson .c { --tint:#4a3226; }
 :root[data-theme="dark"] .tone-lesson .s { --tint:#17403a; color:#8fe0d0; }
@@ -458,8 +458,8 @@
 :root[data-theme="dark"] .tone-lesson .exercise details summary:hover { background:#7fdccb; color:#0f1719; }
 :root[data-theme="dark"] .tone-lesson :is(#quiz-next, #turns > a:last-child) { color:#0f1719; }
 :root[data-theme="dark"] .tone-lesson :is(#quiz-next, #turns a):hover { background:#7fdccb; color:#0f1719; }
-:root[data-theme="dark"] .tone-lesson :is(#quiz-progress progress, #page-track) { background:#2c3d41; }
-:root[data-theme="dark"] .tone-lesson #quiz-progress progress::-webkit-progress-bar { background:#2c3d41; }
+:root[data-theme="dark"] .tone-lesson :is(#quiz-progress progress, #page-track) { background:#323f4c; }
+:root[data-theme="dark"] .tone-lesson #quiz-progress progress::-webkit-progress-bar { background:#323f4c; }
 :root[data-theme="dark"] .tone-lesson #alert { background:#3a2b18; }
 
 .tone-lesson .section-number { display:block; color:var(--jade); font:700 15px/1.6 var(--body); letter-spacing:.06em; }
