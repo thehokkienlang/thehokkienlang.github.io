@@ -2750,7 +2750,7 @@
     card(el("h2", {}, "Settings"), el("label", { class: "setting" }, music, "Play music and background sound"),
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
       el("div", { class: "row" }, el("button", { type: "button", onclick: howToPlay }, "How to play"), el("button", { type: "button", onclick: credits }, "Credits"),
-        state.begun ? el("button", { type: "button", onclick: toTitle }, "Title screen") : el("button", { type: "button", onclick: () => TliAccessGate.lock() }, "Lock game")), closeCross());
+        state.begun ? el("button", { type: "button", onclick: toTitle }, "Title screen") : null), closeCross());
   }
   // Everything in the game that someone else made. The licences for the train sounds, the map outlines and the map lettering require it.
   function credits() {
@@ -3057,13 +3057,31 @@
     document.querySelector("#berth .streak")?.setAttribute("opacity", Math.max(0, Math.min(1, speed * 2 - .3)));
     document.querySelectorAll("#world .sliding").forEach(leaf => leaf.setAttribute("transform", `translate(${leaf.dataset.way * PASAR_PLATFORM.SLIDE * gap} 0)`));
   }
+  // How to play, as pictures. Each shows the keys, or the joystick and buttons on a touch screen, with a line of words at most.
   function howToPlay() {
-    card(closeCross(), el("h2", {}, "How to play"),
-      el("p", {}, "Move with the arrow keys, WASD or the joystick, or tap where you want to go."),
-      el("p", {}, "Press Enter or Shift, or tap someone, to talk. Shift also goes on to the next line. Tap any word they say to hear it and see what it means."),
-      el("p", {}, "In the small games, the spacebar presses the button."),
-      el("p", {}, "Press M for the world map, and right-click it to zoom out."),
-      el("p", {}, "To save, pet a cat and pick a file. If you leave without saving, you lose what you did since your last save."));
+    const finger = touch.matches;
+    const key = (x, y, name, width = 30) => rect(x, y + 3, width, 30, "#b9a98c", 'rx="7"') + rect(x, y, width, 30, "#fff", 'rx="7" stroke="#2b2136" stroke-width="2"') + `<text x="${x + width / 2}" y="${y + 21}" font-size="16" font-weight="700" fill="#2b2136" text-anchor="middle">${name}</text>`;
+    const tap = (x, y) => `<g fill="none" stroke="#f0a202" stroke-width="4"><circle cx="${x}" cy="${y}" r="9"/><circle cx="${x}" cy="${y}" r="18" opacity=".5"/></g><path transform="translate(${x - 5} ${y - 3})" d="M0 4a5 5 0 0 1 10 0v15l11 3q6 2 5 8l-2 12H3L-8 28q3-6 8-2z" fill="#fff" stroke="#2b2136" stroke-width="2.500" stroke-linejoin="round"/>`;
+    const someone = (look, x, y, size, view) => `<g transform="translate(${x} ${y}) scale(${size})">${oval(0, 0, 32, 8, "#2b213633")}${figure(look)[view]}</g>`, me = dress(LOOKS.me, state.wear);
+    const picture = (sky, art) => { const box = el("div", { class: "scenic", "aria-hidden": "true" }); box.innerHTML = `<svg viewBox="0 0 220 130">${rect(0, 0, 220, 130, sky)}${art}</svg>`; return box; };
+    const tile = (title, art, text) => el("li", {}, art, el("strong", {}, title), el("span", {}, text));
+    const tea = data.words["茶"], meaning = el("span", { class: "meaning", role: "status" }, "🔊");
+    const bubble = el("div", { class: "scenic try" }, el("button", { type: "button", "aria-label": `Listen: ${plain(tea)}`, onclick: () => { meaning.textContent = tea.en; speak(tea); } }, hokkien(tea)), meaning);
+    card(el("h2", {}, "How to play"), el("ul", { class: "howto" },
+      tile("Walk", picture("#dff0e4", someone(me, 48, 116, .6, "side") + (finger
+        ? '<circle cx="118" cy="72" r="36" fill="#2b213655" stroke="#fff" stroke-width="3"/><circle cx="130" cy="64" r="17" fill="#fff"/>' + tap(186, 62)
+        : key(121, 26, "W") + key(86, 62, "A") + key(121, 62, "S") + key(156, 62, "D") + [[175, 41, 0], [203, 77, 90], [136, 112, 180], [71, 77, 270]].map(([x, y, turn]) => turn === 0 ? "" : `<path d="M-6 5L0-6 6 5z" fill="#0b6b68" transform="translate(${x} ${y}) rotate(${turn})"/>`).join("") + '<path d="M130 18l6-11 6 11z" fill="#0b6b68"/>')),
+        finger ? "Use the joystick, or tap a spot." : "WASD or arrow keys, or click a spot."),
+      tile("Talk", picture("#fbe3cf", someone(me, 48, 118, .58, "side") + someone(LOOKS.ama, 112, 118, .58, "front") + '<path d="M136 12h62q10 0 10 10v20q0 10-10 10h-46l-16 12 3-13q-13-1-13-9V22q0-10 10-10z" fill="#fff" stroke="#2b2136" stroke-width="2.500"/><g fill="#b8372b"><circle cx="150" cy="32" r="5"/><circle cx="167" cy="32" r="5"/><circle cx="184" cy="32" r="5"/></g>' + (finger ? tap(178, 84) : key(146, 78, "Enter", 62))),
+        finger ? "Tap someone nearby." : "Press Enter, or click someone. Shift works too, and skips to the next line."),
+      tile("Learn a word", bubble, `${finger ? "Tap" : "Click"} any word to hear it. Try this one!`),
+      tile("Find your way", picture("#8fd0e4", '<path d="M22 92Q16 46 62 32T148 30q34 10 30 48-4 34-62 34-88 4-94-20z" fill="#8fcf6c" stroke="#efe0a5" stroke-width="4"/><path d="M52 82Q84 48 104 74T150 54" fill="none" stroke="#b8372b" stroke-width="5" stroke-dasharray="10 6"/><circle cx="52" cy="82" r="7" fill="#fff" stroke="#2b2136" stroke-width="3"/><path d="M150 54q-15-17-15-26a15 15 0 0 1 30 0q0 9-15 26z" fill="#e5322d" stroke="#2b2136" stroke-width="2.500"/><circle cx="150" cy="28" r="5.500" fill="#fff"/>' + (finger ? rect(178, 82, 34, 34, "#fff8ea", 'rx="10" stroke="#0b6b68" stroke-width="2.500"') + '<path transform="translate(183 87)" d="M3 6l6-2.500 6 2.500 6-2.500v15L15 21l-6-2.500L3 21zM9 3.500v15M15 6v15" fill="none" stroke="#0b6b68" stroke-width="2"/>' : key(180, 84, "M"))),
+        finger ? "Open the map at the top right." : "Press M for the map. Right-click it to zoom out."),
+      tile("Play small games", picture("#e4dcf5", rect(36, 26, 148, 20, "#fff", 'rx="10" stroke="#2b2136" stroke-width="2.500"') + rect(104, 28, 34, 16, "#7cc28a") + '<path d="M120 20v32" stroke="#b8372b" stroke-width="5" stroke-linecap="round"/>' + (finger ? rect(64, 72, 92, 36, "#0b6b68", 'rx="12"') + tap(112, 88) : key(40, 74, "Space", 140))),
+        finger ? "Tap the big button." : "The spacebar presses the big button."),
+      tile("Save your game", picture("#fdeec4", `<g class="happy" transform="translate(100 112) scale(1.7)">${oval(0, 0, 26, 7, "#2b213633")}${catArt("#e0913f", "#c67a2f")}</g><path transform="translate(8 -10)" d="M182 30q-9-16-18-5-6 9 18 25 24-16 18-25-9-11-18 5z" fill="#e5322d"/><path d="M40 62q-7-12-14-4-5 7 14 19 19-12 14-19-7-8-14 4z" fill="#f08a84"/>`),
+        "Pet a cat. Anything you haven't saved is lost when you leave.")),
+      el("div", { class: "row" }, el("button", { type: "button", onclick: settings }, "Back to settings")), closeCross());
   }
 
   // ---- The market: a flat map seen from the front and a little above. y is depth as well as
@@ -3094,6 +3112,7 @@
     const [cx, cy] = CATS[state.scene][2][0];
     Object.assign(cat, { x: cx, y: cy, goal: null, rest: 3, flip: 1 });
   }
+  const catArt = (coat, legs) => `<g class="body">${oval(0, -18, 24, 13, coat)}<circle cx="22" cy="-32" r="12" fill="${coat}"/><path d="M13-41l3-11 7 7 7-7 3 11z" fill="${coat}"/><circle class="awake" cx="26" cy="-33" r="2" fill="#2b2136"/><path class="content" d="M22-33q4 4 8 0" fill="none" stroke="#2b2136" stroke-width="2" stroke-linecap="round"/><path class="tail" d="M-22-20q-18-8-12-28" stroke="${coat}" stroke-width="6" fill="none" stroke-linecap="round"/><g class="legA">${rect(-14, -10, 6, 10, legs)}</g><g class="legB">${rect(10, -10, 6, 10, legs)}</g></g>`;
   let grandma = { x: 0, y: 0, trail: [] }; // 阿媽 while she walks with you
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -3691,7 +3710,7 @@
       + pattern("terrazzo", 120, 120, rect(0, 0, 120, 120, "#dfe5e8") + rect(0, 0, 118, 118, "#e9eef0") + each(16, i => `<circle cx="${(i * 41) % 116}" cy="${(i * 29 + 11) % 116}" r="1.8" fill="${i % 2 ? "#cdd6da" : "#f7fafb"}"/>`))
       + pattern("leaves", 26, 22, rect(0, 0, 26, 22, "#4d7a3a") + oval(7, 7, 7, 5, "#6fa055") + oval(19, 16, 7, 5, "#5d8f47")) + `</defs>`
       + `<g aria-hidden="true">${ground}</g><g id="things">${sprites.map(sprite => `<g>${sprite.svg}</g>`).join("")}`
-      + `<g id="cat" role="button" tabindex="0" data-person="cat" aria-label="Pet the cat to save"${CATS[state.scene] ? "" : " hidden"}><rect class="halo" x="-36" y="-56" width="80" height="64" rx="18"/>${oval(0, 0, 26, 7, "#2b213644")}<g class="body">${oval(0, -18, 24, 13, coat)}<circle cx="22" cy="-32" r="12" fill="${coat}"/><path d="M13-41l3-11 7 7 7-7 3 11z" fill="${coat}"/><circle class="awake" cx="26" cy="-33" r="2" fill="#2b2136"/><path class="content" d="M22-33q4 4 8 0" fill="none" stroke="#2b2136" stroke-width="2" stroke-linecap="round"/><path class="tail" d="M-22-20q-18-8-12-28" stroke="${coat}" stroke-width="6" fill="none" stroke-linecap="round"/><g class="legA">${rect(-14, -10, 6, 10, legs)}</g><g class="legB">${rect(10, -10, 6, 10, legs)}</g></g></g>`
+      + `<g id="cat" role="button" tabindex="0" data-person="cat" aria-label="Pet the cat to save"${CATS[state.scene] ? "" : " hidden"}><rect class="halo" x="-36" y="-56" width="80" height="64" rx="18"/>${oval(0, 0, 26, 7, "#2b213644")}${catArt(coat, legs)}</g>`
       + `<g id="gran" class="face-front" aria-hidden="true"${together() ? "" : " hidden"}>${person(LOOKS.ama, Object.entries(sitting(LOOKS.ama)).map(([view, svg]) => `<g class="view sit-${view}">${svg}</g>`).join(""))}<g id="granTag">${label(PEOPLE.ama.name, 0, 8)}</g></g>`
       + `<g id="me" class="face-front" aria-hidden="true">${myself()}</g></g><g aria-hidden="true">${bubbles}${questBubbles()}${hails()}</g>`;
     for (const node of $("world").querySelectorAll("text")) if (/[A-Za-z]{2}/.test(node.textContent) && !node.closest("[data-sign], .nametag") && labelFor(node.textContent)) node.classList.add("sign-word");
@@ -4150,5 +4169,5 @@
     requestAnimationFrame(now => { last = now; tick(now); });
     homePage();
   }
-  start().catch(error => { console.error(error); $("quest").textContent = "The game could not be loaded. Please reload the page."; });
+  window.PASAR_READY = start().catch(error => { console.error(error); $("quest").textContent = "The game could not be loaded. Please reload the page."; });
 })();

@@ -63,7 +63,7 @@ Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the f
 face right in Singapore and left in Taiwan.
 
 No card opens on arriving somewhere. One person in each place tells the player about it, only if asked (`INTROS` in `game.js`), and the name of the place
-says who. The controls are in **Settings**, under **How to play**.
+says who. The controls are in **Settings**, under **How to play** (`howToPlay`), as pictures that change for a touch screen. While the game loads, a cat walks to its bowl (`openGame` in `gate.js`).
 
 There is no header. The name of the map, the current task and the money are at the top left, over the game, and the map, the
 quests, the notebook and the settings are icons at the top right. The quest list (`QUESTS` in `game.js`) shows what is in
@@ -87,7 +87,7 @@ the words the player has met, the fun facts they have come across, and lined pag
 written in when the player comes across it, with a message that fades by itself, and shows as “?” with a place to look until then. Haru
 checks each fact before it is published. `say` names the words or lines to hear; lines only for this are in section 39 of `dialogue.txt`.
 Facts, notes and the player's name are in the browser's storage, apart from the save files, so neither a new game nor an older file
-changes them. **Title screen** (`toTitle`) is in the settings during a game, and is the way to start again, and **Lock game** is in the title screen's settings.
+changes them. **Title screen** (`toTitle`) is in the settings during a game, and is the way to start again.
 
 ## Version number
 

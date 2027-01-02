@@ -176,6 +176,19 @@ class PasarTests(unittest.TestCase):
         for home in homes:
             self.assertIn(f"    {home}: [() => sky(", title)
 
+    def test_a_cat_walks_while_the_game_loads(self):
+        gate = (ROOT / "apps/pasar/gate.js").read_text(encoding="utf-8")
+        self.assertIn('id="loader"', (ROOT / "apps/pasar/index.html").read_text(encoding="utf-8"))
+        self.assertIn("await window.PASAR_READY", gate)
+        self.assertIn("window.PASAR_READY = start()", GAME)
+        self.assertIn("loader.hidden = true; lockScreen.hidden = false;", gate)  # a failed load goes back to the password
+
+    def test_how_to_play_is_pictures_with_a_line_each(self):
+        body = re.search(r"  function howToPlay\(\).*?\n  \}", GAME, re.S)[0]
+        self.assertEqual(len(re.findall(r'^      tile\("', body, re.M)), 6)
+        self.assertNotIn('el("p"', body)
+        self.assertNotIn("Lock game", GAME)
+
     def test_credits_open_from_a_button_in_settings(self):
         body = re.search(r"  function credits\(\).*?\n  \}", GAME, re.S)[0]
         self.assertIn('onclick: credits }, "Credits")', GAME)
