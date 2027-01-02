@@ -93,7 +93,7 @@ free of browser APIs: `tests/check_engine_headless.cjs` runs it with no `window`
 - **Runs on:** Windows first (the author's machine and the release gate); needs Python 3.10+ and
   **Tkinter**. A PyInstaller build must bundle `tangliengim_engine.py` and `shared/tli-sandhi.json`
   beside the Pad.
-- **Typing:** input modes Hangul (2-set), Lomari (QWERTY) and others in its mode selector; internal
+- **Typing:** input modes Hangul (2-set) and Bopomofo; internal
   tone digits 1 to 5 shown as marks; a popup candidate list (a Tk `Text`, up to 8 rows visible);
   typo layout `physical`.
 - **Also has:** HTML export modes (ruby, Lomari, Mandarin), guarded TSV sync (Sync TSV button), a

@@ -113,8 +113,8 @@ different neighbours on the two layouts. For example:
   `"physical"`.
 - **A phone using the web IME** types on its own system keyboard, whose layout
   is unknown, so the web IME uses the physical table there too.
-- **The desktop Pad's Lomari and other non-Hangul input modes** get no
-  correction. Their keystrokes are not 2-set Hangul.
+- **The desktop Pad's Bopomofo mode** gets no correction. Its keystrokes are not
+  2-set Hangul.
 
 ### 3.3 Which spans (D4)
 

@@ -77,9 +77,6 @@ Web keys use typedCandidateForm before candidate replacement/punctuation expansi
 so explicit hidden tone metadata is included without storing surrounding sentences.
 Classic keys use the actual composer span after the candidate prefix, with its
 existing tone normalizer converting invisible internal tone metadata to digits.
-Its local-only
-Lomari input mode uses `lomari:` plus the unresolved raw Lomari input, rather than
-sharing statistics between different spellings converted to the same Hangul.
 
 After static/manual ranking and eligibility/deduplication, retain each candidate's
 zero-based index in the complete menu (before the Web display limit). The score is:

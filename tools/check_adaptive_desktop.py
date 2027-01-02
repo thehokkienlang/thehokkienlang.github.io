@@ -41,7 +41,6 @@ def main():
     pad.input_mode = SimpleNamespace(get=lambda: 'hangul')
     pad.hanri_on = SimpleNamespace(get=lambda: True)
     pad.suppressed_hanri_contexts = set()
-    pad.lomari_raw = ''
     with tempfile.TemporaryDirectory() as folder:
         prefs_path = Path(folder) / 'preferences.json'
         store = FilePreferenceStore(set(pad_module.dictionary_ranking_api().source_id(entry)
@@ -83,7 +82,6 @@ def main():
         pad.push_undo_state = lambda: None
         pad.remember_hanri_instance_reading = lambda *args, **kwargs: None
         pad.sync_hanri_instance_readings = lambda: None
-        pad.reset_lomari_buffer = lambda: None
         pad.close_candidate_popup = lambda: setattr(pad, 'candidate', None)
         pad.refresh_candidate_popup_text = lambda: None
         pad.render = lambda: None

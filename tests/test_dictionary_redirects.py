@@ -25,7 +25,6 @@ class RedirectTests(unittest.TestCase):
         pad.input_mode = SimpleNamespace(get=lambda: 'hangul')
         pad.hanri_on = SimpleNamespace(get=lambda: True)
         pad.suppressed_hanri_contexts = set()
-        pad.lomari_raw = ''
         for value in ['米粉粿', '삐1훈1궤2', '미훈1궤2']:
             pad.composer = module.Composer(output=value, cursor_pos=len(value))
             menu = pad.find_hanri_candidate()

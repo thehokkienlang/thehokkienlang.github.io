@@ -179,8 +179,6 @@ class PadMenu(unittest.TestCase):
         pad.chosen_hangul_prefixes = []
         pad.hanri_instance_readings = []
         pad.hanri_instance_text_snapshot = ''
-        pad.lomari_raw = ''
-        pad.lomari_start_snapshot = None
         pad.candidate = None
         pad.candidate_index = 0
         pad.candidate_selection_explicit = False
@@ -189,8 +187,6 @@ class PadMenu(unittest.TestCase):
         pad._candidate_preference_store = FilePreferenceStore(identities, self.preferences)
         self.undo = []
         pad.push_undo_state = lambda: self.undo.append(pad.composer.text())
-        pad.reset_lomari_buffer = lambda: (setattr(pad, 'lomari_raw', ''),
-                                           setattr(pad, 'lomari_start_snapshot', None))
         pad.close_candidate_popup = lambda *args: setattr(pad, 'candidate', None)
         pad.refresh_candidate_popup_text = lambda: None
         pad.render = lambda: None
@@ -513,7 +509,7 @@ class PadMenu(unittest.TestCase):
         self.assertFalse(self.preferences.exists(), 'a correction teaches the Pad nothing')
 
     def test_only_hangul_typing_is_corrected(self):
-        self.pad.input_mode = SimpleNamespace(get=lambda: 'lomari')
+        self.pad.input_mode = SimpleNamespace(get=lambda: 'bopomofo')
         self.assertIsNone(self.pad.typo_layout())
         self.assertIsNone(self.pad.correction_match('긴이띧'))
 
@@ -567,25 +563,6 @@ class PadMenu(unittest.TestCase):
         self.pad.candidate = self.pad.adapt_candidate_menu(self.pad.find_hanri_candidate())
         self.press('space', ' ')
         self.assertEqual(self.pad.composer.text(), '去食飯 。')
-
-    def test_lomari_pronoun_is_committed_before_the_space(self):
-        pad = self.pad
-        pad.input_mode = SimpleNamespace(get=lambda: 'lomari')
-        pad.lomari_key_style = SimpleNamespace(get=lambda: PAD.LOMARI_KEY_STYLE_STANDARD)
-        pad.e_to_ye_autocorrect_on = SimpleNamespace(get=lambda: False)
-        pad.composer = PAD.Composer()
-        pad.lomari_start_snapshot = pad.composer_snapshot()
-        pad.lomari_raw = 'li'
-        pad.composer.insert_literal(PAD.convert_lomari_raw_to_hangul('li'))
-        menu = pad.find_hanri_candidate()
-        self.assertTrue(menu)
-        pad.candidate = pad.adapt_candidate_menu(menu)
-        self.press('space', ' ')
-        expected = PAD.convert_lomari_raw_to_hangul('lI', lomari_key_style=PAD.LOMARI_KEY_STYLE_STANDARD)
-        result = pad.composer.text()
-        self.assertTrue(result.endswith(' '))
-        self.assertEqual(toneless(result[:-1]), toneless(expected))
-        self.assertEqual(pad.lomari_raw, '')
 
 
 if __name__ == '__main__':

@@ -3995,7 +3995,7 @@ def audio_lomari_filename_stem(unit: str, tone: str) -> str:
 def audio_collision_safe_filename_stem(unit: str) -> str:
     """Return the preferred lowercase-safe recorder stem.
 
-    The normal Lomari keyboard uses U internally for ㅡ, but ㅡ is a null vowel
+    LOMARI_SYLLABLE_MAP uses U internally for ㅡ, but ㅡ is a null vowel
     in filename Lomari and contributes no letters: 즈 -> j, 승 -> sng.
     """
     parsed = audio_unit_initial_medial_final(str(unit or ''))
@@ -4191,30 +4191,14 @@ def is_initial_jamo(ch: str) -> bool:
 
 
 # -----------------------------
-# Lomari (romanisation) input mode
+# Lomari spellings of syllables
 # -----------------------------
-# Lomari mode is case-sensitive for shifted vowel input:
-#   lowercase vowels/rimes create ㅇ-initial Tangliengim syllables;
-#   Shift+U/I create 으/의;
-#   Lomari mode produces complete syllables; bare roman initials stay literal
-#   until a vowel/rime completes them.  Syllabic ng still types 응; mm types 음.
-#   Shift+G creates ㆁ, and Shift+N creates ㅇ;
-#   w/y are reserved for intuitive glide aliases such as we/ya/yor/yo/yu;
-#   uppercase consonants fall back to lowercase.
-# There is no x null-initial marker and no obsolete uor/wor compound-vowel input.
-# Aspirates can be typed by Lomari digraphs kh/ph/th/ch, or by v/x/c shortcuts.
-# z is the Lomari spelling of ㅉ, so it is no longer an aspirate shortcut.
+# These name the audio files, and LOMARI_SYLLABLE_MAP says which units a keyboard can produce
+# (tools/build_dictionary_json.py).
 LOMARI_INITIAL_TO_L = {
     'kh': 'ᄏ', 'th': 'ᄐ', 'ph': 'ᄑ', 'ch': 'ᄎ', 'z': 'ᄍ',
     'k': 'ᄀ', 'g': 'ᄁ', 'n': 'ᄂ', 't': 'ᄃ', 'r': 'ᄄ', 'l': 'ᄅ',
     'm': 'ᄆ', 'p': 'ᄇ', 'b': 'ᄈ', 's': 'ᄉ', 'j': 'ᄌ', 'h': 'ᄒ',
-}
-
-
-LOMARI_SHORTCUT_INITIALS = {
-    'x': 'ᄐ',
-    'c': 'ᄎ',
-    'v': 'ᄑ',
 }
 
 
@@ -4366,19 +4350,6 @@ def build_lomari_syllable_map() -> dict[str, str]:
                 if key:
                     mapping.setdefault(key, compose_syllable(initial, medial, final))
 
-    for roman_initial, initial_jamo in LOMARI_SHORTCUT_INITIALS.items():
-        canonical_initial = LOMARI_L_TO_INITIAL.get(initial_jamo, '')
-        if not canonical_initial:
-            continue
-        for medial in medials:
-            for final in finals:
-                if final and medial == 'ힻ':
-                    continue
-                canonical_key = cluster_to_base_lomari_for_ime(initial_jamo, medial, final)
-                if canonical_key and canonical_key.startswith(canonical_initial):
-                    alias_key = roman_initial + canonical_key[len(canonical_initial):]
-                    mapping.setdefault(alias_key, compose_syllable(initial_jamo, medial, final))
-
     for initial in initials:
         ini = LOMARI_L_TO_INITIAL.get(initial, '')
         if not ini:
@@ -4423,16 +4394,6 @@ def build_lomari_syllable_map() -> dict[str, str]:
         for alias, syllable in alias_syllables.items():
             mapping.setdefault(roman_initial + alias, compat_initial + syllable)
 
-    for roman_initial, initial_jamo in LOMARI_SHORTCUT_INITIALS.items():
-        canonical_initial = LOMARI_L_TO_INITIAL.get(initial_jamo, '')
-        for suffix in ('n', 'ng'):
-            canonical_key = canonical_initial + suffix
-            if canonical_key in mapping:
-                mapping.setdefault(roman_initial + suffix, mapping[canonical_key])
-        compat_initial = L_TO_COMPAT.get(initial_jamo, initial_jamo)
-        for alias, syllable in alias_syllables.items():
-            mapping.setdefault(roman_initial + alias, compat_initial + syllable)
-
     # Bare n/m should stay literal under the Lomari-first reform.  They are
     # produced by systematic null-initial ㅡ+final generation above, so remove
     # them after the full syllable map is built.  Keep ng/mm as explicit
@@ -4455,10 +4416,7 @@ def build_lomari_syllable_map() -> dict[str, str]:
         'ue': 'ᅰ',
         'ui': 'ᅱ',
     }
-    for roman_initial, initial_jamo in {
-        **LOMARI_INITIAL_TO_L,
-        **LOMARI_SHORTCUT_INITIALS,
-    }.items():
+    for roman_initial, initial_jamo in LOMARI_INITIAL_TO_L.items():
         for rime, medial in glide_initial_rimes.items():
             mapping[roman_initial + rime] = compose_syllable(initial_jamo, medial, '')
 
@@ -4806,7 +4764,6 @@ ENGINE_NAMES = (
     'LOMARI_FINAL_TO_CODA',
     'LOMARI_INITIAL_TO_L',
     'LOMARI_L_TO_INITIAL',
-    'LOMARI_SHORTCUT_INITIALS',
     'LOMARI_SYLLABLE_MAP',
     'LOMARI_V_TO_RIME',
     'L_INDEX',

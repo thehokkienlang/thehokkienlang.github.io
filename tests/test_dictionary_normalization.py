@@ -106,7 +106,6 @@ class NormalizationTests(unittest.TestCase):
         app.text = SimpleNamespace(value=source, focus_set=Mock())
         app.text.get = lambda *args: app.text.value
         app.close_candidate_popup = Mock()
-        app.reset_lomari_buffer = Mock()
         app.normalization_session = SimplifiedNormalizationSession(
             SimplifiedNormalizationIndex(FIXTURE['entries']))
         app.normalization_session.update(source)

@@ -666,7 +666,6 @@ Later, outside this plan:
   the part of a row after a separator, so the window can match the web menu
   fully (5.3). TLI's own build now draws this look itself (9.4, P4); offering
   it upstream is public, so it waits for Haru's go-ahead.
-- The Pad's Lomari input mode.
 - Splitting `TextImeController` into state and view (4.2).
 - A settings tool (PIME's `configTool`) for options such as the candidate
   font size.

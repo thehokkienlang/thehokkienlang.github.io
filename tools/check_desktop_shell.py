@@ -51,9 +51,8 @@ def check_hidden_tones_in_bracketed_tsv_input() -> None:
     pad.keyboard_help_shifted = False
     for key in ['1', '2', '4', '5', 'Space', 'Shift', 'Backspace', '’']:
         assert pad.keyboard_guide_romanisation_hint(key) == '', key
-    for mode in ['lomari', 'bopomofo']:
-        pad.input_mode = SimpleNamespace(get=lambda: mode)
-        assert all(pad.keyboard_guide_romanisation_hint(key) == '' for key in hints)
+    pad.input_mode = SimpleNamespace(get=lambda: 'bopomofo')
+    assert all(pad.keyboard_guide_romanisation_hint(key) == '' for key in hints)
     pad.input_mode = SimpleNamespace(get=lambda: 'hangul')
     pad.composer = pad_module.Composer(output=source, cursor_pos=len(source))
     pad.hanri_instance_readings = []

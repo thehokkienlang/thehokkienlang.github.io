@@ -197,7 +197,6 @@ UI_TEXT = {
         'ime': 'IME',
         'keyboard': 'Keyboard:',
         'hangul': 'Hangul',
-        'lomari': 'Lomari (QWERTY)',
         'bopomofo': 'Bopomofo-style',
         'navigation_hint': 'Use Tab or arrow keys to navigate selections.',
         'hokkien_tab': 'Hanri + Hangul',
@@ -250,10 +249,6 @@ UI_TEXT = {
         'yes_tone_5': 'Yes, Tone 5 (Mid ˉ)',
         'no': 'No',
         'settings_e_to_ye_autocorrect': 'Autocorrect ㅔ+ㄱ/ㅇ to ㅖ+ㄱ/ㅇ',
-        'settings_lomari_key_style': 'Use POJ/Tai-lo style for Lomari keys',
-        'settings_lomari_key_style_standard': 'Standard Lomari',
-        'settings_lomari_key_style_poj': 'POJ style',
-        'settings_lomari_key_style_tailo': 'Tai-lo style',
         'settings_plain': 'HTML: Plain inline fragment',
         'settings_lomari_ruby_below': 'HTML: Lomari ruby below',
         'settings_lomari_next_line': 'HTML: Mandarin + Lomari mode',
@@ -263,12 +258,6 @@ UI_TEXT = {
         'settings_title': 'HTML: Title span',
         'hangul_help_title': 'Hangul keyboard',
         'hangul_help_subtitle': 'Click keys to type. Shift allows more letters to be typed.',
-        'lomari_help_title': 'Lomari keyboard',
-        'lomari_help_subtitle': 'Click keys to type. Shift allows more letters to be typed.',
-        'lomari_help_lower_title': 'Lowercase',
-        'lomari_help_shift_title': 'Shift → letter (jamo)',
-        'lomari_shift_initials_hint': 'Shift: U/I→으/의\nor→어',
-        'lomari_key_style_hint_ir': 'POJ/Tai-lo: ir→으',
     },
     'zh': {
         'app_title': APP_TITLE_ZH,
@@ -282,7 +271,6 @@ UI_TEXT = {
         'ime': '輸入法',
         'keyboard': '鍵盤：',
         'hangul': '諺文',
-        'lomari': '羅馬字（QWERTY）',
         'bopomofo': '注音式',
         'navigation_hint': '可用 Tab 或方向鍵切換選項。',
         'hokkien_tab': '漢字＋諺文',
@@ -335,10 +323,6 @@ UI_TEXT = {
         'yes_tone_5': '是，第 5 聲（中 ˉ）',
         'no': '否',
         'settings_e_to_ye_autocorrect': '自動將 ㅔ+ㄱ/ㅇ 改為 ㅖ+ㄱ/ㅇ',
-        'settings_lomari_key_style': '羅馬字按鍵使用 POJ／台羅風格',
-        'settings_lomari_key_style_standard': '標準羅馬字',
-        'settings_lomari_key_style_poj': 'POJ 風格',
-        'settings_lomari_key_style_tailo': '台羅風格',
         'settings_plain': 'HTML：純行內片段',
         'settings_lomari_ruby_below': 'HTML：下方羅馬字 ruby',
         'settings_lomari_next_line': 'HTML：華語＋羅馬字模式',
@@ -348,12 +332,6 @@ UI_TEXT = {
         'settings_title': 'HTML：標題 span',
         'hangul_help_title': '諺文鍵盤',
         'hangul_help_subtitle': '點按按鍵即可輸入。Shift 可輸入更多字母。',
-        'lomari_help_title': '羅馬字鍵盤',
-        'lomari_help_subtitle': '點按按鍵即可輸入。Shift 可輸入更多字母。',
-        'lomari_help_lower_title': '小寫',
-        'lomari_help_shift_title': 'Shift → 字母',
-        'lomari_shift_initials_hint': 'Shift：U/I→으/의\nor→어',
-        'lomari_key_style_hint_ir': 'POJ／台羅：ir→으',
     },
 }
 
@@ -881,501 +859,6 @@ def snap_atomic_special_medial_cursor(text: str, pos: int) -> int:
 
 def can_be_final_from_compat(ch: str) -> bool:
     return ch in COMPAT_TO_T
-
-
-LOMARI_GUIDE_NON_ROMAN_KEYS = set('zxcv')
-
-
-LOMARI_VOWEL_LETTERS = set('aeioudf')
-LOMARI_INPUT_TONE_SYMBOLS = set('ˆˋ`ˊˉꞈˎˏˍ') | INTERNAL_TONE_MARK_CHARS
-LOMARI_BOUNDARY_MARK = '\uE000'
-LOMARI_SHIFTED_SINGLE_VOWELS = {
-    'I': compose_syllable('ᄋ', 'ᅴ', ''),
-    'U': compose_syllable('ᄋ', 'ᅳ', ''),
-    'M': compose_syllable('ᄋ', 'ᅳ', 'ᆷ'),
-}
-LOMARI_SHIFTED_MULTI_VOWELS = {}
-LOMARI_SHIFTED_VOWEL_CHARS = set(LOMARI_SHIFTED_SINGLE_VOWELS)
-LOMARI_SHIFTED_LITERAL_UPPERCASE = set('QWDFY')
-LOMARI_KEY_STYLE_STANDARD = 'standard'
-LOMARI_KEY_STYLE_POJ = 'poj'
-LOMARI_KEY_STYLE_TAILO = 'tailo'
-LOMARI_KEY_STYLE_ALIASES = {
-    LOMARI_KEY_STYLE_POJ: [
-        ('chh', 'ch'),
-        ('ch', 'j'),
-        ('z', 'z'),
-        ('j', 'r'),
-        ('ioo', 'ior'),
-        ('ir', 'U'),
-        ('oo', 'or'),
-        ('onnh', 'orlh'),
-        ('onn', 'orl'),
-        ('nnh', 'lh'),
-        ('om', 'orm'),
-        ('op', 'orp'),
-        ('ok', 'ork'),
-        ('nn', 'l'),
-    ],
-    LOMARI_KEY_STYLE_TAILO: [
-        ('tsh', 'ch'),
-        ('ts', 'j'),
-        ('z', 'z'),
-        ('j', 'r'),
-        ('uai', 'oai'),
-        ('ua', 'oa'),
-        ('ioo', 'ior'),
-        ('ir', 'U'),
-        ('oo', 'or'),
-        ('onnh', 'orlh'),
-        ('onn', 'orl'),
-        ('nnh', 'lh'),
-        ('om', 'orm'),
-        ('op', 'orp'),
-        ('ok', 'ork'),
-        ('nn', 'l'),
-    ],
-}
-LOMARI_AMBIGUOUS_RIME_ALTERNATES = {
-    LOMARI_KEY_STYLE_POJ: [('oe', 'ue')],
-    LOMARI_KEY_STYLE_TAILO: [('ue', 'oe')],
-}
-
-
-def normalize_lomari_key_style(value: str) -> str:
-    value = str(value or LOMARI_KEY_STYLE_STANDARD)
-    if value in {LOMARI_KEY_STYLE_POJ, LOMARI_KEY_STYLE_TAILO}:
-        return value
-    return LOMARI_KEY_STYLE_STANDARD
-
-
-def apply_lomari_key_style_aliases(raw: str, style: str) -> str:
-    """Rewrite POJ/Tai-lo-style key spellings into standard Lomari keys."""
-    style = normalize_lomari_key_style(style)
-    aliases = LOMARI_KEY_STYLE_ALIASES.get(style, [])
-    if not aliases:
-        return raw
-
-    out: list[str] = []
-    i = 0
-    while i < len(raw):
-        for source, target in aliases:
-            if raw.startswith(source, i):
-                out.append(target)
-                i += len(source)
-                break
-        else:
-            out.append(raw[i])
-            i += 1
-    return ''.join(out)
-
-
-def lomari_key_style_alternate_raws(raw: str, style: str) -> list[str]:
-    """Return standard-Lomari raw alternatives for mode-native ambiguous rimes."""
-    style = normalize_lomari_key_style(style)
-    alternates = LOMARI_AMBIGUOUS_RIME_ALTERNATES.get(style, [])
-    source = normalize_lomari_raw_for_matching(raw)
-    result: list[str] = []
-    for typed_rime, alternate_rime in alternates:
-        start = 0
-        while True:
-            index = source.find(typed_rime, start)
-            if index == -1:
-                break
-            alternate = source[:index] + alternate_rime + source[index + len(typed_rime):]
-            alternate = apply_lomari_key_style_aliases(alternate, style)
-            if alternate and alternate not in result:
-                result.append(alternate)
-            start = index + 1
-
-    standard_source = apply_lomari_key_style_aliases(source, style)
-    for index, ch in enumerate(standard_source):
-        if ch != 'i':
-            continue
-        previous_ch = standard_source[index - 1].lower() if index > 0 else ''
-        next_ch = standard_source[index + 1].lower() if index + 1 < len(standard_source) else ''
-        if previous_ch in {'a', 'e', 'o', 'u'}:
-            continue
-        if next_ch in {'a', 'e', 'o', 'u', 'r'}:
-            continue
-        alternate = standard_source[:index] + 'I' + standard_source[index + 1:]
-        if alternate and alternate not in result and alternate != standard_source:
-            result.append(alternate)
-    return result
-
-
-def lomari_double_final_vowel(rime: str) -> str:
-    for i in range(len(rime) - 1, -1, -1):
-        if rime[i] in LOMARI_VOWEL_LETTERS:
-            return rime[:i + 1] + rime[i] + rime[i + 1:]
-    return rime
-
-
-LOMARI_CASE_SENSITIVE_MAP = {
-    key: value
-    for key, value in LOMARI_SYLLABLE_MAP.items()
-    if any(ch.isupper() for ch in key)
-}
-LOMARI_CASE_SENSITIVE_MAP.update({
-    'kUn': compose_syllable('ᄀ', 'ᅳ', 'ᆫ'),
-    'gUn': compose_syllable('ᄁ', 'ᅳ', 'ᆫ'),
-    'khUn': compose_syllable('ᄏ', 'ᅳ', 'ᆫ'),
-    'zUn': compose_syllable('ᄏ', 'ᅳ', 'ᆫ'),
-    'hUn': compose_syllable('ᄒ', 'ᅳ', 'ᆫ'),
-})
-LOMARI_CASE_SENSITIVE_KEYS = sorted(LOMARI_CASE_SENSITIVE_MAP, key=len, reverse=True)
-LOMARI_SYLLABLE_KEYS = sorted(LOMARI_SYLLABLE_MAP, key=len, reverse=True)
-LOMARI_PREFIXES = {
-    key[:i]
-    for key in [*LOMARI_SYLLABLE_KEYS, *LOMARI_CASE_SENSITIVE_KEYS]
-    for i in range(1, len(key))
-}
-
-
-def normalize_lomari_raw_for_matching(raw: str) -> str:
-    """Normalise tone symbols while preserving case for Lomari parsing."""
-    return normalize_tone_symbols_to_digits(raw)
-
-
-def format_lomari_hangul_tones(text: str) -> str:
-    """Show tone marks after Lomari-converted Hangul while preserving tone 3."""
-    out: list[str] = []
-    for ch in normalize_tone_symbols_to_digits(text):
-        if ch in TONE_DIGITS and can_attach_tone_to_output_chars(out):
-            if ch == '3':
-                out.append(INTERNAL_TONE_MARKS[ch])
-            else:
-                out.append(display_reading_tones(ch))
-        else:
-            out.append(ch)
-    return ''.join(out)
-
-
-def lomari_value_rank(value: str) -> tuple[int, int, int, int, int]:
-    if not value:
-        return (0, 0, 0, 0, 0)
-    if len(value) == 1 and '가' <= value <= '힣':
-        decomposed = decompose_precomposed_syllable(value)
-        final_count = 1 if decomposed is not None and decomposed[2] else 0
-        return (0, final_count, 1, 0, 0)
-    if len(value) >= 2 and is_initial_jamo(value[0]) and is_vowel_jamo(value[1]):
-        final_count = 1 if any((ch in T_INDEX and ch != '') for ch in value[2:]) else 0
-        return (0, final_count, 0, 1, 0)
-    if (
-        len(value) == 2
-        and '\u3130' <= value[0] <= '\u318F'
-        and '\uAC00' <= value[1] <= '\uD7A3'
-    ):
-        return (0, 0, 1, 0, 1)
-    if all('㄰' <= ch <= '㆏' for ch in value):
-        return (len(value), 0, 0, 0, 0)
-    return (1, 0, 0, 0, 0)
-
-
-def lomari_segment_contains_shifted_vowel(segment: str) -> bool:
-    return any(ch in LOMARI_SHIFTED_VOWEL_CHARS for ch in segment)
-
-
-def maybe_autocorrect_lomari_e_to_ye(value: str, enabled: bool) -> str:
-    if not enabled or len(value) != 1 or not ('가' <= value <= '힣'):
-        return value
-    decomposed = decompose_precomposed_syllable(value)
-    if decomposed is None:
-        return value
-    initial, medial, final = decomposed
-    if should_autocorrect_e_to_ye_before_final(initial, medial, final):
-        return compose_syllable(initial, 'ᅨ', final)
-    return value
-
-
-def lomari_parsed_syllable_parts(value: str) -> tuple[str, str, str] | None:
-    if len(value) == 1 and '가' <= value <= '힣':
-        return decompose_precomposed_syllable(value)
-    if len(value) >= 2 and is_initial_jamo(value[0]) and is_vowel_jamo(value[1]):
-        finals = ''.join(ch for ch in value[2:] if ch in T_INDEX and ch != '')
-        return value[0], value[1], finals
-    return None
-
-
-def lomari_raw_starts_with_vowel(raw_tail: str) -> bool:
-    if not raw_tail:
-        return False
-    tail = raw_tail.lower()
-    return any(tail.startswith(vowel) for vowel in (
-        'iau', 'ior', 'ie', 'io', 'iu', 'ia',
-        'au', 'ai', 'oa', 'oe', 'ue', 'ui',
-        'a', 'e', 'i', 'o', 'u',
-    ))
-
-
-def lomari_raw_starts_with_yw_initial_rime(raw_tail: str) -> bool:
-    if not raw_tail:
-        return False
-    tail = raw_tail.lower()
-    return any(tail.startswith(rime) for rime in (
-        'iau', 'ior', 'ia', 'ie', 'io', 'iu', 'ue', 'ui',
-    ))
-
-
-def should_skip_lomari_u_final_before_vowel(_key: str, value: str, raw_tail: str) -> bool:
-    if not lomari_raw_starts_with_vowel(raw_tail):
-        return False
-    parsed = lomari_parsed_syllable_parts(value)
-    if parsed is None:
-        return False
-    initial, medial, final = parsed
-    if medial != 'ᅳ' or not final:
-        return False
-    if final in {'ᆷ', 'ᆼ'}:
-        return False
-    if final == 'ᆫ' and compose_syllable(initial, medial, final) in {
-        compose_syllable('ᄀ', 'ᅳ', 'ᆫ'),
-        compose_syllable('ᄁ', 'ᅳ', 'ᆫ'),
-        compose_syllable('ᄏ', 'ᅳ', 'ᆫ'),
-        compose_syllable('ᄒ', 'ᅳ', 'ᆫ'),
-    }:
-        return False
-    return True
-
-
-def split_lomari_final_before_vowel(key: str, value: str, raw_tail: str) -> tuple[str, int] | None:
-    """Let a typed final consonant become the next onset before a vowel.
-
-    This mirrors the Hangul keyboard's ㄱ/ㅂ/etc. segmentation behavior:
-    paipai should settle as 배배, not 뱁애.  Nasal finals stay conservative
-    because ng/m carry explicit Hokkien syllable-final meaning in Lomari.
-    """
-    if len(key) <= 1 or not lomari_raw_starts_with_vowel(raw_tail):
-        return None
-    parsed = lomari_parsed_syllable_parts(value)
-    if parsed is None:
-        return None
-    initial, medial, final = parsed
-    if not final:
-        return None
-
-    key_lower = key.lower()
-    if final in T_SPLIT:
-        keep_final, move_final = T_SPLIT[final]
-        coda = LOMARI_FINAL_TO_CODA.get(move_final, '')
-        if coda and key_lower.endswith(coda):
-            return compose_syllable(initial, medial, keep_final), len(coda)
-        return None
-
-    if final in {'ᆷ', 'ᆼ'}:
-        coda = LOMARI_FINAL_TO_CODA.get(final, '')
-        if (
-            coda
-            and len(key_lower) > len(coda)
-            and key_lower.endswith(coda)
-            and lomari_raw_starts_with_yw_initial_rime(raw_tail)
-        ):
-            return compose_syllable(initial, medial, ''), len(coda)
-        return None
-    if (
-        final == 'ᆫ'
-        and medial == 'ᅳ'
-        and compose_syllable(initial, medial, final) in {
-            compose_syllable('ᄀ', 'ᅳ', 'ᆫ'),
-            compose_syllable('ᄁ', 'ᅳ', 'ᆫ'),
-            compose_syllable('ᄏ', 'ᅳ', 'ᆫ'),
-            compose_syllable('ᄒ', 'ᅳ', 'ᆫ'),
-        }
-    ):
-        return None
-    if final not in T_TO_L:
-        return None
-
-    coda = LOMARI_FINAL_TO_CODA.get(final, '')
-    if coda and key_lower.endswith(coda):
-        return compose_syllable(initial, medial, ''), len(coda)
-    return None
-
-
-def convert_lomari_raw_to_hangul(
-    raw: str,
-    e_to_ye_autocorrect: bool = True,
-    lomari_key_style: str = LOMARI_KEY_STYLE_STANDARD,
-    split_finals_before_vowels: bool = True,
-) -> str:
-    """Convert one active Lomari run with case-sensitive shifted vowel rules."""
-    src = normalize_lomari_raw_for_matching(raw)
-    if LOMARI_BOUNDARY_MARK in src:
-        converted = ''.join(
-            convert_lomari_raw_to_hangul(
-                part,
-                e_to_ye_autocorrect=e_to_ye_autocorrect,
-                lomari_key_style=lomari_key_style,
-                split_finals_before_vowels=split_finals_before_vowels,
-            )
-            for part in src.split(LOMARI_BOUNDARY_MARK)
-            if part
-        )
-        return converted + ('-' if src.endswith(LOMARI_BOUNDARY_MARK) else '')
-    src = apply_lomari_key_style_aliases(src, lomari_key_style)
-    memo: dict[int, tuple[tuple[int, int, int, int, int, int, int], str]] = {}
-
-    def best_from(i: int) -> tuple[tuple[int, int, int, int, int, int, int], str]:
-        if i >= len(src):
-            return (0, 0, 0, 0, 0, 0, 0), ''
-        if i in memo:
-            return memo[i]
-
-        ch = src[i]
-        if ch in TONE_DIGITS:
-            next_score, next_text = best_from(i + 1)
-            result = next_score, ch + next_text
-            memo[i] = result
-            return result
-
-        best_score: tuple[int, int, int, int, int, int, int] | None = None
-        best_text = ''
-
-        for key, value in sorted(LOMARI_SHIFTED_MULTI_VOWELS.items(), key=lambda item: -len(item[0])):
-            if not src.startswith(key, i):
-                continue
-            tail_score, tail_text = best_from(i + len(key))
-            score = (tail_score[0], tail_score[1] - 1, tail_score[2], tail_score[3], tail_score[4], tail_score[5], len(key) + tail_score[6])
-            text = value + tail_text
-            if best_score is None or score > best_score:
-                best_score = score
-                best_text = text
-        if best_score is not None:
-            result = best_score, best_text
-            memo[i] = result
-            return result
-
-        for key in LOMARI_CASE_SENSITIVE_KEYS:
-            if not src.startswith(key, i):
-                continue
-            value = maybe_autocorrect_lomari_e_to_ye(LOMARI_CASE_SENSITIVE_MAP[key], e_to_ye_autocorrect)
-            j = i + len(key)
-            split_result = split_lomari_final_before_vowel(key, value, src[j:]) if split_finals_before_vowels else None
-            if split_result is not None:
-                split_value, backtrack = split_result
-                value = split_value
-                j -= backtrack
-            elif should_skip_lomari_u_final_before_vowel(key, value, src[j:]):
-                continue
-            tone = ''
-            if j < len(src) and src[j] in TONE_DIGITS:
-                tone = src[j]
-                j += 1
-            tail_score, tail_text = best_from(j)
-            standalone_count, final_count, full_count, cluster_count, split_count = lomari_value_rank(value)
-            score = (
-                -standalone_count + tail_score[0],
-                -1 + tail_score[1],
-                -split_count + tail_score[2],
-                tail_score[3],
-                full_count + tail_score[4],
-                cluster_count + tail_score[5],
-                len(key) + tail_score[6],
-            )
-            text = value + tone + tail_text
-            if best_score is None or score > best_score:
-                best_score = score
-                best_text = text
-
-        if best_score is not None:
-            result = best_score, best_text
-            memo[i] = result
-            return result
-
-        if ch in LOMARI_SHIFTED_SINGLE_VOWELS:
-            tail_score, tail_text = best_from(i + 1)
-            score = (tail_score[0], tail_score[1] - 1, tail_score[2], tail_score[3], tail_score[4], tail_score[5], 1 + tail_score[6])
-            text = LOMARI_SHIFTED_SINGLE_VOWELS[ch] + tail_text
-            if best_score is None or score > best_score:
-                best_score = score
-                best_text = text
-            result = best_score, best_text
-            memo[i] = result
-            return result
-
-        if ch in LOMARI_SHIFTED_LITERAL_UPPERCASE:
-            tail_score, tail_text = best_from(i + 1)
-            result = (tail_score[0] - 1, tail_score[1], tail_score[2], tail_score[3], tail_score[4], tail_score[5], 1 + tail_score[6]), ch + tail_text
-            memo[i] = result
-            return result
-
-        lower_src = src[:i] + src[i:].lower()
-        for key in LOMARI_SYLLABLE_KEYS:
-            if not lower_src.startswith(key, i):
-                continue
-            raw_segment = src[i:i + len(key)]
-            if lomari_segment_contains_shifted_vowel(raw_segment):
-                continue
-            value = maybe_autocorrect_lomari_e_to_ye(LOMARI_SYLLABLE_MAP[key], e_to_ye_autocorrect)
-            j = i + len(key)
-            split_result = split_lomari_final_before_vowel(raw_segment, value, src[j:]) if split_finals_before_vowels else None
-            if split_result is not None:
-                split_value, backtrack = split_result
-                value = split_value
-                j -= backtrack
-            elif should_skip_lomari_u_final_before_vowel(raw_segment, value, src[j:]):
-                continue
-            tone = ''
-            if j < len(src) and src[j] in TONE_DIGITS:
-                tone = src[j]
-                j += 1
-            tail_score, tail_text = best_from(j)
-            standalone_count, final_count, full_count, cluster_count, split_count = lomari_value_rank(value)
-            score = (
-                -standalone_count + tail_score[0],
-                -1 + tail_score[1],
-                -split_count + tail_score[2],
-                tail_score[3],
-                full_count + tail_score[4],
-                cluster_count + tail_score[5],
-                len(key) + tail_score[6],
-            )
-            text = value + tone + tail_text
-            if best_score is None or score > best_score:
-                best_score = score
-                best_text = text
-
-        if best_score is None:
-            tail_score, tail_text = best_from(i + 1)
-            best_score = (tail_score[0] - 1, tail_score[1] - 1, tail_score[2], tail_score[3], tail_score[4], tail_score[5], tail_score[6])
-            best_text = src[i].lower() + tail_text
-
-        result = best_score, best_text
-        memo[i] = result
-        return result
-
-    return format_lomari_hangul_tones(best_from(0)[1])
-
-
-def lomari_loose_candidate_alternate_texts(
-    raw: str,
-    e_to_ye_autocorrect: bool = True,
-    lomari_key_style: str = LOMARI_KEY_STYLE_STANDARD,
-) -> list[str]:
-    """Return candidate-only alternate readings for ambiguous Lomari parsing.
-
-    Live Lomari typing favours visible syllable breaks before a following
-    vowel, e.g. kinarit -> 기나띧.  Candidate lookup is allowed to be looser
-    and also check the unsplit parse, e.g. 긴아띧, so dictionary entries like
-    今仔日 remain reachable without forcing the user to type -詞.
-    """
-    normal = convert_lomari_raw_to_hangul(
-        raw,
-        e_to_ye_autocorrect=e_to_ye_autocorrect,
-        lomari_key_style=lomari_key_style,
-        split_finals_before_vowels=True,
-    )
-    unsplit = convert_lomari_raw_to_hangul(
-        raw,
-        e_to_ye_autocorrect=e_to_ye_autocorrect,
-        lomari_key_style=lomari_key_style,
-        split_finals_before_vowels=False,
-    )
-    result: list[str] = []
-    for item in (unsplit,):
-        if item and item != normal and item not in result:
-            result.append(item)
-    return result
 
 
 PREVIEW_TONE_COMBINING_MARK_LOMARI = {
@@ -2772,18 +2255,14 @@ class HokkienIMEPad:
         # toggling back on can restore the exact original Hanri choices only if
         # the user has not edited the Hangulised text.
         self.hanri_toggle_snapshot = None
-        # Input mode: Hangul uses the Korean 2-beolsik layout; Lomari uses
-        # QWERTY romanisation and converts it live into Hangul.
+        # Input mode: Hangul (the Korean 2-beolsik layout) or Bopomofo.
         self.input_mode = tk.StringVar(value='hangul')
-        self.lomari_raw = ''
-        self.lomari_start_snapshot = None
         self.bopomofo_boundary_marker_pos = None
         # Controls whether pure Hangul output keeps tone marks.
         # Hanri candidates themselves never receive tone marks.
         self.output_tones_on = tk.BooleanVar(value=True)
         self.e_to_ye_autocorrect_on = tk.BooleanVar(value=True)
         self.composer.e_to_ye_autocorrect_enabled = self.e_to_ye_autocorrect_on.get
-        self.lomari_key_style = tk.StringVar(value=LOMARI_KEY_STYLE_STANDARD)
         self.candidate_popup = None
         self.candidate_listbox = None
         self.candidate = None
@@ -2833,7 +2312,6 @@ class HokkienIMEPad:
         self.ime_button = None
         self.keyboard_label = None
         self.hangul_button = None
-        self.lomari_button = None
         self.bopomofo_button = None
         self.navigation_hint_label = None
         self.hokkien_tab_label = None
@@ -2918,10 +2396,6 @@ class HokkienIMEPad:
         self.render()
         self.root.after_idle(self.apply_startup_topmost)
 
-    def reset_lomari_buffer(self) -> None:
-        self.lomari_raw = ''
-        self.lomari_start_snapshot = None
-
     def reset_bopomofo_boundary(self, remove_marker: bool = True) -> None:
         pos = self.bopomofo_boundary_marker_pos
         self.bopomofo_boundary_marker_pos = None
@@ -2956,7 +2430,6 @@ class HokkienIMEPad:
     def on_input_mode_changed(self) -> None:
         self.close_candidate_popup()
         self.key_history = []
-        self.reset_lomari_buffer()
         self.reset_bopomofo_boundary()
         self.composer.commit()
         self.render()
@@ -3186,7 +2659,6 @@ class HokkienIMEPad:
             (self.ime_button, 'ime'),
             (self.keyboard_label, 'keyboard'),
             (self.hangul_button, 'hangul'),
-            (self.lomari_button, 'lomari'),
             (self.bopomofo_button, 'bopomofo'),
             (self.navigation_hint_label, 'navigation_hint'),
             (self.hokkien_tab_label, 'hokkien_tab'),
@@ -3214,7 +2686,6 @@ class HokkienIMEPad:
             (self.ime_button, ui_bold_font),
             (self.keyboard_label, ui_font),
             (self.hangul_button, ui_bold_font),
-            (self.lomari_button, ui_bold_font),
             (self.bopomofo_button, ui_bold_font),
             (self.navigation_hint_label, ui_font),
             (self.hokkien_tab_label, ui_tab_font),
@@ -3281,7 +2752,6 @@ class HokkienIMEPad:
                 (self.taipei_button, 54),
                 (self.singapore_button, 66),
                 (self.hangul_button, 56),
-                (self.lomari_button, 116),
                 (self.bopomofo_button, 66),
                 (self.keyboard_help_button, 108),
             ]
@@ -3294,7 +2764,6 @@ class HokkienIMEPad:
                 (self.taipei_button, 64),
                 (self.singapore_button, 92),
                 (self.hangul_button, 70),
-                (self.lomari_button, 132),
                 (self.bopomofo_button, 112),
                 (self.keyboard_help_button, 132),
             ]
@@ -3396,23 +2865,6 @@ class HokkienIMEPad:
             variable=self.e_to_ye_autocorrect_on,
             command=self.on_e_to_ye_autocorrect_setting_changed,
         )
-        lomari_style_menu = tk.Menu(menu, tearoff=False)
-        try:
-            lomari_style_menu.configure(font=self.ui_font_tuple())
-        except Exception:
-            pass
-        for label_key, value in (
-            ('settings_lomari_key_style_standard', LOMARI_KEY_STYLE_STANDARD),
-            ('settings_lomari_key_style_poj', LOMARI_KEY_STYLE_POJ),
-            ('settings_lomari_key_style_tailo', LOMARI_KEY_STYLE_TAILO),
-        ):
-            lomari_style_menu.add_radiobutton(
-                label=self.tr(label_key),
-                variable=self.lomari_key_style,
-                value=value,
-                command=self.on_lomari_key_style_changed,
-            )
-        menu.add_cascade(label=self.tr('settings_lomari_key_style'), menu=lomari_style_menu)
         menu.add_separator()
         menu.add_radiobutton(
             label=self.tr('settings_plain'),
@@ -3839,14 +3291,6 @@ class HokkienIMEPad:
             command=self.on_input_mode_changed,
         )
         self.hangul_button.pack(side='left', padx=(6, 0))
-        self.lomari_button = self.make_modern_radio_toggle(
-            keyboard_controls,
-            text=self.tr('lomari'),
-            variable=self.input_mode,
-            value='lomari',
-            command=self.on_input_mode_changed,
-        )
-        self.lomari_button.pack(side='left', padx=(6, 0))
         self.bopomofo_button = self.make_modern_radio_toggle(
             keyboard_controls,
             text=self.tr('bopomofo'),
@@ -4063,21 +3507,13 @@ class HokkienIMEPad:
         if self.keyboard_help_content is None:
             return
         self.clear_keyboard_help_content()
-        if self.input_mode.get() == 'lomari':
-            self.show_lomari_keyboard_help()
-        elif self.input_mode.get() == 'bopomofo':
+        if self.input_mode.get() == 'bopomofo':
             self.show_bopomofo_keyboard_help()
         else:
             self.show_hangul_keyboard_help()
 
     def show_hangul_keyboard_help(self) -> None:
         """Display the clickable Hangul keyboard layout."""
-        if self.keyboard_help_content is None:
-            return
-        self.show_clickable_keyboard_help(show_hangul_output=True)
-
-    def show_lomari_keyboard_help(self) -> None:
-        """Display the clickable Lomari keyboard layout."""
         if self.keyboard_help_content is None:
             return
         self.show_clickable_keyboard_help(show_hangul_output=True)
@@ -4132,20 +3568,6 @@ class HokkienIMEPad:
     def keyboard_guide_row_width(self, row: list[str]) -> int:
         return sum(self.keyboard_guide_keycap_width(key) + 6 for key in row)
 
-    def add_lomari_keyboard_inline_hint(self, parent, bg: str, muted: str, wraplength: int) -> None:
-        hint_text = self.tr('lomari_shift_initials_hint')
-        if normalize_lomari_key_style(self.lomari_key_style.get()) != LOMARI_KEY_STYLE_STANDARD:
-            hint_text += '\n' + self.tr('lomari_key_style_hint_ir')
-        tk.Label(
-            parent,
-            text=hint_text,
-            font=self.ui_font_tuple(8),
-            bg=bg,
-            fg=muted,
-            wraplength=wraplength,
-            justify='left',
-        ).place(relx=1.0, x=-2, rely=0.5, anchor='e')
-
     def show_clickable_keyboard_help(self, show_hangul_output: bool) -> None:
         bg = getattr(self, 'card_bg', '#ffffff')
         muted = '#5f6368'
@@ -4170,18 +3592,6 @@ class HokkienIMEPad:
                 row_frame.place(relx=0.5, rely=0.5, anchor='center')
                 backspace_frame = tk.Frame(row_container, bg=bg)
                 backspace_frame.place(relx=1.0, rely=0.0, anchor='ne')
-                if self.input_mode.get() == 'lomari':
-                    displayed_keys = [key for key in row if key != 'Backspace']
-                    hint_width = max(120, (full_row_width - self.keyboard_guide_row_width(displayed_keys)) // 2 - 10)
-                    self.add_lomari_keyboard_inline_hint(row_container, bg, muted, hint_width)
-            elif self.input_mode.get() == 'lomari' and row_index == 0:
-                row_container = tk.Frame(keyboard, bg=bg, width=full_row_width, height=52)
-                row_container.pack(anchor='center', pady=(0, 6))
-                row_container.pack_propagate(False)
-                row_frame = tk.Frame(row_container, bg=bg)
-                row_frame.place(relx=0.5, rely=0.5, anchor='center')
-                hint_width = max(120, (full_row_width - self.keyboard_guide_row_width(row)) // 2 - 10)
-                self.add_lomari_keyboard_inline_hint(row_container, bg, muted, hint_width)
             elif row == ['Space'] and self.input_mode.get() == 'hangul':
                 row_container = tk.Frame(keyboard, bg=bg, width=full_row_width, height=26)
                 row_container.pack(anchor='center', pady=(4, 0))
@@ -4235,11 +3645,8 @@ class HokkienIMEPad:
                 list('zxcvbnm,./'),
                 ['Ctrl', 'Shift', 'Space', '’', 'Backspace'],
             ]
-        top_row = ['1', '2', '4', '5']
-        if self.input_mode.get() == 'lomari':
-            top_row.append('-')
         return [
-            top_row + ['Backspace'],
+            ['1', '2', '4', '5', 'Backspace'],
             list('qwertyuiop'),
             list('asdfghjkl'),
             ['Shift'] + list('zxcvbnm') + ['’'],
@@ -4258,49 +3665,14 @@ class HokkienIMEPad:
             if self.keyboard_help_shifted and shifted_key in BOPOMOFO_SHIFT_VOWEL_KEYS:
                 return shifted_key
             return key
-        if self.input_mode.get() == 'lomari' and key == '-':
-            return LOMARI_BOUNDARY_MARK
-        if self.input_mode.get() == 'lomari' and self.keyboard_help_shifted:
-            shifted_lomari = {
-                'er': 'Er',
-                'au': 'Au',
-                'iau': 'Iau',
-            }
-            if key in shifted_lomari:
-                return shifted_lomari[key]
-            if len(key) == 1:
-                return key.upper()
-            return key
         if self.keyboard_help_shifted and len(key) == 1:
             return key.upper()
         return key
 
     def keyboard_guide_key_label(self, key: str) -> str:
-        if self.input_mode.get() in {'lomari', 'bopomofo'} and key == '-':
+        if self.input_mode.get() == 'bopomofo' and key == '-':
             return '-詞'
         return {'Shift': '⇧', 'Backspace': '⌫'}.get(key, key)
-
-    def keyboard_guide_lomari_output(self, key: str) -> tuple[str, bool]:
-        """Return (label, bold) for one Lomari keycap output.
-
-        In the unshifted guide, a key that types a complete ㅇ-initial vowel
-        syllable is labelled with its corresponding standalone letter in bold.
-        Example: e types 에, but the keycap displays bold ㅔ.  Activating Shift
-        displays the actual standalone-letter output in the normal upright font.
-        """
-        sequence = self.keyboard_guide_key_sequence(key)
-        if sequence in TONE_DIGITS:
-            return {'1': 'ˆ', '2': 'ˋ', '4': 'ˊ', '5': 'ˉ'}.get(sequence, ''), False
-        if sequence == LOMARI_BOUNDARY_MARK:
-            return '', False
-        output = convert_lomari_raw_to_hangul(
-            sequence,
-            lomari_key_style=self.lomari_key_style.get(),
-        ).replace(INTERNAL_TONE_MARKS.get('3', ''), '')
-        if not any(is_hangulish_for_tone(ch) for ch in output):
-            return '', False
-
-        return output, False
 
     def keyboard_guide_key_output(self, key: str, show_hangul_output: bool) -> str:
         if not show_hangul_output or key in {'Ctrl', 'Shift', 'Space', 'Backspace'}:
@@ -4312,8 +3684,6 @@ class HokkienIMEPad:
             if self.keyboard_help_shifted and key in BOPOMOFO_SHIFTED_PUNCTUATION:
                 return BOPOMOFO_SHIFTED_PUNCTUATION[key]
             return BOPOMOFO_GUIDE_OUTPUTS.get(sequence, '')
-        if self.input_mode.get() == 'lomari':
-            return self.keyboard_guide_lomari_output(key)[0]
         if len(sequence) == 1:
             if sequence in TONE_DIGITS:
                 return {'1': 'ˆ', '2': 'ˋ', '4': 'ˊ', '5': 'ˉ'}.get(sequence, '')
@@ -4475,7 +3845,7 @@ class HokkienIMEPad:
             is_control
             or key == '’'
             or (
-                self.input_mode.get() in {'lomari', 'bopomofo'}
+                self.input_mode.get() == 'bopomofo'
                 and key == '-'
                 and not bopomofo_shifted_punctuation
             )
@@ -4483,13 +3853,10 @@ class HokkienIMEPad:
         width = self.keyboard_guide_keycap_width(key)
         guide_muted = '#9aa0a6'
 
-        if self.input_mode.get() in {'lomari', 'bopomofo'} and key == '-' and not bopomofo_shifted_punctuation:
+        if self.input_mode.get() == 'bopomofo' and key == '-' and not bopomofo_shifted_punctuation:
             canvas = tk.Canvas(cap, bg=fill, highlightthickness=0, bd=0)
             canvas.pack(fill='both', expand=True)
-            if self.input_mode.get() == 'bopomofo':
-                canvas.create_text(8, 8, text='-', font=key_font, fill=guide_muted, anchor='nw')
-            else:
-                canvas.create_text(width // 2, 11, text='-', font=key_font, fill=guide_muted)
+            canvas.create_text(8, 8, text='-', font=key_font, fill=guide_muted, anchor='nw')
             canvas.create_text(width // 2, 33, text='-詞', font=(self.hanri_font_family, 9, 'bold'), fill=guide_muted)
             return
 
@@ -4519,38 +3886,25 @@ class HokkienIMEPad:
 
         char = self.keyboard_guide_key_sequence(key)
         output = self.keyboard_guide_key_output(key, show_hangul_output)
-        key_font_to_use = (
-            (self.lomari_font_family, 9, 'bold italic')
-            if self.input_mode.get() == 'lomari' and key in LOMARI_GUIDE_NON_ROMAN_KEYS
-            else key_font
-        )
-        output_is_bold = bool(
-            show_hangul_output
-            and self.input_mode.get() == 'lomari'
-            and self.keyboard_guide_lomari_output(key)[1]
-        )
         canvas = tk.Canvas(cap, bg=fill, highlightthickness=0, bd=0)
         canvas.pack(fill='both', expand=True)
         if output and char in TONE_DIGITS:
-            canvas.create_text(width // 2, 12, text=char, font=key_font_to_use, fill=guide_muted)
+            canvas.create_text(width // 2, 12, text=char, font=key_font, fill=guide_muted)
             canvas.create_text(width // 2, 35, text=output, font=self.tone_font, fill='#202124')
             return
 
         value_text = output if output else ('' if show_hangul_output else char)
-        if output_is_bold:
-            value_font_to_use = (self.hangul_font_family, 12, 'bold')
-        else:
-            value_font_to_use = value_font if output else (self.lomari_font_family, 12)
+        value_font_to_use = value_font if output else (self.lomari_font_family, 12)
         value_fill = '#202124'
         romanisation = self.keyboard_guide_romanisation_hint(key) if self.keyboard_romanisation_hints.get() else ''
         if romanisation:
-            canvas.create_text(4, 8, text=char, font=key_font_to_use, fill=guide_muted, anchor='nw')
+            canvas.create_text(4, 8, text=char, font=key_font, fill=guide_muted, anchor='nw')
             canvas.create_text(width - 4, 8, text=output,
                                font=(self.hangul_font_family, 8), fill=guide_muted, anchor='ne')
             value_text = romanisation
             value_font_to_use = (self.lomari_font_family, 12)
         else:
-            canvas.create_text(width // 2, 11, text=char, font=key_font_to_use, fill=guide_muted)
+            canvas.create_text(width // 2, 11, text=char, font=key_font, fill=guide_muted)
         canvas.create_text(width // 2, 34, text=value_text, font=value_font_to_use, fill=value_fill)
 
     def bind_keyboard_guide_keycap_events(self, cap, key: str) -> None:
@@ -4675,21 +4029,15 @@ class HokkienIMEPad:
             char = self.normalize_apostrophe_input(char)
             if not self.ime_on.get():
                 self.key_history = []
-                self.reset_lomari_buffer()
                 self.composer.insert_literal(char)
-            elif self.input_mode.get() == 'lomari':
-                self.key_history = []
-                self.process_lomari_mode_char(char)
             elif self.input_mode.get() == 'bopomofo':
                 self.key_history = []
-                self.reset_lomari_buffer()
                 if was_ctrled and char in BOPOMOFO_CTRL_PUNCTUATION.values():
                     self.reset_bopomofo_boundary()
                     self.composer.insert_literal(char)
                 else:
                     self.process_bopomofo_mode_char(char)
             else:
-                self.reset_lomari_buffer()
                 self.process_hokkien_sequence_or_standard(char)
                 if char in TONE_DIGITS:
                     self.apply_tone_digit_display_to_latest_input(char)
@@ -4718,10 +4066,7 @@ class HokkienIMEPad:
         self.push_undo_state()
         if replacing_selection:
             self.delete_selection_if_any(push_undo=False)
-        elif self.input_mode.get() == 'lomari' and self.backspace_lomari_mode():
-            pass
         else:
-            self.reset_lomari_buffer()
             backspace_info = self.composer.backspace()
             self.prepare_special_backspace_reinflate(backspace_info)
         self.key_history = []
@@ -4734,33 +4079,6 @@ class HokkienIMEPad:
             self.refresh_keyboard_guide_keycaps_for_ctrl()
         self.maybe_show_hanri_candidates()
         self.text.focus_set()
-
-    def add_lomari_guide_table(
-        self,
-        parent,
-        column: int,
-        heading: str,
-        rows: list[tuple[str, str]],
-        key_font,
-        value_font,
-        header_font,
-        bg: str,
-    ) -> None:
-        frame = tk.Frame(parent, bg=bg, highlightthickness=1, highlightbackground='#dadce0')
-        frame.grid(row=0, column=column, sticky='nsew', padx=(0, 8) if column == 0 else (8, 0))
-        frame.grid_columnconfigure(0, weight=1)
-        frame.grid_columnconfigure(1, weight=1)
-
-        heading_label = tk.Label(frame, text=heading, font=header_font, bg='#f1f3f4', fg='#202124', anchor='w')
-        heading_label.grid(row=0, column=0, columnspan=2, sticky='ew', padx=0, pady=0, ipady=5)
-
-        for row_index, (keys, output) in enumerate(rows, start=1):
-            row_bg = '#ffffff' if row_index % 2 else '#f8fafd'
-            left_font = value_font if any(ch in keys for ch in {'ㆁ', 'ㅇ'}) else key_font
-            left = tk.Label(frame, text=keys, font=left_font, bg=row_bg, fg='#202124', anchor='w', padx=8, pady=5)
-            right = tk.Label(frame, text=output, font=value_font, bg=row_bg, fg='#202124', anchor='w', padx=8, pady=5)
-            left.grid(row=row_index, column=0, sticky='ew')
-            right.grid(row=row_index, column=1, sticky='ew')
 
     def toggle_keyboard_help(self) -> None:
         """Open/close the keyboard guide."""
@@ -5113,7 +4431,6 @@ class HokkienIMEPad:
             self.hanri_instance_text_snapshot = self.composer.output
         self.composer.clamp_cursor()
         self.key_history = []
-        self.reset_lomari_buffer()
         self.close_candidate_popup()
 
     def undo_last_action(self) -> str:
@@ -5235,7 +4552,6 @@ class HokkienIMEPad:
         """
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
         self.composer.commit()
         self.render()
         try:
@@ -5398,7 +4714,6 @@ class HokkienIMEPad:
 
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
 
         if selected is None:
             self.composer.commit()
@@ -5425,7 +4740,6 @@ class HokkienIMEPad:
         self.composer.cursor_pos = start
         self.composer.initial = self.composer.medial = self.composer.final = ''
         self.key_history = []
-        self.reset_lomari_buffer()
         self.close_candidate_popup()
         return True
 
@@ -5459,7 +4773,6 @@ class HokkienIMEPad:
         self.composer.cursor_pos = start
         self.composer.initial = self.composer.medial = self.composer.final = ''
         self.key_history = []
-        self.reset_lomari_buffer()
         self.close_candidate_popup()
         self.render()
         self.status.configure(text='Cut to clipboard.')
@@ -5488,7 +4801,6 @@ class HokkienIMEPad:
             except tk.TclError:
                 pass
         self.key_history = []
-        self.reset_lomari_buffer()
         self.close_candidate_popup()
 
     def on_mouse_press(self, event: tk.Event) -> None:
@@ -5624,13 +4936,6 @@ class HokkienIMEPad:
             self.composer.e_to_ye_autocorrected = False
             self.render()
 
-    def on_lomari_key_style_changed(self) -> None:
-        self.lomari_key_style.set(normalize_lomari_key_style(self.lomari_key_style.get()))
-        self.close_candidate_popup()
-        self.reset_lomari_buffer()
-        if self.keyboard_help_open:
-            self.refresh_keyboard_help_panel()
-
     def toggle_hanri(self) -> str:
         self.hanri_on.set(not self.hanri_on.get())
         self.apply_hanri_and_render()
@@ -5645,7 +4950,6 @@ class HokkienIMEPad:
         self.hanri_instance_readings = []
         self.hanri_instance_text_snapshot = self.composer.output
         self.key_history = []
-        self.reset_lomari_buffer()
 
     def hanri_to_hangul_toggle_index(self) -> list[tuple[str, str]]:
         """Return visible Hanri keys mapped to fully tone-marked Hangul readings."""
@@ -6165,118 +5469,6 @@ class HokkienIMEPad:
         result = (choices, labels, choice_readings, choice_auto_sandhi)
         return (*result, choice_entries) if with_sources else result
 
-    def with_lomari_key_style_alternate_candidates(self, candidate: dict | None) -> dict | None:
-        """Add POJ/Tai-lo ambiguous oe/ue Hanri candidates to a Lomari menu."""
-        if self.input_mode.get() != 'lomari':
-            return candidate
-
-        style = normalize_lomari_key_style(self.lomari_key_style.get())
-        if not self.lomari_raw:
-            return candidate
-
-        current = self.composer.text()
-        cursor_pos = self.composer.display_cursor_pos()
-        before_cursor = current[:cursor_pos]
-        after_cursor = current[cursor_pos:]
-        default_text = convert_lomari_raw_to_hangul(
-            self.lomari_raw,
-            e_to_ye_autocorrect=self.e_to_ye_autocorrect_on.get(),
-            lomari_key_style=style,
-        )
-        if not default_text or not before_cursor.endswith(default_text):
-            return candidate
-
-        prefix = before_cursor[:-len(default_text)]
-        same_span_candidate = candidate if candidate is not None and candidate.get('prefix') == prefix else None
-
-        merged_choices: list[str] = []
-        merged_labels: list[str] = []
-        merged_readings: list[str | None] = []
-        merged_auto_sandhi: list[bool] = []
-        merged_entries: list[dict | None] = []
-        seen_choices: set[str] = set()
-
-        def add_menu_items(
-            choices: list[str],
-            labels: list[str],
-            readings: list[str | None] | None = None,
-            auto_sandhi_flags: list[bool] | None = None,
-            source_entries: list[dict | None] | None = None,
-        ) -> None:
-            readings = readings or [None] * len(choices)
-            auto_sandhi_flags = auto_sandhi_flags or [False] * len(choices)
-            source_entries = source_entries or [None] * len(choices)
-            for choice, label, reading, auto_sandhi, source in zip(choices, labels, readings, auto_sandhi_flags, source_entries):
-                if not choice or choice in seen_choices:
-                    continue
-                seen_choices.add(choice)
-                label_detail = str(label).split('  ', 1)[1] if '  ' in str(label) else str(label)
-                merged_choices.append(choice)
-                merged_readings.append(reading)
-                merged_auto_sandhi.append(bool(auto_sandhi))
-                merged_entries.append(source)
-                merged_labels.append(f'{len(merged_labels) + 1}  {label_detail}')
-
-        if same_span_candidate is not None:
-            add_menu_items(
-                same_span_candidate.get('choices', []),
-                same_span_candidate.get('labels', []),
-                same_span_candidate.get('choice_readings', []),
-                same_span_candidate.get('choice_auto_sandhi', []),
-                same_span_candidate.get('choice_entries', []),
-            )
-        else:
-            default_display = self.format_hangul_output(default_text)
-            add_menu_items([default_display], [f'1  {default_display}'])
-
-        def add_alternate_text_candidates(alternate_text: str) -> None:
-            base_reading = strip_reading_tones(normalize_tone_symbols_to_digits(alternate_text))
-            entries = HANRI_DICT.get(base_reading)
-            if not entries:
-                return
-            alt_choices, alt_labels, alt_readings, alt_auto_sandhi, alt_entries = self._candidate_choices_from_entries(
-                base_reading,
-                entries,
-                typed_form=alternate_text,
-                with_sources=True,
-            )
-            add_menu_items(alt_choices, alt_labels, alt_readings, alt_auto_sandhi, alt_entries)
-
-        for alternate_text in lomari_loose_candidate_alternate_texts(
-            self.lomari_raw,
-            e_to_ye_autocorrect=self.e_to_ye_autocorrect_on.get(),
-            lomari_key_style=style,
-        ):
-            add_alternate_text_candidates(alternate_text)
-
-        for alternate_raw in lomari_key_style_alternate_raws(self.lomari_raw, style):
-            alternate_text = convert_lomari_raw_to_hangul(
-                alternate_raw,
-                e_to_ye_autocorrect=self.e_to_ye_autocorrect_on.get(),
-                lomari_key_style=LOMARI_KEY_STYLE_STANDARD,
-            )
-            add_alternate_text_candidates(alternate_text)
-            if 'I' in alternate_raw:
-                base_reading = strip_reading_tones(normalize_tone_symbols_to_digits(alternate_text))
-                if not HANRI_DICT.get(base_reading):
-                    alternate_display = self.format_hangul_output(alternate_text)
-                    add_menu_items([alternate_display], [f'1  {alternate_display}'])
-
-        if len(merged_choices) <= (len(same_span_candidate.get('choices', [])) if same_span_candidate is not None else 1):
-            return candidate
-
-        return {
-            'prefix': prefix,
-            'suffix': after_cursor,
-            'matched_text': default_text,
-            'reading': same_span_candidate.get('reading', default_text) if same_span_candidate is not None else default_text,
-            'choices': merged_choices,
-            'labels': merged_labels,
-            'choice_readings': merged_readings,
-            'choice_auto_sandhi': merged_auto_sandhi,
-            'choice_entries': merged_entries,
-        }
-
     # Phrase conversion (docs/ime-phrase-conversion-plan.md). The rules live in the engine and
     # match the website; this class finds the text they apply to and writes the result.
     def phrase_index(self) -> dict:
@@ -6737,8 +5929,6 @@ class HokkienIMEPad:
             return None
         start = run_start + match['start']
         raw = before[start:]
-        if self.input_mode.get() == 'lomari' and self.lomari_raw:
-            raw = 'lomari:' + self.lomari_raw
         if before[:start].endswith('’'):
             raw = '’' + raw  # learned apart from the same syllables typed without ’
         key = candidate_preferences_api().lookup_key(typed_lookup_text(raw))
@@ -7119,16 +6309,16 @@ class HokkienIMEPad:
 
         if best_exact is not None and predictive_candidate is not None and predictive_score is not None:
             if predictive_score > best_exact[0]:
-                return self.with_lomari_key_style_alternate_candidates(predictive_candidate)
-            return self.with_lomari_key_style_alternate_candidates(best_exact[1])
+                return predictive_candidate
+            return best_exact[1]
 
         if best_exact is not None:
-            return self.with_lomari_key_style_alternate_candidates(best_exact[1])
+            return best_exact[1]
 
         if predictive_candidate is not None:
-            return self.with_lomari_key_style_alternate_candidates(predictive_candidate)
+            return predictive_candidate
 
-        return self.with_lomari_key_style_alternate_candidates(None)
+        return None
 
     def input_can_continue_candidate(self, value: str) -> bool:
         """Whether the last inserted character can extend an active reading."""
@@ -7141,7 +6331,7 @@ class HokkienIMEPad:
             or char in COMPAT_TO_V
             or char in SPECIAL_MEDIALS
             or char in TONE_DIGITS
-            or char in LOMARI_INPUT_TONE_SYMBOLS
+            or char in TONE_SYMBOLS
         )
 
     def maybe_show_hanri_candidates(self, force: bool = False) -> bool:
@@ -7209,8 +6399,6 @@ class HokkienIMEPad:
         api = candidate_preferences_api()
         before = self.composer.text()[:self.composer.display_cursor_pos()]
         raw = before[len(candidate.get('prefix', '')):]
-        if self.input_mode.get() == 'lomari' and self.lomari_raw:
-            raw = 'lomari:' + self.lomari_raw
         key = api.lookup_key(typed_lookup_text(raw))
         sources = candidate.get('choice_entries', [None] * len(candidate['choices']))
         items = [{'entry': source or {'generatedCandidate': True}, 'index': index}
@@ -7384,7 +6572,6 @@ class HokkienIMEPad:
             if checkpoint:
                 self.remember_autocorrection(checkpoint)
             self.key_history = []
-            self.reset_lomari_buffer()
             self.suppress_current_hanri_candidate_once()
             self.close_candidate_popup()
             return
@@ -7421,7 +6608,6 @@ class HokkienIMEPad:
         if chose_pure_hangul:
             self.mark_chosen_hangul(replacement)
         self.key_history = []
-        self.reset_lomari_buffer()
         # After any candidate is committed, do not immediately reopen another
         # Hanri menu for the resulting text when the next key is Space.
         # This matters for mixed Hanri+Hangul candidates: after converting a
@@ -7484,14 +6670,11 @@ class HokkienIMEPad:
             self.close_candidate_popup()
             self.key_history = []
             self.push_undo_state()
-            pronoun = self.maybe_commit_lomari_pronoun_li_before_delimiter(char)
             conversion = self.space_conversion()
             checkpoint = (self.autocorrect_checkpoint()
                           if conversion and self.is_autocorrection(conversion) else None)
             if conversion:
                 self.apply_conversion(conversion)
-            if not pronoun:
-                self.reset_lomari_buffer()
             self.composer.insert_literal(' ')
             if checkpoint:
                 self.remember_autocorrection(checkpoint)
@@ -7617,14 +6800,14 @@ class HokkienIMEPad:
             if ch in 'ˆˋˊˉꞈˎˏˍ':
                 self.text.tag_add('tone_mark', start, end)
 
-    def update_lomari_rules_visibility(self) -> None:
+    def update_keyboard_guide_visibility(self) -> None:
         """Keep the keyboard guide visible and positioned without repainting every keystroke."""
         self.update_keyboard_help_button_visibility()
         if self.keyboard_help_open:
             self.show_keyboard_help_for_current_window_state()
 
     def render(self) -> None:
-        self.update_lomari_rules_visibility()
+        self.update_keyboard_guide_visibility()
         self.text.configure(state='normal')
         self.text.delete('1.0', 'end')
         content = self.composer.text()
@@ -7689,7 +6872,6 @@ class HokkienIMEPad:
         self.push_undo_state()
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
         self.composer = Composer(output=content, cursor_pos=cursor)
         self.composer.e_to_ye_autocorrect_enabled = self.e_to_ye_autocorrect_on.get
         self.sync_hanri_instance_readings()
@@ -7716,7 +6898,6 @@ class HokkienIMEPad:
         self.push_undo_state()
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
         self.composer = Composer(output=content, cursor_pos=cursor)
         self.composer.e_to_ye_autocorrect_enabled = self.e_to_ye_autocorrect_on.get
         self.sync_hanri_instance_readings()
@@ -7725,76 +6906,6 @@ class HokkienIMEPad:
     def flush_sequence_buffer(self, cancel_timer: bool = True) -> None:
         """Compatibility no-op: v0.4 has no delayed shortcut buffer."""
         self.key_history = []
-
-    def render_lomari_raw_run(self) -> None:
-        self.restore_composer_snapshot(self.lomari_start_snapshot)
-        self.composer.insert_literal(
-            convert_lomari_raw_to_hangul(
-                self.lomari_raw,
-                e_to_ye_autocorrect=self.e_to_ye_autocorrect_on.get(),
-                lomari_key_style=self.lomari_key_style.get(),
-            )
-        )
-
-    def maybe_commit_lomari_pronoun_li_before_delimiter(self, delimiter: str) -> bool:
-        """Commit standalone Lomari li as pronoun 릐 before space/apostrophe."""
-        if self.input_mode.get() != 'lomari' or self.lomari_start_snapshot is None:
-            return False
-        if delimiter not in {' ', "'", '’', '‘'}:
-            return False
-
-        raw = normalize_lomari_raw_for_matching(self.lomari_raw)
-        if LOMARI_BOUNDARY_MARK in raw:
-            return False
-
-        standard_raw = apply_lomari_key_style_aliases(raw, self.lomari_key_style.get())
-        if strip_reading_tones(standard_raw) != 'li':
-            return False
-
-        tone_suffix = ''.join(ch for ch in standard_raw[2:] if ch in TONE_DIGITS)
-        self.restore_composer_snapshot(self.lomari_start_snapshot)
-        self.composer.insert_literal(
-            convert_lomari_raw_to_hangul(
-                'lI' + tone_suffix,
-                e_to_ye_autocorrect=self.e_to_ye_autocorrect_on.get(),
-                lomari_key_style=LOMARI_KEY_STYLE_STANDARD,
-            )
-        )
-        self.reset_lomari_buffer()
-        return True
-
-    def process_lomari_mode_char(self, char: str) -> None:
-        """Process one QWERTY/Lomari key and convert the current roman run live."""
-        if not char:
-            return
-        if char == '-':
-            char = LOMARI_BOUNDARY_MARK
-
-        is_lomari_unit = (
-            (len(char) == 1 and char.isascii() and char.isalpha())
-            or char in TONE_DIGITS
-            or char in LOMARI_INPUT_TONE_SYMBOLS
-            or char == LOMARI_BOUNDARY_MARK
-        )
-
-        if not is_lomari_unit:
-            # Punctuation/space ends the current roman run.  The already-rendered
-            # Hangul stays in the buffer, then the delimiter is inserted normally.
-            if not self.maybe_commit_lomari_pronoun_li_before_delimiter(char):
-                self.reset_lomari_buffer()
-            self.composer.insert_literal(char)
-            return
-
-        if self.lomari_start_snapshot is None:
-            self.lomari_start_snapshot = self.composer_snapshot()
-            self.lomari_raw = ''
-
-        self.lomari_raw += char
-
-        # Re-render the whole active Lomari run from its starting point.
-        # This lets a later letter refine an earlier temporary form while
-        # preserving Shifted vowels for literal standalone vowel letters.
-        self.render_lomari_raw_run()
 
     def process_bopomofo_mode_char(self, char: str) -> None:
         """Process one Bopomofo-style key and convert it into Tangliengim."""
@@ -8045,25 +7156,6 @@ class HokkienIMEPad:
         elif self.composer.medial == 'ᅲ':
             self.composer.medial = 'ᅧ'
 
-    def backspace_lomari_mode(self) -> bool:
-        """Backspace one raw Lomari character when a Lomari run is active."""
-        if self.input_mode.get() != 'lomari' or self.lomari_start_snapshot is None:
-            return False
-
-        self.lomari_raw = self.lomari_raw[:-1]
-        self.restore_composer_snapshot(self.lomari_start_snapshot)
-        if self.lomari_raw:
-            self.composer.insert_literal(
-                convert_lomari_raw_to_hangul(
-                    self.lomari_raw,
-                    e_to_ye_autocorrect=self.e_to_ye_autocorrect_on.get(),
-                    lomari_key_style=self.lomari_key_style.get(),
-                )
-            )
-        else:
-            self.reset_lomari_buffer()
-        return True
-
     def process_standard_ime_char(self, char: str) -> None:
         """Process one printable key without checking raw Hokkien shortcut sequences."""
         if char in KEY_TO_JAMO:
@@ -8167,7 +7259,6 @@ class HokkienIMEPad:
         """Insert a visible Arabic numeral that is not a tone marker."""
         self.close_candidate_popup()
         self.key_history = []
-        self.reset_lomari_buffer()
         self.composer.commit()
         self.composer.insert_literal(LITERAL_DIGIT_MARK + str(digit))
 
@@ -8234,7 +7325,6 @@ class HokkienIMEPad:
             self.push_undo_state()
         self.close_candidate_popup()
         self.key_history = []
-        self.reset_lomari_buffer()
         self.reset_bopomofo_boundary()
         self.composer.insert_literal(punctuation)
         self.render()
@@ -8283,14 +7373,12 @@ class HokkienIMEPad:
         if key == 'Left':
             self.close_candidate_popup()
             self.key_history = []
-            self.reset_lomari_buffer()
             self.composer.move_left()
             self.render()
             return 'break'
         if key == 'Right' and not self.candidate:
             self.close_candidate_popup()
             self.key_history = []
-            self.reset_lomari_buffer()
             self.composer.move_right()
             self.render()
             return 'break'
@@ -8325,17 +7413,11 @@ class HokkienIMEPad:
             if self.selected_offsets() is None and self.undo_autocorrection(autocorrection):
                 return 'break'
             if self.delete_selection_if_any():
-                self.reset_lomari_buffer()
                 self.render()
                 return 'break'
             self.close_candidate_popup()
             self.key_history = []
             self.push_undo_state()
-            if self.backspace_lomari_mode():
-                self.render()
-                self.maybe_show_hanri_candidates()
-                return 'break'
-            self.reset_lomari_buffer()
             backspace_info = self.composer.backspace()
             self.prepare_special_backspace_reinflate(backspace_info)
             self.render()
@@ -8346,7 +7428,6 @@ class HokkienIMEPad:
             else:
                 self.close_candidate_popup()
                 self.key_history = []
-                self.reset_lomari_buffer()
                 self.move_cursor_vertically(-1)
                 self.render()
             return 'break'
@@ -8356,21 +7437,18 @@ class HokkienIMEPad:
             else:
                 self.close_candidate_popup()
                 self.key_history = []
-                self.reset_lomari_buffer()
                 self.move_cursor_vertically(1)
                 self.render()
             return 'break'
         if char == '<' and self.input_mode.get() != 'bopomofo':
             self.close_candidate_popup()
             self.key_history = []
-            self.reset_lomari_buffer()
             self.composer.move_left()
             self.render()
             return 'break'
         if char == '>' and self.input_mode.get() != 'bopomofo':
             self.close_candidate_popup()
             self.key_history = []
-            self.reset_lomari_buffer()
             self.composer.move_right()
             self.render()
             return 'break'
@@ -8380,7 +7458,6 @@ class HokkienIMEPad:
             # above still lets Enter choose the highlighted candidate.
             self.close_candidate_popup()
             self.flush_sequence_buffer()
-            self.reset_lomari_buffer()
             self.push_undo_state()
             self.composer.insert_literal('\n')
             self.render()
@@ -8388,7 +7465,6 @@ class HokkienIMEPad:
         if key == 'Escape':
             self.close_candidate_popup()
             self.key_history = []
-            self.reset_lomari_buffer()
             self.push_undo_state()
             self.composer.commit()
             self.render()
@@ -8415,7 +7491,6 @@ class HokkienIMEPad:
         if not self.ime_on.get():
             self.close_candidate_popup()
             self.key_history = []
-            self.reset_lomari_buffer()
             if not replacing_selection:
                 self.push_undo_state()
             self.composer.insert_literal(char)
@@ -8424,15 +7499,10 @@ class HokkienIMEPad:
 
         if not replacing_selection:
             self.push_undo_state()
-        if self.input_mode.get() == 'lomari':
+        if self.input_mode.get() == 'bopomofo':
             self.key_history = []
-            self.process_lomari_mode_char(char)
-        elif self.input_mode.get() == 'bopomofo':
-            self.key_history = []
-            self.reset_lomari_buffer()
             self.process_bopomofo_mode_char(char)
         else:
-            self.reset_lomari_buffer()
             self.process_hokkien_sequence_or_standard(char)
             if char in TONE_DIGITS:
                 self.apply_tone_digit_display_to_latest_input(char)
@@ -8487,7 +7557,6 @@ class HokkienIMEPad:
     def copy_text(self) -> str:
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
         self.composer.commit()
         content = self.clipboard_plain_text(self.composer.text())
         self.set_system_clipboard_text(content)
@@ -9005,7 +8074,6 @@ class HokkienIMEPad:
     def copy_as_html(self) -> str:
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
         self.composer.commit()
         try:
             prepared = self.prepare_html_copy(self.html_style.get())
@@ -9049,7 +8117,6 @@ class HokkienIMEPad:
             self.push_undo_state()
             self.close_candidate_popup()
             self.flush_sequence_buffer()
-            self.reset_lomari_buffer()
             if self.selected_offsets() is not None:
                 self.delete_selection_if_any(push_undo=False)
             else:
@@ -9138,7 +8205,6 @@ class HokkienIMEPad:
         self.audio_stop_requested = False
         self.close_candidate_popup()
         self.flush_sequence_buffer()
-        self.reset_lomari_buffer()
         self.composer.commit()
         content = format_text_tones_for_output(self.composer.text(), True, keep_literal_digit_markers=True)
         audio_content = format_text_tones_for_output(
@@ -9262,7 +8328,6 @@ class HokkienIMEPad:
     def clear(self) -> str:
         self.close_candidate_popup()
         self.key_history = []
-        self.reset_lomari_buffer()
         if self.composer.text():
             self.push_undo_state()
         self.composer = Composer()
