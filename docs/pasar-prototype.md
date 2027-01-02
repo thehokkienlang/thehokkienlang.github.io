@@ -87,7 +87,7 @@ the words the player has met, the fun facts they have come across, and lined pag
 written in when the player comes across it, with a message that fades by itself, and shows as “?” with a place to look until then. Haru
 checks each fact before it is published. `say` names the words or lines to hear; lines only for this are in section 39 of `dialogue.txt`.
 Facts, notes and the player's name are in the browser's storage, apart from the save files, so neither a new game nor an older file
-changes them. **Start over** and **Title screen** (`toTitle`) are in the settings during a game, and **Lock game** is in the title screen's settings.
+changes them. **Title screen** (`toTitle`) is in the settings during a game, and is the way to start again, and **Lock game** is in the title screen's settings.
 
 ## Version number
 
@@ -104,7 +104,7 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
   directions.
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
   a right click: the areas, their places and the drawings. On the world map you pick the land, which opens its own map at once: Singapore, or the outline of Taipei or
-  Tainan (`SHAPES`, simplified from OpenStreetMap, which **Settings** must keep crediting). On the closer maps you pick a scroll. Every map in the game has a dot there: a place can have several under one name (`more`), such as
+  Tainan (`SHAPES`, simplified from OpenStreetMap, which **Credits** in Settings must keep naming). On the closer maps you pick a scroll. Every map in the game has a dot there: a place can have several under one name (`more`), such as
   the flat and the void deck, or a station and its platforms. The dot for where the player is blinks, with an arrow over it (`mapSpot`). The map knows nothing of journeys: each place has one description, whoever is playing. The sheets are wide (`SIZE`), with the words under them, or beside them on a phone held sideways; on a phone held upright the map slides sideways (`fitMap`).
   Mountains stand on land, clear of the sea. Tainan's places lie in their real directions from each other, from OpenStreetMap, but not to scale. Only the flat, the food centre, the wet market, the clinic, Taoyuan
   Airport, the stations, the two markets, the temple, the opera and 阿公's home can be entered. [The storyline](pasar-storyline.md) says what happens in each place.
@@ -132,7 +132,7 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
   The title screen loops the full 60-second instrumental arrangement of 《望春風》 (`spring-breeze-title.wav`).
   The browser plays its built-in title tune if the recording cannot load.
   Taipei Station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
-  recordings by Wu Tsan-Cheng (吳燦政) on the Internet Archive, under CC BY 3.0. **Settings** must keep crediting them.
+  recordings by Wu Tsan-Cheng (吳燦政) on the Internet Archive, under CC BY 3.0. **Credits** in Settings (`credits()`) must keep naming them.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
   group, and attaches the recordings. It stops if a word, reading or recording is missing.
 
@@ -448,9 +448,12 @@ up by moving. People already sitting are drawn with `sitter()` or `seated()`. A 
 **The things in 阿媽's flat** (`THINGS` in `game.js`) each open a card with a short story. Together they tell the story of her and her late husband, 阿公.
 
 **The wardrobe** in the bedroom (`openWardrobe`) also changes the player's shirt, trousers, backpack and hat (`CLOTHES`). `state.wear` keeps the choice, and
-`dress()` puts it on every drawing of the player. The **admin hat**, a duck, opens everything that asks for a ticket, a boarding pass or a passport
-(`admin()`). It can also teleport to any built place from the map (`teleport`). It doesn't skip the story: while 阿媽 is waiting for something, the same ways stay closed. It asks for its password once per visit, held as a SHA-256 digest
-(`ADMIN`), which is only a courtesy lock.
+`dress()` puts it on every drawing of the player.
+
+**An admin character** is made by ticking **Admin character** under **New game** and giving the password, which is held as a SHA-256 digest (`ADMIN`) and is only a
+courtesy lock. The character wears a duck hat that can't be taken off, and the wardrobe doesn't offer it to anyone else. It opens everything that asks for a ticket, a
+boarding pass or a passport (`admin()`), and can teleport to any built place from the map (`teleport`). It doesn't skip the story: while 阿媽 is waiting for something,
+the same ways stay closed.
 
 **The lift and the neighbours** (the 阿媽's block section of `game.js`). `lift` holds the floor, the doors and the ride, which `runLift` moves
 along. When 阿媽 is on her way home from the clinic (`home`), it breaks down halfway up, once per visit to the clinic. In the

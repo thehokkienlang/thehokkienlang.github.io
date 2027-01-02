@@ -316,7 +316,7 @@
   const FOOD_LINE = { carrot: "me.isCarrot", kway: "me.isKway", rice: "me.isRice" };
   const fresh = () => ({ begun: false, hero: "boy", name: "", scene: "flat", groceries: {}, pasar: null, clinic: null, checkedIn: false, twd: 0, passed: false, ticket: null, supper: {}, described: false, temple: { placed: [] }, lucky: { got: [] }, opera: "", tea: "", cakes: 0, helped: {}, done: {}, atTable: false, tray: false, calmed: false, wear: { top: "teal", legs: "navy", bag: "none", hat: "none" }, bagless: true, stage: "start", money: 0, bank: 800, vouchers: { 10: 10, 5: 20 }, food: null, drink: null, manners: {}, met: [], ...PASAR_FLAT.start });
 
-  // The admin hat from the wardrobe opens every gate that asks for a ticket, a boarding pass or a passport.
+  // An admin character's duck hat opens every gate that asks for a ticket, a boarding pass or a passport.
   const admin = (who = state) => who.wear?.hat === "admin", checked = () => state.checkedIn || admin(), cleared = () => state.passed || admin();
   // From setting off until you are back, 阿媽 walks with you.
   const toClinic = () => Boolean(state.clinic) && !["tell", "done"].includes(state.clinic.stage);
@@ -1171,43 +1171,29 @@
     card(el("h2", {}, name), line ? el("div", { class: "says" }, listen(line), hokkien(line)) : null, el("p", {}, story), closeCross());
   }
   // The wardrobe in the bedroom has the player's own clothes too. What is worn is in `state.wear`, so it is saved with the game.
-  // The admin hat asks for its password once per visit. Only the SHA-256 digest is kept here, and like the game's own lock it is a courtesy, not security.
+  // An admin character is made in `createCharacter`, with a password, and wears the duck hat for good (`admin()`), so the wardrobe neither offers it nor
+  // takes it off. Only the SHA-256 digest of the password is kept here, and like the game's own lock it is a courtesy, not security.
   const ADMIN = "0624aae96507194f68394abbc3cf79a76161ee03b2e5f7c4baf93cade9450154";
-  let trusted = false;
   function openWardrobe() {
-    const line = data.lines["thing.wardrobe"], mirror = el("div", { class: "mirror" }), rows = el("div", { class: "clothes" }), lock = el("div");
+    const line = data.lines["thing.wardrobe"], mirror = el("div", { class: "mirror" }), rows = el("div", { class: "clothes" });
     meet(line); speak(line);
     const wear = (part, key) => {
       state.wear = { ...state.wear, [part]: key };
       $("me").innerHTML = myself(); refresh(); show();
     };
-    const pick = (part, key) => {
-      lock.replaceChildren();
-      if (key === "admin" && !trusted) { show(); askPassword(() => wear(part, key)); } else wear(part, key);
-    };
-    function askPassword(open) {
-      const box = el("input", { type: "password", id: "hatPassword", autocomplete: "off", required: true }), wrong = el("p", { class: "wrong", role: "status" });
-      lock.replaceChildren(el("form", { class: "hatLock", onsubmit: async event => {
-        event.preventDefault();
-        trusted = await TliAccessGate.digestOf(box.value) === ADMIN;
-        if (trusted) { lock.replaceChildren(); return open(); }
-        box.value = ""; wrong.textContent = "That password is not correct."; box.focus();
-      } }, el("label", { htmlFor: "hatPassword" }, "Password for the duck hat"), el("div", { class: "row" }, box, el("button", { type: "submit", class: "main" }, "Wear it")), wrong));
-      box.focus();
-    }
     function show() {
       const look = dress(LOOKS.me, state.wear), views = figure(look);
-      mirror.innerHTML = `<svg viewBox="-50 -176 210 186" role="img" aria-label="You, from the front and the back">${[["front", 0], ["back", 110]].map(([view, at]) => `<g transform="translate(${at} 0)"><ellipse rx="34" ry="6" fill="#1b122633"/>${views[view]}</g>`).join("")}</svg>`;
+      mirror.innerHTML = `<svg viewBox="-50 -186 210 196" role="img" aria-label="You, from the front and the back">${[["front", 0], ["back", 110]].map(([view, at]) => `<g transform="translate(${at} 0)"><ellipse rx="34" ry="6" fill="#1b122633"/>${views[view]}</g>`).join("")}</svg>`;
       for (const input of rows.querySelectorAll("input")) input.checked = state.wear[input.name] === input.value;
-      rows.nextSibling?.replaceChildren(admin() ? "Quack! While you wear this hat, every gate is open, with no ticket, check-in or passport. You can also teleport: open the map and pick a place." : "");
+      rows.nextSibling?.replaceChildren(admin() ? "Quack! Your duck hat stays on. Every gate is open to you, with no ticket, check-in or passport. You can also teleport: open the map and pick a place." : "");
     }
-    rows.append(...Object.entries(CLOTHES).map(([part, { title, choices }]) => el("fieldset", {}, el("legend", {}, title), ...Object.entries(choices).map(([key, { name, colour, art }]) => {
+    rows.append(...Object.entries(CLOTHES).filter(([part]) => part !== "hat" || !admin()).map(([part, { title, choices }]) => el("fieldset", {}, el("legend", {}, title), ...Object.entries(choices).filter(([key]) => key !== "admin").map(([key, { name, colour, art }]) => {
       const swatch = el("span", { class: "swatch" });
       swatch.innerHTML = art ? `<svg viewBox="-40 -172 80 64" aria-hidden="true">${art.front}</svg>` : "";
       if (colour) swatch.style.background = colour;
-      return el("label", { title: name }, el("input", { type: "radio", name: part, value: key, "aria-label": name, onchange: () => pick(part, key) }), swatch);
+      return el("label", { title: name }, el("input", { type: "radio", name: part, value: key, "aria-label": name, onchange: () => wear(part, key) }), swatch);
     }))));
-    card(el("h2", {}, PEOPLE.wardrobe.name), el("div", { class: "says" }, listen(line), hokkien(line)), el("div", { class: "fitting" }, mirror, el("div", {}, rows, el("p", { role: "status" }), lock)), el("p", { class: "credit" }, PEOPLE.wardrobe.story), closeCross());
+    card(el("h2", {}, PEOPLE.wardrobe.name), el("div", { class: "says" }, listen(line), hokkien(line)), el("div", { class: "fitting" }, mirror, el("div", {}, rows, el("p", { role: "status" }))), el("p", { class: "credit" }, PEOPLE.wardrobe.story), closeCross());
     show();
   }
   function returnTray() {
@@ -2693,15 +2679,23 @@
   // Who you play as. Each one lives in a different place, and has a story to go with it. The girl's
   // story isn't written yet, so she can be looked at but not played: take `later` away when it is.
   const HEROES = {
-    boy: { title: "Singaporean boy", look: "me", about: "Stays with his grandmother, Ā-mà, in Jurong West.",
+    boy: { title: "Singaporean boy", look: "me", home: "singapore", about: "Stays with his grandmother, Ā-mà, in Jurong West.",
       behind: '<path d="M-80 0v-96h34V0M44 0v-112h36V0" fill="#f1e2c4"/><path d="M-80-96h34v7h-34zM44-112h36v7H44z" fill="#e58f3a"/><path d="M-74-78h7v9h-7zM-60-78h7v9h-7zM-74-56h7v9h-7zM-60-56h7v9h-7zM-74-34h7v9h-7zM-60-34h7v9h-7zM51-94h7v9h-7zM66-94h7v9h-7zM51-70h7v9h-7zM66-70h7v9h-7zM51-46h7v9h-7zM66-46h7v9h-7z" fill="#7fa9b8"/>' },
-    girl: { title: "Taiwanese girl", look: "girl", about: "Lives with her grandfather, Ā-kông, in Taipei.", later: "Coming soon",
+    girl: { title: "Taiwanese girl", look: "girl", home: "taipei", about: "Lives with her grandfather, Ā-kông, in Taipei.", later: "Coming soon",
       behind: '<path d="M-80 0q14-52 34-62Q-20-40-10 0zM20 0q12-40 30-46Q74-34 80 0z" fill="#8cbf8a"/><path d="M50 0v-40h22V0zM52-40l-3-14h24l-3 14zM52-54l-3-14h24l-3 14zM52-68l-3-14h24l-3 14zM52-82l-3-14h24l-3 14zM55-96h12v-9H55zM60-105h2v-18h-2z" fill="#7fae9f"/>' },
   };
   function createCharacter() {
     let hero = "boy";
     const name = el("input", { type: "text", id: "heroName", value: PASAR_NOTEBOOK.name(), maxLength: 24, placeholder: "You", autocomplete: "off", spellcheck: false });
     const start = el("button", { type: "submit", class: "main" }, "Start the story"), soon = el("p", { class: "heroSoon", role: "status" });
+    // An admin character needs the password, and wears the duck hat from the start.
+    const password = el("input", { type: "password", id: "adminPassword", autocomplete: "off" }), wrong = el("p", { class: "wrong", role: "status" });
+    const asking = el("div", { class: "adminLock", hidden: true }, el("label", { htmlFor: "adminPassword" }, "Admin password"), password, wrong);
+    const wear = () => ({ ...fresh().wear, ...(isAdmin.checked && { hat: "admin" }) });
+    const isAdmin = el("input", { type: "checkbox", onchange: () => {
+      asking.hidden = !isAdmin.checked; wrong.textContent = ""; password.value = ""; draw();
+      if (isAdmin.checked) password.focus();
+    } });
     const choose = key => {
       hero = key;
       const { home, later } = HEROES[key];
@@ -2709,21 +2703,25 @@
       start.disabled = Boolean(later);
       soon.textContent = later ? "Her story is still being made, so you can't play as her yet." : "";
     };
-    const cards = Object.entries(HEROES).map(([key, { title, look, about, behind, later }]) => {
-      const art = el("div", { class: "heroArt" });
-      art.innerHTML = `<svg viewBox="-80 -172 160 178" aria-hidden="true">${behind}<ellipse rx="34" ry="6" fill="#1b122633"/>${figure(LOOKS[look]).front}</svg>`;
+    const arts = {};
+    const draw = () => { for (const [key, { look, behind }] of Object.entries(HEROES)) arts[key].innerHTML = `<svg viewBox="-80 -186 160 192" aria-hidden="true">${behind}<ellipse rx="34" ry="6" fill="#1b122633"/>${figure(look === "me" ? dress(LOOKS.me, wear()) : LOOKS[look]).front}</svg>`; };
+    const cards = Object.entries(HEROES).map(([key, { title, about, later }]) => {
+      const art = arts[key] = el("div", { class: "heroArt" });
       return el("label", { class: `hero${later ? " later" : ""}` }, el("input", { type: "radio", name: "hero", value: key, checked: key === hero, onchange: () => choose(key) }),
         art, later ? el("em", {}, later) : null, el("strong", {}, title), el("span", {}, about));
     });
+    draw();
     $("homeBody").className = "create";
-    $("homeBody").replaceChildren(el("form", { onsubmit: event => {
+    $("homeBody").replaceChildren(el("form", { onsubmit: async event => {
       event.preventDefault();
       if (HEROES[hero].later) return;
+      const worn = wear();
+      if (isAdmin.checked && await TliAccessGate.digestOf(password.value) !== ADMIN) { password.value = ""; wrong.textContent = "That password is not correct."; return password.focus(); }
       const called = name.value.replace(/\s*·\s*/g, " ").trim();
       if (called) PASAR_NOTEBOOK.name(called);
-      $("home").close(); state = { ...fresh(), hero, name: called }; enter("flat"); state.begun = true; refresh();
+      $("home").close(); state = { ...fresh(), hero, name: called, wear: worn }; enter("flat"); state.begun = true; refresh();
     } }, el("h1", {}, "Who are you?"), el("fieldset", {}, el("legend", {}, "Choose your character"), el("div", { class: "heroes" }, ...cards)),
-    el("label", { class: "heroName", htmlFor: "heroName" }, "Your name (optional)"), name, soon,
+    el("label", { class: "heroName", htmlFor: "heroName" }, "Your name (optional)"), name, el("label", { class: "setting" }, isAdmin, "Admin character"), asking, soon,
     el("div", { class: "row" }, el("button", { type: "button", onclick: homePage }, "Back"), start)));
     $("home").scrollTop = 0;
     choose(hero);
@@ -2751,14 +2749,23 @@
     const music = el("input", { type: "checkbox", checked: PASAR_MUSIC.isOn(), onchange: event => PASAR_MUSIC.turn(event.target.checked) });
     card(el("h2", {}, "Settings"), el("label", { class: "setting" }, music, "Play music and background sound"),
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
-      el("p", { class: "credit" }, "Title music: 《望春風》 (Spring Breeze), an instrumental arrangement for the game."),
-      el("p", { class: "credit" }, "The sounds on the trains and in the high-speed rail station were recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
-        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. The Red and Blue Lines share Taipei Metro's closing announcement."),
-      el("p", { class: "credit" }, "Ā-mà's TV plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), ". Ā-kông's plays a teaser of 《俗女養成記2》 (The Making of an Ordinary Woman 2), a drama from Taiwan, by ", link("公視台語台 on YouTube", `https://www.youtube.com/watch?v=${TAIWAN_DRAMA}`), "."),
-      el("p", { class: "credit" }, "The outlines of Taipei and Tainan on the world map are from ", link("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"), "."),
-      Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train and escalator announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". The bus bell is from ", link("Myinstants", "https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/"), ". This game is not connected with the train or bus companies.") : null, closeCross(),
-      el("div", { class: "row" }, el("button", { type: "button", onclick: howToPlay }, "How to play"), state.begun ? el("button", { type: "button", onclick: restart }, "Start over") : null,
-        state.begun ? el("button", { type: "button", onclick: toTitle }, "Title screen") : el("button", { type: "button", onclick: () => TliAccessGate.lock() }, "Lock game")));
+      el("div", { class: "row" }, el("button", { type: "button", onclick: howToPlay }, "How to play"), el("button", { type: "button", onclick: credits }, "Credits"),
+        state.begun ? el("button", { type: "button", onclick: toTitle }, "Title screen") : el("button", { type: "button", onclick: () => TliAccessGate.lock() }, "Lock game")), closeCross());
+  }
+  // Everything in the game that someone else made. The licences for the train sounds, the map outlines and the map lettering require it.
+  function credits() {
+    const part = (title, ...lines) => [el("h3", {}, title), ...lines.map(line => el("p", {}, ...[line].flat()))];
+    card(el("h2", {}, "Credits"), el("div", { class: "credits" },
+      ...part("Music", "Title screen: 《望春風》 (Spring Breeze), an instrumental arrangement for the game."),
+      ...part("Train and station sounds", ["Recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
+        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording."], "The warning sounds and chimes were made for the game."),
+      ...Object.keys(CLIPS).length ? part("Announcements", ...CLIP_CREDITS.map(([train, name, source]) => [`${train[0].toUpperCase()}${train.slice(1)}: `, link(name, source)]), "The Red and Blue Lines share Taipei Metro's closing announcement.", ["Bus bell: ", link("Myinstants", "https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/")]) : [],
+      ...part("On TV", ["Ā-mà's TV: the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`)],
+        ["Ā-kông's TV: a teaser of 《俗女養成記2》 (The Making of an Ordinary Woman 2), a drama from Taiwan, by ", link("公視台語台 on YouTube", `https://www.youtube.com/watch?v=${TAIWAN_DRAMA}`)]),
+      ...part("Maps", ["Outlines of Taipei and Tainan: ", link("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright")],
+        ["Lettering: ", link("Caudex", "/assets/fonts/OFL-Caudex.txt"), " and ", link("LXGW WenKai TC", "/assets/fonts/OFL-LXGWWenKaiTC.txt"), ", under the SIL Open Font License"]),
+      el("p", { class: "apart" }, "This game is not connected with the train or bus companies.")),
+      el("div", { class: "row" }, el("button", { type: "button", onclick: settings }, "Back to settings")), closeCross());
   }
   // Every quest: its name, where it is, whether it has been started and finished, and its steps or a hint. A finished quest is
   // noted in `state.done`, because the train rides, the night market and the temple start afresh on every visit.
@@ -2957,11 +2964,6 @@
   }
   // What the player can now say in real life, to hear again.
   const phrases = ids => el("ul", { class: "book" }, ...ids.map(id => el("li", {}, listen(data.lines[id]), el("div", {}, hokkien(data.lines[id]), el("span", {}, data.lines[id].en)))));
-  function restart() {
-    const { met, home, hero, name, wear } = state;
-    state = { ...fresh(), begun: true, met, home, hero, name, wear };
-    enter("flat"); $("card").close();
-  }
   // Go to a scene's starting point.
   function enter(scene, at = [SCENES[scene].start.x, SCENES[scene].start.y]) {
     if (busy) abort?.(); // leave any conversation first
@@ -3333,7 +3335,7 @@
     hat: { title: "Hat", choices: { none: { name: "No hat" },
       cap: { name: "Red cap", art: { front: dome("#c8372b", "#9d2c22") + '<path d="M-25-136q25-7 50 0l5 6q-30-7-60 0z" fill="#9d2c22"/>', back: dome("#c8372b", "#9d2c22"), side: dome("#c8372b", "#9d2c22", 2) + '<path d="M18-139h28q3 3 0 6h-28z" fill="#9d2c22"/>' } },
       sun: { name: "Sun hat", art: { front: bucket(0), back: bucket(0), side: bucket(3) } },
-      admin: { name: "Duck hat (needs a password)", art: { front: duck(0) + '<g fill="#26242a"><circle cx="-11" cy="-149" r="3.6"/><circle cx="11" cy="-149" r="3.6"/></g><g fill="#fff"><circle cx="-10" cy="-150.500" r="1.2"/><circle cx="12" cy="-150.500" r="1.2"/></g><path d="M-21-138q21-13 42 0 6 8-5 10-16-6-32 0-11-2-5-10z" fill="#f58a1f" stroke="#b85f10" stroke-width="2" stroke-linejoin="round"/><path d="M-4-139v2M4-139v2" stroke="#b85f10" stroke-width="2" stroke-linecap="round"/>',
+      admin: { name: "Duck hat", art: { front: duck(0) + '<g fill="#26242a"><circle cx="-11" cy="-149" r="3.6"/><circle cx="11" cy="-149" r="3.6"/></g><g fill="#fff"><circle cx="-10" cy="-150.500" r="1.2"/><circle cx="12" cy="-150.500" r="1.2"/></g><path d="M-21-138q21-13 42 0 6 8-5 10-16-6-32 0-11-2-5-10z" fill="#f58a1f" stroke="#b85f10" stroke-width="2" stroke-linejoin="round"/><path d="M-4-139v2M4-139v2" stroke="#b85f10" stroke-width="2" stroke-linecap="round"/>',
         back: duck(0) + '<path d="M-8-136q8-14 16 0-8 7-16 0z" fill="#ffe27a" stroke="#d9a21b" stroke-width="2"/>', side: duck(0) + '<circle cx="13" cy="-149" r="3.6" fill="#26242a"/><circle cx="14" cy="-150.500" r="1.2" fill="#fff"/><path d="M20-141q20-5 28 4 3 6-6 7-14 1-23-2z" fill="#f58a1f" stroke="#b85f10" stroke-width="2" stroke-linejoin="round"/><path d="M36-137h3" stroke="#b85f10" stroke-width="2" stroke-linecap="round"/><path d="M-27-136q-12-2-12-12 8 2 13 2z" fill="#ffe27a" stroke="#d9a21b" stroke-width="2" stroke-linejoin="round"/>' } } } },
   };
   function dress(look, wear = fresh().wear) {

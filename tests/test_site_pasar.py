@@ -161,6 +161,20 @@ class PasarTests(unittest.TestCase):
         for credit in ("Wu Tsan-Cheng", "https://creativecommons.org/licenses/by/3.0/", "PASAR_MUSIC.RECORDINGS"):
             self.assertIn(credit, GAME)
 
+    def test_every_character_has_a_home_behind_the_title(self):
+        heroes = re.search(r"  const HEROES = \{.*?\n  \};", GAME, re.S)[0]
+        homes = re.findall(r'home: "(\w+)"', heroes)
+        self.assertEqual(len(homes), heroes.count("look: "))
+        title = (ROOT / "apps/pasar/title.js").read_text(encoding="utf-8")
+        for home in homes:
+            self.assertIn(f"    {home}: [() => sky(", title)
+
+    def test_credits_open_from_a_button_in_settings(self):
+        body = re.search(r"  function credits\(\).*?\n  \}", GAME, re.S)[0]
+        self.assertIn('onclick: credits }, "Credits")', GAME)
+        for name in ("Wu Tsan-Cheng", "creativecommons.org/licenses/by/3.0/", "PASAR_MUSIC.RECORDINGS", "CLIP_CREDITS", "openstreetmap.org/copyright", "OFL-Caudex.txt", "OFL-LXGWWenKaiTC.txt"):
+            self.assertIn(name, body)
+
     def test_every_train_trip_has_a_carriage_of_its_own(self):
         train = (ROOT / "apps/pasar/train.js").read_text(encoding="utf-8")
         rides = set(re.findall(r'^    (\w+): \{ kinds: \["(?:mrt|hsr)"\]', GAME, re.M))
@@ -396,9 +410,13 @@ class PasarTests(unittest.TestCase):
         self.assertEqual({key[6:] for key in self.data["lines"] if key.startswith("thing.")}, things)  # every one has its word
         self.assertNotIn("EXIT", (ROOT / "apps/pasar/block.js").read_text(encoding="utf-8"))  # nobody has one at home
 
-    def test_the_admin_hat_is_locked_and_opens_every_ticketed_way(self):
+    def test_an_admin_character_needs_the_password_and_keeps_the_hat(self):
         self.assertRegex(GAME, r'const ADMIN = "[0-9a-f]{64}";')  # the digest, never the password
-        self.assertIn('if (key === "admin" && !trusted)', GAME)
+        create = re.search(r"  function createCharacter\(\).*?\n  \}", GAME, re.S)[0]
+        self.assertIn("digestOf(password.value) !== ADMIN", create)
+        wardrobe = re.search(r"  function openWardrobe\(\).*?\n  \}", GAME, re.S)[0]
+        self.assertIn('part !== "hat" || !admin()', wardrobe)
+        self.assertIn('key !== "admin"', wardrobe)
         self.assertIn("state.ticket || admin()", GAME)
         for way in ("toTpeGate", "changiIn"):
             self.assertIn(f"{way}: () => checked() ?", GAME)

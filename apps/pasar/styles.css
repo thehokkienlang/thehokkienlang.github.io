@@ -165,7 +165,7 @@ dialog { width:min(560px, calc(100vw - 24px)); max-height:86vh; overflow:auto; p
 dialog::backdrop { background:#1b1226aa; }
 dialog h2 { margin:0 0 8px; }
 dialog h3 { margin:16px 0 0; }
-dialog input[type="text"] { width:100%; min-height:44px; padding:6px 12px; font:inherit; border:2px solid var(--line); border-radius:10px; }
+dialog input:is([type="text"], [type="password"]) { width:100%; min-height:44px; padding:6px 12px; font:inherit; border:2px solid var(--line); border-radius:10px; }
 .book { display:grid; gap:4px; padding:0; list-style:none; }
 .book li { display:flex; align-items:center; gap:12px; padding:4px 0; border-bottom:1px solid var(--line); }
 dialog.atlas { width:fit-content; max-width:calc(100vw - 12px); max-height:calc(100dvh - 12px); padding:12px 16px 16px; border:10px solid #a8713c; background:#fbeecb; box-shadow:0 0 0 4px #6d4629, inset 0 0 0 3px #e4bd7a; }
@@ -197,6 +197,11 @@ dialog.atlas { width:fit-content; max-width:calc(100vw - 12px); max-height:calc(
 .setting { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:600; }
 .credit { font-size:14px; color:#6b5a5f; }
 .credit a { color:inherit; }
+.credits { margin:0 0 14px; font-size:14px; text-align:left; }
+.credits h3 { margin:14px 0 2px; font-size:14px; }
+.credits p { margin:0 0 4px; color:#6b5a5f; }
+.credits a { color:inherit; }
+.credits .apart { margin:14px 0 0; padding-top:10px; border-top:2px solid var(--line); }
 .setting input { width:22px; height:22px; }
 .quests { display:grid; gap:8px; margin:0 0 14px; padding:0; list-style:none; }
 .quests li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; padding:9px 14px; border:2px solid var(--line); border-radius:12px; background:#fff; }
@@ -478,7 +483,7 @@ button.main .hok small { color:#ffe08a; }
 .clothes label { position:relative; cursor:pointer; } .clothes input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
 .swatch { display:block; width:42px; height:42px; box-sizing:border-box; border:2px solid #6b5a5f66; border-radius:10px; background:linear-gradient(to top right, #fff 47%, #c8372b 47% 53%, #fff 53%); } .swatch:has(svg) { background:#fff; } .swatch svg { display:block; width:100%; height:100%; }
 .clothes :checked + .swatch { border-color:var(--teal); box-shadow:0 0 0 3px var(--teal); } .clothes :focus-visible + .swatch { outline:3px solid #f0a202; outline-offset:4px; }
-.hatLock .row { flex-wrap:nowrap; } .hatLock label { font-weight:600; } .hatLock input { flex:1; min-width:0; min-height:44px; padding:0 12px; border:2px solid var(--line); border-radius:10px; font:inherit; } .hatLock .wrong { margin:6px 0 0; color:#b3261e; font-weight:600; }
+.adminLock label { display:block; margin:2px 0 4px; font-weight:600; } .adminLock .wrong { margin:6px 0 0; color:#b3261e; font-weight:600; } .adminLock .wrong:empty { display:none; }
 @media (max-width:560px) { .fitting { grid-template-columns:1fr; } .mirror svg { max-height:150px; } }
 /* The loose ball in a stone lion's mouth */
 .lion-ball .spin { transform-box:fill-box; transform-origin:center; }
