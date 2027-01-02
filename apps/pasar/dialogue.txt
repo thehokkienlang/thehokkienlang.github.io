@@ -2785,6 +2785,43 @@ Reading: 雙[샹ˉ]連[롄ˊ].
 English: Shuanglian.
 Note: New in 0.5, from the Red Line. Haru confirmed that this is all it says.
 
+[clip.blueXimen]  Announcement
+Hokkien: 西門. 往松山新店線, 請佇本站 盤車.
+Reading: 西門[세ˉ믕ˊ]. 往[엉ˆ]松山[셩산ˉ]新店[신ˉ댬ˋ]線[솰], 請[챨ˆ]佇[듸]本站[분ˆ잠ˉ] 盤車[봘챠ˆ].
+English: Ximen. Please change here for the Songshan-Xindian Line.
+Note: Blue Line, recorded by @ShippoHsuVlog.
+
+[clip.blueLongshan]  Announcement
+Hokkien: 龍山寺.
+Reading: 龍山寺[령산ˉ시ˉ].
+English: Longshan Temple.
+Note: Blue Line, recorded by @ShippoHsuVlog.
+
+[clip.blueTaipei]  Announcement
+Hokkien: 台北車頭. 往淡水信義線, 台鐵, 高鐵, 桃園機場捷運, 請佇本站 盤車.
+Reading: 台北[대박ˆ]車頭[챠ˉᄐᅷˊ]. 往[엉ˆ]淡水[담쥐ˆ]信義[신ˋ끼]線[솰], 台鐵[대팋], 高鐵[고ˉ팋], 桃園[토흥]機場[기ˉ듈]捷運[졛운ˉ], 請[챨ˆ]佇[듸]本站[분ˆ잠ˉ] 盤車[봘챠ˆ].
+English: Taipei Main Station. Please change here for the Tamsui-Xinyi Line, Taiwan Railway, the high-speed rail and the Airport MRT.
+Note: Blue Line, recorded by @ShippoHsuVlog.
+
+# New place names in the Blue Line announcements.
+[word.songshan]  New word
+Hokkien: 松山
+Reading: 셩산ˆ
+English: Songshan
+Note:
+
+[word.xindian]  New word
+Hokkien: 新店
+Reading: 신ˉ댬
+English: Xindian
+Note:
+
+[word.xinyi]  New word
+Hokkien: 信義
+Reading: 신ˋ끼ˉ
+English: Xinyi
+Note:
+
 [clip.hsrWelcome]  Announcement
 Hokkien: 各位旅客 릐 好, 台灣高鐵 祝릐 旅途 快樂.
 Reading: 各[걱ˆ]位[위]旅客[루ˆ켛] 릐[ˎ] 好[호ˋ], 台灣[대완]高鐵[고ˉ팋] 祝[젹ˆ]릐[ˎ] 旅途[루ˆ더ˊ] 快樂[쾌ˋ럭ˆ].

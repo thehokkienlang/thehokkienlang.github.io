@@ -142,6 +142,16 @@ class PasarTests(unittest.TestCase):
             for kind, stop in stops.items():
                 self.assertIn(stop, known[kind], ride)
 
+    def test_title_arrangement_and_blue_line_calls(self):
+        self.assertIn('const TITLE_TRACK = "spring-breeze-title.wav"', MUSIC)
+        self.assertIn("spring-breeze-title.wav", build_pasar.PAGE_FILES)
+        self.assertTrue((ROOT / "apps/pasar/spring-breeze-title.wav").is_file())
+        calls = self.data["lines"]
+        self.assertEqual(calls["clip.blueLongshan"]["en"], "Longshan Temple.")
+        self.assertIn("Songshan-Xindian", calls["clip.blueXimen"]["en"])
+        self.assertIn("Tamsui-Xinyi", calls["clip.blueTaipei"]["en"])
+        self.assertIn("Bannan", calls["clip.redTaipei"]["en"])
+
     def test_the_recordings_are_built_and_credited(self):
         files = re.findall(r'file: "([^"]+)", title: "[^"]+", source: "https://archive\.org/details/\w+"', MUSIC)
         self.assertEqual(len(files), MUSIC.count("file: "))

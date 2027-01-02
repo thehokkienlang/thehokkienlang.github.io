@@ -1465,6 +1465,7 @@
   // delete that section and the say-*.mp3 files: the game goes back to its own voice.
   const CLIPS = {
     "clip.mrtTaipei": "say-mrt-taipei.mp3", "clip.mrtAirport": "say-mrt-airport.mp3", "clip.mrtDoors": "say-mrt-doors.mp3", "clip.mrtClosing": "say-mrt-closing.mp3",
+    "clip.blueLongshan": "say-blue-longshan.mp3", "clip.blueXimen": "say-blue-ximen.mp3", "clip.blueTaipei": "say-blue-taipei.mp3",
     "clip.redShuanglian": "say-red-shuanglian.mp3", "clip.redTaipei": "say-red-taipei.mp3", "clip.redClosing": "say-red-closing.mp3",
     "clip.mrtTransfer": "say-mrt-transfer.mp3", "clip.escalator": "say-escalator.mp3",
     "clip.hsrWelcome": "say-hsr-welcome.mp3", "clip.hsrTaipei": "say-hsr-taipei.mp3", "clip.hsrTainan": "say-hsr-tainan.mp3",
@@ -1583,7 +1584,7 @@
   // Queue the longer messages while still cruising. Skip keeps the station and door calls.
   function approachStation(trip, fast) {
     const metro = trip.line, a1 = trip.name === "mrtTaipei";
-    const lead = fast ? 13 : a1 ? 14 : trip.name === "redTaipei" ? 4 : 0;
+    const lead = fast ? 13 : a1 ? 14 : metro && trip.to === "taipei" ? 4 : 0;
     if (!trip.called && trip.left <= lead) {
       trip.called = true;
       const fallback = fast ? HSR_STOPS[trip.to][2] : metro ? METRO_CALLS[trip.to] : "train.arrived";
@@ -2750,8 +2751,9 @@
     const music = el("input", { type: "checkbox", checked: PASAR_MUSIC.isOn(), onchange: event => PASAR_MUSIC.turn(event.target.checked) });
     card(el("h2", {}, "Settings"), el("label", { class: "setting" }, music, "Play music and background sound"),
       matchMedia("(pointer:coarse)").matches && el("label", { class: "setting" }, input, "Put the joystick on the left"),
+      el("p", { class: "credit" }, "Title music: 《望春風》 (Spring Breeze), an instrumental arrangement for the game."),
       el("p", { class: "credit" }, "The sounds on the trains and in the high-speed rail station were recorded by Wu Tsan-Cheng (吳燦政), ", link("CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"), ", and shortened and looped for this game: ",
-        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. Both MRT systems use the Airport MRT closing announcement."),
+        ...Object.values(PASAR_MUSIC.RECORDINGS).flatMap(({ title, source }, i) => [i ? ", " : "", link(title, source)]), ". The Airport MRT uses a filtered Taipei Metro recording. The warning sounds and chimes were made for the game. The Red and Blue Lines share Taipei Metro's closing announcement."),
       el("p", { class: "credit" }, "Ā-mà's TV plays the trailer of 《吃饱没?》 (Eat Already?), a drama in Hokkien, by ", link("govsg on YouTube", `https://www.youtube.com/watch?v=${DRAMA}`), ". Ā-kông's plays a teaser of 《俗女養成記2》 (The Making of an Ordinary Woman 2), a drama from Taiwan, by ", link("公視台語台 on YouTube", `https://www.youtube.com/watch?v=${TAIWAN_DRAMA}`), "."),
       el("p", { class: "credit" }, "The outlines of Taipei and Tainan on the world map are from ", link("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"), "."),
       Object.keys(CLIPS).length ? el("p", { class: "credit" }, "Train and escalator announcements recorded by ", ...CLIP_CREDITS.flatMap(([train, name, source], i) => [i ? " and " : "", link(name, source), ` (${train})`]), ". The bus bell is from ", link("Myinstants", "https://www.myinstants.com/en/instant/singapore-bus-smrt-bell-53417/"), ". This game is not connected with the train or bus companies.") : null, closeCross(),

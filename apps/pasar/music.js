@@ -1,4 +1,4 @@
-// Background music: a short original tune for each scene, played by the browser itself, or a real recording of the place.
+// Scene tunes, the title arrangement and field recordings.
 const PASAR_MUSIC = (() => {
   "use strict";
   const KEY = "tli-game-music", VOLUME = .4;
@@ -88,6 +88,7 @@ const PASAR_MUSIC = (() => {
     onMrt: { file: "mrt-train.mp3", title: "Taipei MRT train", source: "https://archive.org/details/aporee_16156_18742" },
   };
   const LOOP = [.5, 40.5];
+  const TITLE_TRACK = "spring-breeze-title.wav";
   // How each instrument sounds: its waves (shape, multiple of the pitch, loudness), and how it starts and dies away. `held` notes last as
   // long as they are written, and take that many seconds to fade.
   const VOICES = {
@@ -207,19 +208,21 @@ const PASAR_MUSIC = (() => {
     const out = context.createGain();
     out.connect(master);
     const track = wanted === "airportTrain" ? "onMrt" : wanted;
-    playing = { scene: wanted, track, out, step: 0, next: context.currentTime + (playing ? .7 : .1), waiting: Boolean(RECORDINGS[track]) };
+    playing = { scene: wanted, track, out, step: 0, next: context.currentTime + (playing ? .7 : .1), waiting: track === "title" || Boolean(RECORDINGS[track]) };
     if (playing.waiting) playRecording(playing);
   }
   const loaded = {};
   async function playRecording(now) {
-    const { file } = RECORDINGS[now.track];
+    const title = now.track === "title";
+    const file = title ? TITLE_TRACK : RECORDINGS[now.track].file;
     try {
       loaded[file] ||= fetch(file).then(response => { if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`); return response.arrayBuffer(); }).then(bytes => context.decodeAudioData(bytes));
       const buffer = await loaded[file];
       if (playing !== now) return; // already somewhere else
       const source = now.recording = context.createBufferSource();
       source.buffer = buffer; source.loop = true;
-      [source.loopStart, source.loopEnd] = LOOP;
+      // The title arrangement loops over the whole file. Only field recordings have padded ends.
+      if (!title) [source.loopStart, source.loopEnd] = LOOP;
       // The airport train uses a softened, lower-pitched mix of the MRT ambience.
       if (now.scene === "airportTrain") {
         const filter = context.createBiquadFilter();
@@ -229,7 +232,7 @@ const PASAR_MUSIC = (() => {
       } else source.connect(now.out);
       now.out.gain.setValueAtTime(0, context.currentTime);
       now.out.gain.linearRampToValueAtTime(1, context.currentTime + 1.5);
-      source.start(0, LOOP[0]);
+      source.start(0, source.loopStart);
     } catch (error) {
       console.warn(error);
       delete loaded[file];

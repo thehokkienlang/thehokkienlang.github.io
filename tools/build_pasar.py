@@ -27,6 +27,7 @@ PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money
               # Clips of the real train announcements: CLIPS in game.js
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
               "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3", "say-escalator.mp3",
+              "say-blue-longshan.mp3", "say-blue-ximen.mp3", "say-blue-taipei.mp3", "spring-breeze-title.wav",
               "say-hsr-welcome.mp3", "say-hsr-taipei.mp3", "say-hsr-tainan.mp3", "say-hsr-reminder.mp3",
               "say-hsr-left.mp3", "say-hsr-right.mp3", "say-bus-bell.mp3", "say-meow.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
@@ -37,7 +38,7 @@ TAIWAN_SIGNS = {*(f"place.{name}" for name in "taipei tainan taoyuan taipeiStati
                 *(f"sign.{name}" for name in "passport customs luggage mrt airportMrt redLine blueLine hsr singapore shuanglian dou oyster chicken taro veg kueh wenchang opera tianchi temple".split()),
                 *(f"label.{name}" for name in ("taoyuanAirport tickets southbound northbound tainan taichung kaohsiung chiayi nangang keelung hualien taipei shuanglian longshanTemple ximenStation platform1 platform2 onTime "
                                                "tainanStationHighSpeedRail taipeiStation station taxi").split()),
-                *(f"word.{name}" for name in "wenchang tianchi tann ngoo lim".split())}
+                *(f"word.{name}" for name in "wenchang tianchi tann ngoo lim songshan xindian xinyi".split())}
 
 
 def in_taiwan(key):

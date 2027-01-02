@@ -91,7 +91,7 @@ changes them. **Start over** and **Title screen** (`toTitle`) are in the setting
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.11.2 beta. For now, every update to the game raises it by 0.0.1,
+The lock screen and the line under the game show the version, such as 0.11.3 beta. For now, every update to the game raises it by 0.0.1,
 however big the update is, in both places in `apps/pasar/index.html`. Check what `main` has first, because another update may have used the next number.
 
 ## How it is made
@@ -129,6 +129,8 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
 - `apps/pasar/notebook.js`: the notebook, its facts and their drawings.
 - `apps/pasar/music.js`: an original tune for each scene, written as notes and played by the browser. It drops in a
   conversation and lower still while someone speaks. **Settings** turns it off. A new scene needs a tune in `TUNES`.
+  The title screen loops the full 60-second instrumental arrangement of 《望春風》 (`spring-breeze-title.wav`).
+  The browser plays its built-in title tune if the recording cannot load.
   Taipei Station and both trains play a real recording instead (`RECORDINGS`): 40-second loops cut from field
   recordings by Wu Tsan-Cheng (吳燦政) on the Internet Archive, under CC BY 3.0. **Settings** must keep crediting them.
 - `tools/build_pasar.py`: checks each word against the dictionary, works out the sandhi inside each tone
@@ -247,7 +249,7 @@ Each quest is on one train only (`WANTS`), and can be skipped.
 - **Shuanglian to Taipei Station:** nothing, as it is a short ride back.
 
 Where there is a clip of the real Hokkien announcement (`CLIPS` in `game.js`, `say-*.mp3`), it is played instead of the
-game's own voice. Section 27d of `dialogue.txt` contains the clips with Hokkien text and English captions. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. The words of `clip.escalator` are from [a blog](https://blog.louie.lu/2019/07/24/taipei-mrt-handrail-voice/), checked by Haru. The [Red Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
+game's own voice. Section 27d of `dialogue.txt` contains the clips with Hokkien text and English captions. A clip whose words are not typed out yet goes in `WORDLESS` in `game.js`, and shows only its English. The words of `clip.escalator` are from [a blog](https://blog.louie.lu/2019/07/24/taipei-mrt-handrail-voice/), checked by Haru. The [Red and Blue Line clips](https://hippoinwindow20.github.io/trtc/) and Airport MRT clips come from
 [@ShippoHsuVlog](https://hippoinwindow20.github.io/tymetro/), who asks for a link and an email before public use. The
 high-speed rail clips come from [EVERYTHING TAIWAN TRAIN](https://www.youtube.com/watch?v=n-Q35EAFEIo) and carry no
 permission. If anyone objects, empty `CLIPS` and delete the files and section 27d.
@@ -264,8 +266,10 @@ The six carriages are drawn from photographs and squeezed to fit:
   priority seats and a tunnel outside. Long benches to Shuanglian, and seats that face each other on the way back.
 
 The visible doors are on the left for trains moving right (both Red Line rides and HSR Tainan).
-Both Airport MRT rides and HSR Taipei use right-side doors in the game. Each metro plays its own closing-door announcement. The Red Line's is the Hokkien part of a longer Taipei Metro recording
+Both Airport MRT rides and HSR Taipei use right-side doors in the game. Each metro plays its own closing-door announcement. The Red and Blue Lines share the Hokkien part of a longer Taipei Metro recording
 (`close.mp3`), which also has Mandarin, English and Hakka.
+The Blue Line uses the same Ximen transfer call in both directions. Longshan Temple has a name-only call.
+At Taipei Main the Blue Line announces the Tamsui-Xinyi Line and the Red Line announces the Bannan Line.
 The Red Line omits the door-side call and passes Zhongshan halfway through the ride, so the passenger's answer changes from two stops to one.
 
 The Airport MRT transfer call and the HSR luggage and gap reminder start during the approach. Skipping ahead before
