@@ -6,6 +6,40 @@ const PASAR_TEMPLE = {
   start: { x: 1440, y: 1190 },
   room: { left: 560, right: 2080, front: 900 },
   gates: { left: [680, 866, 840, 906], right: [1800, 866, 1960, 906] }, // game.js shuts one or the other (templeDoors)
+  // One of the pair of stone lions, turned a little to the right, with a loose stone ball in the mouth: the male has his paw on a ball, the female on her cub. Drawn
+  // from the temple's own pair, which sit beside the dragon pillars with a red rosette on, and from other old pairs in Taiwan.
+  lion({ rect, oval, each }, cub) {
+    const STONE = "#b3b0a3", LIGHT = "#cfccbf", SHADE = "#918e82", DEEP = "#6f6c62", EDGE = "#4f4c45";
+    const cut = (d, fill, width = 2.5) => `<path d="${d}" fill="${fill}" stroke="${EDGE}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const groove = (d, width = 2, colour = DEEP) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // A lock of the mane, curled up like a snail
+    const curl = (x, y, r, way = 1, fill = STONE) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${EDGE}" stroke-width="2"/>` + groove(`M${x + way * r * .7} ${y + r * .25}A${r * .7} ${r * .7} 0 1 ${way > 0 ? 0 : 1} ${x - way * r * .25} ${y + r * .45}A${r * .4} ${r * .4} 0 1 ${way > 0 ? 0 : 1} ${x + way * r * .12} ${y - r * .12}`, 1.8);
+    const toes = (x, y, w) => cut(`M${x} ${y}q-3-13 ${w * .24}-15h${w * .55}q${w * .3} 2 ${w * .21} 15z`, LIGHT, 2) + groove(`M${x + w * .32} ${y - 1}v-7M${x + w * .6} ${y - 1}v-7`, 1.8, EDGE);
+    const plinth = rect(-70, -10, 156, 10, DEEP) + rect(-62, -42, 140, 32, SHADE, `stroke="${EDGE}" stroke-width="2"`) + rect(-54, -37, 124, 22, STONE) + rect(-70, -54, 156, 13, LIGHT, `rx="2" stroke="${EDGE}" stroke-width="2"`) + rect(-70, -45, 156, 4, SHADE)
+      + `<g transform="translate(8 0)">` + groove("M-50-20q-2-12 8-12 8 1 6 8-4 4-7 0M-32-20q14 2 18-8t14-2M50-20q2-12-8-12-8 1-6 8 4 4 7 0M32-20q-14 2-18-8t-14-2M-6-18q6-6 12 0", 2) + "</g>";
+    const ball = `<circle cx="46" cy="-70" r="16" fill="${LIGHT}" stroke="${EDGE}" stroke-width="2.5"/>` + groove("M31-74q15 8 30 0M33-62q13 6 26 0M46-86q-9 16 0 32M46-86q9 16 0 32", 1.8);
+    const baby = cut("M52-54q-2-24 14-26 14 2 12 26z", STONE, 2) + cut("M74-64q12-4 8-20-4 8-12 10z", STONE, 2) + toes(60, -54, 15) + [[30, -66, 6, -1], [32, -56, 5, -1], [60, -66, 6, 1], [58, -56, 5, 1]].map(c => curl(...c)).join("") + cut("M31-72q0-12 14-12t14 12q0 17-14 17t-14-17z", LIGHT, 2) + [39, 51].map(x => `<circle cx="${x}" cy="-71" r="3.4" fill="${STONE}" stroke="${EDGE}" stroke-width="1.6"/>`).join("") + `<path d="M42-67h6l-3 3.5z" fill="${EDGE}"/><path d="M39-62q6 5 12 0" fill="none" stroke="${EDGE}" stroke-width="1.8" stroke-linecap="round"/>`;
+    // The tail stands up behind in flames, then the back, the haunch and the two hind toes
+    const tail = cut("M-48-74q-26-10-20-38-10-8-2-26 2 10 10 12-2-18 12-28-2 12 6 20 8 18-2 32 2 14 8 22z", STONE) + groove("M-54-82q-10-14-4-28M-48-94q-6-18-2-34", 2);
+    const body = cut("M-6-172Q-50-150-56-98q-4 24-2 44H34q10-40 2-96z", STONE) + groove("M-28-144q-14 14-18 36M-18-136q-12 14-15 34M-9-130q-10 12-12 28", 2)
+      + cut("M-60-54q-8-44 22-48 30 0 30 30 0 12-8 18z", LIGHT) + groove("M-50-64q-4-24 14-26 16 0 15 15-1 11-12 10-8-2-6-9", 2.2) + toes(-44, -54, 36);
+    // The chest, ribbed, and the front legs: one straight down, the other lifted on to the ball or the cub
+    const chest = cut("M-10-136q-8 42 2 74h28q16-30 12-76z", LIGHT) + each(4, i => groove(`M${-7 + i} ${-108 + i * 13}q14 7 ${29 - i * 2} 0`, 1.8));
+    const legs = cut("M-14-128q-14 6-13 28 2 18 4 46H2q0-30 6-52-2-18-22-22z", STONE) + groove("M-20-106q8 6 16 0M-18-112q-4-10 6-12", 2) + cut("M-25-76q-8-4-8-12 8 2 10 2z", STONE, 2) + toes(-28, -54, 32);
+    const arm = cut("M16-130q22-4 32 16 8 18 4 30l-16 2q-4-16-12-22-12-8-8-26z", STONE) + groove("M26-122q12 4 14 18", 2) + cut("M32-82q-2-12 12-13 15 0 16 12-1 7-7 6-4 5-8 1-5 3-8-1-5 1-5-5z", LIGHT, 2) + groove("M40-80v-6M48-79v-6", 1.8, EDGE);
+    // The head: a ring of curls and two pointed ears, then the face
+    const mane = [[-34, -150, 12, -1], [-36, -170, 12, -1], [-28, -189, 12, -1], [-12, -203, 12, -1], [9, -208, 13, 1], [30, -203, 12, 1], [46, -189, 12, 1], [53, -170, 12, 1], [50, -150, 12, 1], [-25, -133, 11, -1], [41, -133, 11, 1]].map(c => curl(...c)).join("");
+    const ears = [-1, 1].map(w => `<g transform="translate(9 0) scale(${w} 1)">` + cut("M33-176q-3-15 9-22 11-4 20 0-1 17-19 27z", LIGHT) + groove("M42-182q2-8 12-11") + "</g>").join("");
+    const jaw = cut("M-20-152q0 30 29 32 29-2 29-32z", STONE) + [[-10, -122, 8, -1], [4, -117, 8, -1], [18, -118, 8, 1], [31, -124, 8, 1]].map(c => curl(...c, LIGHT)).join("");
+    const mouth = cut("M-21-156q30 10 60 0 1 27-30 28-31-1-30-28z", "#3f3c36") + `<path d="M-8-133q17-14 34 0-8 5-17 5t-17-5z" fill="${DEEP}"/>` + (cub ? `<g class="lion-key" fill="none" stroke="#8a6a1c" stroke-width="4.2" stroke-linecap="round"><path d="M9-138h6M14-138v3"/><circle cx="5" cy="-138" r="3"/><g stroke="#f0c93c" stroke-width="2.4"><path d="M9-138h6M14-138v3"/><circle cx="5" cy="-138" r="3"/></g></g>` : `<g class="lion-key"><path d="M5-141l-4-2v10l4-2zM13-141l4-2v10l-4-2z" fill="#e88fb0"/><rect x="4.5" y="-142" width="9" height="8" rx="2" fill="#f4f1e8" stroke="#d9566f" stroke-width="1.2"/><path d="M7.5-142v8M10.5-142v8" stroke="#d9566f" stroke-width="1.2"/></g>`) + `<g class="lion-ball"><g class="spin"><circle cx="9" cy="-138" r="9" fill="${STONE}" stroke="${EDGE}" stroke-width="2"/>${groove("M5-142l2 2M12-143l1 2M13-137l-2 2M6-134l2-1", 1.4)}</g><path d="M1.2-135a8 8 0 0 0 15.6 0q-7 5-15.6 0z" fill="${SHADE}" opacity=".8"/></g>` + `<path d="M-13-153l3 12 5-11zM31-153l-3 12-5-11z" fill="${LIGHT}" stroke="${EDGE}" stroke-width="1.2"/>` + each(4, i => rect(-3 + i * 6.2, -152.5, 5.4, 6, LIGHT, 'rx="1"')) + `<path d="M-9-131l3-8 4 7zM27-131l-3-8-4 7z" fill="${LIGHT}" stroke="${EDGE}" stroke-width="1"/>`;
+    const face = cut("M-25-164q-4-32 34-34 38 2 34 34 2 10-6 12-12 5-16-4h-24q-4 9-16 4-8-2-6-12z", LIGHT)
+      + cut("M-5-160q-2-10 6-11 2-7 8-7t8 7q8 1 6 11-3 5-9 2-5 4-10 0-6 3-9-2z", STONE, 2) + `<path d="M0-161q3-3 5 0M13-161q3-3 5 0" stroke="${EDGE}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+      + [-1, 1].map(w => `<circle cx="${9 + w * 16}" cy="-174" r="9" fill="${STONE}" stroke="${EDGE}" stroke-width="2.5"/><circle cx="${9 + w * 15.5}" cy="-172.5" r="4.6" fill="none" stroke="${DEEP}" stroke-width="1.8"/><g transform="translate(9 0) scale(${w} 1)">` + cut("M4-177q4-11 15-12 9-1 14-9 2 7-1 11 5-1 7-5 0 12-10 14-15-3-25 1z", STONE, 2) + groove("M23-161q7-1 6-7M20-156q11 1 12-9", 1.8) + "</g>").join("") + curl(9, -193, 6, 1);
+    // The sash goes round the neck: out from behind the mane on one side, under the beard, and behind it again. Its rosette hangs in front.
+    const loop = "M-28-138C-31-112-13-97 9-97S48-112 43-138", sash = `<path d="${loop}" transform="translate(0 4)" fill="none" stroke="${DEEP}" stroke-width="9" opacity=".55"/><path d="${loop}" fill="none" stroke="#7d1f18" stroke-width="11"/><path d="${loop}" fill="none" stroke="#b8302a" stroke-width="8"/><path d="M-25-119q6 11 17 17M41-119q-6 11-17 17" fill="none" stroke="#7d1f18" stroke-width="1.6" stroke-linecap="round"/>`;
+    const ribbon = `<g transform="translate(0 13)"><path d="M6-108l-8 24 8-4 4 7 4-24zM12-108l10 22-8-2-3 8-3-24z" fill="#a82a20" stroke="#7d1f18" stroke-width="1.5" stroke-linejoin="round"/>` + each(10, i => oval(9 + 10 * Math.cos(i * .628), -111 + 9 * Math.sin(i * .628), 6, 5.5, i % 2 ? "#d9452f" : "#c8372b", 'stroke="#8e2219" stroke-width="1"')) + oval(9, -111, 8, 7, "#e2574a") + oval(9, -111, 3.5, 3, "#a82a20") + "</g>";
+    return oval(8, 0, 92, 12, "#1d1b2244") + plinth + tail + body + (cub ? baby : ball) + chest + legs + arm + sash + mane + ears + jaw + mouth + face + ribbon + '<circle class="lion-mouth" cx="9" cy="-139" r="14" fill="transparent"/>';
+  },
   paint(t) {
     const { rect, oval, line, each, put, solid, solids, at, traveller, stand, sign, lantern, busStop } = t;
     const { left, right, front } = PASAR_TEMPLE.room, wide = right - left, DOORS = [760, 1320, 1880];
@@ -36,7 +70,13 @@ const PASAR_TEMPLE = {
     function column2(x, base) { solid(x, base, 48, 26); put(base, oval(x, base, 36, 9, "#1d1b2244") + rect(x - 19, base - 420, 38, 420, red) + rect(x - 19, base - 420, 11, 420, "#d9594a") + `<path d="M${x - 19} ${base - 60}q38-34 0-90 60-40 38-110-44-30-20-90" fill="none" stroke="${gold}" stroke-width="7"/>` + rect(x - 26, base - 20, 52, 20, "#cfc4b4"), [x, 38, 400]); }
     put(870, `<g id="placed-doorway" class="placed">${oval(1782, 868, 22, 6, "#1d1b2255")}${rect(1779, 776, 6, 90, "#5b2c23")}${rect(1766, 862, 32, 7, "#5b2c23")}${lantern(1782, 776, 24)}</g>`);
 
-    stand("uncle"); stand("granny"); stand("helper");
+    stand("uncle"); stand("granny"); stand("helper"); stand("keeper");
+    // The donation box, with the padlock that the keeper can't open
+    solid(2014, 650, 40, 14); solid(1936, 640, 84, 30);
+    put(640, oval(1936, 640, 52, 8, "#1d1b2244") + rect(1896, 566, 80, 74, red, `rx="4" stroke="${dark}" stroke-width="3"`) + rect(1890, 556, 92, 14, "#d9594a", `rx="4" stroke="${dark}" stroke-width="3"`) + rect(1916, 560, 40, 5, "#2a1512", 'rx="2"') + rect(1904, 576, 64, 56, "none", `stroke="${gold}" stroke-width="3" rx="3"`) + `<path d="M1936 582c-9 9-14 13-14 19a8 8 0 0 0 14 5 8 8 0 0 0 14-5c0-6-5-10-14-19z" fill="${gold}"/>`
+      + `<g id="padlock"><path class="shackle" d="M1930 616v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#aab3b8" stroke-width="3.5"/>${rect(1926, 615, 20, 15, "#c9a02c", 'rx="3" stroke="#6b4a12" stroke-width="2"')}<circle cx="1936" cy="622" r="2.2" fill="#3a2a10"/></g>`);
+    // Two children, who know nothing about any key
+    for (const [x, shirt, hair, view] of [[560, "#f0a63a", "#2b2136", "side"], [612, "#5fa3cf", "#3a2a33", "front"]]) { solid(x, 980, 32, 12); put(980, `<g transform="translate(${x} 980) scale(.68)">${at(0, 0, traveller(shirt, hair), view)}</g>`); }
     solid(1560, 1010, 40, 14); solid(1690, 640, 40, 14); solid(1150, 740, 40, 14);
     // What is still waiting to be set out, beside the helper
     solid(1230, 748, 60, 26);
@@ -58,7 +98,8 @@ const PASAR_TEMPLE = {
     // The courtyard
     solid(1320, 1090, 170, 50);
     put(1090, oval(1320, 1090, 100, 16, "#1d1b2244") + each(3, i => rect(1256 + i * 56, 1050, 16, 40, "#6d5526")) + `<path d="M1236 1000h168q-4 62-84 62t-84-62z" fill="#a8842f"/>` + rect(1226, 990, 188, 16, "#c9a540") + [1232, 1408].map(x => `<path d="M${x - 9} 990v-34h18v34" fill="none" stroke="#c9a540" stroke-width="7"/>`).join("") + each(9, i => line(`M${1268 + i * 13} 992l${(i - 4) * 2}-46`, "#c8372b", 3)) + [1290, 1322, 1352].map((x, i) => `<circle class="steam" cx="${x}" cy="944" r="8" fill="#fff" style="animation-delay:${i * .7}s"/>`).join(""));
-    for (const [x, flip] of [[620, 1], [1700, -1]]) { solid(x, 966, 90, 34); put(966, `<g transform="translate(${x} 966) scale(${flip} 1)">` + oval(0, 0, 58, 10, "#1d1b2244") + rect(-46, -34, 92, 34, "#b9b1a4") + `<path d="M-30-34q-10-52 14-66 6-30 34-24 26 6 20 34 12 30-6 56z" fill="#cfc8bc" stroke="#9a9286" stroke-width="3"/><circle cx="24" cy="-104" r="4" fill="#4a443c"/><path d="M18-90q10 6 18 0" stroke="#4a443c" stroke-width="3" fill="none"/>${each(4, i => `<circle cx="${-14 + i * 9}" cy="${-104 - (i % 2) * 8}" r="8" fill="#bdb5a8"/>`)}</g>`); }
+    // The stone lions sit on each side of the main door: the female on the left as you face it, and the male on the right.
+    for (const [x, flip] of [[940, 1], [1700, -1]]) { solid(x, 966, 134, 34); put(966, `<g transform="translate(${x - flip * 7} 966) scale(${.85 * flip} .85)" class="lion" data-flip="${flip}" role="button" tabindex="0" data-person="${flip > 0 ? "lionF" : "lionM"}" aria-label="Look at the stone lion"><rect class="halo" x="-76" y="-224" width="172" height="232" rx="16"/>${PASAR_TEMPLE.lion(t, flip > 0)}</g>`, [x, 62, 180]); }
     for (const [x, y] of [[300, 720], [2360, 760]]) { solid(x, y, 80, 30); put(y, oval(x, y, 120, 20, "#1d4a2c44") + `<path d="M${x - 18} ${y}q10-120-16-210h70q-30 90-14 210z" fill="#7a5638"/>` + [[-80, -260, 90, 66], [70, -270, 96, 70], [-10, -330, 110, 80], [0, -240, 100, 56]].map(([dx, dy, rx, ry], i) => oval(x + dx, y + dy, rx, ry, i % 2 ? "#4d9a5c" : "#3b7f4a")).join("") + each(7, i => line(`M${x - 90 + i * 30} ${y - 230}v${44 + i % 3 * 18}`, "#6b5a3a", 3)), [x, 100, 330]); }
     const festive = (x, y) => { solid(x, y, 190, 50); put(y, oval(x, y, 106, 12, "#1d1b2244") + rect(x - 86, y - 46, 8, 46, "#8a5a34") + rect(x + 78, y - 46, 8, 46, "#8a5a34") + `<path d="M${x - 98} ${y - 46}l12-26h172l12 26z" fill="#d9452f"/>` + rect(x - 98, y - 46, 196, 18, red) + each(3, i => oval(x - 52 + i * 52, y - 60, 21, 7, "#fff") + oval(x - 52 + i * 52, y - 66, 14, 8, ["#f0a63a", "#86b04c", "#f3e9d2"][i]))); };
     festive(2240, 1080); festive(420, 1090);

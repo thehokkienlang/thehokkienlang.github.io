@@ -1,20 +1,20 @@
 {
   "formatVersion": 7,
   "provenance": {
-    "sourceSha256": "df9bfe8ccec735dad48c7d8faa1a0d38a5a9f1b988285d3f6905ab65349f4039",
+    "sourceSha256": "020406e6e1ec1a69446ad5f740d851ba804fab5bf2e95f40f5542be57e8b57a4",
     "categorySourceSha256": "b23f6f8a14e32b19dafe67e19a19fcd20f852abeb9871ee02c2757ef2a4a0faa",
-    "entryCount": 7822
+    "entryCount": 7826
   },
   "jsonSections": {
-    "entries": "6f20ee91c11cc26ffe934ed5933d97512175ac083b80c97090c02a651a7d1381",
-    "entryIdentity": "c7d4a8615dd1707d05a2539eb04ee79be3881fffd8576077d103b7f4b2145173",
-    "indexes": "e240c023e50fe2ec2bad22f836895a87910388a2d70506f7d5dc05e7ac91f24b",
+    "entries": "296447c9ab12a75c0dd548fb4d1b4b6f2c792eaea845b415564d7fa17418ac1e",
+    "entryIdentity": "7df817368b33740cbfd2c240c542ae9a78e9ac2b806786f9e3d26803643791cc",
+    "indexes": "79d900f13c0fe226a64784454c2d29d09ee7e5dfe18b8fa820f34b0a7935ca39",
     "categories": "c7822c2a837b151f7f5ec6d09a43c8c9c8a96002bd4dee2cebb8b0f631c4430d",
-    "runtime": "9b8d94020d6b75a875a347d3a56eb45bc75bb4bbf97b8f3ec30ecd929b67b9b7",
-    "counts": "8aa21e021f11916364e2920e7997edf8441dba06a726285535c6573430b68b2c",
+    "runtime": "810ed32eb44e8e2aa97a417c0b261f98de5cc0ef39968dc352cc1b377b0c00e3",
+    "counts": "9580ae1a075479214842cf35c03efcb32effde577f087cd677c034c451c95548",
     "skippedRows": "8193a693a69089950d03b72bfcc75bd17d1c36cf708e1770cf6854a81624964d",
-    "lookupMetadata": "be7a1249fa76a7d315ae260a23c149a594fccf825d4464f4f70086bd4299d9da",
-    "staticRanking": "c2aad1c191574385f885ccaec9b709c469e8346e53cf2dd78267a29a171bad3d"
+    "lookupMetadata": "a57b50163d203d1e527017770b736bb73029739a2ade43b2ba88d185bd221427",
+    "staticRanking": "0179e675985b6e7201e677699c7f093916d136f256f363daa9f060e13169f06a"
   },
   "candidateOrder": [
     [
@@ -667,6 +667,13 @@
         "U+5920_00-sandhi",
         "U+6559_01",
         "U+6559_01-sandhi"
+      ]
+    ],
+    [
+      "ᄀᅷ긴아",
+      [
+        "U+7334_U+56E1_U+4ED4_00",
+        "U+7334_U+56E1_U+4ED4_00-sandhi"
       ]
     ],
     [
@@ -19455,6 +19462,13 @@
       ]
     ],
     [
+      "팧음길",
+      [
+        "U+62CD_U+6BCB_U+898B_00",
+        "U+62CD_U+6BCB_U+898B_00-sandhi"
+      ]
+    ],
+    [
       "팧죠허",
       [
         "U+62CD_U+62DB_U+547C_00",
@@ -23209,6 +23223,21 @@
           "U+5230_01",
           "到",
           "ᄀᅷ"
+        ]
+      ]
+    ],
+    [
+      "ᄀᅷ긴아",
+      [
+        [
+          "U+7334_U+56E1_U+4ED4_00",
+          "猴囡仔",
+          "ᄀᅷ긴1아2"
+        ],
+        [
+          "fallback",
+          "ᄀᅷ긴아",
+          "ᄀᅷ긴아"
         ]
       ]
     ],
@@ -66016,6 +66045,21 @@
           "fallback",
           "팧승",
           "팧승"
+        ]
+      ]
+    ],
+    [
+      "팧음길",
+      [
+        [
+          "U+62CD_U+6BCB_U+898B_00",
+          "拍毋見",
+          "팧1음길"
+        ],
+        [
+          "fallback",
+          "팧음길",
+          "팧음길"
         ]
       ]
     ],

@@ -31,7 +31,7 @@ PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money
               "say-hsr-left.mp3", "say-hsr-right.mp3", "say-bus-bell.mp3", "say-meow.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
-TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "busTainan", "busTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
+TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "busTainan", "busTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
 LOW_MARKS = {"1": "ꞈ", "2": "ˎ", "3": "", "4": "ˏ", "5": "ˍ"}
 CHECKED_FINALS = set("ᆨᆮᆸᇂᆭᆶ")
 SYLLABLE = re.compile(r"([가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*)([1-5]?)")
