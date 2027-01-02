@@ -44,9 +44,17 @@ class InviteOnlyLabelTests(unittest.TestCase):
         self.assertNotIn("DIGEST", gate)
         self.assertNotIn("localStorage", gate)
         shared = (ROOT / "shared/web-access-gate.js").read_text(encoding="utf-8")
-        # Visitors who unlocked before the locks were merged stay unlocked.
-        for old_key in ("tangliengim.dictionary.access.v1", "tangliengim.translator.access.v1"):
+        # What once opened the tools without asking is cleared away.
+        for old_key in ("tangliengim.tools.access.v1", "tangliengim.dictionary.access.v1", "tangliengim.translator.access.v1"):
             self.assertIn(old_key, shared)
+        self.assertIn("OLD_KEYS.forEach(forget);", shared)
+
+    def test_every_lock_screen_can_remember_the_password_but_waits_for_enter(self):
+        for path in ("apps/translate/index.html", "apps/pasar/index.html", "apps/pasar/editor/index.html"):
+            self.assertIn('id="rememberPasswordInput" type="checkbox"', (ROOT / path).read_text(encoding="utf-8"), path)
+        shared = (ROOT / "shared/web-access-gate.js").read_text(encoding="utf-8")
+        self.assertEqual(shared.count("openTool();"), 1)  # only from the form
+        self.assertLess(shared.index('addEventListener("submit"'), shared.index("await openTool();"))
 
     def test_only_the_translator_is_described_as_invite_only(self):
         import build_site
