@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "apps" / "pasar"
 OUTPUT = ROOT / "_site" / "game"
-PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "morning.js", "opera.js", "gong.js", "train.js", "shuanglian.js", "escalator.js", "street.js", "mart.js", "bus.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
+PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money.js", "airport.js", "hsr.js", "night.js", "temple.js", "morning.js", "opera.js", "gong.js", "train.js", "shuanglian.js", "longshan.js", "ximen.js", "escalator.js", "street.js", "mart.js", "bus.js", "platform.js", "changi.js", "clinic.js", "flat.js", "block.js", "transport.js", "music.js", "title.js", "notebook.js", "hsr-station.mp3", "hsr-train.mp3", "mrt-train.mp3",
               # Clips of the real train announcements: CLIPS in game.js
               "say-mrt-taipei.mp3", "say-mrt-airport.mp3", "say-mrt-doors.mp3", "say-mrt-closing.mp3",
               "say-mrt-transfer.mp3", "say-red-shuanglian.mp3", "say-red-taipei.mp3", "say-red-closing.mp3", "say-escalator.mp3",
@@ -33,9 +33,9 @@ MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
 TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "taxiStation", "taxiTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "veg", "farmer", "kueh", "sakya", "pupil", "fan", "actor", "taxiOpera", "gong", "mei", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
 # What is written in Taiwan, and the names of places there, follow the place too. People keep their own accent wherever they go.
-TAIWAN_SIGNS = {*(f"place.{name}" for name in "taipei tainan taoyuan taipeiStation tainanStation shuanglian night opera morning temple harbour gong".split()),
-                *(f"sign.{name}" for name in "passport customs luggage mrt airportMrt redLine hsr singapore shuanglian dou oyster chicken taro veg kueh wenchang opera tianchi temple".split()),
-                *(f"label.{name}" for name in ("taoyuanAirport tickets southbound northbound tainan taichung kaohsiung chiayi nangang keelung hualien taipei shuanglian platform1 platform2 onTime "
+TAIWAN_SIGNS = {*(f"place.{name}" for name in "taipei tainan taoyuan taipeiStation tainanStation shuanglian longshan ximen ximending night opera morning temple harbour gong".split()),
+                *(f"sign.{name}" for name in "passport customs luggage mrt airportMrt redLine blueLine hsr singapore shuanglian dou oyster chicken taro veg kueh wenchang opera tianchi temple".split()),
+                *(f"label.{name}" for name in ("taoyuanAirport tickets southbound northbound tainan taichung kaohsiung chiayi nangang keelung hualien taipei shuanglian longshanTemple ximenStation platform1 platform2 onTime "
                                                "tainanStationHighSpeedRail taipeiStation station taxi").split()),
                 *(f"word.{name}" for name in "wenchang tianchi tann ngoo lim".split())}
 

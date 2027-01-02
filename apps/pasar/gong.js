@@ -65,9 +65,9 @@ const PASAR_GONG = (() => {
       + `<path d="M${SOFA - 72} 690q-2-20 16-20t16 20q-16 7-32 0z" fill="#8a3f26" stroke="#5b2415" stroke-width="2"/><path d="M${SOFA - 41} 684l12-8M${SOFA - 72} 678q-12 2-8 10l9 1" fill="none" stroke="#8a3f26" stroke-width="5" stroke-linecap="round"/><circle cx="${SOFA - 56}" cy="667" r="3.5" fill="#5b2415"/>` + [[-26, 692], [-12, 695], [-20, 684]].map(([dx, y]) => `<path d="M${SOFA + dx - 6} ${y - 5}h12l-2 8h-8z" fill="#fff" stroke="#8fb0bf" stroke-width="1.2"/>` + oval(SOFA + dx, y - 5, 6, 2, "#c98a3a")).join("") + `<circle class="steam" cx="${SOFA - 30}" cy="668" r="5" fill="#fff"/>`
       + `<g id="cakes" transform="translate(${SOFA + 62} 690) scale(.8)">${plate(1)}</g>` + `<path d="M${SOFA + 18} 708l5-10h26l4 10z" fill="#e6ddc2"/>`);
 
-    // The electric fan, which turns its head all day
-    solid(848, 704, 60, 22);
-    put(704, shadow(848, 704, 34) + oval(848, 700, 30, 8, "#3f7f6a") + rect(844, 604, 8, 96, "#aab3b8") + `<circle cx="848" cy="578" r="38" fill="#dfeef0" stroke="#3f7f6a" stroke-width="4"/>` + `<g class="blade">${each(3, i => `<path transform="rotate(${i * 120} 848 578)" d="M848 578q-20-10-14-32 20 0 14 32z" fill="#7fb8a2"/>`)}</g>` + each(8, i => line(`M848 578L${(848 + 36 * Math.cos(i * .785)).toFixed(1)} ${(578 + 36 * Math.sin(i * .785)).toFixed(1)}`, "#8fa9a0", 1.5)) + `<circle cx="848" cy="578" r="8" fill="#3f7f6a"/>` + rect(838, 648, 20, 26, "#3f7f6a", 'rx="4"'));
+    // The electric fan, against the wall under the window, where nobody has to walk round it
+    solid(1872, 566, 60, 22);
+    put(566, `<g transform="translate(1024 -138)">` + shadow(848, 704, 34) + oval(848, 700, 30, 8, "#3f7f6a") + rect(844, 604, 8, 96, "#aab3b8") + `<circle cx="848" cy="578" r="38" fill="#dfeef0" stroke="#3f7f6a" stroke-width="4"/>` + `<g class="blade">${each(3, i => `<path transform="rotate(${i * 120} 848 578)" d="M848 578q-20-10-14-32 20 0 14 32z" fill="#7fb8a2"/>`)}</g>` + each(8, i => line(`M848 578L${(848 + 36 * Math.cos(i * .785)).toFixed(1)} ${(578 + 36 * Math.sin(i * .785)).toFixed(1)}`, "#8fa9a0", 1.5)) + `<circle cx="848" cy="578" r="8" fill="#3f7f6a"/>` + rect(838, 648, 20, 26, "#3f7f6a", 'rx="4"') + "</g>");
 
     // ---- The fish tank on its iron stand
     solid(1348, 566, 122, 32);

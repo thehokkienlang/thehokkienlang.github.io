@@ -91,7 +91,7 @@ changes them. **Start over** and **Title screen** (`toTitle`) are in the setting
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.11.1 beta. For now, every update to the game raises it by 0.0.1,
+The lock screen and the line under the game show the version, such as 0.11.2 beta. For now, every update to the game raises it by 0.0.1,
 however big the update is, in both places in `apps/pasar/index.html`. Check what `main` has first, because another update may have used the next number.
 
 ## How it is made
@@ -116,6 +116,8 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
 - `apps/pasar/opera.js`: the opera stage in Tainan.
 - `apps/pasar/platform.js`: the platforms, one for each train the player can take.
 - `apps/pasar/flat.js`: 阿媽's flat and bedroom.
+- `apps/pasar/longshan.js` and `ximen.js`: two stations on the Blue Line, and Ximending outside Ximen's Exit 6, with the [rainbow crossing](https://zh.wikipedia.org/wiki/臺北彩虹斑馬線) (six colours, with a letter of TAIPEI on each) drawn from [photographs](https://commons.wikimedia.org/wiki/Category:Ximen_Station). Its adverts are made up.
+  A train that calls at Ximen waits for `DWELL` seconds and goes on with whoever is still aboard (`onward` in `RIDES`).
 - `apps/pasar/gong.js`: 阿公's home in Taipei.
 - `apps/pasar/escalator.js`: the escalators and ticket machines in the stations.
 - `apps/pasar/block.js`: her block: the void deck, the corridor and the inside of the lift.
@@ -301,7 +303,8 @@ radio, [certificates and photographs on the wall](https://uptogo.com.tw/%E7%A4%B
 [the guava green of the fridge](https://tw.news.yahoo.com/%E5%A4%A7%E5%90%8C%E9%9B%BB%E9%8D%8B-%E7%AC%AC-%E9%A1%86%E6%98%AF%E7%B6%A0%E8%89%B2-%E8%AA%A4%E6%9C%83%E5%A4%A7%E4%BA%86-052059024.html).
 Only the period is shared. Don't copy that game's rooms, characters, story or altar, and keep this home warm and funny.
 
-You walk there from the door at the west end of Taipei Station. 阿公 takes 真好食 and 꽈 真飽 as a yes to more cake. Only 後擺 閣來食 ends the meal (`talkGong`). It is offered with
+He lives in Wanhua, the oldest part of Taipei and one of its most Hokkien-speaking districts, which also has [the largest share of old homes](https://www.ctee.com.tw/news/20220805700587-430601). Longshan Temple Station (龍山寺站,
+`longshan.js`) is two stops away on the Blue Line, drawn from [photographs](https://commons.wikimedia.org/wiki/Category:Longshan_Temple_Station): the slatted wooden ceiling, granite columns, lattice screens and golden tiger. He is a short walk from Exit 2. 阿公 takes 真好食 and 꽈 真飽 as a yes to more cake. Only 後擺 閣來食 ends the meal (`talkGong`). It is offered with
 the third one, and his granddaughter gives the same advice. His things have stories too (`THINGS`).
 
 ## The stations
@@ -441,14 +444,14 @@ up by moving. People already sitting are drawn with `sitter()` or `seated()`. A 
 **The things in 阿媽's flat** (`THINGS` in `game.js`) each open a card with a short story. Together they tell the story of her and her late husband, 阿公.
 
 **The wardrobe** in the bedroom (`openWardrobe`) also changes the player's shirt, trousers, backpack and hat (`CLOTHES`). `state.wear` keeps the choice, and
-`dress()` puts it on every drawing of the player. The **admin hat** opens everything that asks for a ticket, a boarding pass or a passport
-(`admin()`). It doesn't skip the story: while 阿媽 is waiting for something, the same ways stay closed. It asks for its password once per visit, held as a SHA-256 digest
+`dress()` puts it on every drawing of the player. The **admin hat**, a duck, opens everything that asks for a ticket, a boarding pass or a passport
+(`admin()`). It can also teleport to any built place from the map (`teleport`). It doesn't skip the story: while 阿媽 is waiting for something, the same ways stay closed. It asks for its password once per visit, held as a SHA-256 digest
 (`ADMIN`), which is only a courtesy lock.
 
 **The lift and the neighbours** (the 阿媽's block section of `game.js`). `lift` holds the floor, the doors and the ride, which `runLift` moves
 along. When 阿媽 is on her way home from the clinic (`home`), it breaks down halfway up, once per visit to the clinic. In the
 minigame (`fightFear`) her fears (`FEARS`) fly at her in four waves (`WORRIES`), and the player shoots them down with a torch. She says
-what worries her before each wave, and the player answers it after. Each failed try makes the next one slower, so everyone can finish. Neighbours call out
+what worries her before each wave, and the player answers it after. Each failed try makes the next one slower, so everyone can finish. Neighbours call out in silent bubbles
 when the player comes near (`HAILS`), once each time the corridor is entered, without stopping the player.
 
 **The clinic** (`clinic.js`, and the clinic section of `game.js`) is Jurong Polyclinic, at 190 Jurong East Avenue 1. It has three storeys

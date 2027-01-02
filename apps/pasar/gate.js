@@ -14,6 +14,8 @@
     "gong.js",
     "train.js",
     "shuanglian.js",
+    "longshan.js",
+    "ximen.js",
     "escalator.js",
     "street.js",
     "mart.js",

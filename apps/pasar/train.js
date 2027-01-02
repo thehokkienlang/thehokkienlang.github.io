@@ -136,6 +136,8 @@ const PASAR_TRAIN = (() => {
     // The Airport MRT's commuter train: lilac benches, white screens by the doors, and poles that split into a ring
     commuter: { wall: "#f3f1ea", frame: "#c5c9cb", radius: 18, floor: "#d6d6d0", skirting: "#bfc3c2", stops: ["#dfe4ea", "#c3ccd8", "#3f6fb0"], doors: { leaf: "#d3d7d8", pane: "#a9d3e2", edge: "#e3b51f" } },
     // The Red Line: cream walls, moulded aqua seats, navy priority seats, and steel doors
+    // The Blue Line's older trains: pale grey walls, deep blue seats, and maroon priority ones
+    blue: { wall: "#eceff0", frame: "#c3cace", radius: 20, floor: "#d5d9db", skirting: "#8d979c", stops: ["#e3e8ea", "#c2ccd1", "#1f6fb5"], doors: { leaf: "#b4bcc0", pane: "#7f98a3", edge: "#33393d" } },
     red: { wall: "#f3ecce", frame: "#d9d0ac", radius: 20, floor: "#ece8d8", skirting: "#a3a7a5", stops: ["#e9e4d6", "#cfc8b6", "#d0202e"], doors: { leaf: "#a9b0b3", pane: "#7f98a3", edge: "#33393d" } },
   };
   // A pole, which on the commuter train splits into a ring
@@ -150,7 +152,7 @@ const PASAR_TRAIN = (() => {
     return oval(0, 0, 48, 8, "#2b213626") + rect(-36, -24, 54, 24, "#efe7c6") + rect(-36, -6, 54, 6, STEEL) + `<path d="M-44-104q0-10 9-10 9 0 11 9l8 64h38q9 0 9 8t-9 9h-52q-9 0-10-8z" fill="${main}" stroke="${edge}" stroke-width="2"/><path d="M-36-104l9 72" stroke="${shine}" stroke-width="4" stroke-linecap="round"/>` + inside;
   }
   function metro(plan) {
-    const style = STYLES[plan.kind], red = plan.kind === "red";
+    const style = STYLES[plan.kind], red = ["red", "blue"].includes(plan.kind), blue = plan.kind === "blue"; // both are Taipei Metro
     return {
       ...plan, gate: gate(plan.door),
       paint(t) {
@@ -163,7 +165,7 @@ const PASAR_TRAIN = (() => {
           const seats = each(places, i => {
             const x = left + 4 + i * 92, special = priority.includes(i);
             if (!red) return `<path d="M${x} 560v-92q0-14 14-14h56q14 0 14 14v92z" fill="${special ? "#5a3f9a" : "#a98ad0"}" stroke="#6d4fa3" stroke-width="2"/>` + rect(x + 16, 460, 52, 20, special ? "#7a5fb8" : "#c9b3e6", 'rx="9"') + `<path d="M${x} 534h84l4 26q0 8-8 8H${x + 4}q-8 0-8-8z" fill="${special ? "#4a3285" : "#9272c0"}"/>`;
-            const [main, shine, dark] = special ? ["#22356a", "#4d63a3", "#17254d"] : ["#2fb9c4", "#8fe3e8", "#1c8d98"];
+            const [main, shine, dark] = blue ? special ? ["#8a2f45", "#c4677c", "#5f1d2e"] : ["#2b5fa8", "#7fa9dc", "#1b4279"] : special ? ["#22356a", "#4d63a3", "#17254d"] : ["#2fb9c4", "#8fe3e8", "#1c8d98"];
             return `<path d="M${x} 560v-78q0-12 12-12h60q12 0 12 12v78z" fill="${main}" stroke="${dark}" stroke-width="2"/><path d="M${x + 12} 482q30-8 58 0" fill="none" stroke="${shine}" stroke-width="5" stroke-linecap="round"/><path d="M${x} 532h84l4 24q0 8-8 8H${x + 4}q-8 0-8-8z" fill="${main}" stroke="${dark}" stroke-width="2"/>`;
           });
           const screens = red ? [left - 8, left + width + 8].map(x => rect(x - 3, 150, 6, 434, STEEL)).join("") : [left - 16, left + width + 4].map(x => rect(x, 408, 12, 176, "#fbfaf6", 'rx="6" stroke="#c5c9cb" stroke-width="2"')).join("");
@@ -176,7 +178,7 @@ const PASAR_TRAIN = (() => {
         });
         // The near side, across the aisle: the same pairs, or the backs of the benches with a few heads over them
         put(NEAR, (plan.pairs || []).filter(([x]) => plan.kind === "express" || Math.abs(x - plan.door) > 150).map(([x, way, , priority], i) => turned(x, NEAR, way, pairSeat(t, plan.kind, priority, i % 3 === 1 ? sideways(t, traveller(...[["#7a8fb0", "#5b3a29"], ["#c65d7b", "#2b2136"]][i % 2])) : ""), 1.04)).join("")
-          + (plan.benches || []).map(([cx, places, priority], b) => each(places, i => { const x = cx - places * 46 + 4 + i * 92, special = priority.includes(i), main = red ? special ? "#1d2d5a" : "#28a3ad" : special ? "#4a3285" : "#9272c0"; return ((i + b) % 3 === 1 ? t.seated(x + 42, NEAR - 6, traveller(...[["#6f7d8a", "#2b2136"], ["#d9833f", "#b9b9c3"], ["#4d8a5a", "#5b3a29"]][(i + b * 2) % 3]), "back") : "") + `<path d="M${x} ${NEAR}v-82q0-14 14-14h56q14 0 14 14v82z" fill="${main}" stroke="${red ? "#17626b" : "#5f4394"}" stroke-width="2"/>` + rect(x + 10, NEAR - 84, 64, 7, "#ffffff33", 'rx="3"'); }) + rect(cx - places * 46 - 4, NEAR - 12, places * 92 + 8, 12, red ? STEEL : "#c5c9cb")).join(""));
+          + (plan.benches || []).map(([cx, places, priority], b) => each(places, i => { const x = cx - places * 46 + 4 + i * 92, special = priority.includes(i), main = blue ? special ? "#7a2a3d" : "#285897" : red ? special ? "#1d2d5a" : "#28a3ad" : special ? "#4a3285" : "#9272c0"; return ((i + b) % 3 === 1 ? t.seated(x + 42, NEAR - 6, traveller(...[["#6f7d8a", "#2b2136"], ["#d9833f", "#b9b9c3"], ["#4d8a5a", "#5b3a29"]][(i + b * 2) % 3]), "back") : "") + `<path d="M${x} ${NEAR}v-82q0-14 14-14h56q14 0 14 14v82z" fill="${main}" stroke="${blue ? "#1b4279" : red ? "#17626b" : "#5f4394"}" stroke-width="2"/>` + rect(x + 10, NEAR - 84, 64, 7, "#ffffff33", 'rx="3"'); }) + rect(cx - places * 46 - 4, NEAR - 12, places * 92 + 8, 12, red ? STEEL : "#c5c9cb")).join(""));
         if (plan.rack) {
           // The player's own yellow suitcase waits on the floor until it is lifted onto the top shelf.
           const cases = [[20, 500, 40, "#33587a"], [-26, 576, 58, "#c8372b"], [22, 576, 50, "#4d5560"], ...(trip.stowed ? [[-28, 500, 48, MINE]] : [])], x = plan.rack;
@@ -192,7 +194,7 @@ const PASAR_TRAIN = (() => {
         const posters = plan.posters.map(([x, colour], i) => rect(x, 262, 66, 92, "#fff", 'rx="4" stroke="#b9bfc1" stroke-width="2"') + rect(x + 5, 267, 56, 52, colour) + rect(x + 10, 326, 46, 5, "#8d989e") + rect(x + 10, 337, i % 2 ? 30 : 38, 5, "#c4ccd0")).join("");
         const over = red
           // The sign over the doors, with the next stop in lights
-          ? rect(plan.door - 144, 158, 288, 70, "#26242a", 'rx="6" stroke="#a3a7a5" stroke-width="4"') + ruby(plan.sign[0], plan.door - 66, 211, 25, { fill: "#ff5f7a", room: 124 }) + `<text x="${plan.door + 70}" y="209" font-size="18" font-weight="700" fill="#ff5f7a" text-anchor="middle">${plan.sign[1]}</text>` + rect(plan.door + 90, 420, 30, 30, "#e8762c", 'rx="6"') + `<circle cx="${plan.door + 105}" cy="435" r="8" fill="none" stroke="#fff" stroke-width="3"/>`
+          ? rect(plan.door - 144, 158, 288, 70, "#26242a", 'rx="6" stroke="#a3a7a5" stroke-width="4"') + ruby(plan.sign[0], plan.door - 66, 211, 25, { fill: blue ? "#7fc4ff" : "#ff5f7a", room: 124 }) + `<text x="${plan.door + 70}" y="209" font-size="18" font-weight="700" fill="${blue ? "#7fc4ff" : "#ff5f7a"}" text-anchor="middle">${plan.sign[1]}</text>` + rect(plan.door + 90, 420, 30, 30, "#e8762c", 'rx="6"') + `<circle cx="${plan.door + 105}" cy="435" r="8" fill="none" stroke="#fff" stroke-width="3"/>`
           // The line, with its stops
           : rect(plan.door - 150, 176, 300, 46, "#fff", 'rx="8" stroke="#8d989e" stroke-width="3"') + rect(plan.door - 126, 196, 252, 6, "#7a3f98") + each(7, i => `<circle cx="${plan.door - 124 + i * 41.3}" cy="199" r="8" fill="${i === (plan.kind === "express" ? 6 : 0) ? "#f0c419" : "#fff"}" stroke="#7a3f98" stroke-width="4"/>`);
         const screens = (plan.screens || []).map(x => rect(x + 60, 150, 8, 26, "#8d989e") + rect(x, 174, 128, 66, "#1c2f6b", 'rx="5" stroke="#3b4148" stroke-width="5"') + each(4, i => rect(x + 10, 184 + i * 13, 30, 6, "#ffd95a") + rect(x + 46, 184 + i * 13, 44, 6, "#dfe8ff") + rect(x + 96, 184 + i * 13, 22, 6, i === 2 ? "#ff8a7a" : "#8fe3a0"))).join("");
@@ -201,6 +203,13 @@ const PASAR_TRAIN = (() => {
     };
   }
 
+  // The Blue Line: long benches with a pole at each end and plenty of old people on the way to Longshan Temple, and three shorter benches on the way back
+  const SOUTHBOUND = { kind: "blue", door: 1320, start: { x: 1390, y: 750 }, ends: [420, 2220], view: "tunnel", windows: [[470, 256, 300, 150], [810, 256, 300, 150], [1530, 256, 280, 150], [1850, 256, 290, 150]],
+      benches: [[780, 7, [5, 6], [[0, "#7c9a4d", "#b9b9c3"], [3, "#c65d7b", "#2b2136"], [5, "#6f7d8a", "#d9d9e0"]]], [1850, 7, [0, 1], [[0, "#8b5a7a", "#b9b9c3"], [2, "#5b7fb0", "#2b2136"], [5, "#d9833f", "#5b3a29"]]]],
+      poles: [1180, 1470], posters: [[1136, "#e0a22e"], [1446, "#5b9ac2"]] };
+  const NORTHBOUND = { kind: "blue", door: 760, start: { x: 700, y: 750 }, ends: [420, 2220], view: "tunnelBack", windows: [[460, 256, 180, 150], [930, 256, 260, 150], [1340, 256, 260, 150], [1780, 256, 330, 150]],
+      benches: [[1090, 4, [0], [[1, "#4d8a5a", "#5b3a29"]]], [1540, 4, [], [[0, "#46506b", "#b9b9c3"], [3, "#e0a22e", "#2b2136"]]], [1990, 4, [3], [[2, "#a35d8c", "#2b2136"]]]],
+      poles: [600, 870, 1315, 1765], posters: [[1212, "#6f9b46"], [1640, "#c65d7b"]] };
   const trips = {
     // Teal seats, by day, with the fields outside
     hsrTainan: fast({ way: 1, car: 3, door: 620, start: { x: 640, y: 760 }, ends: [470, 2360], fabric: "teal", rail: "#2b8c9a", floor: "#77756f", speck: ["#a5a29a", "#5a5853", "#c2beb3"], view: "fields",
@@ -222,6 +231,11 @@ const PASAR_TRAIN = (() => {
     redShuanglian: metro({ way: 1, kind: "red", door: 1900, start: { x: 1980, y: 750 }, ends: [420, 2220], view: "tunnel", sign: ["place.shuanglian", "Shuanglian"], windows: [[470, 256, 270, 150], [780, 256, 270, 150], [1262, 256, 200, 150], [1500, 256, 200, 150], [2040, 256, 150, 150]],
       benches: [[800, 6, [0, 1], [[1, "#6f7d8a", "#b9b9c3"], [3, "#d9833f", "#2b2136"], [5, "#4d8a5a", "#5b3a29"]]], [1480, 5, [3, 4], [[0, "#5b7fb0", "#2b2136"], [2, "#a35d8c", "#2b2136"]]]],
       poles: [1160, 1770], posters: [[1090, "#d9833f"], [1168, "#6f9b46"]], rider: { x: 1250, spot: [1330, 744] } }),
+    // The Blue Line stops at Ximen on the way. You can get off there or stay in the same carriage, so the two halves of each trip look alike.
+    blueXimen: metro({ way: 1, ...SOUTHBOUND, sign: ["place.ximen", "Ximen"] }),
+    blueLongshan: metro({ way: 1, ...SOUTHBOUND, sign: ["place.longshan", "Longshan"] }),
+    blueBack: metro({ way: 1, ...NORTHBOUND, sign: ["place.ximen", "Ximen"] }),
+    blueTaipei: metro({ way: 1, ...NORTHBOUND, sign: ["place.taipeiStation", "Taipei"] }),
     // Shuanglian to Taipei Station: short benches between seats that face each other
     redTaipei: metro({ way: 1, kind: "red", door: 1000, start: { x: 940, y: 750 }, ends: [420, 2220], view: "tunnelBack", sign: ["place.taipeiStation", "Taipei"], windows: [[470, 256, 180, 150], [690, 256, 180, 150], [1216, 256, 250, 150], [1740, 256, 250, 150]],
       benches: [[680, 2, [], [[1, "#c65d7b", "#5b3a29"]]], [1340, 2, [], [[1, "#33587a", "#b9b9c3"]]], [1870, 2, [], [[0, "#6f9b46", "#2b2136"]]]],

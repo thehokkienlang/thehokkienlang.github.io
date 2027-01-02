@@ -695,6 +695,24 @@ Reading: 雙[샹ˉ]連[롄]站[잠ˉ]
 English: Shuanglian Station
 Note: New in 0.5. The reading is put together from 雙 and 連. Is it right?
 
+[place.ximen]
+Hokkien: 西門站
+Reading: 西門[세ˉ믕]站[잠ˉ]
+English: Ximen Station
+Note: New in 0.11.2. The reading 세ˉ믕ˊ is Haru's.
+
+[place.ximending]
+Hokkien: 西門町
+Reading: 西門町[세ˉ믕뎽ˆ]
+English: Ximending
+Note: New in 0.11.2. 西門 is read 세ˉ믕ˊ, as Haru gave it.
+
+[place.longshan]
+Hokkien: 龍山寺站
+Reading: 龍山寺[령산ˉ시]站[잠ˉ]
+English: Longshan Temple Station
+Note: New in 0.11.2. The reading is the Ministry of Education's, Liông-san-sī.
+
 [place.night]
 Hokkien: 寧夏夜市
 Reading: 寧夏夜市[롕하야치ˉ]
@@ -1071,6 +1089,12 @@ Hokkien: 福
 Reading: 福[헉]
 English: Good fortune
 Note: New in 0.7, on the bedroom door in 阿媽's flat. The reading is the dictionary's.
+
+[sign.blueLine]  Sign
+Hokkien: 板南線
+Reading: 板南[반ˆ람]線[솰]
+English: Blue Line
+Note: New in 0.11.2. The line's own name, as in the recording that Haru typed out.
 
 [sign.hsr]
 Hokkien: 高鐵
@@ -2877,6 +2901,18 @@ Reading: 一號[읻ˆ호ˉ] 出口[춛ˆᄏᅷˋ], 佇[듸]倒手[도ˋ츄ˋ].
 English: Exit 1, on the left.
 Note:
 
+[train.ximen]  Announcement
+Hokkien: 西門 到’ᄅᆤˋ!
+Reading: 西門[세ˉ믕ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived at Ximen.
+Note: New in 0.11.2.
+
+[train.longshan]  Announcement
+Hokkien: 龍山寺 到’ᄅᆤˋ!
+Reading: 龍山寺[령산ˉ시ˉ] 到[ᄀᅷ]’ᄅᆤˋ!
+English: We have arrived at Longshan Temple.
+Note: New in 0.11.2.
+
 [train.shuanglian]  Announcement
 Hokkien: 雙連 到’ᄅᆤˋ!
 Reading: 雙[샹ˉ]連[롄ˊ] 到[ᄀᅷ]’ᄅᆤˋ!
@@ -4391,6 +4427,18 @@ Hokkien: 台北
 Reading: 台北[대박]
 English: TAIPEI
 Note:
+
+[label.longshanTemple]
+Hokkien: 龍山寺站
+Reading: 龍山寺[령산ˉ시]站[잠ˉ]
+English: LONGSHAN TEMPLE
+Note: New in 0.11.2.
+
+[label.ximenStation]
+Hokkien: 西門站
+Reading: 西門[세ˉ믕]站[잠ˉ]
+English: XIMEN STATION
+Note: New in 0.11.2.
 
 [label.shuanglian]
 Hokkien: 雙連

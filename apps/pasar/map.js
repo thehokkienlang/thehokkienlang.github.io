@@ -26,17 +26,19 @@ const PASAR_MAP = (() => {
         airport: { line: "place.airport", at: [850, 190], scroll: [862, 200], go: "changi", about: "Changi. Check in, find your gate and fly to Taoyuan." },
       } },
     taipei: { line: "place.taipei", at: [759, 109], scroll: [838, 109], label: "right",
-      rides: { mrt: [338, 372], red: [590, 216], hsr: [533, 496] },
-      mrt: "M170 364H200C300 384 390 364 482 364", red: "M516 152C518 206 632 204 632 284V366Q632 386 612 386H556", // the airport line; the Red Line to Shuanglian
-      paths: ["M494 136C470 190 390 216 290 214", "M290 214V192", "M552 142C630 166 700 176 790 176", "M584 322C650 380 700 420 800 418"],
-      inside: ["M140 340H170V364", "M570 312H482V364M520 312V340M556 312V386", "M494 130H536V152H516"],
+      rides: { mrt: [400, 340], red: [695, 198], blue: [604, 412], hsr: [668, 440] },
+      mrt: "M194 324H224C360 352 480 332 622 344", red: "M616 146C618 200 772 190 772 264V346Q772 366 752 366H696", blue: "M634 368C634 400 604 422 556 428C480 444 420 474 326 486", // the airport line; the Red Line to Shuanglian; the Blue Line to Longshan Temple
+      paths: ["M594 130C560 180 480 212 370 210", "M370 210V188", "M652 136C730 160 800 188 900 188", "M300 500C270 522 236 516 212 504"],
+      inside: ["M164 300H194V324", "M710 292H622V344M660 292V320M696 292V366M634 344V368", "M300 470H326V486", "M530 406H556V428", "M594 124H636V146H616"],
       places: {
-        home: { line: "place.gong", at: [800, 400], scroll: [800, 420], go: "gong", about: "Tea with Ā-kông, in a flat where only the TV has changed since the 1980s. Good luck refusing a fourth helping." },
-        shuanglian: { line: "place.shuanglian", at: [536, 130], small: true, scroll: [552, 112], label: "right", more: { shuanglian: [516, 152] }, go: "shuanglian", about: "The MRT station for Ningxia Night Market and the morning market, on the Red Line. Ask which exit to take." },
-        night: { line: "place.night", at: [290, 190], scroll: [290, 211], go: "night", about: "Supper, one stall at a time. Ask what things are before you buy." },
-        market: { line: "place.morning", at: [790, 158], scroll: [790, 180], go: "morning", about: "Shuanglian morning market, beside Exit 2 of the station. The opposite of Block 505: people chat first, and sell second." },
-        station: { line: "place.taipeiStation", at: [520, 312], scroll: [520, 405], more: { taipeiHsr: [520, 340], taipeiAirportMrt: [482, 364], taipeiRed: [556, 386] }, go: "taipeiStation", about: "The MRT and the fast trains meet here. Go on to the night market, or take the train south to Tainan." },
-        airport: { line: "place.taoyuan", at: [140, 340], scroll: [144, 376], more: { airportMrt: [170, 364] }, go: "airport", about: "Show your passport, ask the way, and take the MRT to Taipei." },
+        home: { line: "place.gong", at: [200, 486], scroll: [166, 492], label: "left", go: "gong", about: "Tea with Ā-kông in Wanhua, the oldest part of Taipei, in a flat where only the TV has changed since the 1980s. Good luck refusing a fourth helping." },
+        shuanglian: { line: "place.shuanglian", at: [636, 124], small: true, scroll: [652, 104], label: "right", more: { shuanglian: [616, 146] }, go: "shuanglian", about: "The MRT station for Ningxia Night Market and the morning market, on the Red Line. Ask which exit to take." },
+        longshan: { line: "place.longshan", at: [300, 470], scroll: [346, 510], label: "right", more: { longshan: [326, 486] }, go: "longshan", about: "The MRT station beside Longshan Temple, two stops away on the Blue Line. Ā-kông lives a short walk from Exit 2." },
+        ximen: { line: "place.ximen", at: [530, 406], scroll: [492, 400], label: "left", more: { ximenSouth: [556, 428], ximenNorth: [556, 428], ximending: [530, 406] }, go: "ximen", about: "One stop away on the Blue Line. Outside Exit 6 is Ximending, with its rainbow crossing, big screens and crowds." },
+        night: { line: "place.night", at: [370, 186], scroll: [370, 206], go: "night", about: "Supper, one stall at a time. Ask what things are before you buy." },
+        market: { line: "place.morning", at: [900, 170], scroll: [900, 192], go: "morning", about: "Shuanglian morning market, beside Exit 2 of the station. The opposite of Block 505: people chat first, and sell second." },
+        station: { line: "place.taipeiStation", at: [660, 292], scroll: [786, 334], label: "right", more: { taipeiHsr: [660, 320], taipeiAirportMrt: [622, 344], taipeiRed: [696, 366], taipeiBlue: [634, 368] }, go: "taipeiStation", about: "The MRT and the fast trains meet here. Go on to the night market, or take the train south to Tainan." },
+        airport: { line: "place.taoyuan", at: [164, 300], scroll: [168, 336], more: { airportMrt: [194, 324] }, go: "airport", about: "Show your passport, ask the way, and take the MRT to Taipei." },
       } },
     tainan: { line: "place.tainan", at: [681, 391], scroll: [602, 360], label: "left",
       roads: ["M732 435C600 434 500 390 450 330C430 300 380 282 330 280", "M450 330C490 280 500 220 500 152"],
@@ -101,6 +103,8 @@ const PASAR_MAP = (() => {
     + line("M304 351H456", "#4f8f45", 6) + line("M306 348H454", "#8fca72", 2.5) + rect(322, 320, 116, 31, "#d8c7a8", INK) + each(13, i => rect(325 + i * 9, 322, 3, 27, "#b9a482")) + room(334, 325, 92, 25) + rect(314, 306, 132, 15, "#cbb894", INK) + each(18, i => rect(318 + i * 7, 310, 4.5, 7, "#6d5a48"))
     + shape("M296 309Q308 304 316 297H444q8 7 20 12l-5 4H301z", "#f3ead8", INK) + shape("M314 298L338 281H422l24 17z", "#b5543a", INK) + each(13, i => line(`M${343 + i * 6.2} 282l${(i - 6) * 1.9} 15`, "#8f3f2b", 1.2)) + shape("M332 283Q343 280 346 268H414q3 12 14 15l-3 3H335z", "#f3ead8", INK) + shape("M347 279l4-7h58l4 7z", "#b5543a", 'stroke="#8f3f2b" stroke-width="1"');
   const shuanglian = rect(344, 148, 58, 44, "#e7edf0", INK) + rect(340, 142, 66, 8, "#c4122f", INK) + room(348, 152, 50, 16) + room(348, 172, 50, 17, "#f7d9d6");
+  const longshan = rect(344, 128, 76, 50, "#e3cdbf", INK) + shape("M334 130Q352 126 360 112H404q8 14 26 18z", "#3f6f9a", INK) + room(350, 134, 64, 18) + room(350, 154, 64, 18, "#d3e4f3");
+  const ximen = shape("M338 130Q344 110 366 110H408q22 0 28 20z", "#f1ecd2", INK) + rect(344, 130, 84, 44, "#dfe3e3", INK) + rect(356, 114, 60, 7, "#2f8f5b") + rect(356, 121, 60, 7, "#1f6fb5") + room(350, 134, 72, 15) + room(350, 153, 72, 17, "#d3e4f3");
   const tainanMain = oval(508, 360, 70, 8, "#1d4a2c", 'opacity=".25"') + rect(448, 330, 120, 28, "#cfe6ee", INK) + each(11, i => rect(458 + i * 10, 330, 1.5, 28, "#59656c")) + room(452, 333, 56, 23) + shape("M434 332L466 312H552l30 20z", "#a3adb2", INK) + each(12, i => line(`M${472 + i * 7} 313l${(i - 5.500) * 3.400} 18`, "#7f8a90", 1.2))
     + rect(478, 300, 24, 40, "#fff6dd", 'stroke="#4c3b4566"') + rect(462, 286, 110, 24, "#dfe4e6", INK) + rect(458, 278, 118, 8, "#8b959a", INK) + rect(462, 304, 110, 6, "#b8c0c4");
   const pier = each(5, i => rect(-40 + i * 20, -4, 5, 16, "#6d4a2f")) + rect(-46, -10, 92, 9, "#b98550", 'stroke="#5b3c25" stroke-width="2"');
@@ -115,6 +119,7 @@ const PASAR_MAP = (() => {
   const fast = d => line(d, "#a04a12", 8) + line(d, "#ffd9b8", 4, 'stroke-dasharray="3 7"'); // the high-speed rail
   const metro = d => line(d, "#5a2b74", 8) + line(d, "#e6ccf2", 4, 'stroke-dasharray="3 7"'); // the Airport MRT
   const redLine = d => line(d, "#c4122f", 8) + line(d, "#ffd9de", 4, 'stroke-dasharray="3 7"'); // Taipei Metro's Red Line
+  const blueLine = d => line(d, "#1f6fb5", 8) + line(d, "#d3e8fa", 4, 'stroke-dasharray="3 7"'); // Taipei Metro's Blue Line
   const track = d => line(d, "#a9793f", 15) + line(d, "#f3dda3", 10) + line(d, "#c79a58", 2, 'stroke-dasharray="1 9"');
   const road = d => line(d, "#4c4f57", 17) + line(d, "#7d818a", 13) + line(d, "#fff", 1.6, 'stroke-dasharray="7 7"');
   // Outdoors, roads are for the bus and taxis, and dirt paths for walking. White paths are only for the inside of a building.
@@ -159,9 +164,9 @@ const PASAR_MAP = (() => {
     // Taipei and Tainan are parts of Taiwan, so their land runs off the sheet: south and east from Taipei, every way but
     // west from Tainan.
     taipei: () => sea + land("M47 600C13 519 31 429 62 357 80 303 86 249 102 200 117 123 255 87 392 71 546 47 714 37 836 64 913 82 974 94 1081 96L1081 600z", 26)
-      + all([[388, 166, .55], [430, 170, .78]], peak) + line("M36 450C140 438 240 456 292 504 322 540 320 580 320 620", "#6cc0dc", 16) + ways("taipei")
-      + at(36, -26, 1, taoyuan) + `<g transform="translate(160 214) rotate(-12)">${plane}</g>` + at(136, -26, 1, taipeiMain) + fast("M520 340C520 420 540 500 532 640") + metro(AREAS.taipei.mrt) + redLine(AREAS.taipei.red) + at(150, -30, 1, shuanglian) + at(290, 206, 1.25, awnings) + at(290, 186, 1.2, lanterns) + `<g transform="translate(532.500 500) rotate(88) scale(.5)">${train}</g>` + at(790, 176, 1.1, awnings) + at(896, 190, .64, tower) + at(800, 414, 1, house)
-      + all([[402, 318, .9], [110, 530, .9], [440, 480], [680, 490, .9], [930, 490], [330, 330, .8], [900, 350, .9], [742, 122, .8]], tree) + all([[232, 352, .8], [400, 540, .9], [610, 530], [380, 440, .9], [950, 250], [200, 170, .7], [900, 540, .9], [222, 536, .8]], pine) + at(900, 42, .9, boat)
+      + all([[496, 158, .5], [546, 164, .72]], peak) + line("M44 466C96 470 120 500 128 620", "#6cc0dc", 16) + ways("taipei")
+      + at(60, -66, 1, taoyuan) + `<g transform="translate(160 214) rotate(-12)">${plane}</g>` + at(276, -46, 1, taipeiMain) + fast("M660 320C660 400 680 490 672 640") + metro(AREAS.taipei.mrt) + redLine(AREAS.taipei.red) + blueLine(AREAS.taipei.blue) + at(-72, 324, 1, longshan) + at(158, 260, 1, ximen) + at(250, -36, 1, shuanglian) + at(370, 202, 1.25, awnings) + at(370, 182, 1.2, lanterns) + `<g transform="translate(671 510) rotate(88) scale(.5)">${train}</g>` + at(900, 188, 1.1, awnings) + at(930, 490, .85, tower) + at(200, 500, 1, house)
+      + all([[290, 300, .9], [500, 300], [560, 240, .8], [760, 460], [820, 530, .9], [950, 340, .9], [590, 540, .8]], tree) + all([[250, 240, .8], [330, 410, .8], [730, 530], [870, 520], [250, 430, .7], [840, 440, .7]], pine) + at(900, 42, .9, boat)
       + `<g class="drift">${all([[690, 44, 1], [80, 130, .9]], cloud)}</g><g class="drift late">${all([[230, 40, 1]], cloud)}</g>`,
     tainan: () => sea + land("M182 -56C152 0 144 46 132 102 116 149 116 223 120 270 124 316 162 353 136 391 128 446 140 502 166 549L182 632 1060 632 1060 -56z", 26)
       + all([[930, 190, 1.1], [966, 300, .9]], peak)
