@@ -38,6 +38,7 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 The other places on the map are not built.
 
 It is published at `/game/` as a preview, behind the same courtesy lock as the Translator (`shared/web-access-gate.js`).
+**Remember password** keeps the password in that browser, as plain text, and fills it in next time. The visitor still presses Enter.
 The page is noindexed and left out of the sitemap. A controller icon in the header links to it. The lock runs in the browser and is not
 real security: the game's files can still be fetched directly, and its source is in this repository.
 
