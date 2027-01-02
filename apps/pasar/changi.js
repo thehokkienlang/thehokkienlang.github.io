@@ -67,7 +67,7 @@ const PASAR_CHANGI = (() => {
   function basement(t) {
     const { rect, oval, line, each, put, solid, busStop } = t;
     lift(t, 900, "changiUp", PLANE);
-    busStop("busChangi", "singapore");
+    busStop("busChangi");
     for (const x of [420, 1180, 1940, 2420]) { solid(x, 900, 84, 40); put(900, oval(x, 900, 62, 13, "#1d2a3a40") + rect(x - 40, 420, 80, 480, "#a9a59c") + rect(x - 40, 420, 18, 480, "#bdb9b0") + rect(x - 40, 800, 80, 100, "#26242a") + `<svg x="${x - 40}" y="800" width="80" height="100">${each(6, i => `<path d="M${-60 + i * 36} 100l60-100h18l-60 100z" fill="#f0c419"/>`)}</svg>`, [x, 46, 470]); }
     seats(t, 700, 800, "#2f6f5c", "#3f8f78"); seats(t, 1560, 800, "#2f6f5c", "#3f8f78");
     travellers(t, [[1700, 1120, "#c65d7b", "#2b2136", "side", "#2f6f9f"], [1000, 1060, "#5b7fb0", "#b9b9c3", "front", "#c8372b"], [2200, 760, "#4d8a5a", "#5b3a29", "side", "#e0a22e"]]);

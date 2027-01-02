@@ -43,7 +43,7 @@ them.
 
 ### Leaving from Changi
 
-*(This part is built.)* The bus from Block 505 takes you to Changi. You check in: 護照. 有行李’뽀ˊ? 愛窗仔邊’매? The staff only
+*(This part is built.)* The 502 from Block 454, and then the 36, take you to Changi. You check in: 護照. 有行李’뽀ˊ? 愛窗仔邊’매? The staff only
 tell you the plane is on the right, so you have to catch that to find your gate.
 
 ### Landing at Taoyuan Airport (TPE)

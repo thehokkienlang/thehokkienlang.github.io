@@ -703,7 +703,7 @@ Note: New in 0.5.
 
 [place.opera]
 Hokkien: 歌仔戲
-Reading: 歌仔戲[과ˉ아ˊ히]
+Reading: 歌仔戲[과ˉ아ˆ히]
 English: Hokkien opera
 Note:
 
@@ -721,7 +721,7 @@ Note:
 
 [place.harbour]
 Hokkien: 碼頭
-Reading: 碼頭[뻬ˊᄐᅷˊ]
+Reading: 碼頭[뻬ˆᄐᅷˊ]
 English: Harbour
 Note:
 
@@ -1038,7 +1038,7 @@ Note:
 
 [sign.customs]
 Hokkien: 海關
-Reading: 海關[해ˊ관ˆ]
+Reading: 海關[해ˆ관ˆ]
 English: Customs
 Note:
 
@@ -1463,7 +1463,7 @@ Note:
 
 [sign.oyster]
 Hokkien: 蚵仔煎
-Reading: 蚵仔煎[오아ˊ졘ˆ]
+Reading: 蚵仔煎[오아ˆ졘ˆ]
 English: Oyster omelette
 Note:
 
@@ -2081,13 +2081,13 @@ Note:
 [me.greetGong]  You
 Hokkien: 阿公, 食飽’쀄?
 Reading: 阿公[아ˉ겅ˆ], 食飽[쟣바ˋ]’쀄?
-English: Hello, ā-kông! Have you eaten?
+English: Hello, Ā-kông! Have you eaten?
 Note:
 
 [gong.ama]  阿公, Taipei
 Hokkien: 食飽’ᄅᆤˋ! 阿媽 好’뽀ˊ?
 Reading: 食飽[쟣바ˋ]’ᄅᆤˋ! 阿媽[아ˉ마ˋ] 好[호ˋ]’뽀ˊ?
-English: I have! How is ā-mà?
+English: I have! How is Ā-mà?
 Note:
 
 [me.amaWell]  You
@@ -2153,7 +2153,7 @@ Note:
 [gong.visit]  阿公, Taipei
 Hokkien: 叫阿媽 來台北 𨑨迌!
 Reading: 叫[교ˋ]阿媽[아ˉ마ˋ] 來[래]台北[대박] 𨑨迌[칟ˆ토ˊ]!
-English: Tell ā-mà to come and visit Taipei!
+English: Tell Ā-mà to come and visit Taipei!
 Note:
 
 [mei.warn]  His granddaughter
@@ -2197,7 +2197,7 @@ Note: The real name of the temple in the market.
 
 [sign.opera]
 Hokkien: 歌仔戲
-Reading: 歌仔戲[과ˉ아ˊ히]
+Reading: 歌仔戲[과ˉ아ˆ히]
 English: Hokkien opera
 Note:
 
@@ -2330,8 +2330,8 @@ English: Wet market
 Note:
 
 
-# ==== 27. Buses and trains ====
-# To travel, the player walks to the bus or station and says where they are going. The driver (司機) in Singapore uses Singapore tones, and the staff in Taiwan use Taipei tones.
+# ==== 27. Buses, taxis and trains ====
+# To travel, the player walks to the bus, taxi or station. Bus drivers never ask where the player is going: a bus has a number and a route. Taxi drivers in Tainan do ask. The driver (司機) in Singapore uses Singapore tones, and the staff in Taiwan use Taipei tones.
 
 [me.goAirport]  You
 Hokkien: 去機場.
@@ -2852,7 +2852,7 @@ Note: In Tainan Station the player offers to help, with [me.help].
 [porter.bus]  Old man
 Hokkien: 꽈 欲坐車. 車 佇頭前.
 Reading: 꽈[ˎ] 欲[뼇ˆ]坐[제]車[챠ˆ]. 車[챠ˆ] 佇[듸]頭前[ᄐᅷ졩ˊ].
-English: I'm taking the bus. It's out in front.
+English: I'm taking a taxi. It's out in front.
 Note:
 
 [porter.thanks]  Old man
@@ -3998,37 +3998,31 @@ Reading: 好[호ˋ], 請[챨ˊ]坐[제ˉ].
 English: OK, have a seat.
 Note:
 
-[busClinic.where]  司機
-Hokkien: 轉厝’뽀ˊ?
-Reading: 轉厝[등ˊ추]’뽀ˊ?
-English: Going home?
-Note:
-
 [busClinic.on]  司機
 Hokkien: 好, 慢慢上車.
 Reading: 好[호ˋ], 慢慢[빤빤]上[쥴]車[챠ˆ].
 English: OK, take your time getting on.
 Note:
 
-[busTainan.where]  Bus driver, Tainan
+[taxiStation.where]  Taxi driver, Tainan
 Hokkien: 歡迎 릐 來台南! 去底位?
 Reading: 歡迎[환ˉ꼥ˊ] 릐[ˎ] 來[래]台南[대람ˊ]! 去[킈ˋ]底位[돟ˆ위ˉ]?
 English: Welcome to Tainan! Where to?
 Note:
 
-[busTainan.on]  Bus driver, Tainan
+[taxiStation.on]  Taxi driver, Tainan
 Hokkien: 緊上車!
 Reading: 緊[긴ˆ]上[쥴]車[챠ˆ]!
 English: Get on, quickly!
 Note:
 
-[busTemple.where]  Bus driver, Tainan
+[taxiTemple.where]  Taxi driver, Tainan
 Hokkien: 欲坐車’뽀ˊ? 去底位?
 Reading: 欲[뼇ˆ]坐[제]車[챠ˆ]’뽀ˊ? 去[킈ˋ]底位[돟ˆ위ˉ]?
-English: Taking the bus? Where to?
+English: Taking a taxi? Where to?
 Note:
 
-[busTemple.on]  Bus driver, Tainan
+[taxiTemple.on]  Taxi driver, Tainan
 Hokkien: 好, 請上車.
 Reading: 好[호ˋ], 請[챨ˆ]上[쥴]車[챠ˆ].
 English: OK, please get on.
@@ -4334,19 +4328,19 @@ Note:
 
 [label.tickets]
 Hokkien: 買票
-Reading: 買[뾔ˊ]票[표]
+Reading: 買[뾔ˆ]票[표]
 English: TICKETS
 Note:
 
 [label.southbound]
 Hokkien: 往南
-Reading: 往[엉ˊ]南[람ˊ]
+Reading: 往[엉ˆ]南[람ˊ]
 English: SOUTHBOUND
 Note:
 
 [label.northbound]
 Hokkien: 往北
-Reading: 往[엉ˊ]北[박]
+Reading: 往[엉ˆ]北[박]
 English: NORTHBOUND
 Note:
 
@@ -4418,7 +4412,7 @@ Note:
 
 [label.onTime]
 Hokkien: 準時
-Reading: 準[준ˊ]時[시ˊ]
+Reading: 準[준ˆ]時[시ˊ]
 English: On time
 Note:
 
@@ -5066,12 +5060,6 @@ Note: New in 0.11.0, in 阿公's home.
 Hokkien: 魚
 Reading: 魚[희ˊ]
 English: Fish
-Note: New in 0.11.0, in 阿公's home.
-
-[thing.gongTv]
-Hokkien: 電視
-Reading: 電視[뎬시ˉ]
-English: Television
 Note: New in 0.11.0, in 阿公's home.
 
 [thing.gongBird]

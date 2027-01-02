@@ -15,8 +15,9 @@ Every agent follows this file. `CLAUDE.md` only imports it, so add rules here.
   approved. Flag other suspected issues for review before changing readings,
   tones, tone marks, glosses, Hanri, orthography, or song or story text.
 - **English uses Lomari, not characters, for Hokkien words** that have no English
-  equivalent: ā-mà and ā-kông, not 阿媽 and 阿公, with a capital at the start of a
-  sentence (Ā-mà). Take the spelling from the dictionary or the engine.
+  equivalent: chài-thau-kuè, not 菜頭粿. Take the spelling from the dictionary or the
+  engine. Names are proper nouns and always start with a capital, even inside a
+  sentence: Ā-mà and Ā-kông, not 阿媽 and 阿公.
 - Keep song titles exactly as written in the repository.
 - **Stored data always uses Taipei sandhi digits.** Singapore sandhi is derived
   for display and audio only (`shared/web-sandhi-preference.js`). Never write

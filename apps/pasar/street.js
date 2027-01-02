@@ -43,10 +43,10 @@ const PASAR_STREET = (() => {
       }
     }
   }
-  // Buses at Blk 454 take turns: the 99 goes to the clinic and the 657 to the airport. They show only their numbers.
+  // Buses at Blk 454 take turns: the 99 goes to the clinic and the 502 towards the airport. They show only their numbers.
   // A bus stops with its front door by the pole, and the rest of it along the shelter, in the bay painted on the road.
   const STAND = 560, STAY = 13;
-  const NUMBERS = { clinic: "99", changi: "657" };
+  const NUMBERS = { clinic: "99", changi: "502" };
   const bus = { to: "clinic", phase: "wait", left: STAY, x: STAND, speed: 0 };
   function runBuses(seconds, busy) {
     if (bus.phase === "wait") {
@@ -177,5 +177,5 @@ const PASAR_STREET = (() => {
     cars.forEach(({ kind, colour, lane }, i) => east && lane === LANES[2] ? null : put(lane.base, `<g data-car="${i}">` + (kind === "bus" ? BODIES.singapore : `<g>${rect(-LONG[kind] / 2, -7, LONG[kind], 10, "#1b122638", 'rx="5"')}${body[kind](colour)}${rect(-LONG[kind] / 2, -34, 9, 9, "#fff2b8", 'rx="2"')}${rect(LONG[kind] / 2 - 9, -34, 9, 9, "#d9352b", 'rx="2"')}${wheel(-LONG[kind] * .29)}${wheel(LONG[kind] * .29)}</g>`) + "</g>"));
     return ground;
   }
-  return { STAND, ENTRY, HOME, off, start, arrive, WALK, POLE, TOP, FOOT, gate, lights, bus, green, press, run, show, paint };
+  return { STAND, NUMBERS, ENTRY, HOME, off, start, arrive, WALK, POLE, TOP, FOOT, gate, lights, bus, green, press, run, show, paint };
 })();

@@ -23,7 +23,7 @@ const PASAR_OPERA = (() => {
   const lychee = (x, y, r = 8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9344a" stroke="#8e1f2c" stroke-width="1.5"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .25}" fill="#f28a96"/><path d="M${x} ${y - r}l3-6 6 1" stroke="#4d8a3a" stroke-width="2.5" fill="none"/>`;
 
   function paint(t) {
-    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, lantern, string, sit, busStop } = t;
+    const { rect, oval, line, each, put, solid, solids, at, traveller, person, sign, lantern, string, sit, taxiStand } = t;
     const gold = "#f2c23a", blue = "#1f4fa8", red = "#c8372b", X = 1320;
     const shade = (x, y, rx, ry = 9) => oval(x, y, rx, ry, "#14102655");
     const stood = (x, art, size = .95, y = FLOOR) => `<g transform="translate(${x} ${y}) scale(${size})">${art}</g>`;
@@ -94,7 +94,7 @@ const PASAR_OPERA = (() => {
     for (const [x, colour] of [[2240, "#e9a3a0"], [2370, "#f1cf3a"], [2500, "#e8f0f2"]]) { solid(x, 1030, 100, 22); put(1030, `<g transform="translate(${x - 2440} -100)">` + shade(2440, 1130, 70) + `<circle cx="2396" cy="1112" r="18" fill="#1b1a20"/><circle cx="2486" cy="1112" r="18" fill="#1b1a20"/><path d="M2384 1096q10-34 44-30l10 22h26l12-46h14l4 50-20 18h-76z" fill="${colour}"/><path d="M2410 1062h40v10h-40z" fill="#2b2136"/><path d="M2470 1044l26-8" stroke="#2b2136" stroke-width="6"/></g>`); }
     for (const [x, y, shirt, hair, view] of [[760, 900, "#4f86c6", "#2b2136", "side"], [800, 1060, "#d9707a", "#3a2622", "back"], [1830, 1010, "#5d6b4a", "#b9b9c3", "back"], [540, 960, "#a35d8c", "#b9b9c3", "side"]]) { solid(x, y, 40, 14); put(y, at(x, y, traveller(shirt, hair), view)); }
 
-    busStop("busOpera", "taiwan");
+    taxiStand("taxiOpera");
 
     // ---- The dusk behind it all: flats with lit windows, trees in the middle of the road, and street lamps
     const flat = (x, top, w, wall) => rect(x, top, w, 476 - top, wall) + each(Math.floor((470 - top) / 62), r => each(Math.floor(w / 58), i => rect(x + 12 + i * 58, top + 16 + r * 62, 40, 36, (i * 3 + r * 5 + x) % 4 ? "#3a3550" : "#ffdb94", 'stroke="#00000033" stroke-width="3"')));

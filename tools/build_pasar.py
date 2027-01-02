@@ -31,7 +31,20 @@ PAGE_FILES = ("index.html", "styles.css", "gate.js", "game.js", "map.js", "money
               "say-hsr-left.mp3", "say-hsr-right.mp3", "say-bus-bell.mp3", "say-meow.mp3")
 MARKS = {"1": "ˆ", "2": "ˋ", "3": "", "4": "ˊ", "5": "ˉ"}
 # People in Taiwan speak with Taipei tones; everyone else, and the player, with Singapore ones.
-TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "busTainan", "busTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "veg", "farmer", "kueh", "sakya", "pupil", "fan", "actor", "busOpera", "gong", "mei", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
+TAIPEI_SPEAKERS = {"factTw", "escalator", "hsrTainan", "taxiStation", "taxiTemple", "departures", "officer", "info", "mrt", "hsr", "dou", "oyster", "chicken", "taro", "street", "diner", "uncle", "granny", "helper", "keeper", "veg", "farmer", "kueh", "sakya", "pupil", "fan", "actor", "taxiOpera", "gong", "mei", "staff", "rider", "elder", "train", "crew", "seat", "cart", "mate", "clip", "lost", "porter", "shuang", "chief", "folk"}
+# What is written in Taiwan, and the names of places there, follow the place too. People keep their own accent wherever they go.
+TAIWAN_SIGNS = {*(f"place.{name}" for name in "taipei tainan taoyuan taipeiStation tainanStation shuanglian night opera morning temple harbour gong".split()),
+                *(f"sign.{name}" for name in "passport customs luggage mrt airportMrt redLine hsr singapore shuanglian dou oyster chicken taro veg kueh wenchang opera tianchi temple".split()),
+                *(f"label.{name}" for name in ("taoyuanAirport tickets southbound northbound tainan taichung kaohsiung chiayi nangang keelung hualien taipei shuanglian platform1 platform2 onTime "
+                                               "tainanStationHighSpeedRail taipeiStation station taxi").split()),
+                *(f"word.{name}" for name in "wenchang tianchi tann ngoo lim".split())}
+
+
+def in_taiwan(key):
+    """Whether a line is read with Taipei sandhi: said by someone in Taiwan, or written there."""
+    return key.split(".")[0] in TAIPEI_SPEAKERS or key in TAIWAN_SIGNS or key.startswith("thing.gong")
+
+
 LOW_MARKS = {"1": "ꞈ", "2": "ˎ", "3": "", "4": "ˏ", "5": "ˍ"}
 CHECKED_FINALS = set("ᆨᆮᆸᇂᆭᆶ")
 SYLLABLE = re.compile(r"([가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*)([1-5]?)")
@@ -235,7 +248,7 @@ class Builder:
         lines, tiles, problems = {}, {}, []
         for key, value in self.dialogue.items():
             try:
-                line = self.line(value["Hokkien"], value["English"], key.split(".")[0] in TAIPEI_SPEAKERS, silent=key.startswith(("clip.", "label.")))  # a clip has its own recording, and 月台 on a sign has none
+                line = self.line(value["Hokkien"], value["English"], in_taiwan(key), silent=key.startswith(("clip.", "label.")))  # a clip has its own recording, and 月台 on a sign has none
             except ValueError as error:
                 problems.append(f"[{key}] {error}")
                 continue

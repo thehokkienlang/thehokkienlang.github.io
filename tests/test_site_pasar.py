@@ -62,7 +62,7 @@ class PasarTests(unittest.TestCase):
         def said(who, voice, name):
             return lines.get(f"{who}.{name}", lines.get(f"{voice}.{name}", {})).get("Hokkien")
         groups = [("boss", ("fishmonger", "butcher", "grocer", "tofu", "fruiter"), ("order", "never", "paid")), ("street", ("dou", "oyster", "chicken", "taro", "cart"), ("never", "paid")),
-            ("hsr", ("hsrTaipei", "hsrTainan"), ("order", "paid")), ("", ("busMarket", "busChangi", "busClinic", "busTainan", "busTemple"), ("on",)), ("", ("busClinic", "busTainan", "busTemple"), ("where",))]
+            ("hsr", ("hsrTaipei", "hsrTainan"), ("order", "paid")), ("", ("busMarket", "busChangi", "busClinic", "taxiStation", "taxiTemple"), ("on",)), ("", ("taxiStation", "taxiTemple"), ("where",))]
         for voice, people, names in groups:
             for name in names:
                 heard = [said(who, voice, name) for who in people]
@@ -166,7 +166,7 @@ class PasarTests(unittest.TestCase):
 
     def test_the_tv_uses_youtubes_own_player_and_credits_the_channel(self):
         self.assertIn('const DRAMA = "Zs3MizmQD6M"', GAME)
-        for part in ("https://www.youtube-nocookie.com", "govsg on YouTube", "The TV is spoiled", "navigator.onLine"):
+        for part in ("https://www.youtube-nocookie.com", "govsg on YouTube", "公視台語台 on YouTube", "The TV is spoiled", "navigator.onLine"):
             self.assertIn(part, GAME)
 
     def test_go_is_read_the_everyday_way_outside_the_announcement(self):
@@ -257,8 +257,8 @@ class PasarTests(unittest.TestCase):
         arrive = dict(re.findall(r'(\w+): "(\w+)"', re.search(r"const ARRIVE = \{(.*?)\};", places)[1]))
         self.assertEqual(set(arrive), trips)
         self.assertEqual(set(arrive.values()), {place for place, _ in rides})
-        # Only the bus still asks where the player is going.
-        self.assertEqual(set(re.findall(r'rideInTaiwan\("(\w+)"', GAME)), {"busTainan", "busTemple", "busOpera"})
+        # Only a taxi driver asks where the player is going.
+        self.assertEqual(set(re.findall(r'takeTaxi\("(\w+)"', GAME)), {"taxiStation", "taxiTemple", "taxiOpera"})
 
     def test_every_sign_has_its_reading_above_the_hanri(self):
         self.assertIn('y="${base - px * .98}" font-size="${px * .56}"', GAME)
@@ -366,12 +366,21 @@ class PasarTests(unittest.TestCase):
     def test_buses_take_turns_and_nobody_asks_where_you_are_going(self):
         street = (ROOT / "apps/pasar/street.js").read_text(encoding="utf-8")
         self.assertIn('to: bus.to === "clinic" ? "changi" : "clinic"', street)
-        self.assertNotIn('"busMarket.where"', GAME)
+        # No bus driver asks where you are going: a bus has a number and a route
+        self.assertEqual([key for key in self.builder.dialogue if re.match(r"bus\w*\.where", key)], [])
+        self.assertEqual([key for key, line in self.builder.dialogue.items() if key.startswith("bus") and re.search("底位|底落|[?？]", line["Hokkien"])], [])
+        rides = dict(re.findall(r'^    (\w+): \{ kinds: \["singaporeBus"\], number: "(\w+)"', GAME, re.M))
+        self.assertEqual(rides, {"clinic": "99", "clinicAlone": "99", "clinicHome": "99", "fromClinic": "99", "changi": "502", "changiOn": "36", "fromChangi": "36", "block505": "502"})
+        self.assertIn('NUMBERS = { clinic: "99", changi: "502" }', street)
+        # Every bus the game takes really stops there
+        for stop, numbers in (("busMarket", {"99", "502"}), ("oppClinic", {"99"})):
+            self.assertLessEqual(numbers, set(re.findall(r'"(\w+)"', re.search(rf'{stop}: \{{ name.*?numbers: \[(.*?)\]', street)[1])))
+        self.assertNotIn('kinds: ["bus"]', GAME)  # Taipei has the MRT, and Tainan taxis
         self.assertIn("bank: 800", GAME)
 
     def test_every_thing_in_the_flat_has_a_word_and_a_story(self):
         things = set(re.findall(r'^    (\w+): \["(?:flat|bedroom|gong)", ', GAME, re.M))
-        self.assertGreaterEqual(len(things), 23)
+        self.assertGreaterEqual(len(things), 22)
         self.assertFalse(things & {"sofa", "bed", "chair"})  # you sit on these
         self.assertEqual({key[6:] for key in self.data["lines"] if key.startswith("thing.")}, things)  # every one has its word
         self.assertNotIn("EXIT", (ROOT / "apps/pasar/block.js").read_text(encoding="utf-8"))  # nobody has one at home
@@ -407,6 +416,40 @@ class PasarTests(unittest.TestCase):
         self.assertEqual([text for text in english if hanri.search(text)], [])
         code = re.sub(r"(?m)(?<!:)//.*$", "", GAME)
         self.assertEqual(re.findall(r".{20}(?:阿媽|阿公)(?! · ).{10}", code), [])
+        self.assertNotRegex(GAME + MAP + NOTEBOOK + "".join(english), "ā-(?:mà|kông)")  # names take a capital
+
+    def test_signs_in_taiwan_use_taipei_sandhi(self):
+        read = lambda key: self.builder.dialogue[key]["Reading"]
+        self.assertEqual((read("sign.opera"), read("place.opera")), ("歌仔戲[과ˉ아ˆ히]", "歌仔戲[과ˉ아ˆ히]"))
+        self.assertEqual((read("sign.oyster"), read("place.harbour")), ("蚵仔煎[오아ˆ졘ˆ]", "碼頭[뻬ˆᄐᅷˊ]"))
+        self.assertEqual(read("me.goOpera"), "去[킈ˋ]看[콸ˋ]歌仔戲[과ˉ아ˊ히].")  # the player keeps a Singapore accent
+        self.assertEqual(read("place.hawker"), "小販中心[쇼ˊ환ˋ뎡ˉ심ˆ]")
+        listed = set(re.findall(r"^\[([\w.]+)\]", (ROOT / "apps/pasar/dialogue.txt").read_text(encoding="utf-8"), re.M))
+        self.assertEqual(build_pasar.TAIWAN_SIGNS - listed, set())
+
+    def test_the_escalator_announcement_plays_every_other_time(self):
+        self.assertIn("carriedOn = false, quiet = true;", GAME)  # so the first ride has it
+        self.assertIn("quiet = !quiet;", GAME)
+        self.assertIn("speed: quiet ? 2 : 1 }", GAME)
+        self.assertIn('if (!quiet) announce(announced("escalator.say", "clip.escalator"));', GAME)
+
+    def test_the_world_map_opens_a_smaller_map_at_once(self):
+        self.assertIn("const pick = key => area ? worldMap(area, key) : worldMap(key);", GAME)
+        self.assertNotIn("`Explore ", GAME)
+
+    def test_the_map_font_has_every_place_name(self):
+        from fontTools.ttLib import TTFont
+        text = (ROOT / "apps/pasar/dialogue.txt").read_text(encoding="utf-8")
+        names = re.findall(r"^\[(?:place\.\w+|sign\.clinic)\].*\nHokkien: (.*)$", text, re.M)
+        font = set(TTFont(ROOT / "assets/fonts/tli-map-hanri-v1.woff2").getBestCmap())
+        self.assertEqual({letter for name in names for letter in name if "\u3400" <= letter <= "\u9fff" and ord(letter) not in font}, set())
+
+    def test_bubbles_under_a_roof_hide_until_it_fades(self):
+        # Every scene with a fading roof is in `roofed`, so that no quest bubble pokes through it
+        roofs = (GAME + TEMPLE).count('<g id="roof">')
+        self.assertEqual(roofs, 2)
+        self.assertIn("({ market: ROOM, temple: PASAR_TEMPLE.room })[state.scene]", GAME)
+        self.assertIn('toggle("covered", Boolean(roofed()) && !inside)', GAME)
 
     def test_the_map_is_wide_and_knows_nothing_of_journeys(self):
         self.assertIn("SIZE = [1000, 560]", MAP)

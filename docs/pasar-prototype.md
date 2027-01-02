@@ -19,7 +19,7 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 - **The bus.** Every bus ride is a map. The bell rings before the stop, or sooner if the player presses it, and then the doors open.
 - **The corridor and the lift of Block 503.** Neighbours call out to the player as they pass. The lift is a small map of its own, and
   breaks down on the way home from the clinic.
-- **Changi Airport, Singapore.** Take the bus from Blk 454. The player checks in, then finds the right gate from what
+- **Changi Airport, Singapore.** Take the 502 from Blk 454 and change to the 36 at Promenade. The player checks in, then finds the right gate from what
   the staff say. Flights home land here too.
 - **Taoyuan Airport, Taiwan.** The player shows a passport, asks the way, and buys an MRT ticket to Taipei.
   Fly there from Changi.
@@ -28,10 +28,10 @@ A short RPG that teaches what to say in Hokkien in real situations. These scenes
 - **Shuanglian Station, Taipei.** The player asks which exit is for the night market.
 - **Ningxia Night Market, Taipei.** The signs have no English, so the player asks what things are, avoids oysters, describes
   the 菜頭粿 from home, and asks for a seat. Walk there from Shuanglian Station.
-- **Tainan HSR Station.** The player carries an old man's suitcase to the bus stop. The bus goes to the temple.
+- **Tainan HSR Station.** The player carries an old man's suitcase to the taxi stand. A taxi goes to the temple or the opera.
 - **A Mazu temple, Tainan.** The player asks which door to use, learns how to worship or asks to look around, and carries
-  things to where they are told. Take the bus from Tainan HSR Station.
-- **Jurong Polyclinic, Singapore.** The player takes 阿媽 there after lunch. Take the bus from Blk 454.
+  things to where they are told. Take a taxi from Tainan HSR Station.
+- **Jurong Polyclinic, Singapore.** The player takes 阿媽 there after lunch. Take the 99 from Blk 454.
   The bus back stops across Jurong East Avenue 1. The lights are between the two stops, as on [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.3494/103.7307).
   The front of the building is made up, apart from its three storeys and address: no free photograph could be found.
 
@@ -54,10 +54,11 @@ Press Enter or Shift beside someone, or tap them, to talk. Shift also goes on to
 The joystick is at the bottom centre on phones and tablets. On a phone held sideways it is at the right, because the
 centre would cover the player. On touch screens, **Settings** can put the joystick on the left.
 
-To travel, walk to the bus, station or check-in counter in each location and say where you're going (`RIDES` in
-`game.js`). The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
+To travel, walk to the bus, taxi, station or check-in counter in each location (`RIDES` in `game.js`). **Bus drivers never ask where the player is going.** A bus
+has a number and a route, and the player chooses it from the route guide on the pole (`ROUTES`). Singapore has the buses. For now every trip in Taipei is
+by MRT, and every trip in Tainan by taxi, whose driver does ask. The world map shows the way (`wayTo`) but doesn't take you there. The food centre and the wet market are one
 building, joined by a doorway. Every way into another area has a portal (`portal` in `PEOPLE`): stepping inside goes through the doorway, or starts the
-conversation at a station or gate. Any new location needs its own bus or station, and a cat if pets are allowed there.
+conversation at a station or gate. Any new location needs its own bus, taxi or station, and a cat if pets are allowed there.
 Traffic keeps left in Singapore and right in Taiwan. The kerb is always on the far side of the road, so vehicles beside it
 face right in Singapore and left in Taiwan.
 
@@ -90,7 +91,7 @@ changes them. **Start over** and **Title screen** (`toTitle`) are in the setting
 
 ## Version number
 
-The lock screen and the line under the game show the version, such as 0.11.0 beta. For now, every update to the game raises it by 0.0.1,
+The lock screen and the line under the game show the version, such as 0.11.1 beta. For now, every update to the game raises it by 0.0.1,
 however big the update is, in both places in `apps/pasar/index.html`. Check what `main` has first, because another update may have used the next number.
 
 ## How it is made
@@ -102,7 +103,7 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
   each one blocks. 頭家 must stay to the right of 阿媽 and 安娣 to the left, because the dialogue gives those
   directions.
 - `apps/pasar/map.js`: the map (the Map button or M), which opens on the area the player is in and zooms out to the world with **Zoom out** or
-  a right click: the areas, their places and the drawings. On the world map you pick the land: Singapore, or the outline of Taipei or
+  a right click: the areas, their places and the drawings. On the world map you pick the land, which opens its own map at once: Singapore, or the outline of Taipei or
   Tainan (`SHAPES`, simplified from OpenStreetMap, which **Settings** must keep crediting). On the closer maps you pick a scroll. Every map in the game has a dot there: a place can have several under one name (`more`), such as
   the flat and the void deck, or a station and its platforms. The dot for where the player is blinks, with an arrow over it (`mapSpot`). The map knows nothing of journeys: each place has one description, whoever is playing. The sheets are wide (`SIZE`), with the words under them, or beside them on a phone held sideways; on a phone held upright the map slides sideways (`fitMap`).
   Mountains stand on land, clear of the sea. Tainan's places lie in their real directions from each other, from OpenStreetMap, but not to scale. Only the flat, the food centre, the wet market, the clinic, Taoyuan
@@ -122,7 +123,7 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
   own, never the same one again.
 - `apps/pasar/money.js`: the notes and coins, which the player drags or taps onto the counter to pay (`counter` in
   `game.js`). They are simplified game money, not copies of the real designs.
-- `apps/pasar/transport.js`: the bus at each stop, and the pictures shown during a ride. Singapore's bus is the green one.
+- `apps/pasar/transport.js`: the bus or taxi at each stop, and the pictures shown during a ride.
 - `apps/pasar/notebook.js`: the notebook, its facts and their drawings.
 - `apps/pasar/music.js`: an original tune for each scene, written as notes and played by the browser. It drops in a
   conversation and lower still while someone speaks. **Settings** turns it off. A new scene needs a tune in `TUNES`.
@@ -133,7 +134,8 @@ however big the update is, in both places in `apps/pasar/index.html`. Check what
 
 Readings are stored with Taipei sandhi digits like the rest of the repository. Whatever the reader's site preference,
 people in Taiwan (`TAIPEI_SPEAKERS` in the build script) are shown and heard with Taipei sandhi, and everyone else, the
-player included, with Singapore sandhi.
+player included, with Singapore sandhi. Signs, labels and the names of places follow where they are: those in Taiwan (`TAIWAN_SIGNS`) have Taipei sandhi.
+So people keep their own accent, and written things follow the place. A new sign or place in Taiwan goes in that list.
 
 “Where” is 底落 in the Singapore scenes and 底位 in the Taiwan ones, including the player's own lines there.
 “Here” is 這兜 for people in Singapore and for the player everywhere, and 쟈 for people in Taiwan.
@@ -165,7 +167,8 @@ is from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.34985/103.71855)
 The road is drawn looking north, from [OpenStreetMap](https://www.openstreetmap.org/#map=19/1.35075/103.71830): the stop for Blk 454 (28409) is on the far side
 and the one for Blk 502 (28401) on the near side, with a signal crossing between them and a covered walkway to the market beside Blk 502. Traffic keeps
 left, so buses at Blk 454 go east, to Jurong East. The numbers on each pole, and on those at Jurong Polyclinic (28499) and Changi Airport Terminal 1 (95029), are
-the services listed there. The local map puts Block 505, Block 503 and the bus stop where they are to each other. The lights change on their own, and sooner
+the services listed there. The local map puts Block 505, Block 503 and the bus stop where they are to each other. The routes are real too, from the same map: the 99 stops at Jurong Polyclinic and comes
+back to Blk 502. No bus goes straight from Jurong West to Changi, so the player takes the 502 and changes to the 36 at Promenade, where both stop. The lights change on their own, and sooner
 once the button is pressed. Cars wait for anyone still on the road.
 
 The bus in Singapore is a double-decker drawn from [a photograph of the upper deck of one](https://commons.wikimedia.org/wiki/File:SBS3317T_Go-Ahead_Singapore_2_upper_deck_16-05-2024.jpg)
@@ -281,7 +284,8 @@ Nothing is copied from them. The metal gate, window grilles, altar and teak sofa
 plays the official 30-second trailer of 《吃饱没?》 from [govsg](https://www.youtube.com/watch?v=Zs3MizmQD6M) in YouTube's own player (`DRAMA` in
 `game.js`), right on the screen of the set. YouTube asks for a player of at least 200 × 200 pixels, and in a small window it is already a little lower, so don't
 make the TV smaller. Don't copy the footage into the repository. YouTube is only contacted once the TV is on,
-and if a clip can't be played the TV is spoiled: static, and a note.
+and if a clip can't be played the TV is spoiled: static, and a note. Ā-kông's TV works the same way, with a teaser of [《俗女養成記2》](https://www.youtube.com/watch?v=YVKueH2i5eg) from
+公視台語台, Taiwan's Hokkien channel (`TAIWAN_DRAMA`). Each set has its own `SCREEN`. His is a modern flat screen, because an old set big enough for YouTube's player looked ridiculous.
 
 阿媽 is there, except while she keeps a table in the hawker centre (`dining`) and when she comes along to the clinic. 轉厝 (`me.goHome`) means going to her flat, and nothing else.
 Anywhere else, the player names the place: 去小販中心, 去新加坡.
@@ -292,7 +296,7 @@ shelter and a pole with the real bus numbers (`shelter` and `pole` in `transport
 ## 阿公's home
 
 An old friend of the family lives in Taipei with his granddaughter, who is the girl on the character screen. `gong.js` is a flat in a walk-up block that hasn't changed since the
-1980s. Haru asked for the look of the game [Devotion](https://en.wikipedia.org/wiki/Devotion_(video_game)) (還願), which is set in one: a red iron door, terrazzo, a boxy TV, an old
+1980s. Haru asked for the look of the game [Devotion](https://en.wikipedia.org/wiki/Devotion_(video_game)) (還願), which is set in one: a red iron door, terrazzo, an old
 radio, [certificates and photographs on the wall](https://uptogo.com.tw/%E7%A4%BE%E6%9C%83/%E9%82%84%E9%A1%98%E6%98%AF%E7%9C%9F%E5%AF%A6%E4%BA%8B%E4%BB%B6%E5%97%8E%EF%BC%9F/), and a rice cooker in
 [the guava green of the fridge](https://tw.news.yahoo.com/%E5%A4%A7%E5%90%8C%E9%9B%BB%E9%8D%8B-%E7%AC%AC-%E9%A1%86%E6%98%AF%E7%B6%A0%E8%89%B2-%E8%AA%A4%E6%9C%83%E5%A4%A7%E4%BA%86-052059024.html).
 Only the period is shared. Don't copy that game's rooms, characters, story or altar, and keep this home warm and funny.
@@ -309,7 +313,8 @@ Sources: [Taipei](https://zh.wikipedia.org/zh-tw/%E8%87%BA%E5%8C%97%E8%BB%8A%E7%
 [Tainan](https://zh.wikipedia.org/zh-tw/%E9%AB%98%E9%90%B5%E5%8F%B0%E5%8D%97%E7%AB%99) on Wikipedia, and [OpenStreetMap](https://www.openstreetmap.org/#map=18/25.0478/121.5170).
 
 The escalators (`escalator.js`) are seen from the side. They have a plate with faint arrows in place of a portal. Stepping onto it carries the player along (`carry` in `game.js`). Meanwhile you hear
-the announcement, a recording from the metro (`clip.escalator`). It is longer than the ride (`RIDE`), so it goes on in the next room. The high-speed rail stations play it too, because no recording of theirs was found.
+the announcement, a recording from the metro (`clip.escalator`). It is longer than the ride (`RIDE`), so it goes on in the next room. It plays only every other time,
+and the rides without it are twice as fast. The high-speed rail stations play it too, because no recording of theirs was found.
 
 Both are squeezed to fit. Taipei Station is the only
 place in Taiwan where the player changes trains. In real life most people go from the airport to Tainan through Taoyuan's

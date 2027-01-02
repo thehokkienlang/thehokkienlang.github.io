@@ -23,7 +23,7 @@ const PASAR_BUS = (() => {
     taiwan: ({ rect, oval, each }) => rect(0, 60, 800, 380, "#d9ebf2") + each(5, i => rect(i * 160, 214 + (i % 3) * 16, 150, 240, ["#e9dcc2", "#d9a98a", "#c9d3d6", "#f0e2b8", "#cfae94"][i]) + each(2, f => rect(i * 160 + 16, 240 + f * 58 + (i % 3) * 10, 118, 32, "#5d6872")) + rect(i * 160 + 6, 368, 138, 26, ["#d9452f", "#2f7a9e", "#5d9a3f", "#e08a2e", "#7a3f98"][i]) + rect(i * 160 + 12, 394, 126, 60, "#4a4550")) + rect(0, 454, 800, 46, "#c9b9a0") + rect(0, 500, 800, 60, "#6d6f75") + each(3, i => rect(150 + i * 270, 380, 8, 80, "#a9753f") + oval(154 + i * 270, 372, 44, 22, "#4da657")),
   };
 
-  function paint(t, { kind, stop, deck }) {
+  function paint(t, { kind = "singapore", stop, deck }) { // the other kind is Taiwan's, which no trip uses for now
     const { rect, oval, line, each, put, solid, solids, sit, seated, traveller } = t, look = LOOKS[kind], { way } = look, X = far => at(way, far), top = Boolean(deck);
     // The lower deck of a double-decker ends before the upper one, because the engine is behind it. LAST is the back row, against the wall.
     const short = look.stairs && !top, LAST = short ? 1738 : 1927, WALL = short ? X(LAST) - 54 : LEFT;

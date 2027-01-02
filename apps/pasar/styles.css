@@ -52,7 +52,7 @@ main { position:relative; flex:1; min-height:0; }
 .bubble.near { opacity:1; }
 .talking .bubble { opacity:0; }
 .bubble.covered { opacity:0; }
-.covered :is(.quest, .bubble).under { opacity:0; } /* under the market roof */
+.covered :is(.quest, .bubble).under { opacity:0; } /* under a roof that hasn't faded */
 .lights .red, .lights .green { fill:#33343d; } .lights .red { transform:translateY(-3px); } .lights .green { display:none; } .lights[data-man=stop] .red { fill:#ff4a36; }
 .lights:not([data-man=stop]) .red { display:none; } .lights:not([data-man=stop]) .green { display:inline; fill:#4dff7c; } .lights[data-man=flash] .green { animation:blink .35s steps(2) infinite alternate; }
 .lights .button { fill:#8d2a1f; } .lights[data-pressed=true] .button { fill:#ff4a36; }
@@ -105,6 +105,19 @@ main { position:relative; flex:1; min-height:0; }
 .talking :is(#stick, #talk) { display:none; }
 #panel { position:absolute; left:50%; bottom:12px; z-index:2; width:min(880px, calc(100% - 20px)); max-height:66%; overflow:auto; padding:6px 18px 12px; transform:translateX(-50%); border:4px solid var(--ink); border-radius:18px; background:var(--paper); box-shadow:0 0 0 3px var(--paper), 0 10px 30px #1b122699; }
 #panel:focus { outline:none; }
+/* Nothing in the panel should need scrolling. On a narrow screen it may fill the height, and everything in it is closer together. On a short
+   one, the person and what they say are on the left, and what you can do about it is on the right. */
+@media (max-width:600px), (max-height:620px) {
+  #panel { max-height:calc(100% - 20px); } #gloss { margin-top:5px; padding:3px 10px; } #gloss button { min-height:34px; padding-block:2px; } #gloss .row { margin-top:0; } #gloss .hok { font-size:20px; }
+  #panel .tile { min-height:0; padding:2px 9px 4px; line-height:1.25; } #panel .tile .hok { font-size:18px; } #panel .tile .en, #panel .choice .en { margin-top:0; font-size:13px; line-height:1.25; } #built { min-height:50px; padding:3px 10px; } #built .hint { font-size:13px; line-height:1.3; } #actions .row { gap:6px; margin-top:6px; } #panel .choice { margin-top:4px; } #panel .choice .pick { padding-block:1px 4px; } #line { gap:2px 12px; }
+}
+@media (max-height:620px) and (min-width:600px) {
+  #panel { bottom:6px; max-height:calc(100% - 12px); padding:2px 14px 8px; } .speaker { min-height:0; } #leave { min-height:34px; } .en { margin-top:2px; line-height:1.3; }
+  #panel .tray { min-height:54px; margin-top:4px; padding:5px 10px; } #panel .cash { width:66px; } #panel .cash.coin { width:36px; } .purse { margin-top:4px; }
+  #panel:not(:has(#actions .next)) { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); grid-template-rows:auto auto auto 1fr; column-gap:18px; }
+  #panel:not(:has(#actions .next)) > * { grid-column:1; } #panel:not(:has(#actions .next)) > #actions { grid-column:2; grid-row:1 / -1; margin:0; padding:2px 44px 0 16px; border-top:0; border-left:1px solid var(--line); }
+  #panel:not(:has(#actions .next)) #leave { position:absolute; top:2px; right:8px; z-index:1; }
+}
 .speaker { display:flex; align-items:center; gap:10px; }
 #who { display:flex; flex-direction:column; line-height:1.25; }
 #who small { font-size:13px; font-weight:600; color:#6b5a5f; }
@@ -158,6 +171,9 @@ dialog input[type="text"] { width:100%; min-height:44px; padding:6px 12px; font:
 dialog.atlas { width:fit-content; max-width:calc(100vw - 12px); max-height:calc(100dvh - 12px); padding:12px 16px 16px; border:10px solid #a8713c; background:#fbeecb; box-shadow:0 0 0 4px #6d4629, inset 0 0 0 3px #e4bd7a; }
 .maphead { flex-wrap:nowrap; width:0; min-width:100%; margin:0 0 8px; }
 .maphead h2 { flex:1; margin:0; color:#6d3f1f; }
+/* The route guide at a bus stop */
+.routes { display:grid; gap:10px; margin:0; padding:0; list-style:none; } .routes li { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:10px 12px; border-radius:10px; background:#e8f1f7; } .routes i { color:#4a5a66; }
+.service { min-width:46px; padding:4px 8px; border-radius:5px; background:#c4dc3a; color:#14283a; font-size:20px; text-align:center; }
 /* The map, with the words in a row under it: the name, what it is, and where to go next */
 .mapbody { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
 .mapview { overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
@@ -195,7 +211,7 @@ dialog.atlas { width:fit-content; max-width:calc(100vw - 12px); max-height:calc(
 .files .played .face { grid-column:1; grid-row:1 / span 3; align-self:center; width:54px; height:54px; border-radius:50%; overflow:hidden; background:#bfe3ee; } .files .face.girl { background:#f6cfa8; } .files .face svg { display:block; width:100%; height:100%; }
 .rides { display:grid; gap:8px; margin:8px 0; }
 .ride { border:3px solid var(--ink); border-radius:12px; overflow:hidden; }
-.ride svg { display:block; width:100%; }
+.ride svg { display:block; width:100%; max-height:42vh; }
 .passing { animation:passing 9s linear infinite; }
 .passing.fast { animation-duration:2.5s; }
 .passing.rightward { animation-direction:reverse; }
@@ -318,13 +334,19 @@ body.watching :is(#hud, #tools) { opacity:.18; transition:opacity .4s; } body.wa
 .sheet .region { pointer-events:all; cursor:pointer; fill:#fff; fill-opacity:0; stroke:#fffdf0; stroke-width:0; stroke-linejoin:round; outline:none; transition:fill-opacity .15s; }
 .sheet .region.city { fill-opacity:.3; stroke-width:2; }
 .sheet [data-spot]:hover .region { fill:#fff6c9; fill-opacity:.45; }
-.sheet [aria-pressed="true"] .region { fill:#ffe27a; fill-opacity:.6; stroke:#fff8dc; stroke-width:5; }
+.sheet [aria-current] .region { fill:#ffe27a; fill-opacity:.6; stroke:#fff8dc; stroke-width:5; }
 .sheet [data-spot]:focus-visible .region { stroke:#f0a202; stroke-width:7; }
 .scroll { position:absolute; min-height:0; padding:0; border:0; background:none; line-height:1.15; pointer-events:none; filter:drop-shadow(0 3px 3px #1b122655); }
-.scroll.below { transform:translate(-50%, 11px); } .scroll.right { transform:translate(14px, -50%); } .scroll.left { transform:translate(calc(-100% - 14px), -50%); }
-.scroll > .paper { position:relative; display:flex; flex-direction:column; align-items:center; margin-inline:6px; padding:5px 13px 6px; border-block:1.5px solid #b98a4a; background:linear-gradient(90deg, #dcb877, #f7e6b9 14%, #fdf3d3 50%, #f7e6b9 86%, #dcb877); color:#3b2413; font-size:12px; font-weight:600; white-space:nowrap; }
+.scroll.below { transform:translate(-50%, 4px); } .scroll.right { transform:translate(6px, -50%); } .scroll.left { transform:translate(calc(-100% - 6px), -50%); }
+.scroll > .paper { position:relative; display:flex; flex-direction:column; align-items:center; margin-inline:6px; padding:5px 13px 6px; border-block:1.5px solid #b98a4a; background:linear-gradient(90deg, #dcb877, #f7e6b9 14%, #fdf3d3 50%, #f7e6b9 86%, #dcb877); color:#3b2413; font-size:14px; font-weight:700; white-space:nowrap; }
 .scroll > .paper::before, .scroll > .paper::after { content:""; position:absolute; top:-5px; bottom:-5px; width:10px; border:1.5px solid #7a4d22; border-radius:5px; background:linear-gradient(90deg, #a8713c, #f3d79b 45%, #c08d50 75%, #8a5a2e); }
 .scroll > .paper::before { left:-6px; } .scroll > .paper::after { right:-6px; }
+@font-face { font-family:"TLI Map Latin"; src:url("/assets/fonts/tli-map-latin-regular-v1.woff2") format("woff2"); font-display:swap; }
+@font-face { font-family:"TLI Map Latin"; src:url("/assets/fonts/tli-map-latin-bold-v1.woff2") format("woff2"); font-weight:600 800; font-display:swap; }
+@font-face { font-family:"TLI Map Hanri"; src:url("/assets/fonts/tli-map-hanri-v1.woff2") format("woff2"); font-weight:400 700; font-display:swap; }
+/* The map looks hand-lettered: see tools/subset_map_fonts.py */
+.atlas, .atlas :is(button, h2, h3, p) { font-family:"TLI Map Latin", "TLI Menu Hanri", serif; } .atlas .place { font-size:17px; line-height:1.4; }
+.atlas .hok.even, .atlas .hok.even .word { font-family:"TLI Map Hanri", "TLI Western Punctuation", "TLI Menu Hanri", "Tangliengim Hangul", sans-serif; }
 /* Names on the map: the characters evenly spaced, each with its reading above it */
 .hok.even { gap:0 .28em; } .even .word { padding-inline:0; } .even .word small { letter-spacing:-.02em; }
 .scroll .hok { font-size:19px; font-weight:400; flex-wrap:nowrap; white-space:nowrap; } .scroll.area .hok { font-size:25px; } .scroll .word { padding-block:0; border-bottom:0; }
@@ -337,12 +359,12 @@ body.watching :is(#hud, #tools) { opacity:.18; transition:opacity .4s; } body.wa
 @keyframes blink { from { opacity:1; } to { opacity:.25; } }
 .scroll.here::before { content:""; position:absolute; left:calc(50% - 12px); top:-32px; z-index:1; border:12px solid transparent; border-top:18px solid #ffcf3a; filter:drop-shadow(0 0 1px #6d2a1c) drop-shadow(0 0 1px #6d2a1c); animation:hop .6s ease-in-out infinite alternate; }
 @media (max-width:760px) {
-  .scroll > .paper { margin-inline:4px; padding:3px 8px 4px; font-size:10px; } .scroll > .paper::before, .scroll > .paper::after { top:-3px; bottom:-3px; width:7px; } .scroll > .paper::before { left:-4px; } .scroll > .paper::after { right:-4px; }
-  .scroll .hok { font-size:14px; } .scroll.area > .paper { font-size:11px; } .scroll.area .hok { font-size:19px; }
-  .scroll.below { transform:translate(-50%, 7px); } .scroll.right { transform:translate(8px, -50%); } .scroll.left { transform:translate(calc(-100% - 8px), -50%); } .scroll.here::before { top:-28px; }
+  .scroll > .paper { margin-inline:4px; padding:3px 8px 4px; font-size:12px; } .scroll > .paper::before, .scroll > .paper::after { top:-3px; bottom:-3px; width:7px; } .scroll > .paper::before { left:-4px; } .scroll > .paper::after { right:-4px; }
+  .scroll .hok { font-size:14px; } .scroll.area > .paper { font-size:13px; } .scroll.area .hok { font-size:19px; }
+  .scroll.below { transform:translate(-50%, 3px); } .scroll.right { transform:translate(4px, -50%); } .scroll.left { transform:translate(calc(-100% - 4px), -50%); } .scroll.here::before { top:-28px; }
 }
 @media (prefers-reduced-motion:reduce) { .sheet .region { transition:none; } }
-button.scroll { pointer-events:auto; cursor:pointer; } button.scroll:hover:not(:disabled) { background:none; } button.scroll:hover > .paper { background:linear-gradient(90deg, #e0a72e, #ffe9a8 14%, #fff6cf 50%, #ffe9a8 86%, #e0a72e); }
+button.scroll, .scroll.area { pointer-events:auto; cursor:pointer; } button.scroll:hover:not(:disabled) { background:none; } button.scroll:hover > .paper { background:linear-gradient(90deg, #e0a72e, #ffe9a8 14%, #fff6cf 50%, #ffe9a8 86%, #e0a72e); }
 button.scroll:focus-visible { outline:3px solid #0a6b67; outline-offset:4px; border-radius:6px; }
 .sheet [data-spot] { outline:none; } .sheet .reach { pointer-events:all; cursor:pointer; fill:none; stroke:#000; stroke-opacity:0; stroke-width:40; stroke-linejoin:round; }
 /* A quest that has been done before */

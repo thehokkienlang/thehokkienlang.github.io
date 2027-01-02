@@ -220,3 +220,11 @@ OFL 1.1 with the embedded copyright kept. Source: `NotoSansJP[wght].ttf` from
 `c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f`.
 Reproduce, the TLI Windows font's glyph included, with
 `python -I tools/subset_jp_hanri.py NotoSansJP-VF.ttf`.
+
+## World map of the game
+
+`tli-map-latin-{regular,bold}-v1.woff2` are subsets of Caudex (`OFL-Caudex.txt`), and
+`tli-map-hanri-v1.woff2` is a subset of LXGW WenKai TC Bold (`OFL-LXGWWenKaiTC.txt`)
+with only the Hanri in the names of places. Both are renamed, and keep their copyright
+records. Make them with `tools/subset_map_fonts.py` from the npm packages
+`@fontsource/caudex` 6.0.3 and `@fontsource/lxgw-wenkai-tc` 6.0.1.
