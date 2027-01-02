@@ -4,14 +4,15 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 
-from build_content import build_content, title_embeds
+from build_content import title_embeds
+from built_site_pages import built_pages
 from site_languages import LANGUAGES
 from site_search import visible_text, hanri_fold_map, lyric_lines, lyric_text
 
@@ -77,60 +78,58 @@ class SiteSearchTests(unittest.TestCase):
             item["type"] == "songs" and item["route"] != "/songs/translation-notes/"
             for item in source_records
         )
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
-            routes = build_content(ROOT, output)
-            for prefix in ("", "zh-hant", "zh-hans"):
-                page = output / prefix / "search/index.html"
-                self.assertTrue(page.is_file())
-                source = page.read_text(encoding="utf-8")
-                self.assertIn('id="siteSearchInput"', source)
-                self.assertIn('id="hangulKeyboardToggle"', source)
-                self.assertIn('id="siteSearchCandidates"', source)
-                # The dedicated search page has only its full, visibly labelled search control;
-                # it does not repeat the compact header search.
-                self.assertEqual(source.count('data-tli-search'), 1)
-                self.assertIn('id="siteSearchClear" class="tli-search-clear"', source)
-                self.assertIn('/shared/web-search-box.js', source)
-                self.assertNotIn('site-search-input', source)
-                self.assertIn('class="hanri-candidate-menu"', source)
-                self.assertIn('aria-pressed="false"', source)
-                self.assertIn('/shared/web-ime-menu.css', source)
-                self.assertIn('/assets/search/search.js', source)
-                # Dictionary matches sit between the box and the page results.
-                self.assertLess(source.index('/shared/web-dictionary-search.js'), source.index('/assets/search/search.js'))
-                self.assertLess(source.index('id="siteSearchDictionary"'), source.index('id="siteSearchSummary"'))
-            self.assertIn("/search/", routes)
-            self.assertIn("/zh-hant/search/", routes)
-            self.assertIn("/zh-hans/search/", routes)
+        output, routes = built_pages()
+        for prefix in ("", "zh-hant", "zh-hans"):
+            page = output / prefix / "search/index.html"
+            self.assertTrue(page.is_file())
+            source = page.read_text(encoding="utf-8")
+            self.assertIn('id="siteSearchInput"', source)
+            self.assertIn('id="hangulKeyboardToggle"', source)
+            self.assertIn('id="siteSearchCandidates"', source)
+            # The dedicated search page has only its full, visibly labelled search control;
+            # it does not repeat the compact header search.
+            self.assertEqual(source.count('data-tli-search'), 1)
+            self.assertIn('id="siteSearchClear" class="tli-search-clear"', source)
+            self.assertIn('/shared/web-search-box.js', source)
+            self.assertNotIn('site-search-input', source)
+            self.assertIn('class="hanri-candidate-menu"', source)
+            self.assertIn('aria-pressed="false"', source)
+            self.assertIn('/shared/web-ime-menu.css', source)
+            self.assertIn('/assets/search/search.js', source)
+            # Dictionary matches sit between the box and the page results.
+            self.assertLess(source.index('/shared/web-dictionary-search.js'), source.index('/assets/search/search.js'))
+            self.assertLess(source.index('id="siteSearchDictionary"'), source.index('id="siteSearchSummary"'))
+        self.assertIn("/search/", routes)
+        self.assertIn("/zh-hant/search/", routes)
+        self.assertIn("/zh-hans/search/", routes)
 
-            unnamed = [str(page.relative_to(output)) for page in output.rglob("index.html")
-                       for frame in re.findall(r"<iframe[^>]*>", page.read_text(encoding="utf-8"))
-                       if ' title="' not in frame]
-            self.assertEqual(unnamed, [], "Every embedded player needs a title")
+        unnamed = [str(page.relative_to(output)) for page in output.rglob("index.html")
+                   for frame in re.findall(r"<iframe[^>]*>", page.read_text(encoding="utf-8"))
+                   if ' title="' not in frame]
+        self.assertEqual(unnamed, [], "Every embedded player needs a title")
 
-            index = json.loads((output / "public/data/site-search-index.json").read_text(encoding="utf-8"))
-            self.assertEqual(index["schemaVersion"], 1)
-            self.assertNotIn('hanriFold', index)  # the variant table is the shared hanri-fold.json
-            fold = json.loads((output / "public/data/hanri-fold.json").read_text(encoding="utf-8"))
-            self.assertEqual(fold['hanriFold']['學'], '学')
-            self.assertEqual(set(index["languages"]), set(LANGUAGES))
-            allowed = {"id", "title", "url", "kind", "titleSearch", "content"}
-            chips = {"en": r"Citation(?=\S)|Listen Listen", "zh-Hant": "聆聽 聆聽", "zh-Hans": "聆听 聆听"}
-            for language, documents in index["languages"].items():
-                for item in documents:
-                    if item["kind"] == "guide":
-                        self.assertNotRegex(item["content"], chips[language], item["id"])
-                self.assertEqual(len([item for item in documents if item["kind"] == "song"]), expected_songs)
-                self.assertEqual(len([item for item in documents if item["kind"] == "tool"]), 2)
-                self.assertEqual(len({item["id"] for item in documents}), len(documents))
-                self.assertTrue(all(set(item) == allowed for item in documents))
-                self.assertTrue(all("translation-notes" not in item["url"] for item in documents))
-                self.assertTrue(all("lychee-mirror" not in item["url"] for item in documents))
-                self.assertTrue(any("능ˉ" in item["titleSearch"] for item in documents))
-                dictionary = next(item for item in documents if item["id"] == f"{language}:tool:dictionary")
-                self.assertEqual(dictionary["url"], "/dictionary/" + (f"?lang={language}" if language != "en" else ""))
-                self.assertNotIn("entries", dictionary)
+        index = json.loads((output / "public/data/site-search-index.json").read_text(encoding="utf-8"))
+        self.assertEqual(index["schemaVersion"], 1)
+        self.assertNotIn('hanriFold', index)  # the variant table is the shared hanri-fold.json
+        fold = json.loads((output / "public/data/hanri-fold.json").read_text(encoding="utf-8"))
+        self.assertEqual(fold['hanriFold']['學'], '学')
+        self.assertEqual(set(index["languages"]), set(LANGUAGES))
+        allowed = {"id", "title", "url", "kind", "titleSearch", "content"}
+        chips = {"en": r"Citation(?=\S)|Listen Listen", "zh-Hant": "聆聽 聆聽", "zh-Hans": "聆听 聆听"}
+        for language, documents in index["languages"].items():
+            for item in documents:
+                if item["kind"] == "guide":
+                    self.assertNotRegex(item["content"], chips[language], item["id"])
+            self.assertEqual(len([item for item in documents if item["kind"] == "song"]), expected_songs)
+            self.assertEqual(len([item for item in documents if item["kind"] == "tool"]), 2)
+            self.assertEqual(len({item["id"] for item in documents}), len(documents))
+            self.assertTrue(all(set(item) == allowed for item in documents))
+            self.assertTrue(all("translation-notes" not in item["url"] for item in documents))
+            self.assertTrue(all("lychee-mirror" not in item["url"] for item in documents))
+            self.assertTrue(any("능ˉ" in item["titleSearch"] for item in documents))
+            dictionary = next(item for item in documents if item["id"] == f"{language}:tool:dictionary")
+            self.assertEqual(dictionary["url"], "/dictionary/" + (f"?lang={language}" if language != "en" else ""))
+            self.assertNotIn("entries", dictionary)
 
 
 if __name__ == "__main__":

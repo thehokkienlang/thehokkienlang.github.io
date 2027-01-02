@@ -25,30 +25,7 @@ JAVASCRIPT_FILES = (
     "apps/content-site/learn-lesson.js",
     "apps/content-site/tone-sandhi-lesson.js",
     "apps/content-site/typing-lesson.js",
-    "apps/pasar/gate.js",
-    "apps/pasar/game.js",
-    "apps/pasar/map.js",
-    "apps/pasar/money.js",
-    "apps/pasar/airport.js",
-    "apps/pasar/hsr.js",
-    "apps/pasar/night.js",
-    "apps/pasar/temple.js",
-    "apps/pasar/train.js",
-    "apps/pasar/shuanglian.js",
-    "apps/pasar/escalator.js",
-    "apps/pasar/street.js",
-    "apps/pasar/mart.js",
-    "apps/pasar/bus.js",
-    "apps/pasar/platform.js",
-    "apps/pasar/changi.js",
-    "apps/pasar/clinic.js",
-    "apps/pasar/flat.js",
-    "apps/pasar/block.js",
-    "apps/pasar/transport.js",
-    "apps/pasar/music.js",
-    "apps/pasar/title.js",
-    "apps/pasar/notebook.js",
-    "apps/pasar/editor/editor.js",
+    *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "apps" / "pasar").rglob("*.js"))),
     "apps/search/search.js",
     "shared/web-site-language.js",
     "shared/web-site-navigation.js",
@@ -202,9 +179,8 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
     """Every section of the gate, in the order it runs."""
     py = [sys.executable, "-X", "utf8"]
     # Stages run in order; the sections inside one stage may run in parallel.
-    #   0 early source checks, 1 build, 2 independent checks, 3-5 site tests, 6 checks of the built site.
-    # The site tests rewrite files under _site, so each runs alone (as in CI, where they
-    # run one after another) and before the checks that validate the built site.
+    #   0 early source checks, 1 build, 2 everything else.
+    # Nothing in stage 2 may write to the repository or to _site, because the rest read both.
     sections = [Section("Python syntax", function=check_python_syntax, stage=0)]
     for relative in JAVASCRIPT_FILES:
         sections.append(Section(f"JavaScript syntax: {relative}", ["node", "--check", relative], stage=0))
@@ -226,6 +202,12 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
         add("Build runtime dictionary data", *py, "tools/build_dictionary_json.py", stage=1)
     else:
         add("Build published site", *py, "tools/build_site.py", stage=1)
+        # The longest ones start first, so that the shorter checks fill the time beside them.
+        add("Site tests", *py, "-m", "unittest", "discover", "-s", "tests", "-p", "test_site_*.py")
+        add("Site, migration and song-title tests", *py, "-m", "unittest", "discover",
+            "-s", "tests", "-p", "test_wordpress_migration.py")
+        add("Song-title reading tests", *py, "-m", "unittest", "discover",
+            "-s", "tests", "-p", "test_song_title_readings.py")
     add("Dictionary counts", *py, "tools/dictionary_counts.py")
     add("Dictionary collation and audio portability", *py, "-m", "unittest", "discover",
         "-s", "tests", "-p", "test_dictionary_*.py")
@@ -260,16 +242,9 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
     add("Audio waveform parity", *py, "tools/check_audio_pcm.py")
     sections.append(Section("Desktop parity baseline", function=check_legacy_parity))
     if not source_only:
-        add("Validate published site", *py, "tools/check_site.py", stage=6)
-        add("Compressed audio copies", *py, "tools/compressed_audio.py", stage=6)
-        add("Validate built Web applications", "node", "tools/check_web_apps.cjs", stage=6)
-    if not source_only:
-        sections.append(Section("Site, migration and song-title tests", [
-            *py, "-m", "unittest", "discover", "-s", "tests", "-p", "test_wordpress_migration.py"], stage=3))
-        sections.append(Section("Song-title reading tests", [
-            *py, "-m", "unittest", "discover", "-s", "tests", "-p", "test_song_title_readings.py"], stage=4))
-        sections.append(Section("Site tests", [
-            *py, "-m", "unittest", "discover", "-s", "tests", "-p", "test_site_*.py"], stage=5))
+        add("Validate published site", *py, "tools/check_site.py")
+        add("Compressed audio copies", *py, "tools/compressed_audio.py")
+        add("Validate built Web applications", "node", "tools/check_web_apps.cjs")
     if website:
         sections = [section for section in sections if website_section(section)]
         # This file also checks content-site CSS. The full profile already
@@ -281,19 +256,21 @@ def build_sections(source_only: bool, website: bool = False) -> list[Section]:
 
 # Treat unfamiliar inputs as dictionary-sensitive. Shared engines, fonts, audio
 # masters and the tools that build dictionary data serve more than one app.
+# The game counts as website: only the site tests read its files.
 def website_path(path: str) -> bool:
     return (path.startswith(("content/", "migration/", "data/lyric-timings/",
-                             "apps/content-site/", "apps/search/",
+                             "apps/content-site/", "apps/search/", "apps/pasar/",
                              "assets/images/", "assets/article_images/", "assets/icons/",
                              "assets/content/", "assets/audio/", "assets/js/",
                              "desktop/website_editor_ui/", "desktop/youtube_companion/"))
             or path.startswith(("shared/web-site-", "shared/web-lyric-", "shared/web-song-",
-                                "assets/tangliengim-"))
+                                "assets/tangliengim-", "assets/fonts/tli-map-"))
             or path in {"shared/site-brand.html", "shared/web-title-reading.css",
                         "docs/lomari-review.json", "favicon.ico", "tools/build_content.py",
                         "tools/site_languages.py", "tools/site_search.py", "tools/lyric_timing.py",
                         "tools/check_lyric_timings.py",
                         "tools/song_title_readings.py", "tools/lomari_sync.py", "tools/check_site.py",
+                        "tools/build_pasar.py", "tools/subset_map_fonts.py",
                         "tests/test_wordpress_migration.py", "tests/test_song_title_readings.py",
                         "tests/check_story_tli_field.cjs"}
             or (path.startswith("tests/test_site_") and path.endswith(".py")))

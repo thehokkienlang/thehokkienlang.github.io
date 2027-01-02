@@ -18,6 +18,16 @@ class ScopeTests(unittest.TestCase):
                      "docs/lomari-review.json", "data/lyric-timings/song-1.json"):
             self.assertEqual(gate.profile_for_paths(["README.md", path]), "website", path)
 
+    def test_game_edits_run_the_website_checks(self):
+        for path in ("apps/pasar/game.js", "apps/pasar/dialogue.txt", "assets/fonts/tli-map-hanri-v1.woff2",
+                     "tools/build_pasar.py", "tests/test_site_pasar.py"):
+            self.assertEqual(gate.profile_for_paths([path, "docs/pasar-prototype.md"]), "website", path)
+            self.assertEqual(gate.profile_for_paths([path, "data/hokkien_hanri_dict.tsv"]), "dictionary", path)
+        selected = {s.label for s in gate.build_sections(False, website=True)}
+        for path in (ROOT / "apps/pasar").rglob("*.js"):
+            self.assertIn(f"JavaScript syntax: {path.relative_to(ROOT).as_posix()}", selected)
+        self.assertLessEqual({"Build published site", "Site tests", "Validate published site"}, selected)
+
     def test_dictionary_or_unknown_edits_take_precedence(self):
         for path in ("data/hokkien_hanri_dict.tsv", "public/data/runtime.json",
                      "apps/dictionary/app.js", "desktop/dictionary_editor.py",
