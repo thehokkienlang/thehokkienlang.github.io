@@ -18,6 +18,12 @@ A ㅎ syllable in tone 1 loses its ㅎ in audio before a joined syllable. Ordina
 The lists are in `is_grammar_final_h()` in the Python engine and `isGrammarFinalH()` in `shared/web-phonetic-output.js`,
 and must match. `tools/shorten_grammar_audio.py` makes the `1s` recordings from the full tone 1 ones.
 
+Syllables are joined into words in `shared/web-audio-player.js` and `desktop/tangliengim_audio_joins.py`, which must
+match sample for sample (`tools/check_audio_pcm.py`). Joined words keep the pace, pitch and loudness of the recordings.
+Both read `public/audio/<initial>/voice.json`, made by `tools/build_audio_voice.py`: run it after changing a recording.
+A whole phrase listed in `public/audio/phrases/phrases.json`, by the recordings it replaces, plays that clip:
+the speaker's own recording, or for a few words (烏敏島) an earlier join that sounded better.
+
 The browser engine and the Python engine are **two implementations of the same rules** and must
 agree. Their shared rules are test-locked: tone-sandhi tables live once in `shared/tli-sandhi.json`
 (`tests/test_dictionary_orthography_spec.py`), and shared cases live in

@@ -59,7 +59,6 @@ import threading
 import unicodedata
 import wave
 import webbrowser
-from array import array
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk, messagebox
@@ -74,18 +73,19 @@ from pathlib import Path
 # without Tkinter. Load it from beside this file (or the PyInstaller bundle),
 # fresh for every load of this module, and re-export its names for the GUI and
 # for the tools that load this file.
-def _load_pronunciation_engine():
+def _load_sibling(name):
     bundle_dir = getattr(sys, '_MEIPASS', None)
-    path = (Path(bundle_dir) if bundle_dir else Path(__file__).resolve().parent) / 'tangliengim_engine.py'
-    spec = importlib.util.spec_from_file_location(f'tangliengim_engine_for_{id(globals()):x}', path)
+    path = (Path(bundle_dir) if bundle_dir else Path(__file__).resolve().parent) / f'{name}.py'
+    spec = importlib.util.spec_from_file_location(f'{name}_for_{id(globals()):x}', path)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f'Cannot load the pronunciation engine from {path}')
+        raise RuntimeError(f'Cannot load {path}')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-_ENGINE = _load_pronunciation_engine()
+_ENGINE = _load_sibling('tangliengim_engine')
+tangliengim_audio_joins = _load_sibling('tangliengim_audio_joins')
 
 
 def _sync_engine_names() -> None:
@@ -744,47 +744,9 @@ def should_autocorrect_e_to_ye_before_final(initial: str, medial: str, final: st
 # -----------------------------
 AUDIO_FOLDER_NAME = 'audio_files'
 AUDIO_TEMP_FILENAME = '_hokkien_ime_playback.wav'
-# Audio smoothing trims phrase-internal recordings:
-#   - start trim: skip the first 0.20s of every audio unit except the first
-#     unit of a phrase;
-#   - end trim: remove the final 0.15s of every audio unit except the final
-#     unit of a phrase.  Tone 4 is cut where the voice ends instead.
-# A phrase starts at the literal beginning of the IME text, or immediately after
-# comma/period/exclamation/question/colon/semicolon/hyphen/em-dash punctuation.
-# Spaces do not reset this. Apostrophes are deliberately not phrase boundaries.
-#
-# A 0.25s leading silent buffer is inserted before playback so the first
-# recording does not get clipped by the audio device.
-#
-# Speed-up is not spacing-based: when the whole playback contains more than one
-# pronounceable syllable/audio unit, every segment is shortened using the
-# pitch-preserving routine.  Normal segments use 1.10x.  Tone 4 segments
-# use a gentler 1.03x so the 214 contour is not clipped into 21.  Before another
-# unit of the phrase, tone 4 keeps its whole final rise (voice-end cut, short
-# overlap) and is shortened by a 1.20x speed-up instead.
-# Adjacent audio units inside the same phrase are also overlapped/crossfaded
-# slightly to reduce the stitched-together feeling.  The overlap is determined
-# by the boundary type:
-#   previous ㄱ/ㄷ/ㄶ/ㅀ/ㅂ/ㅎ-final unit -> 0.06s
-#   previous tone 4 unit -> 0.05s
-#   otherwise -> 0.12s
-AUDIO_CONNECTED_TRIM_SECONDS = 0.20
-AUDIO_END_TRIM_SECONDS = 0.15
-AUDIO_UNIT_OVERLAP_SECONDS = 0.12
-AUDIO_CHECKED_FINAL_UNIT_OVERLAP_SECONDS = 0.06
-# Tone 4 before another unit; shared/web-audio-player.js mirrors these.
-AUDIO_TONE4_JOINED_SPEED_FACTOR = 1.20
-AUDIO_TONE4_JOINED_OVERLAP_SECONDS = 0.05
-AUDIO_VOICE_END_WINDOW_SECONDS = 0.01
-AUDIO_VOICE_END_LEVEL = 0.05
-AUDIO_MAX_UNIT_OVERLAP_FRACTION = 0.25
-# Add a short leading silence so Windows/audio devices do not clip the first syllable.
-AUDIO_INITIAL_BUFFER_SECONDS = 0.25
-AUDIO_ENGLISH_CLUSTER_START_TRIM_SECONDS = 0.24
-AUDIO_ENGLISH_CLUSTER_MAX_SECONDS = 0.24
-AUDIO_ENGLISH_CLUSTER_FADE_SECONDS = 0.015
-AUDIO_ENGLISH_CLUSTER_PREVIOUS_OVERLAP_SECONDS = 0.04
-AUDIO_ENGLISH_CLUSTER_NEXT_OVERLAP_SECONDS = 0.04
+# How syllables are joined is in tangliengim_audio_joins.py.  A phrase starts at the
+# beginning of the IME text, or after comma/period/exclamation/question/colon/
+# semicolon/hyphen/em-dash punctuation; not after spaces or apostrophes.
 
 
 def audio_reading_candidates_for_char(ch: str) -> list[tuple[str, str]]:
@@ -848,398 +810,6 @@ def resolve_audio_files_for_unit(folder: Path, unit: str, tone: str) -> tuple[li
     """Keep the path-only interface for existing callers."""
     resolved, missing = resolve_audio_parts_for_unit(folder, unit, tone)
     return [path for path, _unit, _tone in resolved], missing
-
-
-def crossfade_pcm16(prev_bytes: bytes, next_bytes: bytes, channels: int) -> bytes:
-    """Crossfade two equal-length 16-bit PCM chunks."""
-    if not prev_bytes or not next_bytes or len(prev_bytes) != len(next_bytes):
-        return next_bytes
-
-    prev = array('h')
-    nxt = array('h')
-    prev.frombytes(prev_bytes)
-    nxt.frombytes(next_bytes)
-
-    # WAV PCM is little-endian.  array('h') follows native endianness.
-    if sys.byteorder != 'little':
-        prev.byteswap()
-        nxt.byteswap()
-
-    total_frames = len(prev) // max(1, channels)
-    out = array('h')
-    out.extend(prev)
-    if total_frames <= 1:
-        result = nxt
-    else:
-        for frame in range(total_frames):
-            alpha = frame / (total_frames - 1)
-            inv = 1.0 - alpha
-            for channel in range(max(1, channels)):
-                idx = frame * channels + channel
-                sample = int(prev[idx] * inv + nxt[idx] * alpha)
-                out[idx] = max(-32768, min(32767, sample))
-        result = out
-
-    if sys.byteorder != 'little':
-        result.byteswap()
-    return result.tobytes()
-
-
-def fade_out_pcm16(data: bytes, fade_frames: int, channels: int, sample_width: int) -> bytes:
-    """Apply a short fade-out to 16-bit PCM data."""
-    if sample_width != 2 or channels <= 0 or fade_frames <= 0 or not data:
-        return data
-
-    samples = array('h')
-    samples.frombytes(data)
-    if sys.byteorder != 'little':
-        samples.byteswap()
-
-    total_frames = len(samples) // max(1, channels)
-    fade_frames = min(fade_frames, total_frames)
-    if fade_frames <= 1:
-        if sys.byteorder != 'little':
-            samples.byteswap()
-        return samples.tobytes()
-
-    start_frame = total_frames - fade_frames
-    for frame in range(start_frame, total_frames):
-        factor = (total_frames - frame - 1) / (fade_frames - 1)
-        for channel in range(channels):
-            idx = frame * channels + channel
-            samples[idx] = int(samples[idx] * factor)
-
-    if sys.byteorder != 'little':
-        samples.byteswap()
-    return samples.tobytes()
-
-
-def speed_up_pcm_frames(
-    data: bytes,
-    sample_rate: int,
-    channels: int,
-    sample_width: int,
-    speed_factor: float,
-) -> bytes:
-    """Speed up PCM audio without raising pitch.
-
-    Earlier versions sped up connected syllables by dropping individual frames,
-    which made the voice sound higher.  This version shortens the recording by
-    removing tiny time chunks and crossfading the joins, so the playback rate
-    stays normal and the pitch is preserved much better.
-    """
-    frame_size = sample_width * channels
-    if speed_factor <= 1.0 or frame_size <= 0 or sample_rate <= 0 or len(data) <= frame_size:
-        return data
-
-    total_frames = len(data) // frame_size
-    if total_frames <= sample_rate // 20:
-        return data
-
-    # Per cycle, keep 100 ms and remove enough audio to reach the requested
-    # speed.  For 1.2x this removes about 20 ms per 100 ms kept.
-    keep_frames = max(1, int(sample_rate * 0.100))
-    remove_frames = max(1, int(keep_frames * (speed_factor - 1.0)))
-    fade_frames = max(1, int(sample_rate * 0.010))
-
-    out = bytearray()
-    pos = 0
-    while pos < total_frames:
-        keep_end = min(pos + keep_frames, total_frames)
-        out.extend(data[pos * frame_size:keep_end * frame_size])
-        pos = keep_end
-
-        if pos >= total_frames:
-            break
-
-        skip_end = min(pos + remove_frames, total_frames)
-
-        # Crossfade from the end of what we kept into the start after the
-        # removed chunk.  This smooths the cut without changing pitch.
-        can_crossfade = (
-            sample_width == 2
-            and len(out) >= fade_frames * frame_size
-            and skip_end + fade_frames < total_frames
-        )
-        if can_crossfade:
-            fade_bytes = fade_frames * frame_size
-            previous = bytes(out[-fade_bytes:])
-            del out[-fade_bytes:]
-            following = data[skip_end * frame_size:(skip_end + fade_frames) * frame_size]
-            out.extend(crossfade_pcm16(previous, following, channels))
-            pos = skip_end + fade_frames
-        else:
-            pos = skip_end
-
-    return bytes(out)
-
-
-def overlap_pcm16_audio_units(
-    previous_data: bytes,
-    next_data: bytes,
-    overlap_frames: int,
-    channels: int,
-    sample_width: int,
-) -> bytes:
-    """Return previous+next with a short overlap/crossfade join.
-
-    The overlap shortens the boundary by AUDIO_UNIT_OVERLAP_SECONDS.  It is
-    only applied for 16-bit PCM WAV data; other formats fall back to normal
-    concatenation.  The function is deliberately local to audio assembly, so it
-    never changes the recorded source files.
-    """
-    if (
-        sample_width != 2
-        or channels <= 0
-        or overlap_frames <= 0
-        or not previous_data
-        or not next_data
-    ):
-        return previous_data + next_data
-
-    frame_size = sample_width * channels
-    max_prev_frames = len(previous_data) // frame_size
-    max_next_frames = len(next_data) // frame_size
-    overlap_frames = min(overlap_frames, max_prev_frames, max_next_frames)
-    if overlap_frames <= 0:
-        return previous_data + next_data
-
-    overlap_bytes = overlap_frames * frame_size
-    prev_head = previous_data[:-overlap_bytes]
-    prev_tail = previous_data[-overlap_bytes:]
-    next_head = next_data[:overlap_bytes]
-    next_tail = next_data[overlap_bytes:]
-    return prev_head + crossfade_pcm16(prev_tail, next_head, channels) + next_tail
-
-
-def voice_end_frame_pcm16(data: bytes, sample_rate: int, channels: int) -> int:
-    """Return the frame where the voice in 16-bit PCM data ends.
-
-    That is just after the last 10 ms window above 5% of the loudest window's
-    RMS level, plus one window of margin.
-    """
-    samples = array('h')
-    samples.frombytes(data)
-    if sys.byteorder != 'little':
-        samples.byteswap()
-
-    total_frames = len(samples) // max(1, channels)
-    window_frames = max(1, int(sample_rate * AUDIO_VOICE_END_WINDOW_SECONDS))
-    window_samples = window_frames * channels
-    energies = [
-        sum(sample * sample for sample in samples[index * window_samples:(index + 1) * window_samples])
-        for index in range(total_frames // window_frames)
-    ]
-    threshold = max(energies, default=0) * AUDIO_VOICE_END_LEVEL ** 2
-    for index in range(len(energies) - 1, -1, -1):
-        if energies[index] > threshold:
-            return min(total_frames, (index + 2) * window_frames)
-    return total_frames
-
-
-def concatenate_wav_segments(segments: list[tuple], output_path: Path) -> bool:
-    """Concatenate WAV files if they share audio parameters.
-
-    Each segment is either:
-        (path, trim_start)
-        (path, trim_start, speed_up)                  # old format
-        (path, trim_start, trim_end, speed_up)
-        (path, trim_start, trim_end, speed_up, short_overlap_final, english_cluster_helper)
-        (..., english_cluster_helper, tone4_joined)
-
-    trim_start skips AUDIO_CONNECTED_TRIM_SECONDS from the beginning.  English
-    cluster helpers use their own smaller lead-in trim so the recorded silence
-    is skipped without deleting the consonant.
-    trim_end removes AUDIO_END_TRIM_SECONDS from the end.
-    speed_up may be True/False or a numeric speed factor.  True uses the
-    default multi-syllable factor; numeric factors allow the tone-4 contour to
-    use its gentler speed.  short_overlap_final/english_cluster_helper control
-    checked-final overlap or the shorter English-cluster crossfade.
-    tone4_joined cuts the clip where its voice ends, instead of trim_end's fixed
-    cut, and uses the tone-4 overlap so the final rise stays audible.
-    """
-    if not segments:
-        return False
-
-    params = None
-    comparable_params = None
-    frames: list[tuple[bytes, bool, bool, bool, bool]] = []
-    try:
-        for segment in segments:
-            tone4_joined = False
-            if len(segment) == 2:
-                path, trim_start = segment
-                trim_end = False
-                speed_up = False
-                short_overlap_final = False
-                english_cluster_helper = False
-            elif len(segment) == 3:
-                path, trim_start, speed_up = segment
-                trim_end = False
-                short_overlap_final = False
-                english_cluster_helper = False
-            elif len(segment) == 4:
-                path, trim_start, trim_end, speed_up = segment
-                short_overlap_final = False
-                english_cluster_helper = False
-            elif len(segment) == 5:
-                path, trim_start, trim_end, speed_up, short_overlap_final = segment
-                english_cluster_helper = False
-            elif len(segment) == 6:
-                path, trim_start, trim_end, speed_up, short_overlap_final, english_cluster_helper = segment
-            elif len(segment) == 7:
-                path, trim_start, trim_end, speed_up, short_overlap_final, english_cluster_helper, tone4_joined = segment
-            else:
-                raise ValueError("Unsupported audio segment format")
-
-            if isinstance(speed_up, bool):
-                speed_factor = AUDIO_MULTI_SYLLABLE_SPEED_FACTOR if speed_up else 1.0
-            else:
-                try:
-                    speed_factor = float(speed_up)
-                except Exception:
-                    speed_factor = 1.0
-
-            with wave.open(str(path), 'rb') as wf:
-                current_params = wf.getparams()
-                comparable = current_params[:3]
-                if params is None:
-                    params = current_params
-                    comparable_params = comparable
-                elif comparable != comparable_params:
-                    return False
-
-                total_frames = wf.getnframes()
-                if english_cluster_helper:
-                    start_trim_frames = int(wf.getframerate() * AUDIO_ENGLISH_CLUSTER_START_TRIM_SECONDS)
-                else:
-                    start_trim_frames = int(wf.getframerate() * AUDIO_CONNECTED_TRIM_SECONDS) if trim_start else 0
-                end_trim_frames = int(wf.getframerate() * AUDIO_END_TRIM_SECONDS) if trim_end else 0
-                if tone4_joined and wf.getsampwidth() == 2:
-                    end_trim_frames = total_frames - voice_end_frame_pcm16(
-                        wf.readframes(total_frames), wf.getframerate(), wf.getnchannels())
-                    wf.rewind()
-
-                # Avoid trimming an extremely short recording down to empty.
-                max_total_trim = max(0, total_frames - 1)
-                if start_trim_frames + end_trim_frames > max_total_trim:
-                    overflow = start_trim_frames + end_trim_frames - max_total_trim
-                    # Preserve the requested start trim as much as possible; reduce
-                    # the shorter end trim first if the file is too short.
-                    if end_trim_frames >= overflow:
-                        end_trim_frames -= overflow
-                    else:
-                        start_trim_frames = max(0, start_trim_frames - (overflow - end_trim_frames))
-                        end_trim_frames = 0
-
-                if start_trim_frames > 0:
-                    wf.setpos(start_trim_frames)
-                frames_to_read = max(0, total_frames - start_trim_frames - end_trim_frames)
-                data = wf.readframes(frames_to_read)
-
-                if speed_factor > 1.0:
-                    data = speed_up_pcm_frames(
-                        data,
-                        wf.getframerate(),
-                        wf.getnchannels(),
-                        wf.getsampwidth(),
-                        speed_factor,
-                    )
-
-                if english_cluster_helper:
-                    # English-cluster ㅡ-helper syllables need the consonant
-                    # onset but not a full extra ㅡ vowel.  Keep a short lead-in
-                    # at normal pitch/speed and fade the clipped tail.
-                    frame_size = max(1, wf.getsampwidth() * wf.getnchannels())
-                    total_data_frames = len(data) // frame_size
-                    max_keep_frames = max(1, int(wf.getframerate() * AUDIO_ENGLISH_CLUSTER_MAX_SECONDS))
-                    keep_frames = min(total_data_frames, max_keep_frames)
-                    data = data[:keep_frames * frame_size]
-                    fade_frames = max(1, int(wf.getframerate() * AUDIO_ENGLISH_CLUSTER_FADE_SECONDS))
-                    data = fade_out_pcm16(data, fade_frames, wf.getnchannels(), wf.getsampwidth())
-
-                # Overlap only within the same phrase.  Phrase-initial units
-                # have trim_start=False, so they do not overlap with the
-                # preceding phrase across comma/period/etc.  Spaces and
-                # apostrophes do not reset the phrase, so they still allow
-                # connected overlap.
-                frames.append((data, bool(trim_start), bool(short_overlap_final), bool(english_cluster_helper), bool(tone4_joined)))
-
-        if params is None:
-            return False
-
-        # Leading silence prevents the first syllable from being clipped by
-        # Windows/audio-device startup latency.  This buffer is silence only; it
-        # does not change the recorded syllable timing rules.
-        sample_rate = int(params.framerate)
-        channels = int(params.nchannels)
-        sample_width = int(params.sampwidth)
-        lead_frames = max(0, int(sample_rate * AUDIO_INITIAL_BUFFER_SECONDS))
-        lead_silence = b'\x00' * lead_frames * channels * sample_width
-
-        with wave.open(str(output_path), 'wb') as out:
-            out.setparams(params)
-            if lead_silence:
-                out.writeframes(lead_silence)
-
-            combined = b''
-            previous_short_overlap_final = False
-            previous_english_cluster_helper = False
-            previous_tone4_joined = False
-            previous_unit_frames = 0
-            frame_size = channels * sample_width
-            normal_overlap_frames = max(0, int(sample_rate * AUDIO_UNIT_OVERLAP_SECONDS))
-            short_final_overlap_frames = max(0, int(sample_rate * AUDIO_CHECKED_FINAL_UNIT_OVERLAP_SECONDS))
-            tone4_joined_overlap_frames = max(0, int(sample_rate * AUDIO_TONE4_JOINED_OVERLAP_SECONDS))
-            english_cluster_previous_overlap_frames = max(0, int(sample_rate * AUDIO_ENGLISH_CLUSTER_PREVIOUS_OVERLAP_SECONDS))
-            english_cluster_next_overlap_frames = max(0, int(sample_rate * AUDIO_ENGLISH_CLUSTER_NEXT_OVERLAP_SECONDS))
-            for data, can_overlap_previous, current_short_overlap_final, current_english_cluster_helper, current_tone4_joined in frames:
-                current_unit_frames = len(data) // frame_size
-                if not combined:
-                    combined = data
-                elif can_overlap_previous:
-                    if previous_short_overlap_final:
-                        overlap_frames = short_final_overlap_frames
-                    elif current_english_cluster_helper:
-                        # Boundary before an affected ㅡ-helper syllable.
-                        overlap_frames = english_cluster_previous_overlap_frames
-                    elif previous_english_cluster_helper:
-                        # Boundary after an affected ㅡ-helper syllable.
-                        overlap_frames = english_cluster_next_overlap_frames
-                    elif previous_tone4_joined:
-                        overlap_frames = tone4_joined_overlap_frames
-                    else:
-                        overlap_frames = normal_overlap_frames
-                    overlap_frames = min(
-                        overlap_frames,
-                        int(min(previous_unit_frames, current_unit_frames) * AUDIO_MAX_UNIT_OVERLAP_FRACTION),
-                    )
-                    if overlap_frames > 0:
-                        combined = overlap_pcm16_audio_units(
-                            combined,
-                            data,
-                            overlap_frames,
-                            channels,
-                            sample_width,
-                        )
-                    else:
-                        combined += data
-                else:
-                    combined += data
-                previous_short_overlap_final = bool(current_short_overlap_final)
-                previous_english_cluster_helper = bool(current_english_cluster_helper)
-                previous_tone4_joined = bool(current_tone4_joined)
-                previous_unit_frames = current_unit_frames
-
-            if combined:
-                out.writeframes(combined)
-        return True
-    except Exception:
-        return False
-
-def concatenate_wav_files(paths: list[Path], output_path: Path) -> bool:
-    """Backward-compatible WAV concatenation helper."""
-    return concatenate_wav_segments([(path, False, False) for path in paths], output_path)
 
 
 def wav_duration_ms(path: Path) -> int:
@@ -9593,23 +9163,21 @@ class HokkienIMEPad:
             self.text.focus_set()
             return 'break'
 
-        audio_segments: list[tuple[Path, bool, bool, bool, bool, str, bool]] = []
+        audio_segments: list[dict] = []
         missing: list[str] = []
         for unit_index, (unit, tone, trim_start, trim_end, english_cluster_reduction) in enumerate(audio_units):
             if is_silent_audio_unit(unit, tone):
                 continue
             resolved, missing_keys = resolve_audio_parts_for_unit(folder, unit, tone)
             for idx, (path, segment_unit, segment_tone) in enumerate(resolved):
-                # Smoothing rule:
-                # - start-trim phrase-internal audio units by 0.20s;
-                # - end-trim non-final phrase audio units by 0.15s;
-                # - phrase boundaries are comma/period/exclamation/question/
-                #   colon/semicolon/hyphen/em-dash, not spaces/apostrophes.
-                segment_cluster_reduction = bool(english_cluster_reduction)
-                segment_trim_start = bool(trim_start or idx > 0)
-                segment_trim_end = bool(trim_end or idx < len(resolved) - 1)
-                segment_short_overlap_final = audio_unit_has_short_overlap_final(segment_unit)
-                audio_segments.append((path, segment_trim_start, segment_trim_end, False, segment_short_overlap_final, segment_tone, segment_cluster_reduction))
+                audio_segments.append({
+                    'path': path,
+                    'tone': str(segment_tone),
+                    'trimStart': bool(trim_start or idx > 0),
+                    'trimEnd': bool(trim_end or idx < len(resolved) - 1),
+                    'checked': audio_unit_has_short_overlap_final(segment_unit),
+                    'cluster': bool(english_cluster_reduction),
+                })
             missing.extend(missing_keys)
 
         if unknown_hanri:
@@ -9652,44 +9220,6 @@ class HokkienIMEPad:
             self.text.focus_set()
             return 'break'
 
-        speed_all_segments = len(audio_segments) > 1
-        if speed_all_segments:
-            updated_segments = []
-            total_segments = len(audio_segments)
-            for path, trim_start, trim_end, _speed, short_overlap_final, segment_tone, english_cluster_reduction in audio_segments:
-                tone4_joined = str(segment_tone) == '4' and trim_end and not english_cluster_reduction
-                # English-cluster helper syllables such as 브 in 브레 or both
-                # 스/흐 in 스흐 are clipped during WAV assembly instead of
-                # being globally rushed.
-                if english_cluster_reduction:
-                    speed_factor = AUDIO_ENGLISH_CLUSTER_SPEED_FACTOR
-                # Before another syllable, tone 4 keeps its whole final rise
-                # and is shortened by speed instead of by trimming.
-                elif tone4_joined:
-                    speed_factor = AUDIO_TONE4_JOINED_SPEED_FACTOR
-                # Tone 4 is 214, so a phrase-final one gets a gentler speed-up
-                # to preserve its rise.
-                elif str(segment_tone) == '4':
-                    speed_factor = AUDIO_TONE4_SPEED_FACTOR
-                else:
-                    speed_factor = AUDIO_MULTI_SYLLABLE_SPEED_FACTOR
-
-                updated_segments.append((
-                    path,
-                    trim_start,
-                    trim_end,
-                    speed_factor,
-                    short_overlap_final,
-                    english_cluster_reduction,
-                    tone4_joined,
-                ))
-            audio_segments = updated_segments
-        else:
-            audio_segments = [
-                (path, trim_start, trim_end, False, _short_overlap_final, _english_cluster_reduction)
-                for path, trim_start, trim_end, _speed, _short_overlap_final, _segment_tone, _english_cluster_reduction in audio_segments
-            ]
-
         self.audio_playing = True
         self.audio_stop_requested = False
         self.update_audio_button_label()
@@ -9697,7 +9227,7 @@ class HokkienIMEPad:
         def worker() -> None:
             try:
                 temp_path = Path(tempfile.gettempdir()) / AUDIO_TEMP_FILENAME
-                ok = concatenate_wav_segments(audio_segments, temp_path)
+                ok = tangliengim_audio_joins.write_joined_wav(audio_segments, temp_path)
                 if not ok:
                     self.root.after(0, lambda: messagebox.showerror(
                         'Audio playback error',

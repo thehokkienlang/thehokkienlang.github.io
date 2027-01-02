@@ -1,125 +1,86 @@
-"""Compare the shared player's assembled samples with the desktop WAV routine."""
+"""Compare the web player's joined samples with the desktop Pad's (tangliengim_audio_joins.py)."""
 
-import argparse
-import ast
 import base64
 import json
-import math
-import struct
+import random
 import subprocess
-import tempfile
-import wave
-from array import array
-from pathlib import Path
 import sys
+import tempfile
+from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'desktop'))
+sys.path.insert(0, str(ROOT / 'tools'))
+import tangliengim_audio_joins as joins  # noqa: E402
+from build_audio_voice import update_voice_files  # noqa: E402
+
+AUDIO = ROOT / 'public' / 'audio'
+# Each name is a recording; "," starts a new phrase and "+" marks an English cluster's helper.
+PHRASES = [
+    'li2',                              # A lone syllable plays exactly as recorded.
+    'su5 liam5', 'or5 bin1 to2',        # Flowing sounds blend.
+    'lau3 su1', 'lan3 ko3', 'ban3 it3', # A low tone 3 that opens a phrase keeps its ending.
+    'tak3 rit1', 'it1 tit1', 'phork1 but3 koan2', 'pak1 hong1',     # Checked syllables.
+    'kue4 tiau4', 'ka4 si3', 'li2 kue4 si3', 'kong4 we5',           # Tone 4 before a syllable.
+    'am2 me4', 'kau2 york1', 'to1s wi5',
+    'tan2, tan2 jit3 e3, li2, li2 kong1 si1s mih1',
+    's3+ le4', 'li2 s3+ h3+ tai2',
+    'li2 si3 teh1 khau3', 'jit1 e3 gi3 bun5 jin5 hap3 li2 a3',
+]
+# Every kind of join, with recordings nobody picked.
+RANDOM_PHRASES = 12
+
+
+def parse(text, recordings):
+    segments = []
+    phrases = text.split(', ')
+    for phrase in phrases:
+        names = phrase.split()
+        for index, name in enumerate(names):
+            stem = name.rstrip('+')
+            tone = stem.rstrip('s')[-1]
+            segments.append({
+                'file': '/public/audio/' + recordings[stem].relative_to(AUDIO).as_posix(), 'tone': tone,
+                'trimStart': index > 0, 'trimEnd': index < len(names) - 1,
+                'shortOverlapFinal': stem[:-1][-1] in 'ptkh' and len(stem) > 2,
+                'englishClusterHelper': name.endswith('+'),
+            })
+    return segments
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reference', type=Path, default=ROOT / 'desktop/Hokkien Tangliengim IME Pad.py')
-    args = parser.parse_args()
-    # Load only the original DSP functions and constants, without starting Tk.
-    names = {'crossfade_pcm16', 'fade_out_pcm16', 'speed_up_pcm_frames',
-             'overlap_pcm16_audio_units', 'voice_end_frame_pcm16', 'concatenate_wav_segments'}
-    # The AUDIO_ constants partly live in the GUI-free engine beside the IME Pad.
-    sources = [args.reference.with_name('tangliengim_engine.py'), args.reference]
-    body = [node for source in sources if source.is_file()
-            for node in ast.parse(source.read_text(encoding='utf-8-sig')).body]
-    nodes = [node for node in body if (
-        isinstance(node, ast.FunctionDef) and node.name in names
-    ) or (
-        isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and any(
-            isinstance(target, ast.Name) and target.id.startswith('AUDIO_') for target in node.targets
-        )
-    )]
-    reference = {'array': array, 'sys': sys, 'wave': wave, 'Path': Path}
-    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(args.reference), 'exec'), reference)
-    cases = []
+    update_voice_files()
+    recordings = {path.stem: path for path in sorted(AUDIO.glob('?/*.wav'))}
+    chooser = random.Random(5)
+    plain = [stem for stem in recordings if stem[-1] in '12345']
+    texts = PHRASES + [' '.join(chooser.sample(plain, 4)) for _ in range(RANDOM_PHRASES)]
+    phrase_list = AUDIO / 'phrases' / 'phrases.json'
+    recorded = json.loads(phrase_list.read_text(encoding='utf-8')) if phrase_list.is_file() else {}
+    texts += [key for key in sorted(recorded)[:1]] + [f'su5 liam5, {key}, li2 si3' for key in sorted(recorded)[-1:]]
+    sources, cases = {}, []
     with tempfile.TemporaryDirectory(prefix='tangliengim-pcm-') as folder:
-        scratch = Path(folder)
-        sources = {}
-        for rate, channels in [(22050, 1), (44100, 1), (48000, 2)]:
-            source = scratch / f'{rate}-{channels}.wav'
-            samples = [int(12000 * math.sin(frame * (channel + 1) * 0.073))
-                       for frame in range(int(rate * 0.913)) for channel in range(channels)]
-            with wave.open(str(source), 'wb') as output:
-                output.setparams((channels, 2, rate, 0, 'NONE', 'not compressed'))
-                output.writeframes(struct.pack(f'<{len(samples)}h', *samples))
-            sources[source.name] = source
-            cases.extend([
-                (f'{rate}-single', [{'file': source.name, 'tone': '3'}]),
-                (f'{rate}-connected', [
-                    {'file': source.name, 'tone': '3', 'trimEnd': True},
-                    {'file': source.name, 'tone': '4', 'trimStart': True, 'trimEnd': True, 'shortOverlapFinal': True},
-                    {'file': source.name, 'tone': '3', 'trimStart': True},
-                ]),
-                (f'{rate}-nonchecked-final', [
-                    {'file': source.name, 'tone': '3', 'trimEnd': True},
-                    {'file': source.name, 'tone': '3', 'trimStart': True},
-                ]),
-                (f'{rate}-cluster', [
-                    {'file': source.name, 'tone': '3', 'englishClusterHelper': True, 'trimEnd': True},
-                    {'file': source.name, 'tone': '3', 'trimStart': True},
-                ]),
-                (f'{rate}-punctuation', [
-                    {'file': source.name, 'tone': '3'}, {'file': source.name, 'tone': '4'},
-                ]),
-            ])
-        for stem in ['li2', 'si3', 'teh1', 'khau3']:
-            matches = list((ROOT / 'public/audio').rglob(stem + '.wav'))
-            assert len(matches) == 1, stem
-            sources[stem] = matches[0]
-        cases.append(('recorded-phrase', [
-            {'file': stem, 'tone': tone, 'trimStart': i > 0, 'trimEnd': i < 3,
-             'shortOverlapFinal': stem == 'teh1'}
-            for i, (stem, tone) in enumerate([('li2', '2'), ('si3', '3'), ('teh1', '1'), ('khau3', '3')])
-        ]))
-        # Tone 4 before another syllable: the voice ends at a different point in each clip.
-        for first, second in [('kue4', 'tiau4'), ('ka4', 'si3'), ('tiau4', 'li2')]:
-            for stem in (first, second):
-                sources[stem] = next((ROOT / 'public/audio').rglob(stem + '.wav'))
-            cases.append((f'{first}-{second}', [
-                {'file': first, 'tone': '4', 'trimEnd': True},
-                {'file': second, 'tone': second[-1], 'trimStart': True},
-            ]))
-        cases.append(('tone4-medial', [
-            {'file': 'li2', 'tone': '2', 'trimEnd': True},
-            {'file': 'kue4', 'tone': '4', 'trimStart': True, 'trimEnd': True},
-            {'file': 'si3', 'tone': '3', 'trimStart': True},
-        ]))
-        cases.append(('tone4-before-cluster', [
-            {'file': 'kue4', 'tone': '4', 'trimEnd': True},
-            {'file': 'si3', 'tone': '3', 'trimStart': True, 'trimEnd': True, 'englishClusterHelper': True},
-            {'file': 'li2', 'tone': '2', 'trimStart': True},
-        ]))
-        fixtures = []
-        for name, segments in cases:
-            native = []
-            for i, segment in enumerate(segments):
-                speed = 1.0
-                tone4_joined = (segment['tone'] == '4' and segment.get('trimEnd', False)
-                                and not segment.get('englishClusterHelper', False))
-                if len(segments) > 1 and not segment.get('englishClusterHelper'):
-                    if tone4_joined:
-                        speed = reference['AUDIO_TONE4_JOINED_SPEED_FACTOR']
-                    elif segment['tone'] == '4':
-                        speed = reference['AUDIO_TONE4_SPEED_FACTOR']
-                    else:
-                        speed = reference['AUDIO_MULTI_SYLLABLE_SPEED_FACTOR']
-                native.append((sources[segment['file']], segment.get('trimStart', False),
-                               segment.get('trimEnd', False), speed,
-                               segment.get('shortOverlapFinal', False), segment.get('englishClusterHelper', False), tone4_joined))
-            output_path = scratch / 'expected.wav'
-            assert reference['concatenate_wav_segments'](native, output_path), name
-            fixtures.append({'name': name, 'segments': segments,
-                             'expected': base64.b64encode(output_path.read_bytes()).decode('ascii')})
-        payload = {'sources': {key: base64.b64encode(path.read_bytes()).decode('ascii')
-                               for key, path in sources.items()}, 'cases': fixtures}
-        subprocess.run(['node', str(ROOT / 'tools/check_audio_pcm.cjs')],
-                       input=json.dumps(payload), text=True, check=True, cwd=ROOT)
+        output = Path(folder) / 'expected.wav'
+        for text in texts:
+            segments = parse(text, recordings)
+            for segment in segments:
+                path = ROOT / segment['file'].lstrip('/')
+                sources[segment['file']] = path
+                sources[f"{segment['file'].rsplit('/', 1)[0]}/voice.json"] = path.parent / 'voice.json'
+            assert joins.write_joined_wav([{
+                'path': ROOT / segment['file'].lstrip('/'), 'tone': segment['tone'],
+                'trimStart': segment['trimStart'], 'trimEnd': segment['trimEnd'],
+                'checked': segment['shortOverlapFinal'], 'cluster': segment['englishClusterHelper'],
+            } for segment in segments], output), text
+            cases.append({'name': text, 'segments': segments,
+                          'expected': base64.b64encode(output.read_bytes()).decode('ascii')})
+    for name in recorded.values():
+        sources[f'/public/audio/phrases/{name}'] = AUDIO / 'phrases' / name
+    if recorded:
+        sources['/public/audio/phrases/phrases.json'] = phrase_list
+    payload = {'sources': {key: str(path) for key, path in sources.items()}, 'cases': cases}
+    subprocess.run(['node', str(ROOT / 'tools/check_audio_pcm.cjs')],
+                   input=json.dumps(payload), text=True, check=True, cwd=ROOT)
 
 
 if __name__ == '__main__':
